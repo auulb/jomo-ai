@@ -1,0 +1,41 @@
+{
+  "Code": 200,
+  "Success": true,
+  "Data": {
+    "Model": {
+      "TotalCount": 2,
+      "Models": [
+        {
+          "Id": 1667414,
+          "Path": "deepseek-ai",
+          "Name": "DeepSeek-V4.1-Flash-1214",
+          "ChineseName": "DeepSeek V4.1 Flash 多模态推理模型",
+          "Description": "Open-weight multimodal reasoning model with FP8 inference support.",
+          "Downloads": 17453,
+          "Stars": 412,
+          "LastUpdatedTime": 1797465600,
+          "CreatedTime": 1797089936,
+          "License": "mit",
+          "Tasks": [
+            { "Name": "image-text-to-text", "ChineseName": "视觉多模态理解" }
+          ]
+        },
+        {
+          "Id": 1667990,
+          "Path": "Qwen",
+          "Name": "Qwen3.5-Coder-32B-Instruct",
+          "ChineseName": "通义千问 3.5 代码大模型 32B",
+          "Description": "Strong coding agent model for repository-level editing.",
+          "Downloads": 92400,
+          "Stars": 580,
+          "LastUpdatedTime": 1797500000,
+          "CreatedTime": 1797240000,
+          "License": "apache-2.0",
+          "Tasks": [
+            { "Name": "text-generation", "ChineseName": "文本生成" }
+          ]
+        }
+      ]
+    }
+  }
+}

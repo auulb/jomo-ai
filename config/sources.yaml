@@ -15,7 +15,7 @@ sources:
       min_parsed_items: 5
 
   github_search:
-    enabled: false
+    enabled: true
     name: GitHub AI Search
     section: open-source
     ai_filter: false
@@ -23,23 +23,29 @@ sources:
     anchors:
       daily: 1000
       monthly: 10000
+    thresholds:
+      min_stars: 20
 
   github_releases:
-    enabled: false
+    enabled: true
     name: GitHub Releases
     section: releases
     ai_filter: false
     daily_quota: 25
+    thresholds:
+      max_age_days: 30
 
   cursor_changelog:
-    enabled: false
+    enabled: true
     name: Cursor Changelog
     section: releases
     ai_filter: false
     daily_quota: 10
+    thresholds:
+      max_age_days: 30
 
   huggingface_models:
-    enabled: false
+    enabled: true
     name: HuggingFace Models
     section: models-benchmarks
     ai_filter: false
@@ -49,7 +55,7 @@ sources:
       monthly: 1000
 
   modelscope_models:
-    enabled: false
+    enabled: true
     name: 魔搭 ModelScope Models
     section: models-benchmarks
     ai_filter: false
@@ -59,28 +65,28 @@ sources:
       monthly: 800
 
   ollama_library:
-    enabled: false
+    enabled: true
     name: Ollama Library
     section: models-benchmarks
     ai_filter: false
     daily_quota: 15
 
   openrouter_models:
-    enabled: false
+    enabled: true
     name: OpenRouter Models Diff
     section: models-benchmarks
     ai_filter: false
     daily_quota: 15
 
   benchmarks:
-    enabled: false
+    enabled: true
     name: 权威评测榜（SWE-bench / Aider / LMArena / Epoch AI）
     section: models-benchmarks
     ai_filter: false
     daily_quota: 15
 
   hf_daily_papers:
-    enabled: false
+    enabled: true
     name: HuggingFace Daily Papers
     section: papers
     ai_filter: false
@@ -88,9 +94,11 @@ sources:
     anchors:
       daily: 100
       monthly: 300
+    thresholds:
+      min_upvotes: 1
 
   alphaxiv:
-    enabled: false
+    enabled: true
     name: AlphaXiv Feed v3
     section: papers
     ai_filter: false
@@ -98,13 +106,19 @@ sources:
     anchors:
       daily: 80
       monthly: 250
+    thresholds:
+      min_votes: 1
 
   arxiv_rss:
-    enabled: false
+    enabled: true
     name: arXiv RSS (cs.AI+cs.CL+cs.LG+cs.SE)
     section: papers
     ai_filter: false
     daily_quota: 25
+    thresholds:
+      min_delay_ms: 3000
+      max_query_enrich: 15
+      query_batch_size: 10
 
   skills_sh:
     enabled: false
@@ -146,7 +160,7 @@ sources:
     daily_quota: 15
 
   huggingface_spaces_datasets:
-    enabled: false
+    enabled: true
     name: HuggingFace Spaces & Datasets
     section: spaces-datasets
     ai_filter: false
@@ -156,7 +170,7 @@ sources:
       monthly: 1000
 
   modelscope_studios_datasets:
-    enabled: false
+    enabled: true
     name: 魔搭创空间 & 数据集
     section: spaces-datasets
     ai_filter: false
@@ -226,6 +240,12 @@ github_releases_repos:
   - ggml-org/llama.cpp
   - ollama/ollama
   - sgl-project/sglang
+
+# 资产列表臃肿的仓库优先走零配额 /releases.atom
+github_releases_atom_repos:
+  - openai/codex
+  - ggml-org/llama.cpp
+  - ollama/ollama
 
 # 生态风向标：10 个 PyPI 核心包 + 6 个 npm 核心包（静态中文定位，永不调用 LLM）
 package_pulse:

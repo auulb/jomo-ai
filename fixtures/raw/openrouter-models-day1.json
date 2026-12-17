@@ -1,0 +1,48 @@
+{
+  "data": [
+    {
+      "id": "openai/gpt-5.2-mini",
+      "canonical_slug": "openai/gpt-5.2-mini",
+      "name": "OpenAI: GPT-5.2 Mini",
+      "created": 1796601600,
+      "description": "Fast reasoning and tool-calling model optimized for low-latency coding workflows.",
+      "context_length": 256000,
+      "architecture": {
+        "modality": "text+image->text",
+        "input_modalities": ["text", "image"],
+        "output_modalities": ["text"]
+      },
+      "pricing": {
+        "prompt": "0.0000004",
+        "completion": "0.0000016"
+      }
+    },
+    {
+      "id": "anthropic/claude-4.5-sonnet",
+      "canonical_slug": "anthropic/claude-4.5-sonnet",
+      "name": "Anthropic: Claude 4.5 Sonnet",
+      "created": 1780000000,
+      "description": "Legacy baseline model already in catalog months ago.",
+      "context_length": 200000,
+      "architecture": {
+        "modality": "text+image->text"
+      },
+      "pricing": {
+        "prompt": "0.000003",
+        "completion": "0.000015"
+      }
+    },
+    {
+      "id": "openrouter/auto",
+      "canonical_slug": "openrouter/auto",
+      "name": "Auto Router",
+      "created": 1700000000,
+      "description": "Dynamic router.",
+      "context_length": 200000,
+      "pricing": {
+        "prompt": "-1",
+        "completion": "-1"
+      }
+    }
+  ]
+}

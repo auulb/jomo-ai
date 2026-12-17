@@ -1,0 +1,26 @@
+{
+  "Code": 200,
+  "Success": true,
+  "Data": [
+    {
+      "RankNo": 1,
+      "Period": "2026-W50",
+      "Subject": "baidu/Unlimited-SVG",
+      "ChineseName": "Unlimited SVG 图像转矢量",
+      "Score": 0.82,
+      "Stars": 82,
+      "Visits": 7949,
+      "GmtCreated": "2026-12-01T03:25:44Z"
+    },
+    {
+      "RankNo": 2,
+      "Period": "2026-W50",
+      "Subject": "Qwen/Qwen3.5-Coder-Playground",
+      "ChineseName": "通义千问代码代理演练场",
+      "Score": 0.79,
+      "Stars": 145,
+      "Visits": 12400,
+      "GmtCreated": "2026-12-10T06:00:00Z"
+    }
+  ]
+}

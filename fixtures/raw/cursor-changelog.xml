@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>Cursor Changelog</title>
+    <link>https://cursor.com/changelog</link>
+    <description>Latest product updates and releases from Cursor</description>
+    <lastBuildDate>Wed, 16 Dec 2026 19:00:00 GMT</lastBuildDate>
+    <item>
+      <title>Cursor 2.4 — Background Agent Sandboxing &amp; Multi-Repo Context</title>
+      <link>https://cursor.com/changelog#2-4</link>
+      <guid isPermaLink="false">cursor-changelog-2026-12-16</guid>
+      <pubDate>Wed, 16 Dec 2026 18:00:00 GMT</pubDate>
+      <description><![CDATA[<p>Isolated cloud sandboxes for Background Agents, unified MCP server registry UI, and 2x faster codebase indexing.</p>]]></description>
+    </item>
+    <item>
+      <title>Cursor 2.3 — Agent Terminal Checkpoints</title>
+      <link>https://cursor.com/changelog#2-3</link>
+      <guid isPermaLink="false">cursor-changelog-2026-11-01</guid>
+      <pubDate>Sun, 01 Nov 2026 15:00:00 GMT</pubDate>
+      <description><![CDATA[<p>One-click filesystem and terminal state rollback during long coding agent runs.</p>]]></description>
+    </item>
+  </channel>
+</rss>

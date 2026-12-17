@@ -8,6 +8,7 @@ import {
   validateEdition,
   validateEditionIndex,
 } from '@shared/index';
+import { githubTrendingAdapter } from '@pipeline/adapters/github-trending';
 import { runPipeline } from '@pipeline/run-pipeline';
 
 const ROOT_DIR = path.resolve(import.meta.dirname, '..');
@@ -152,6 +153,7 @@ describe('Seam 2a: Real Astro SSG build & zero-external-assets guardrail', () =>
         },
       },
       clock: { now: () => new Date('2026-12-17T06:17:00+08:00') },
+      adapters: [githubTrendingAdapter],
     });
     expect(pipelineResult.aborted).toBe(false);
 

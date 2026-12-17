@@ -969,9 +969,12 @@ export function Workbench({ initialIndex, initialEdition, basePath }: WorkbenchP
                                 href={sig.papers_cool_url}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                onClick={(e) => e.stopPropagation()}
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setSelectedId(sig.id);
+                                }}
                               >
-                                Papers.cool ↗
+                                Papers.cool 精读 ↗
                               </a>
                             )}
                             {sig.co_sources.slice(0, 2).map((co) => (

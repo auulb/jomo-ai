@@ -1,0 +1,20 @@
+[
+  {
+    "_id": "6b1d6b085124cfa875222f01",
+    "id": "harness-hub/harness-leaderboard",
+    "likes": 870,
+    "trendingScore": 102,
+    "sdk": "docker",
+    "tags": ["docker", "region:us", "leaderboard"],
+    "createdAt": "2026-10-15T06:00:13.000Z"
+  },
+  {
+    "_id": "6b1d6b085124cfa875222f02",
+    "id": "lmarena/webdev-arena-v2",
+    "likes": 625,
+    "trendingScore": 94,
+    "sdk": "gradio",
+    "tags": ["gradio", "eval", "coding"],
+    "createdAt": "2026-12-08T11:20:00.000Z"
+  }
+]
