@@ -1,0 +1,30 @@
+{
+  "Code": 200,
+  "Success": true,
+  "Data": [
+    {
+      "Id": 30412,
+      "Namespace": "open-r1",
+      "Name": "Chinese-Math-RLVR-50K",
+      "ChineseName": "中文数学可验证推理数据集 50K",
+      "Description": "50,000 Chinese Olympiad and university math problems with programmatic verifiers.",
+      "Likes": 198,
+      "Downloads": 45200,
+      "GmtCreate": 1797100000,
+      "GmtModified": 1797470000,
+      "License": "apache-2.0"
+    },
+    {
+      "Id": 30488,
+      "Namespace": "modelscope",
+      "Name": "Agent-ToolUse-Bench-ZH",
+      "ChineseName": "中文 Agent 工具调用评测语料",
+      "Description": "Multi-turn MCP and function calling evaluation corpus.",
+      "Likes": 124,
+      "Downloads": 21800,
+      "GmtCreate": 1797200000,
+      "GmtModified": 1797485000,
+      "License": "mit"
+    }
+  ]
+}

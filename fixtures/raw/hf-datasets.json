@@ -1,0 +1,28 @@
+[
+  {
+    "_id": "6b1d6b085124cfa875222d01",
+    "id": "open-r1/verifiable-code-tasks",
+    "author": "open-r1",
+    "likes": 490,
+    "trendingScore": 88,
+    "downloads": 36200,
+    "description": "120K executable Python and Rust coding tasks with deterministic unit test verifiers for RLVR.",
+    "tags": ["code", "rlvr", "synthetic", "license:apache-2.0"],
+    "gated": false,
+    "createdAt": "2026-12-10T09:30:00.000Z",
+    "lastModified": "2026-12-16T14:00:00.000Z"
+  },
+  {
+    "_id": "6b1d6b085124cfa875222d02",
+    "id": "nvidia/Nemotron-Post-Training-Dataset-v2",
+    "author": "nvidia",
+    "likes": 310,
+    "trendingScore": 61,
+    "downloads": 19840,
+    "description": "Post-training reasoning, tool-use, and math trajectories.",
+    "tags": ["reasoning", "agent", "synthetic"],
+    "gated": false,
+    "createdAt": "2026-11-28T17:00:00.000Z",
+    "lastModified": "2026-12-15T22:00:00.000Z"
+  }
+]

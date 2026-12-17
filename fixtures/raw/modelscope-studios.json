@@ -1,0 +1,35 @@
+{
+  "Code": 200,
+  "Success": true,
+  "Data": {
+    "TotalCount": 2,
+    "Studios": [
+      {
+        "Id": 9012,
+        "Path": "baidu",
+        "Name": "Unlimited-SVG",
+        "ChineseName": "Unlimited SVG 图像转矢量",
+        "Description": "Interactive raster-to-SVG generation studio.",
+        "Stars": 82,
+        "Visits": 7949,
+        "UniqueVisitors": 3120,
+        "Downloads": 0,
+        "CreatedTime": 1796095544,
+        "LastUpdatedTime": 1797400000
+      },
+      {
+        "Id": 9045,
+        "Path": "deepseek-ai",
+        "Name": "DeepSeek-OCR-Studio",
+        "ChineseName": "DeepSeek 文档解析创空间",
+        "Description": "High-accuracy PDF and mathematical formula OCR demo.",
+        "Stars": 236,
+        "Visits": 18420,
+        "UniqueVisitors": 7800,
+        "Downloads": 0,
+        "CreatedTime": 1797000000,
+        "LastUpdatedTime": 1797480000
+      }
+    ]
+  }
+}

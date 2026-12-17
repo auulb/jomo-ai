@@ -1,0 +1,35 @@
+[
+  {
+    "_id": "6b1d6b085124cfa875222e01",
+    "id": "deepseek-ai/DeepSeek-V4.1-Flash-1214",
+    "likes": 3368,
+    "trendingScore": 2831,
+    "downloads": 44508,
+    "pipeline_tag": "image-text-to-text",
+    "library_name": "transformers",
+    "tags": ["transformers", "safetensors", "license:mit", "fp8", "multimodal"],
+    "createdAt": "2026-12-12T15:40:56.000Z"
+  },
+  {
+    "_id": "6b1d6b085124cfa875222e02",
+    "id": "Qwen/Qwen3.5-Coder-32B-Instruct",
+    "likes": 1920,
+    "trendingScore": 1410,
+    "downloads": 182400,
+    "pipeline_tag": "text-generation",
+    "library_name": "transformers",
+    "tags": ["transformers", "safetensors", "license:apache-2.0", "coding"],
+    "createdAt": "2026-12-14T08:15:00.000Z"
+  },
+  {
+    "_id": "6b1d6b085124cfa875222e03",
+    "id": "meta-llama/Llama-4-Scout-17B-16E",
+    "likes": 12450,
+    "trendingScore": 612,
+    "downloads": 940120,
+    "pipeline_tag": "text-generation",
+    "library_name": "transformers",
+    "tags": ["transformers", "moe", "long-context"],
+    "createdAt": "2026-04-05T19:00:00.000Z"
+  }
+]
