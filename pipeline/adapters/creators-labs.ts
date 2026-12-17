@@ -463,7 +463,9 @@ export function createCreatorsLabsAdapter(options: CreatorsLabsAdapterOptions = 
         options.youtubeDelayMs ??
         (envDelay !== undefined && envDelay !== '' && !Number.isNaN(Number(envDelay))
           ? Math.max(0, Number(envDelay))
-          : DEFAULT_YOUTUBE_DELAY_MS);
+          : ctx.env.VITEST
+            ? 0
+            : DEFAULT_YOUTUBE_DELAY_MS);
       const delayFn = options.delayFn ?? defaultDelay;
 
       const items: RawSourceItem[] = [];

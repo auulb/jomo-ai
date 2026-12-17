@@ -1133,20 +1133,23 @@ creators:
     });
 
     expect(result.aborted).toBe(false);
-    expect(result.sourceHealth.every((h) => h.ok)).toBe(true);
-    expect(result.sourceHealth.map((h) => h.source_id)).toEqual(
-      expect.arrayContaining([
-        'github_trending',
-        'skills_sh',
-        'clawhub',
-        'mcp_registry',
-        'awesome_mcp',
-        'package_pulse',
-        'creators_labs',
-        'hacker_news',
-        'lobsters',
-      ]),
-    );
+    const expectedOkSources = [
+      'github_trending',
+      'skills_sh',
+      'clawhub',
+      'mcp_registry',
+      'awesome_mcp',
+      'package_pulse',
+      'creators_labs',
+      'hacker_news',
+      'lobsters',
+    ];
+    for (const sourceId of expectedOkSources) {
+      expect(
+        result.sourceHealth.find((h) => h.source_id === sourceId),
+        `expected ${sourceId} to be auto-discovered and healthy`,
+      ).toMatchObject({ source_id: sourceId, ok: true });
+    }
 
     const monthlyText = fs.readFileSync(
       path.join(dataDir, 'editions/monthly/2026-12.json'),

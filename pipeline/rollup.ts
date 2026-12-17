@@ -1,13 +1,14 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import type {
-  ControlledTag,
-  PackagePulseItem,
-  SectionId,
-  Snapshot,
-  SourceMetricEntry,
-  SourcesConfig,
-  TranslationStatus,
+import {
+  sanitizeTags,
+  type ControlledTag,
+  type PackagePulseItem,
+  type SectionId,
+  type Snapshot,
+  type SourceMetricEntry,
+  type SourcesConfig,
+  type TranslationStatus,
 } from '@shared/index';
 import {
   formatCoSourceBadge,
@@ -54,6 +55,7 @@ export interface RollupSignalRecord {
   sources: Record<string, SourceMetricEntry>;
   co_sources: string[];
   related_ids: string[];
+  ai_filter_applied?: boolean;
   recent_valid: ValidMetricObservation[];
 }
 
@@ -343,20 +345,36 @@ export function updateMonthlyRollup(
     ]);
     relatedSet.delete(obs.canonicalId);
 
+    const keepExistingLocalization = existing?.translation_status === 'llm_ok';
+    const resolvedTitleZh = keepExistingLocalization
+      ? existing.title_zh
+      : obs.titleZh || existing?.title_zh || obs.titleEn;
+    const resolvedSummaryZh = keepExistingLocalization
+      ? existing.summary_zh
+      : obs.summaryZh ?? existing?.summary_zh ?? null;
+    const resolvedTranslationStatus: TranslationStatus = keepExistingLocalization
+      ? 'llm_ok'
+      : obs.translationStatus ?? existing?.translation_status ?? 'pending';
+    const resolvedTags =
+      keepExistingLocalization && existing.tags.length > 0
+        ? existing.tags
+        : obs.tags && obs.tags.length > 0
+          ? sanitizeTags(obs.tags, obs.section)
+          : existing?.tags && existing.tags.length > 0
+            ? existing.tags
+            : inferControlledTags(`${obs.titleEn} ${obs.rawSummaryEn}`, obs.section);
+
     const record: RollupSignalRecord = {
       id: obs.canonicalId,
       section: obs.section,
       primary_source_id: existing?.primary_source_id ?? obs.primarySourceId,
       primary_source_label: existing?.primary_source_label ?? obs.primarySourceLabel,
       title_en: obs.titleEn || existing?.title_en || obs.canonicalId,
-      title_zh: existing?.title_zh || obs.titleEn,
-      summary_zh: existing?.summary_zh ?? null,
+      title_zh: resolvedTitleZh,
+      summary_zh: resolvedSummaryZh,
       raw_summary_en: obs.rawSummaryEn || existing?.raw_summary_en || '',
-      tags:
-        existing?.tags && existing.tags.length > 0
-          ? existing.tags
-          : inferControlledTags(`${obs.titleEn} ${obs.rawSummaryEn}`, obs.section),
-      translation_status: existing?.translation_status ?? 'pending',
+      tags: resolvedTags,
+      translation_status: resolvedTranslationStatus,
       url: existing?.url || obs.url,
       ...(obs.papersCoolUrl || existing?.papers_cool_url
         ? { papers_cool_url: obs.papersCoolUrl ?? existing?.papers_cool_url }
@@ -383,6 +401,11 @@ export function updateMonthlyRollup(
       sources: mergedSources,
       co_sources: mergedCoSources,
       related_ids: [...relatedSet],
+      ...(obs.aiFilterApplied !== undefined
+        ? { ai_filter_applied: obs.aiFilterApplied }
+        : existing?.ai_filter_applied !== undefined
+          ? { ai_filter_applied: existing.ai_filter_applied }
+          : {}),
       recent_valid: trimmedRecentValid,
     };
 

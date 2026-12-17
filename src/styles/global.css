@@ -641,6 +641,51 @@ button {
   color: var(--text-tertiary);
 }
 
+.vb-tag-strip {
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--hairline);
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.vb-tag-label {
+  font-size: 10.5px;
+  color: var(--text-muted);
+}
+
+.tag-chip {
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  border: 1px solid var(--hairline);
+  background: var(--surface);
+  color: var(--text-tertiary);
+  transition: all 0.14s ease;
+  white-space: nowrap;
+}
+
+.tag-chip:hover {
+  border-color: var(--hairline-strong);
+  color: var(--text-primary);
+}
+
+.tag-chip.is-active {
+  border-color: var(--accent-border);
+  background: var(--accent-bg);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+:root[data-theme="dark"] .tag-chip.is-active {
+  color: var(--accent-bright);
+}
+
+.tag-chip--toggle {
+  border-style: dashed;
+}
+
 .vb-list-row {
   padding: 10px 14px;
   border-bottom: 1px solid var(--hairline);
@@ -709,6 +754,12 @@ button {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+.vb-row-summary--en {
+  font-family: var(--font-mono);
+  font-size: 11.2px;
+  opacity: 0.85;
 }
 
 .vb-row-meta {

@@ -1,4 +1,4 @@
-import type { SectionId, SourceMetricEntry } from '@shared/index';
+import type { ControlledTag, SectionId, SourceMetricEntry, TranslationStatus } from '@shared/index';
 import type { EventPriorTier, PackagePulseObservation, RawSourceItem } from './types';
 
 export interface MergedObservation {
@@ -7,7 +7,11 @@ export interface MergedObservation {
   primarySourceId: string;
   primarySourceLabel: string;
   titleEn: string;
+  titleZh?: string;
+  summaryZh?: string | null;
   rawSummaryEn: string;
+  tags?: ControlledTag[];
+  translationStatus?: TranslationStatus;
   url: string;
   papersCoolUrl?: string;
   publishedAt: string;
@@ -542,17 +546,27 @@ export function mergeCanonicalObservations(
     let earliestPublished = primary.publishedAt;
     let publishedAtIsEstimated = primary.publishedAtIsEstimated ?? false;
     let bestSummary = primary.rawSummaryEn;
+    let bestTitleZh = primary.titleZh;
+    let bestSummaryZh = primary.summaryZh;
+    let bestTags = primary.tags;
+    let bestTranslationStatus = primary.translationStatus;
     let papersCoolUrl = primary.papersCoolUrl;
     let aiFilterApplied = primary.aiFilterRequired;
 
     for (const { item } of sortedEntries) {
       // Preserve highest-value source entry if same sourceId appears twice
+      const normalizedSourceEntry: SourceMetricEntry = item.sourceEntry.url
+        ? {
+            ...item.sourceEntry,
+            url: item.sourceEntry.url.replace(/^https?:\/\/(?:www\.)?modelscope\.ai\//i, 'https://modelscope.cn/'),
+          }
+        : item.sourceEntry;
       const existingEntry = sources[item.sourceId];
       if (
         !existingEntry ||
-        (item.sourceEntry.raw_value ?? 0) >= (existingEntry.raw_value ?? 0)
+        (normalizedSourceEntry.raw_value ?? 0) >= (existingEntry.raw_value ?? 0)
       ) {
-        sources[item.sourceId] = item.sourceEntry;
+        sources[item.sourceId] = normalizedSourceEntry;
       }
 
       const group = getSourcePlatformGroup(item.sourceId);
@@ -582,6 +596,18 @@ export function mergeCanonicalObservations(
       if (!bestSummary && item.rawSummaryEn) {
         bestSummary = item.rawSummaryEn;
       }
+      if (!bestTitleZh && item.titleZh) {
+        bestTitleZh = item.titleZh;
+      }
+      if ((bestSummaryZh === undefined || bestSummaryZh === null) && item.summaryZh) {
+        bestSummaryZh = item.summaryZh;
+      }
+      if ((!bestTags || bestTags.length === 0) && item.tags && item.tags.length > 0) {
+        bestTags = item.tags;
+      }
+      if (!bestTranslationStatus && item.translationStatus) {
+        bestTranslationStatus = item.translationStatus;
+      }
       if (!papersCoolUrl && item.papersCoolUrl) {
         papersCoolUrl = item.papersCoolUrl;
       }
@@ -603,8 +629,11 @@ export function mergeCanonicalObservations(
     } else if (canonicalId.startsWith('paper:') && primaryUrl.includes('news.ycombinator.com')) {
       primaryUrl = `https://arxiv.org/abs/${canonicalId.slice('paper:'.length)}`;
     }
-    if (primaryUrl.includes('modelscope.ai/')) {
-      primaryUrl = primaryUrl.replace('modelscope.ai/', 'modelscope.cn/');
+    if (/^https?:\/\/(?:www\.)?modelscope\.ai\//i.test(primaryUrl)) {
+      primaryUrl = primaryUrl.replace(
+        /^https?:\/\/(?:www\.)?modelscope\.ai\//i,
+        'https://modelscope.cn/',
+      );
     }
 
     const isEventSource =
@@ -620,7 +649,11 @@ export function mergeCanonicalObservations(
       primarySourceId: primary.sourceId,
       primarySourceLabel: primary.sourceLabel,
       titleEn: primary.titleEn,
+      ...(bestTitleZh ? { titleZh: bestTitleZh } : {}),
+      ...(bestSummaryZh !== undefined ? { summaryZh: bestSummaryZh } : {}),
       rawSummaryEn: bestSummary,
+      ...(bestTags && bestTags.length > 0 ? { tags: bestTags } : {}),
+      ...(bestTranslationStatus ? { translationStatus: bestTranslationStatus } : {}),
       url: primaryUrl,
       ...(papersCoolUrl ? { papersCoolUrl } : {}),
       publishedAt: earliestPublished,

@@ -1,0 +1,26 @@
+{
+  "20261216": {
+    "text": {
+      "overall": {
+        "gemini-3.0-pro": 1418,
+        "claude-4.5-sonnet": 1410,
+        "gpt-5.2-mini": 1402,
+        "deepseek-v4-chat": 1395,
+        "qwen3-max": 1388,
+        "llama-4-maverick": 1372
+      }
+    }
+  },
+  "20261217": {
+    "text": {
+      "overall": {
+        "gemini-3.0-pro": 1420,
+        "claude-4.5-sonnet": 1412,
+        "gpt-5.2-mini": 1404,
+        "deepseek-v4-chat": 1396,
+        "qwen3-max": 1389,
+        "llama-4-maverick": 1374
+      }
+    }
+  }
+}

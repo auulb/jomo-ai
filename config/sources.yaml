@@ -39,7 +39,7 @@ sources:
     daily_quota: 10
 
   huggingface_models:
-    enabled: false
+    enabled: true
     name: HuggingFace Models
     section: models-benchmarks
     ai_filter: false
@@ -49,7 +49,7 @@ sources:
       monthly: 1000
 
   modelscope_models:
-    enabled: false
+    enabled: true
     name: 魔搭 ModelScope Models
     section: models-benchmarks
     ai_filter: false
@@ -59,21 +59,21 @@ sources:
       monthly: 800
 
   ollama_library:
-    enabled: false
+    enabled: true
     name: Ollama Library
     section: models-benchmarks
     ai_filter: false
     daily_quota: 15
 
   openrouter_models:
-    enabled: false
+    enabled: true
     name: OpenRouter Models Diff
     section: models-benchmarks
     ai_filter: false
     daily_quota: 15
 
   benchmarks:
-    enabled: false
+    enabled: true
     name: 权威评测榜（SWE-bench / Aider / LMArena / Epoch AI）
     section: models-benchmarks
     ai_filter: false
@@ -146,7 +146,7 @@ sources:
     daily_quota: 15
 
   huggingface_spaces_datasets:
-    enabled: false
+    enabled: true
     name: HuggingFace Spaces & Datasets
     section: spaces-datasets
     ai_filter: false
@@ -156,7 +156,7 @@ sources:
       monthly: 1000
 
   modelscope_studios_datasets:
-    enabled: false
+    enabled: true
     name: 魔搭创空间 & 数据集
     section: spaces-datasets
     ai_filter: false

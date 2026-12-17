@@ -1,0 +1,75 @@
+{
+  "leaderboards": [
+    {
+      "name": "Verified",
+      "results": [
+        {
+          "name": "Claude 4.5 Sonnet (Agentless)",
+          "folder": "20261110_claude_45_sonnet",
+          "resolved": 71.8,
+          "date": "2026-11-10",
+          "logs": true,
+          "trajs": true,
+          "site": "https://www.anthropic.com/",
+          "verified": true,
+          "oss": false
+        },
+        {
+          "name": "OpenAI Codex-1 (SWE-agent)",
+          "folder": "20261118_openai_codex_1",
+          "resolved": 70.4,
+          "date": "2026-11-18",
+          "logs": true,
+          "trajs": true,
+          "site": "https://openai.com/",
+          "verified": true,
+          "oss": false
+        },
+        {
+          "name": "DeepSeek-V4-Coder (OpenHands)",
+          "folder": "20261124_deepseek_v4_coder",
+          "resolved": 68.6,
+          "date": "2026-11-24",
+          "logs": true,
+          "trajs": true,
+          "site": "https://deepseek.com/",
+          "verified": true,
+          "oss": true
+        },
+        {
+          "name": "Gemini 3.0 Pro (CodeAct)",
+          "folder": "20261129_gemini_30_pro",
+          "resolved": 67.2,
+          "date": "2026-11-29",
+          "logs": true,
+          "trajs": true,
+          "site": "https://deepmind.google/",
+          "verified": true,
+          "oss": false
+        },
+        {
+          "name": "Qwen3-Coder-32B (OpenHands)",
+          "folder": "20261202_qwen3_coder_32b",
+          "resolved": 65.4,
+          "date": "2026-12-02",
+          "logs": true,
+          "trajs": true,
+          "site": "https://qwenlm.github.io/",
+          "verified": true,
+          "oss": true
+        },
+        {
+          "name": "Llama-4-Maverick (SWE-agent)",
+          "folder": "20261204_llama4_maverick",
+          "resolved": 61.0,
+          "date": "2026-12-04",
+          "logs": true,
+          "trajs": true,
+          "site": "https://ai.meta.com/",
+          "verified": true,
+          "oss": true
+        }
+      ]
+    }
+  ]
+}
