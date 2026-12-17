@@ -1,0 +1,281 @@
+schema_version: 1
+
+# 平台数据源声明式配置（双窗口 Anchor、单源硬阈值与 AI 精筛开关）
+sources:
+  github_trending:
+    enabled: true
+    name: GitHub Trending
+    section: open-source
+    ai_filter: true
+    daily_quota: 30
+    anchors:
+      daily: 1000
+      monthly: 10000
+    thresholds:
+      min_parsed_items: 5
+
+  github_search:
+    enabled: false
+    name: GitHub AI Search
+    section: open-source
+    ai_filter: false
+    daily_quota: 30
+    anchors:
+      daily: 1000
+      monthly: 10000
+
+  github_releases:
+    enabled: false
+    name: GitHub Releases
+    section: releases
+    ai_filter: false
+    daily_quota: 25
+
+  cursor_changelog:
+    enabled: false
+    name: Cursor Changelog
+    section: releases
+    ai_filter: false
+    daily_quota: 10
+
+  huggingface_models:
+    enabled: false
+    name: HuggingFace Models
+    section: models-benchmarks
+    ai_filter: false
+    daily_quota: 25
+    anchors:
+      daily: 150
+      monthly: 1000
+
+  modelscope_models:
+    enabled: false
+    name: 魔搭 ModelScope Models
+    section: models-benchmarks
+    ai_filter: false
+    daily_quota: 20
+    anchors:
+      daily: 100
+      monthly: 800
+
+  ollama_library:
+    enabled: false
+    name: Ollama Library
+    section: models-benchmarks
+    ai_filter: false
+    daily_quota: 15
+
+  openrouter_models:
+    enabled: false
+    name: OpenRouter Models Diff
+    section: models-benchmarks
+    ai_filter: false
+    daily_quota: 15
+
+  benchmarks:
+    enabled: false
+    name: 权威评测榜（SWE-bench / Aider / LMArena / Epoch AI）
+    section: models-benchmarks
+    ai_filter: false
+    daily_quota: 15
+
+  hf_daily_papers:
+    enabled: false
+    name: HuggingFace Daily Papers
+    section: papers
+    ai_filter: false
+    daily_quota: 30
+    anchors:
+      daily: 100
+      monthly: 300
+
+  alphaxiv:
+    enabled: false
+    name: AlphaXiv Feed v3
+    section: papers
+    ai_filter: false
+    daily_quota: 25
+    anchors:
+      daily: 80
+      monthly: 250
+
+  arxiv_rss:
+    enabled: false
+    name: arXiv RSS (cs.AI+cs.CL+cs.LG+cs.SE)
+    section: papers
+    ai_filter: false
+    daily_quota: 25
+
+  skills_sh:
+    enabled: false
+    name: skills.sh
+    section: agent-ecosystem
+    ai_filter: false
+    daily_quota: 20
+    anchors:
+      daily: 500
+      monthly: 5000
+    thresholds:
+      min_installs: 50
+      max_per_repo: 2
+
+  clawhub:
+    enabled: false
+    name: ClawHub
+    section: agent-ecosystem
+    ai_filter: false
+    daily_quota: 20
+    anchors:
+      daily: 500
+      monthly: 5000
+    thresholds:
+      min_stars: 10
+
+  mcp_registry:
+    enabled: false
+    name: Official MCP Registry
+    section: agent-ecosystem
+    ai_filter: false
+    daily_quota: 20
+
+  awesome_mcp:
+    enabled: false
+    name: Awesome MCP Servers Diff
+    section: agent-ecosystem
+    ai_filter: false
+    daily_quota: 15
+
+  huggingface_spaces_datasets:
+    enabled: false
+    name: HuggingFace Spaces & Datasets
+    section: spaces-datasets
+    ai_filter: false
+    daily_quota: 20
+    anchors:
+      daily: 150
+      monthly: 1000
+
+  modelscope_studios_datasets:
+    enabled: false
+    name: 魔搭创空间 & 数据集
+    section: spaces-datasets
+    ai_filter: false
+    daily_quota: 20
+    anchors:
+      daily: 100
+      monthly: 800
+
+  package_pulse:
+    enabled: false
+    name: PyPI & npm Package Pulse
+    section: package-pulse
+    ai_filter: false
+    daily_quota: 16
+
+  creators_labs:
+    enabled: false
+    name: 博主与官方工程（YouTube / 博客 / 播客 / Bluesky）
+    section: creators-labs
+    ai_filter: false
+    daily_quota: 30
+    anchors:
+      daily: 100000
+      monthly: 500000
+
+  hacker_news:
+    enabled: false
+    name: Hacker News
+    section: community
+    ai_filter: true
+    daily_quota: 20
+    anchors:
+      daily: 400
+      monthly: 800
+    thresholds:
+      min_points: 50
+
+  lobsters:
+    enabled: false
+    name: Lobste.rs (t/ai, t/vibecoding, t/building-ai-tooling)
+    section: community
+    ai_filter: false
+    daily_quota: 15
+    anchors:
+      daily: 40
+      monthly: 80
+    thresholds:
+      min_score: 5
+
+# 18 个核心 AI 工具链发版追踪仓（自动跳过 alpha/beta/rc/canary 仅留正式版）
+github_releases_repos:
+  - anthropics/claude-code
+  - openai/codex
+  - google-gemini/gemini-cli
+  - openclaw/openclaw
+  - cline/cline
+  - Aider-AI/aider
+  - All-Hands-AI/OpenHands
+  - langchain-ai/langgraph
+  - vercel/ai
+  - pydantic/pydantic-ai
+  - openai/openai-agents-python
+  - modelcontextprotocol/python-sdk
+  - modelcontextprotocol/typescript-sdk
+  - huggingface/transformers
+  - vllm-project/vllm
+  - ggml-org/llama.cpp
+  - ollama/ollama
+  - sgl-project/sglang
+
+# 生态风向标：10 个 PyPI 核心包 + 6 个 npm 核心包（静态中文定位，永不调用 LLM）
+package_pulse:
+  pypi:
+    - name: openai
+      desc_zh: OpenAI 官方 Python SDK
+      url: https://pypi.org/project/openai/
+    - name: anthropic
+      desc_zh: Anthropic Claude 官方 SDK
+      url: https://pypi.org/project/anthropic/
+    - name: google-genai
+      desc_zh: Google Gemini 统一官方 SDK
+      url: https://pypi.org/project/google-genai/
+    - name: mcp
+      desc_zh: Model Context Protocol 官方 Python SDK
+      url: https://pypi.org/project/mcp/
+    - name: langgraph
+      desc_zh: 有状态多 Agent 编排图引擎
+      url: https://pypi.org/project/langgraph/
+    - name: pydantic-ai
+      desc_zh: 类型安全的 Python Agent 开发框架
+      url: https://pypi.org/project/pydantic-ai/
+    - name: vllm
+      desc_zh: 高吞吐大模型推理服务引擎
+      url: https://pypi.org/project/vllm/
+    - name: sglang
+      desc_zh: 结构化生成与高速 LLM 推理框架
+      url: https://pypi.org/project/sglang/
+    - name: litellm
+      desc_zh: 统一多模型 API 代理与调用层
+      url: https://pypi.org/project/litellm/
+    - name: transformers
+      desc_zh: HuggingFace 核心模型定义与权重加载库
+      url: https://pypi.org/project/transformers/
+  npm:
+    - name: ai
+      desc_zh: Vercel AI SDK（TypeScript 全栈 AI 编排）
+      url: https://www.npmjs.com/package/ai
+    - name: "@modelcontextprotocol/sdk"
+      desc_zh: Model Context Protocol 官方 TypeScript SDK
+      url: https://www.npmjs.com/package/@modelcontextprotocol/sdk
+    - name: "@anthropic-ai/claude-code"
+      desc_zh: Claude Code 终端 Coding Agent CLI
+      url: https://www.npmjs.com/package/@anthropic-ai/claude-code
+    - name: "@openai/codex"
+      desc_zh: OpenAI Codex 开源终端 Agent CLI
+      url: https://www.npmjs.com/package/@openai/codex
+    - name: "@google/gemini-cli"
+      desc_zh: Google Gemini 官方终端 Agent CLI
+      url: https://www.npmjs.com/package/@google/gemini-cli
+    - name: openai
+      desc_zh: OpenAI 官方 JavaScript / TypeScript SDK
+      url: https://www.npmjs.com/package/openai

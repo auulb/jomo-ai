@@ -1,0 +1,142 @@
+import { execFileSync } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { afterEach, describe, expect, it } from 'vitest';
+import {
+  FORBIDDEN_EXTERNAL_DOMAINS,
+  validateEdition,
+  validateEditionIndex,
+} from '@shared/index';
+import { runPipeline } from '@pipeline/run-pipeline';
+
+const ROOT_DIR = path.resolve(import.meta.dirname, '..');
+const ASTRO_BIN = path.join(ROOT_DIR, 'node_modules/.bin/astro');
+const RAW_TRENDING_HTML = fs.readFileSync(
+  path.join(ROOT_DIR, 'fixtures/raw/github-trending-daily.html'),
+  'utf-8',
+);
+
+function walkFiles(dir: string): string[] {
+  const results: string[] = [];
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      results.push(...walkFiles(full));
+    } else {
+      results.push(full);
+    }
+  }
+  return results;
+}
+
+describe('Seam 2a: Real Astro SSG build & zero-external-assets guardrail', () => {
+  const tempDirs: string[] = [];
+
+  function makeTempDir(prefix: string): string {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), prefix));
+    tempDirs.push(dir);
+    return dir;
+  }
+
+  afterEach(() => {
+    for (const dir of tempDirs.splice(0)) {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('builds with fallback fixtures when data/ is absent, prerenders Monthly Edition into HTML, copies same-origin editions JSON, and contains zero forbidden external asset domains', () => {
+    const outDir = makeTempDir('jomo-dist-fallback-');
+
+    execFileSync(ASTRO_BIN, ['build', '--outDir', outDir], {
+      cwd: ROOT_DIR,
+      env: {
+        ...process.env,
+        JOMO_DATA_DIR: path.join(outDir, 'nonexistent-data-dir'),
+      },
+      stdio: 'pipe',
+    });
+
+    const indexHtmlPath = path.join(outDir, 'index.html');
+    expect(fs.existsSync(indexHtmlPath)).toBe(true);
+    const html = fs.readFileSync(indexHtmlPath, 'utf-8');
+
+    // Prerendered readable Monthly Edition content without executing JS
+    expect(html).toContain('JOMO 错过AI不焦虑');
+    expect(html).toContain('claude-agent-sandbox：零配置轻量级 Coding Agent 微虚拟机沙盒');
+    expect(html).toContain('提供 120ms 冷启动的本地隔离运行环境');
+    expect(html).toContain('当期收录去重');
+    expect(html).toContain('97 / 100');
+    expect(html).toContain('https://github.com/trending');
+    expect(html).toContain('https://modelscope.cn/models');
+    expect(html).toContain('https://huggingface.co/papers');
+    // Respects /jomo-ai base path
+    expect(html).toContain('/jomo-ai/');
+
+    // Same-origin static editions JSON assets copied into output
+    const editionsIndexPath = path.join(outDir, 'editions/index.json');
+    const monthlyEditionPath = path.join(outDir, 'editions/monthly/2026-12.json');
+    expect(fs.existsSync(editionsIndexPath)).toBe(true);
+    expect(fs.existsSync(monthlyEditionPath)).toBe(true);
+
+    expect(validateEditionIndex(JSON.parse(fs.readFileSync(editionsIndexPath, 'utf-8'))).ok).toBe(
+      true,
+    );
+    expect(validateEdition(JSON.parse(fs.readFileSync(monthlyEditionPath, 'utf-8'))).ok).toBe(true);
+
+    // Strictly scan ALL HTML/CSS/JS build artifacts for zero forbidden external domains
+    const assetFiles = walkFiles(outDir).filter((f) => /\.(html|css|js|mjs)$/i.test(f));
+    expect(assetFiles.length).toBeGreaterThan(0);
+
+    for (const filePath of assetFiles) {
+      const content = fs.readFileSync(filePath, 'utf-8');
+      for (const domain of FORBIDDEN_EXTERNAL_DOMAINS) {
+        expect(
+          content,
+          `Forbidden external asset domain "${domain}" found in ${path.relative(outDir, filePath)}`,
+        ).not.toContain(domain);
+      }
+    }
+  });
+
+  it('builds end-to-end from pipeline-generated GitHub Trending data into static SSG HTML', async () => {
+    const dataDir = makeTempDir('jomo-e2e-data-');
+    const outDir = makeTempDir('jomo-e2e-dist-');
+
+    const pipelineResult = await runPipeline({
+      dataDir,
+      configDir: path.join(ROOT_DIR, 'config'),
+      httpClient: {
+        async request() {
+          return {
+            status: 200,
+            ok: true,
+            headers: {},
+            text: RAW_TRENDING_HTML,
+          };
+        },
+      },
+      clock: { now: () => new Date('2026-12-17T06:17:00+08:00') },
+    });
+    expect(pipelineResult.aborted).toBe(false);
+
+    execFileSync(ASTRO_BIN, ['build', '--outDir', outDir], {
+      cwd: ROOT_DIR,
+      env: {
+        ...process.env,
+        JOMO_DATA_DIR: dataDir,
+      },
+      stdio: 'pipe',
+    });
+
+    const html = fs.readFileSync(path.join(outDir, 'index.html'), 'utf-8');
+    expect(html).toContain('anthropics/claude-agent-sandbox');
+    expect(html).toContain('deepseek-ai/flash-mla-v3');
+    expect(html).not.toContain('example-org/recipe-manager');
+
+    const builtMonthly = JSON.parse(
+      fs.readFileSync(path.join(outDir, 'editions/monthly/2026-12.json'), 'utf-8'),
+    );
+    expect(builtMonthly.signals).toHaveLength(5);
+  });
+});

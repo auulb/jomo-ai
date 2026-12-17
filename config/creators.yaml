@@ -1,0 +1,243 @@
+schema_version: 1
+
+# 追踪博主（Creator）、官方工程团队与深度播客声明式配置
+# 新增 YouTube 博主仅需填写 youtube_handle，后续可由匿名脚本自动解析回填 youtube_channel_id
+creators:
+  # --- 15 位核心独立 Creator ---
+  - id: matt-pocock
+    name: Matt Pocock
+    tier: core
+    kind: creator
+    ai_filter: false
+    youtube_handle: "@mattpocockuk"
+    blogs:
+      - https://www.aihero.dev/rss.xml
+      - https://www.totaltypescript.com/rss.xml
+    bluesky_handle: mattpocock.com
+
+  - id: andrej-karpathy
+    name: Andrej Karpathy
+    tier: core
+    kind: creator
+    ai_filter: false
+    youtube_handle: "@AndrejKarpathy"
+    blogs:
+      - https://karpathy.github.io/feed.xml
+
+  - id: simon-willison
+    name: Simon Willison
+    tier: core
+    kind: creator
+    ai_filter: false
+    blogs:
+      - https://simonwillison.net/atom/everything/
+    bluesky_handle: simonwillison.net
+
+  - id: lilian-weng
+    name: Lilian Weng
+    tier: core
+    kind: creator
+    ai_filter: false
+    blogs:
+      - https://lilianweng.github.io/index.xml
+
+  - id: latent-space
+    name: Latent Space
+    tier: core
+    kind: creator
+    ai_filter: false
+    youtube_handle: "@LatentSpaceTV"
+    blogs:
+      - https://www.latent.space/feed
+    podcast_rss: https://api.substack.com/feed/podcast/1084089.rss
+
+  - id: sebastian-raschka
+    name: Sebastian Raschka
+    tier: core
+    kind: creator
+    ai_filter: false
+    blogs:
+      - https://magazine.sebastianraschka.com/feed
+    bluesky_handle: rasbt.bsky.social
+
+  - id: indydevdan
+    name: IndyDevDan
+    tier: core
+    kind: creator
+    ai_filter: false
+    youtube_handle: "@indydevdan"
+
+  - id: cole-medin
+    name: Cole Medin
+    tier: core
+    kind: creator
+    ai_filter: false
+    youtube_handle: "@ColeMedin"
+
+  - id: ai-engineer
+    name: AI Engineer
+    tier: core
+    kind: creator
+    ai_filter: false
+    youtube_handle: "@aiDotEngineer"
+
+  - id: hamel-husain
+    name: Hamel Husain
+    tier: core
+    kind: creator
+    ai_filter: false
+    blogs:
+      - https://hamel.dev/index.xml
+    bluesky_handle: hamel.bsky.social
+
+  - id: chip-huyen
+    name: Chip Huyen
+    tier: core
+    kind: creator
+    ai_filter: false
+    blogs:
+      - https://huyenchip.com/feed.xml
+
+  - id: eugene-yan
+    name: Eugene Yan
+    tier: core
+    kind: creator
+    ai_filter: false
+    blogs:
+      - https://eugeneyan.com/rss/
+
+  - id: jack-clark
+    name: Jack Clark (Import AI)
+    tier: core
+    kind: creator
+    ai_filter: false
+    blogs:
+      - https://importai.substack.com/feed
+
+  - id: nathan-lambert
+    name: Nathan Lambert (Interconnects)
+    tier: core
+    kind: creator
+    ai_filter: false
+    blogs:
+      - https://www.interconnects.ai/feed
+    bluesky_handle: natolambert.bsky.social
+
+  - id: ethan-mollick
+    name: Ethan Mollick (One Useful Thing)
+    tier: core
+    kind: creator
+    ai_filter: false
+    blogs:
+      - https://www.oneusefulthing.org/feed
+    bluesky_handle: emollick.bsky.social
+
+  # --- 2 位带 AI 过滤的泛开发大 V ---
+  - id: fireship
+    name: Fireship
+    tier: watch
+    kind: creator
+    ai_filter: true
+    youtube_handle: "@Fireship"
+
+  - id: theo-t3gg
+    name: Theo (t3.gg)
+    tier: watch
+    kind: creator
+    ai_filter: true
+    youtube_handle: "@t3dotgg"
+
+  # --- 9 组官方工程源 ---
+  - id: anthropic-engineering
+    name: Anthropic Engineering
+    tier: core
+    kind: lab
+    ai_filter: false
+    blogs:
+      - https://raw.githubusercontent.com/Olshansk/rss-feeds/main/feeds/feed_anthropic_engineering.xml
+
+  - id: openai-news
+    name: OpenAI
+    tier: core
+    kind: lab
+    ai_filter: false
+    blogs:
+      - https://openai.com/news/rss.xml
+
+  - id: google-deepmind
+    name: Google DeepMind
+    tier: core
+    kind: lab
+    ai_filter: false
+    blogs:
+      - https://deepmind.google/blog/rss.xml
+
+  - id: google-ai
+    name: Google AI Blog
+    tier: core
+    kind: lab
+    ai_filter: false
+    blogs:
+      - https://blog.google/technology/ai/rss/
+
+  - id: huggingface-blog
+    name: HuggingFace Blog
+    tier: core
+    kind: lab
+    ai_filter: false
+    blogs:
+      - https://huggingface.co/blog/feed.xml
+
+  - id: qwen-blog
+    name: Qwen 官方博客
+    tier: core
+    kind: lab
+    ai_filter: false
+    blogs:
+      - https://qwenlm.github.io/blog/index.xml
+
+  - id: cursor-changelog
+    name: Cursor Changelog
+    tier: core
+    kind: lab
+    ai_filter: false
+    blogs:
+      - https://cursor.com/changelog
+
+  - id: cloudflare-ai
+    name: Cloudflare AI Blog
+    tier: core
+    kind: lab
+    ai_filter: false
+    blogs:
+      - https://blog.cloudflare.com/tag/ai/rss/
+
+  - id: vercel-blog
+    name: Vercel Blog
+    tier: watch
+    kind: lab
+    ai_filter: true
+    blogs:
+      - https://vercel.com/atom
+
+  # --- 3 档额外深度播客（Latent Space 已含于上方） ---
+  - id: dwarkesh-patel
+    name: Dwarkesh Podcast
+    tier: core
+    kind: podcast
+    ai_filter: false
+    podcast_rss: https://apple.dwarkesh-patel.com/feed.xml
+
+  - id: no-priors
+    name: No Priors
+    tier: core
+    kind: podcast
+    ai_filter: false
+    podcast_rss: https://feeds.megaphone.fm/nopriors
+
+  - id: practical-ai
+    name: Practical AI
+    tier: core
+    kind: podcast
+    ai_filter: false
+    podcast_rss: https://changelog.com/practicalai/feed

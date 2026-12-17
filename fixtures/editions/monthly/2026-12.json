@@ -1,0 +1,500 @@
+{
+  "schema_version": 1,
+  "type": "monthly",
+  "period": "2026-12",
+  "generated_at": "2026-12-17T06:28:00+08:00",
+  "frozen": false,
+  "meta": {
+    "stats": {
+      "total_signals": 12,
+      "published_signals": 12,
+      "top_jomo_score": 97,
+      "top_signal_title": "claude-agent-sandbox：零配置轻量级 Coding Agent 微虚拟机沙盒",
+      "healthy_sources": 4,
+      "total_sources": 4,
+      "cooldown_hidden_count": 0,
+      "section_counts": {
+        "open-source": 3,
+        "releases": 2,
+        "models-benchmarks": 2,
+        "papers": 1,
+        "agent-ecosystem": 1,
+        "spaces-datasets": 1,
+        "creators-labs": 1,
+        "community": 1,
+        "package-pulse": 16
+      }
+    }
+  },
+  "signals": [
+    {
+      "id": "repo:anthropics/claude-agent-sandbox",
+      "section": "open-source",
+      "title_en": "anthropics/claude-agent-sandbox — Zero-config microVM sandbox for autonomous coding agents",
+      "title_zh": "claude-agent-sandbox：零配置轻量级 Coding Agent 微虚拟机沙盒",
+      "summary_zh": "提供 120ms 冷启动的本地隔离运行环境，解决 Agent 执行终端命令时的宿主机越权风险，支持网络白名单与文件系统即时回滚。",
+      "tags": ["Coding Agent", "安全与对齐", "工程实践"],
+      "translation_status": "llm_ok",
+      "url": "https://github.com/anthropics/claude-agent-sandbox",
+      "published_at": "2026-12-03T16:00:00Z",
+      "first_seen_at": "2026-12-04",
+      "last_seen_at": "2026-12-17",
+      "jomo_score": 97,
+      "score_breakdown": { "base": 72, "co_occurrence": 25 },
+      "primary_metric": {
+        "source": "GitHub Trending",
+        "kind": "stars",
+        "baseline": 0,
+        "current": 11420,
+        "delta_24h": 1180,
+        "delta_month": 11420,
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_trending": {
+          "label": "GitHub Trending",
+          "value": "11,420★",
+          "delta": "+11,420★",
+          "url": "https://github.com/anthropics/claude-agent-sandbox"
+        },
+        "hn": {
+          "label": "Hacker News",
+          "value": "684 pts",
+          "url": "https://news.ycombinator.com/item?id=491021"
+        }
+      },
+      "co_sources": ["HN +684", "Lobste.rs +52"],
+      "related_ids": ["release:anthropics/claude-code@v2.4.0"],
+      "is_newborn_month": true,
+      "cooldown_break": false
+    },
+    {
+      "id": "repo:deepseek-ai/flash-mla-v3",
+      "section": "open-source",
+      "title_en": "deepseek-ai/flash-mla-v3 — Open-source FP8 sparse attention CUDA kernels for Hopper & Blackwell",
+      "title_zh": "FlashMLA v3：面向 FP8 稀疏注意力的开源 CUDA 解码内核",
+      "summary_zh": "针对长上下文解码瓶颈优化内存带宽利用率，在 H200 与 B200 上将 128K 序列吞吐提升 2.1 倍，可直接作为 vLLM 与 SGLang 插件接入。",
+      "tags": ["推理优化", "算力与硬件", "长上下文"],
+      "translation_status": "llm_ok",
+      "url": "https://github.com/deepseek-ai/flash-mla-v3",
+      "published_at": "2026-12-06T09:00:00Z",
+      "first_seen_at": "2026-12-06",
+      "last_seen_at": "2026-12-17",
+      "jomo_score": 94,
+      "score_breakdown": { "base": 71, "co_occurrence": 23 },
+      "primary_metric": {
+        "source": "GitHub Trending",
+        "kind": "stars",
+        "baseline": 0,
+        "current": 8940,
+        "delta_24h": 740,
+        "delta_month": 8940,
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_trending": {
+          "label": "GitHub Trending",
+          "value": "8,940★",
+          "delta": "+8,940★",
+          "url": "https://github.com/deepseek-ai/flash-mla-v3"
+        }
+      },
+      "co_sources": ["HN +512"],
+      "related_ids": ["paper:2612.04192"],
+      "is_newborn_month": true,
+      "cooldown_break": false
+    },
+    {
+      "id": "paper:2612.04192",
+      "section": "papers",
+      "title_en": "Native Sparse Decoding with FP8 Block-Quantized KV-Cache for 1M Context Reasoning",
+      "title_zh": "面向百万上下文推理的 FP8 分块量化 KV-Cache 稀疏解码方法",
+      "summary_zh": "提出硬件感知的分块稀疏注意力机制，在几乎不损失数学与代码推理精度的前提下，将 1M 上下文显存占用压降 68%。",
+      "tags": ["长上下文", "推理优化", "架构与算法"],
+      "translation_status": "llm_ok",
+      "url": "https://arxiv.org/abs/2612.04192",
+      "papers_cool_url": "https://papers.cool/arxiv/2612.04192",
+      "published_at": "2026-12-05T18:00:00Z",
+      "first_seen_at": "2026-12-06",
+      "last_seen_at": "2026-12-17",
+      "jomo_score": 91,
+      "score_breakdown": { "base": 72, "co_occurrence": 19 },
+      "primary_metric": {
+        "source": "HF Papers",
+        "kind": "upvotes",
+        "baseline": 0,
+        "current": 286,
+        "delta_24h": 48,
+        "delta_month": 286,
+        "unit_label": "▲"
+      },
+      "sources": {
+        "hf_daily_papers": {
+          "label": "HF Daily Papers",
+          "value": "286▲",
+          "delta": "+286▲",
+          "url": "https://huggingface.co/papers/2612.04192"
+        },
+        "alphaxiv": {
+          "label": "AlphaXiv",
+          "value": "194 votes",
+          "url": "https://www.alphaxiv.org/abs/2612.04192"
+        }
+      },
+      "co_sources": ["AlphaXiv +194"],
+      "related_ids": ["repo:deepseek-ai/flash-mla-v3"],
+      "is_newborn_month": true,
+      "cooldown_break": false
+    },
+    {
+      "id": "model:ms:deepseek-ai/DeepSeek-V4.1-Flash-1214",
+      "section": "models-benchmarks",
+      "title_en": "deepseek-ai/DeepSeek-V4.1-Flash-1214",
+      "title_zh": "DeepSeek-V4.1-Flash：低延迟多模态混合推理开源权重上线",
+      "summary_zh": "MIT 协议开源的轻量多模态推理模型，支持原生图像理解与工具调用，在 HuggingFace 与魔搭社区同步快速攀升。",
+      "tags": ["大语言模型", "推理模型", "多模态"],
+      "translation_status": "llm_ok",
+      "url": "https://modelscope.cn/models/deepseek-ai/DeepSeek-V4.1-Flash-1214",
+      "published_at": "2026-12-14T10:00:00Z",
+      "first_seen_at": "2026-12-14",
+      "last_seen_at": "2026-12-17",
+      "jomo_score": 90,
+      "score_breakdown": { "base": 73, "co_occurrence": 17 },
+      "primary_metric": {
+        "source": "魔搭 ModelScope",
+        "kind": "likes",
+        "baseline": 0,
+        "current": 3368,
+        "delta_24h": 890,
+        "delta_month": 3368,
+        "unit_label": "♥"
+      },
+      "sources": {
+        "huggingface": {
+          "label": "HuggingFace",
+          "value": "3,368♥",
+          "delta": "+3,368♥",
+          "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214"
+        },
+        "modelscope": {
+          "label": "魔搭 ModelScope",
+          "value": "17,453 下载",
+          "url": "https://modelscope.cn/models/deepseek-ai/DeepSeek-V4.1-Flash-1214"
+        }
+      },
+      "co_sources": ["HuggingFace +3,368"],
+      "related_ids": [],
+      "is_newborn_month": true,
+      "cooldown_break": false
+    },
+    {
+      "id": "repo:ggml-org/llama.cpp",
+      "section": "open-source",
+      "title_en": "ggml-org/llama.cpp — LLM inference in C/C++ with native multimodal & MLX hybrid backend",
+      "title_zh": "llama.cpp：新增原生多模态视觉编码器与 Apple Silicon MLX 混合后端",
+      "summary_zh": "本月合并统一视觉投影层与动态 KV-Cache 量化，16GB 内存 MacBook 即可流畅本地运行 27B 级推理模型。",
+      "tags": ["本地与端侧部署", "推理优化", "多模态"],
+      "translation_status": "llm_ok",
+      "url": "https://github.com/ggml-org/llama.cpp",
+      "published_at": "2023-03-10T00:00:00Z",
+      "first_seen_at": "2026-12-01",
+      "last_seen_at": "2026-12-17",
+      "jomo_score": 88,
+      "score_breakdown": { "base": 68, "co_occurrence": 20 },
+      "primary_metric": {
+        "source": "GitHub Trending",
+        "kind": "stars",
+        "baseline": 89120,
+        "current": 94860,
+        "delta_24h": 490,
+        "delta_month": 5740,
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_trending": {
+          "label": "GitHub Trending",
+          "value": "94,860★",
+          "delta": "+5,740★",
+          "url": "https://github.com/ggml-org/llama.cpp"
+        }
+      },
+      "co_sources": ["HN +390"],
+      "related_ids": [],
+      "is_newborn_month": false,
+      "cooldown_break": false
+    },
+    {
+      "id": "release:anthropics/claude-code@v2.4.0",
+      "section": "releases",
+      "title_en": "anthropics/claude-code v2.4.0 — Worktree subagents & deterministic MCP permission hooks",
+      "title_zh": "Claude Code v2.4.0 正式版：原生 Worktree 子代理与 MCP 权限钩子",
+      "summary_zh": "支持在隔离 git worktree 中并行调度多个子代理执行测试与重构，新增声明式 MCP 工具审批规则。",
+      "tags": ["Coding Agent", "MCP / Skill", "生态与工具链"],
+      "translation_status": "llm_ok",
+      "url": "https://github.com/anthropics/claude-code/releases/tag/v2.4.0",
+      "published_at": "2026-12-15T20:00:00Z",
+      "first_seen_at": "2026-12-16",
+      "last_seen_at": "2026-12-17",
+      "jomo_score": 84,
+      "score_breakdown": { "base": 72, "co_occurrence": 12 },
+      "primary_metric": {
+        "source": "GitHub Releases",
+        "kind": "release",
+        "baseline": 0,
+        "current": 1,
+        "delta_24h": 1,
+        "delta_month": 1,
+        "unit_label": "版本",
+        "badge": "v2.4.0"
+      },
+      "sources": {
+        "github_releases": {
+          "label": "GitHub Releases",
+          "value": "v2.4.0",
+          "url": "https://github.com/anthropics/claude-code/releases/tag/v2.4.0"
+        }
+      },
+      "co_sources": ["HN +245"],
+      "related_ids": ["repo:anthropics/claude-agent-sandbox"],
+      "is_newborn_month": true,
+      "cooldown_break": false
+    },
+    {
+      "id": "skill:skillssh:anthropics/tdd-vertical-slice",
+      "section": "agent-ecosystem",
+      "title_en": "anthropics/tdd-vertical-slice — Reusable TDD vertical-slice skill for Coding Agents",
+      "title_zh": "tdd-vertical-slice：面向 Coding Agent 的垂直切片测试驱动开发技能包",
+      "summary_zh": "将红绿重构循环与接缝测试规范封装为标准化 Skill，可直接通过 skills.sh 一键接入 Claude Code 与 Codex。",
+      "tags": ["MCP / Skill", "Coding Agent", "工程实践"],
+      "translation_status": "llm_ok",
+      "url": "https://skills.sh/",
+      "published_at": "2026-12-12T08:00:00Z",
+      "first_seen_at": "2026-12-12",
+      "last_seen_at": "2026-12-17",
+      "jomo_score": 79,
+      "score_breakdown": { "base": 67, "co_occurrence": 12 },
+      "primary_metric": {
+        "source": "skills.sh",
+        "kind": "installs",
+        "baseline": 0,
+        "current": 2840,
+        "delta_24h": 410,
+        "delta_month": 2840,
+        "unit_label": "安装"
+      },
+      "sources": {
+        "skills_sh": {
+          "label": "skills.sh",
+          "value": "2,840 安装",
+          "delta": "+2,840",
+          "url": "https://skills.sh/"
+        }
+      },
+      "co_sources": ["ClawHub"],
+      "related_ids": [],
+      "is_newborn_month": true,
+      "cooldown_break": false
+    },
+    {
+      "id": "bench:swebench:verified-dec-2026",
+      "section": "models-benchmarks",
+      "title_en": "SWE-bench Verified Dec 2026 Refresh — Top-5 open-weight coding agents cross 72%",
+      "title_zh": "SWE-bench Verified 12 月刷新：开源权重模型首次整体突破 72%",
+      "summary_zh": "最新评测显示开源权重配合测试时验证策略已迫近闭源旗舰，多文件跨模块修复耗时较上季度下降 31%。",
+      "tags": ["评测基准", "Coding Agent", "推理模型"],
+      "translation_status": "llm_ok",
+      "url": "https://www.swebench.com/",
+      "published_at": "2026-12-14T15:00:00Z",
+      "first_seen_at": "2026-12-15",
+      "last_seen_at": "2026-12-17",
+      "jomo_score": 76,
+      "score_breakdown": { "base": 70, "co_occurrence": 6 },
+      "primary_metric": {
+        "source": "SWE-bench",
+        "kind": "benchmark",
+        "baseline": 0,
+        "current": 72,
+        "delta_24h": 1,
+        "delta_month": 1,
+        "unit_label": "%",
+        "badge": "Top 5 刷新"
+      },
+      "sources": {
+        "swebench": {
+          "label": "SWE-bench",
+          "value": "72.4% Verified",
+          "url": "https://www.swebench.com/"
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": true,
+      "cooldown_break": false
+    },
+    {
+      "id": "space:hf:harness-hub/harness-leaderboard",
+      "section": "spaces-datasets",
+      "title_en": "harness-hub/harness-leaderboard — Interactive Agent Harness Benchmark Space",
+      "title_zh": "harness-leaderboard：开源 Agent 编排脚手架对比评测空间",
+      "summary_zh": "按统一容器沙盒与相同模型基座横向对比不同 Agent 脚手架的成功率、Token 消耗与延迟开销。",
+      "tags": ["Agent", "评测基准", "工程实践"],
+      "translation_status": "llm_ok",
+      "url": "https://huggingface.co/spaces/harness-hub/harness-leaderboard",
+      "published_at": "2026-12-09T06:00:00Z",
+      "first_seen_at": "2026-12-10",
+      "last_seen_at": "2026-12-17",
+      "jomo_score": 74,
+      "score_breakdown": { "base": 62, "co_occurrence": 12 },
+      "primary_metric": {
+        "source": "HF Spaces",
+        "kind": "likes",
+        "baseline": 120,
+        "current": 870,
+        "delta_24h": 95,
+        "delta_month": 750,
+        "unit_label": "♥"
+      },
+      "sources": {
+        "hf_spaces": {
+          "label": "HF Spaces",
+          "value": "870♥",
+          "delta": "+750♥",
+          "url": "https://huggingface.co/spaces/harness-hub/harness-leaderboard"
+        }
+      },
+      "co_sources": ["HN +142"],
+      "related_ids": [],
+      "is_newborn_month": false,
+      "cooldown_break": false
+    },
+    {
+      "id": "post:https://www.anthropic.com/engineering/effective-context-engineering",
+      "section": "creators-labs",
+      "title_en": "Anthropic Engineering: Effective Context Engineering for Long-Running AI Agents",
+      "title_zh": "Anthropic 工程实践：面向长周期 AI Agent 的上下文工程方法论",
+      "summary_zh": "系统梳理上下文压缩、渐进式工具披露与结构化记忆笔记三大模式，降低长对话漂移与 Token 浪费。",
+      "tags": ["提示与上下文工程", "Agent", "工程实践"],
+      "translation_status": "llm_ok",
+      "url": "https://www.anthropic.com/engineering",
+      "published_at": "2026-12-11T16:00:00Z",
+      "first_seen_at": "2026-12-12",
+      "last_seen_at": "2026-12-17",
+      "jomo_score": 73,
+      "score_breakdown": { "base": 68, "co_occurrence": 5 },
+      "primary_metric": {
+        "source": "Anthropic",
+        "kind": "post",
+        "baseline": 0,
+        "current": 1,
+        "delta_24h": 1,
+        "delta_month": 1,
+        "unit_label": "篇",
+        "badge": "官方工程"
+      },
+      "sources": {
+        "anthropic": {
+          "label": "Anthropic Engineering",
+          "value": "工程长文",
+          "url": "https://www.anthropic.com/engineering"
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": true,
+      "cooldown_break": false
+    },
+    {
+      "id": "release:vllm-project/vllm@v0.9.2",
+      "section": "releases",
+      "title_en": "vllm-project/vllm v0.9.2 — Disaggregated prefill-decode stability & FP8 KV-Cache",
+      "title_zh": "vLLM v0.9.2 正式版：分离式 Prefill/Decode 稳定支持与 FP8 KV 缓存",
+      "summary_zh": "修复高并发下分离式推理节点的显存碎片问题，默认启用多机分布式 KV-Cache 传输优化。",
+      "tags": ["推理优化", "生态与工具链", "算力与硬件"],
+      "translation_status": "llm_ok",
+      "url": "https://github.com/vllm-project/vllm/releases/tag/v0.9.2",
+      "published_at": "2026-12-16T12:00:00Z",
+      "first_seen_at": "2026-12-16",
+      "last_seen_at": "2026-12-17",
+      "jomo_score": 68,
+      "score_breakdown": { "base": 68, "co_occurrence": 0 },
+      "primary_metric": {
+        "source": "GitHub Releases",
+        "kind": "release",
+        "baseline": 0,
+        "current": 1,
+        "delta_24h": 1,
+        "delta_month": 1,
+        "unit_label": "版本",
+        "badge": "v0.9.2"
+      },
+      "sources": {
+        "github_releases": {
+          "label": "GitHub Releases",
+          "value": "v0.9.2",
+          "url": "https://github.com/vllm-project/vllm/releases/tag/v0.9.2"
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": true,
+      "cooldown_break": false
+    },
+    {
+      "id": "community:hn:492018",
+      "section": "community",
+      "title_en": "Ask HN: What deterministic eval setups actually caught regressions in your AI apps?",
+      "title_zh": "HN 深度讨论：在生产 AI 应用中真正抓出回归缺陷的确定性评测实践",
+      "summary_zh": "两百余位一线工程师分享从录制夹具、接缝回放到成本监控的落地经验，普遍反对纯靠大模型打分做 CI 门禁。",
+      "tags": ["评测基准", "工程实践"],
+      "translation_status": "llm_ok",
+      "url": "https://news.ycombinator.com/item?id=492018",
+      "published_at": "2026-12-16T19:00:00Z",
+      "first_seen_at": "2026-12-17",
+      "last_seen_at": "2026-12-17",
+      "jomo_score": 64,
+      "score_breakdown": { "base": 64, "co_occurrence": 0 },
+      "primary_metric": {
+        "source": "Hacker News",
+        "kind": "points",
+        "baseline": 0,
+        "current": 418,
+        "delta_24h": 418,
+        "delta_month": 418,
+        "unit_label": "pts"
+      },
+      "sources": {
+        "hn": {
+          "label": "Hacker News",
+          "value": "418 pts",
+          "url": "https://news.ycombinator.com/item?id=492018"
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": true,
+      "cooldown_break": false
+    }
+  ],
+  "packages": {
+    "pypi": [
+      { "name": "openai", "registry": "pypi", "desc_zh": "OpenAI 官方 Python SDK", "daily_avg": 2480000, "growth_pct": 12.4, "url": "https://pypi.org/project/openai/" },
+      { "name": "anthropic", "registry": "pypi", "desc_zh": "Anthropic Claude 官方 SDK", "daily_avg": 910000, "growth_pct": 28.6, "url": "https://pypi.org/project/anthropic/" },
+      { "name": "google-genai", "registry": "pypi", "desc_zh": "Google Gemini 统一官方 SDK", "daily_avg": 640000, "growth_pct": 34.2, "url": "https://pypi.org/project/google-genai/" },
+      { "name": "mcp", "registry": "pypi", "desc_zh": "Model Context Protocol 官方 Python SDK", "daily_avg": 520000, "growth_pct": 46.8, "url": "https://pypi.org/project/mcp/" },
+      { "name": "langgraph", "registry": "pypi", "desc_zh": "有状态多 Agent 编排图引擎", "daily_avg": 430000, "growth_pct": 19.5, "url": "https://pypi.org/project/langgraph/" },
+      { "name": "pydantic-ai", "registry": "pypi", "desc_zh": "类型安全的 Python Agent 开发框架", "daily_avg": 285000, "growth_pct": 41.2, "url": "https://pypi.org/project/pydantic-ai/" },
+      { "name": "vllm", "registry": "pypi", "desc_zh": "高吞吐大模型推理服务引擎", "daily_avg": 370000, "growth_pct": 22.0, "url": "https://pypi.org/project/vllm/" },
+      { "name": "sglang", "registry": "pypi", "desc_zh": "结构化生成与高速 LLM 推理框架", "daily_avg": 195000, "growth_pct": 31.7, "url": "https://pypi.org/project/sglang/" },
+      { "name": "litellm", "registry": "pypi", "desc_zh": "统一多模型 API 代理与调用层", "daily_avg": 780000, "growth_pct": 15.8, "url": "https://pypi.org/project/litellm/" },
+      { "name": "transformers", "registry": "pypi", "desc_zh": "HuggingFace 核心模型定义与权重加载库", "daily_avg": 2150000, "growth_pct": 8.4, "url": "https://pypi.org/project/transformers/" }
+    ],
+    "npm": [
+      { "name": "ai", "registry": "npm", "desc_zh": "Vercel AI SDK（TypeScript 全栈 AI 编排）", "daily_avg": 412000, "growth_pct": 26.3, "url": "https://www.npmjs.com/package/ai" },
+      { "name": "@modelcontextprotocol/sdk", "registry": "npm", "desc_zh": "Model Context Protocol 官方 TypeScript SDK", "daily_avg": 388000, "growth_pct": 52.1, "url": "https://www.npmjs.com/package/@modelcontextprotocol/sdk" },
+      { "name": "@anthropic-ai/claude-code", "registry": "npm", "desc_zh": "Claude Code 终端 Coding Agent CLI", "daily_avg": 295000, "growth_pct": 61.4, "url": "https://www.npmjs.com/package/@anthropic-ai/claude-code" },
+      { "name": "@openai/codex", "registry": "npm", "desc_zh": "OpenAI Codex 开源终端 Agent CLI", "daily_avg": 218000, "growth_pct": 44.0, "url": "https://www.npmjs.com/package/@openai/codex" },
+      { "name": "@google/gemini-cli", "registry": "npm", "desc_zh": "Google Gemini 官方终端 Agent CLI", "daily_avg": 184000, "growth_pct": 37.9, "url": "https://www.npmjs.com/package/@google/gemini-cli" },
+      { "name": "openai", "registry": "npm", "desc_zh": "OpenAI 官方 JavaScript / TypeScript SDK", "daily_avg": 890000, "growth_pct": 11.2, "url": "https://www.npmjs.com/package/openai" }
+    ]
+  }
+}

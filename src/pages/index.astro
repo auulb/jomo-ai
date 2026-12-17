@@ -1,0 +1,18 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { Workbench } from '../components/Workbench';
+import { loadInitialEditions } from '../lib/editions-loader';
+import { SITE_BASE_PATH } from '@shared/index';
+
+const { index, monthlyEdition } = loadInitialEditions();
+const basePath = (import.meta.env.BASE_URL || SITE_BASE_PATH).replace(/\/$/, '');
+---
+
+<BaseLayout>
+  <Workbench
+    client:load
+    initialIndex={index}
+    initialEdition={monthlyEdition}
+    basePath={basePath}
+  />
+</BaseLayout>

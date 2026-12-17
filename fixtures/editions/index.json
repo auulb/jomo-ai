@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "updated_at": "2026-12-17T06:28:00+08:00",
+  "latest_month": "2026-12",
+  "latest_daily": "2026-12-17",
+  "months": [
+    {
+      "period": "2026-12",
+      "label": "2026 年 12 月",
+      "frozen": false,
+      "total_signals": 12,
+      "path": "editions/monthly/2026-12.json"
+    }
+  ],
+  "daily_dates": [
+    {
+      "date": "2026-12-17",
+      "total_signals": 6,
+      "path": "editions/daily/2026-12-17.json"
+    }
+  ],
+  "source_health": [
+    {
+      "source_id": "github_trending",
+      "name": "GitHub Trending",
+      "section": "open-source",
+      "ok": true,
+      "item_count": 25,
+      "latency_ms": 1180,
+      "checked_at": "2026-12-17T06:18:10+08:00",
+      "consecutive_failures": 0
+    },
+    {
+      "source_id": "huggingface_models",
+      "name": "HuggingFace Hub",
+      "section": "models-benchmarks",
+      "ok": true,
+      "item_count": 30,
+      "latency_ms": 840,
+      "checked_at": "2026-12-17T06:18:12+08:00",
+      "consecutive_failures": 0
+    },
+    {
+      "source_id": "modelscope_models",
+      "name": "魔搭 ModelScope",
+      "section": "models-benchmarks",
+      "ok": true,
+      "item_count": 24,
+      "latency_ms": 1620,
+      "checked_at": "2026-12-17T06:18:15+08:00",
+      "consecutive_failures": 0
+    },
+    {
+      "source_id": "hf_daily_papers",
+      "name": "HF Daily Papers + arXiv",
+      "section": "papers",
+      "ok": true,
+      "item_count": 28,
+      "latency_ms": 1050,
+      "checked_at": "2026-12-17T06:18:18+08:00",
+      "consecutive_failures": 0
+    }
+  ]
+}
