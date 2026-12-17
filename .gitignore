@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.astro/
+coverage/
+.env
+.env.*
+.DS_Store
+.scratch/
+.worktrees/
+*.log
