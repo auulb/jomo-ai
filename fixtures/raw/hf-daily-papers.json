@@ -1,0 +1,33 @@
+[
+  {
+    "publishedAt": "2026-12-16T00:00:00.000Z",
+    "numComments": 5,
+    "isAuthorParticipating": true,
+    "paper": {
+      "id": "2612.26249",
+      "title": "Lorikeet: A Unified Multimodal Model for Panoramic Photography, Perception, and Editing",
+      "upvotes": 42,
+      "githubRepo": "https://github.com/iuiuJaon/Lorikeet",
+      "githubStars": 128,
+      "projectPage": "https://oceanwzy.github.io/Lorikeet/",
+      "ai_summary": "Lorikeet unifies 13 panoramic photography, perception, and editing tasks in a single multimodal backbone.",
+      "ai_keywords": ["multimodal model", "panoramic perception", "image editing"],
+      "submittedOnDailyAt": "2026-12-16T04:00:00.000Z"
+    }
+  },
+  {
+    "publishedAt": "2026-12-15T12:00:00.000Z",
+    "numComments": 14,
+    "isAuthorParticipating": false,
+    "paper": {
+      "id": "2612.21970v2",
+      "title": "ArtRL: Adaptively Rewriting Tasks Online for Agentic RL",
+      "upvotes": 96,
+      "githubRepo": null,
+      "githubStars": 0,
+      "ai_summary": "ArtRL dynamically rewrites coding and web-agent tasks during online RLVR rollouts to prevent policy collapse and improve sample efficiency.",
+      "ai_keywords": ["agentic RL", "RLVR", "task rewriting"],
+      "submittedOnDailyAt": "2026-12-15T15:30:00.000Z"
+    }
+  }
+]

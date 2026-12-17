@@ -72,6 +72,8 @@ export interface RawSourceItem {
   packagePulse?: PackagePulseObservation;
 }
 
+export type SleepFn = (ms: number) => Promise<void>;
+
 export interface AdapterContext {
   httpClient: HttpClient;
   clock: Clock;
@@ -79,6 +81,8 @@ export interface AdapterContext {
   creatorsConfig: CreatorsConfig;
   env: Record<string, string | undefined>;
   dataDir?: string;
+  sleep?: SleepFn;
+  collectedItems?: readonly RawSourceItem[];
 }
 
 export interface SourceAdapter {
@@ -96,7 +100,7 @@ export interface PipelineOptions {
   clock?: Clock;
   env?: Record<string, string | undefined>;
   adapters?: readonly SourceAdapter[];
-  sleep?: (ms: number) => Promise<void>;
+  sleep?: SleepFn;
 }
 
 export interface PipelineResult {

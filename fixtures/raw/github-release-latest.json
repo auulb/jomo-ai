@@ -1,0 +1,13 @@
+{
+  "url": "https://api.github.com/repos/anthropics/claude-code/releases/298412011",
+  "html_url": "https://github.com/anthropics/claude-code/releases/tag/v3.0.0",
+  "id": 298412011,
+  "tag_name": "v3.0.0",
+  "target_commitish": "main",
+  "name": "v3.0.0 — Worktree Subagents & Deterministic MCP Hooks",
+  "draft": false,
+  "prerelease": false,
+  "created_at": "2026-12-16T22:50:00Z",
+  "published_at": "2026-12-16T23:15:14Z",
+  "body": "## Highlights\n- Isolated git worktree subagents for parallel TDD execution\n- Declarative MCP tool permission hooks and audit logs\n- 40% faster startup on macOS and Linux"
+}

@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:arxiv="http://arxiv.org/schemas/atom">
+  <channel>
+    <title>cs.AI+cs.CL+cs.LG+cs.SE updates on arXiv.org</title>
+    <link>http://rss.arxiv.org/rss/cs.AI+cs.CL+cs.LG+cs.SE</link>
+    <lastBuildDate>Thu, 17 Dec 2026 05:37:47 +0000</lastBuildDate>
+    <item>
+      <title>ArtRL: Adaptively Rewriting Tasks Online for Agentic RL</title>
+      <link>https://arxiv.org/abs/2612.21970</link>
+      <guid isPermaLink="false">oai:arXiv.org:2612.21970v1</guid>
+      <pubDate>Thu, 17 Dec 2026 05:00:00 +0000</pubDate>
+      <dc:creator>Alice Chen, Bob Wang</dc:creator>
+      <category>cs.LG</category>
+      <category>cs.AI</category>
+      <arxiv:announce_type>new</arxiv:announce_type>
+      <description>arXiv:2612.21970v1 Announce Type: new
+Abstract: We introduce ArtRL, an online task-rewriting curriculum for agentic reinforcement learning.</description>
+    </item>
+    <item>
+      <title>Block-Sparse KV-Cache Compression for 1M-Context Reasoning Agents</title>
+      <link>https://arxiv.org/abs/2612.28888</link>
+      <guid isPermaLink="false">oai:arXiv.org:2612.28888v1</guid>
+      <pubDate>Thu, 17 Dec 2026 05:00:00 +0000</pubDate>
+      <dc:creator>Wei Zhang, Li Liu</dc:creator>
+      <category>cs.CL</category>
+      <arxiv:announce_type>new</arxiv:announce_type>
+      <description>arXiv:2612.28888v1 Announce Type: new
+Abstract: Tsinghua and DeepSeek researchers present hardware-aware FP8 sparse attention and KV-cache compression for long-context reasoning agents.</description>
+    </item>
+    <item>
+      <title>Revised Survey on Classical Graph Coloring</title>
+      <link>https://arxiv.org/abs/2612.11111</link>
+      <guid isPermaLink="false">oai:arXiv.org:2612.11111v2</guid>
+      <pubDate>Thu, 17 Dec 2026 05:00:00 +0000</pubDate>
+      <dc:creator>John Doe</dc:creator>
+      <category>cs.AI</category>
+      <arxiv:announce_type>replace</arxiv:announce_type>
+      <description>arXiv:2612.11111v2 Announce Type: replace
+Abstract: Minor typo fixes to classical graph coloring notes with LLM agent benchmark appendix.</description>
+    </item>
+    <item>
+      <title>Cross-Listed Replacement on Symbolic Automata</title>
+      <link>https://arxiv.org/abs/2612.11112</link>
+      <guid isPermaLink="false">oai:arXiv.org:2612.11112v1</guid>
+      <pubDate>Thu, 17 Dec 2026 05:00:00 +0000</pubDate>
+      <dc:creator>Jane Roe</dc:creator>
+      <category>cs.SE</category>
+      <arxiv:announce_type>replace-cross</arxiv:announce_type>
+      <description>arXiv:2612.11112v1 Announce Type: replace-cross
+Abstract: Updated proofs for symbolic automata.</description>
+    </item>
+    <item>
+      <title>A Note on Linear Recurrence Sequences in Finite Fields</title>
+      <link>https://arxiv.org/abs/2612.29999</link>
+      <guid isPermaLink="false">oai:arXiv.org:2612.29999v1</guid>
+      <pubDate>Thu, 17 Dec 2026 05:00:00 +0000</pubDate>
+      <dc:creator>Alex Smith</dc:creator>
+      <category>cs.AI</category>
+      <arxiv:announce_type>new</arxiv:announce_type>
+      <description>arXiv:2612.29999v1 Announce Type: new
+Abstract: We prove a bound on linear recurrence sequences over finite fields.</description>
+    </item>
+  </channel>
+</rss>

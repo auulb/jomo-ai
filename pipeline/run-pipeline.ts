@@ -16,7 +16,7 @@ import {
   type SourcesConfig,
 } from '@shared/index';
 import { benchmarksAdapter } from './adapters/benchmarks';
-import { githubTrendingAdapter } from './adapters/github-trending';
+import { CODE_RELEASES_PAPERS_ADAPTERS } from './adapters/code-releases-papers';
 import { huggingFaceModelsAdapter } from './adapters/huggingface-models';
 import { huggingFaceSpacesDatasetsAdapter } from './adapters/huggingface-spaces-datasets';
 import { modelScopeModelsAdapter } from './adapters/modelscope-models';
@@ -60,7 +60,7 @@ import type {
 } from './types';
 
 const REGISTERED_ADAPTERS: readonly SourceAdapter[] = [
-  githubTrendingAdapter,
+  ...CODE_RELEASES_PAPERS_ADAPTERS,
   huggingFaceModelsAdapter,
   modelScopeModelsAdapter,
   ollamaLibraryAdapter,
@@ -413,6 +413,11 @@ export async function runPipeline(options: PipelineOptions): Promise<PipelineRes
         (adapter) => sourcesConfig.sources[adapter.id]?.enabled === true,
       );
 
+  const sleep = options.sleep ?? ((ms: number) => new Promise((resolve) => setTimeout(resolve, ms)));
+
+  const collectedItems: RawSourceItem[] = [];
+  const sourceHealth: SourceHealth[] = [];
+
   const adapterCtx: AdapterContext = {
     httpClient,
     clock,
@@ -420,10 +425,9 @@ export async function runPipeline(options: PipelineOptions): Promise<PipelineRes
     creatorsConfig,
     env,
     dataDir: options.dataDir,
+    sleep,
+    collectedItems,
   };
-
-  const collectedItems: RawSourceItem[] = [];
-  const sourceHealth: SourceHealth[] = [];
 
   for (const adapter of enabledAdapters) {
     const startMs = Date.now();
