@@ -22,6 +22,7 @@ import {
 import { loadCreatorsConfig, loadSourcesConfig } from './config-loader';
 import { applyDailyCooldown, loadCooldownState } from './cooldown';
 import { createFetchHttpClient } from './http';
+import { localizeRollupAndBackfill } from './localization/index';
 import {
   buildPackagePulseFromRollup,
   createEmptyRollup,
@@ -283,6 +284,113 @@ export async function runPipeline(options: PipelineOptions): Promise<PipelineRes
     (previousIndex?.source_health ?? []).map((h) => [h.source_id, h.consecutive_failures]),
   );
 
+  const snapshotPath = path.join(options.dataDir, 'state/snapshots', `${dateStr}.json`);
+  const indexPath = path.join(options.dataDir, 'editions/index.json');
+  const monthlyEditionPath = path.join(options.dataDir, 'editions/monthly', `${monthStr}.json`);
+  const dailyEditionPath = path.join(options.dataDir, 'editions/daily', `${dateStr}.json`);
+  const latestDailyPath = path.join(options.dataDir, 'editions/daily/latest.json');
+
+  // Backfill-only mode: skip adapter fetching, backfill degraded items in current month
+  // and (days 1..3) just-frozen prior month archive, then refresh published editions.
+  if (mode === 'backfill-only') {
+    freezePriorMonths(options.dataDir, monthStr);
+
+    const existingRollup =
+      loadMonthlyRollup(options.dataDir, monthStr) ?? createEmptyRollup(monthStr, isoStr);
+
+    await localizeRollupAndBackfill({
+      dataDir: options.dataDir,
+      rollup: existingRollup,
+      todayObservedIds: new Set<string>(),
+      dateStr,
+      monthStr,
+      isoStr,
+      mode: 'backfill-only',
+      sourcesConfig,
+      env,
+      httpClient,
+      ...(options.sleep ? { sleep: options.sleep } : {}),
+    });
+
+    const sourceHealth = previousIndex?.source_health ?? [];
+    const hasCurrentRollup = Object.keys(existingRollup.signals).length > 0;
+    let totalPublished = 0;
+
+    if (hasCurrentRollup) {
+      const rollupPath = path.join(options.dataDir, 'state/monthly-rollup', `${monthStr}.json`);
+      existingRollup.updated_at = isoStr;
+      writeJsonAtomic(rollupPath, existingRollup);
+
+      const packages = buildPackagePulseFromRollup(existingRollup);
+      const monthlySignals = Object.values(existingRollup.signals).map((rec) =>
+        rollupRecordToMonthlySignal(rec, dateStr, sourcesConfig),
+      );
+      const monthlyEdition = buildEdition(
+        'monthly',
+        monthStr,
+        isoStr,
+        monthlySignals,
+        sourceHealth,
+        packages,
+        { cooldownHiddenCount: 0, frozen: false },
+      );
+      const monthlyValidation = validateEdition(monthlyEdition);
+      if (!monthlyValidation.ok) {
+        throw new Error(
+          `Backfilled Monthly Edition failed validation: ${monthlyValidation.errors.join('; ')}`,
+        );
+      }
+      writeJsonAtomic(monthlyEditionPath, monthlyEdition);
+      totalPublished = monthlyEdition.signals.length;
+
+      // Also patch existing latest daily edition if present so upgraded translations reflect immediately
+      const dailyCandidates = [
+        latestDailyPath,
+        ...(previousIndex?.latest_daily
+          ? [path.join(options.dataDir, 'editions/daily', `${previousIndex.latest_daily}.json`)]
+          : []),
+      ];
+      for (const dPath of new Set(dailyCandidates)) {
+        if (!fs.existsSync(dPath)) continue;
+        try {
+          const dailyEd = JSON.parse(fs.readFileSync(dPath, 'utf-8')) as Edition;
+          let patched = false;
+          for (const sig of dailyEd.signals) {
+            const rec = existingRollup.signals[sig.id];
+            if (rec && rec.translation_status === 'llm_ok' && sig.translation_status !== 'llm_ok') {
+              sig.title_zh = rec.title_zh;
+              sig.summary_zh = rec.summary_zh;
+              sig.tags = rec.tags;
+              sig.translation_status = rec.translation_status;
+              patched = true;
+            }
+          }
+          if (patched) {
+            if (dailyEd.signals[0]) {
+              dailyEd.meta.stats.top_signal_title = dailyEd.signals[0].title_zh;
+            }
+            writeJsonAtomic(dPath, dailyEd);
+          }
+        } catch {
+          // Ignore corrupt daily files during backfill patch
+        }
+      }
+    }
+
+    return {
+      date: dateStr,
+      month: monthStr,
+      mode,
+      snapshotPath,
+      indexPath,
+      monthlyEditionPath,
+      dailyEditionPath,
+      sourceHealth,
+      totalSignals: totalPublished,
+      aborted: false,
+    };
+  }
+
   const enabledAdapters = options.adapters
     ? [...options.adapters]
     : REGISTERED_ADAPTERS.filter(
@@ -331,12 +439,6 @@ export async function runPipeline(options: PipelineOptions): Promise<PipelineRes
     }
   }
 
-  const snapshotPath = path.join(options.dataDir, 'state/snapshots', `${dateStr}.json`);
-  const indexPath = path.join(options.dataDir, 'editions/index.json');
-  const monthlyEditionPath = path.join(options.dataDir, 'editions/monthly', `${monthStr}.json`);
-  const dailyEditionPath = path.join(options.dataDir, 'editions/daily', `${dateStr}.json`);
-  const latestDailyPath = path.join(options.dataDir, 'editions/daily/latest.json');
-
   const failedCount = sourceHealth.filter((h) => !h.ok).length;
   const failureRatio = sourceHealth.length > 0 ? failedCount / sourceHealth.length : 0;
 
@@ -370,8 +472,50 @@ export async function runPipeline(options: PipelineOptions): Promise<PipelineRes
     knownPostIds,
   );
 
-  // Persist Snapshot
-  const snapshotSignals: SnapshotSignal[] = observations.map((item) => ({
+  // Update internal full 100% monthly rollup ledger first so JOMO Scores are known before localization
+  const { rollup, dailyComputed: rawDailyComputed } = updateMonthlyRollup(
+    existingRollup,
+    observations,
+    packageObservations,
+    dateStr,
+    monthStr,
+    isoStr,
+    recentSnapshotValid,
+    sourcesConfig,
+  );
+
+  // Freeze prior months before localization so Day 1..3 grace backfill operates on frozen prior archive
+  freezePriorMonths(options.dataDir, monthStr);
+
+  // Run 4-tier zero-cost localization, 20 controlled tags, 60-day hash cache, and backfill queue
+  const todayObservedIds = new Set<string>(observations.map((o) => o.canonicalId));
+  const locOutcome = await localizeRollupAndBackfill({
+    dataDir: options.dataDir,
+    rollup,
+    dailyComputed: rawDailyComputed,
+    todayObservedIds,
+    dateStr,
+    monthStr,
+    isoStr,
+    mode: 'full',
+    sourcesConfig,
+    env,
+    httpClient,
+    ...(options.sleep ? { sleep: options.sleep } : {}),
+  });
+
+  const droppedIds = locOutcome.droppedIds;
+  const dailyComputed =
+    droppedIds.size > 0
+      ? rawDailyComputed.filter((item) => !droppedIds.has(item.record.id))
+      : rawDailyComputed;
+  const keptObservations =
+    droppedIds.size > 0
+      ? observations.filter((item) => !droppedIds.has(item.canonicalId))
+      : observations;
+
+  // Persist Snapshot (excluding items dropped by one-way ai_filter)
+  const snapshotSignals: SnapshotSignal[] = keptObservations.map((item) => ({
     id: item.canonicalId,
     section: item.section,
     title_en: item.titleEn,
@@ -404,17 +548,6 @@ export async function runPipeline(options: PipelineOptions): Promise<PipelineRes
   }
   writeJsonAtomic(snapshotPath, snapshot);
 
-  // Update & persist internal full 100% monthly rollup ledger
-  const { rollup, dailyComputed } = updateMonthlyRollup(
-    existingRollup,
-    observations,
-    packageObservations,
-    dateStr,
-    monthStr,
-    isoStr,
-    recentSnapshotValid,
-    sourcesConfig,
-  );
   const rollupPath = path.join(options.dataDir, 'state/monthly-rollup', `${monthStr}.json`);
   writeJsonAtomic(rollupPath, rollup);
 
