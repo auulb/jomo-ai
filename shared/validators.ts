@@ -60,6 +60,8 @@ function isObject(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
+const SOURCE_HEALTH_STATUS_SET: ReadonlySet<string> = new Set(['ok', 'degraded', 'failed']);
+
 export function validateSourceHealth(input: unknown): ValidationResult<SourceHealth> {
   const errors: string[] = [];
   if (!isObject(input)) {
@@ -78,11 +80,23 @@ export function validateSourceHealth(input: unknown): ValidationResult<SourceHea
   if (typeof input.ok !== 'boolean') {
     errors.push('ok must be a boolean');
   }
+  if (
+    input.status !== undefined &&
+    (typeof input.status !== 'string' || !SOURCE_HEALTH_STATUS_SET.has(input.status))
+  ) {
+    errors.push('status must be ok | degraded | failed when provided');
+  }
   if (typeof input.item_count !== 'number' || input.item_count < 0) {
     errors.push('item_count must be a non-negative number');
   }
   if (typeof input.latency_ms !== 'number' || input.latency_ms < 0) {
     errors.push('latency_ms must be a non-negative number');
+  }
+  if (input.duration_ms !== undefined && (typeof input.duration_ms !== 'number' || input.duration_ms < 0)) {
+    errors.push('duration_ms must be a non-negative number when provided');
+  }
+  if (input.retries !== undefined && (typeof input.retries !== 'number' || input.retries < 0)) {
+    errors.push('retries must be a non-negative number when provided');
   }
   if (typeof input.checked_at !== 'string' || input.checked_at.length === 0) {
     errors.push('checked_at must be an ISO timestamp string');
@@ -253,6 +267,24 @@ export function validateEditionIndex(input: unknown): ValidationResult<EditionIn
       }
     });
   }
+  if (input.health_summary !== undefined) {
+    if (!isObject(input.health_summary)) {
+      errors.push('health_summary must be an object when provided');
+    } else {
+      const hs = input.health_summary;
+      if (
+        typeof hs.ok_count !== 'number' ||
+        typeof hs.degraded_count !== 'number' ||
+        typeof hs.failed_count !== 'number' ||
+        typeof hs.total_count !== 'number'
+      ) {
+        errors.push('health_summary requires numeric ok_count, degraded_count, failed_count, total_count');
+      }
+      if (!isObject(hs.statuses)) {
+        errors.push('health_summary.statuses must be an object map');
+      }
+    }
+  }
 
   return errors.length === 0
     ? { ok: true, value: input as unknown as EditionIndex, errors: [] }
@@ -283,6 +315,24 @@ export function validateSnapshot(input: unknown): ValidationResult<Snapshot> {
         errors.push(`source_health[${idx}]: ${res.errors.join('; ')}`);
       }
     });
+  }
+  if (input.health_summary !== undefined) {
+    if (!isObject(input.health_summary)) {
+      errors.push('health_summary must be an object when provided');
+    } else {
+      const hs = input.health_summary;
+      if (
+        typeof hs.ok_count !== 'number' ||
+        typeof hs.degraded_count !== 'number' ||
+        typeof hs.failed_count !== 'number' ||
+        typeof hs.total_count !== 'number'
+      ) {
+        errors.push('health_summary requires numeric ok_count, degraded_count, failed_count, total_count');
+      }
+      if (!isObject(hs.statuses)) {
+        errors.push('health_summary.statuses must be an object map');
+      }
+    }
   }
   if (!Array.isArray(input.signals)) {
     errors.push('signals must be an array');

@@ -4,6 +4,7 @@ import type {
   PipelineMode,
   SectionId,
   SourceHealth,
+  SourceHealthSummary,
   SourceMetricEntry,
   SourcesConfig,
   TranslationStatus,
@@ -11,7 +12,7 @@ import type {
 
 export interface HttpRequest {
   url: string;
-  method?: 'GET' | 'POST' | 'PUT';
+  method?: 'GET' | 'POST' | 'PUT' | 'PATCH';
   headers?: Record<string, string>;
   body?: string;
   timeoutMs?: number;
@@ -102,6 +103,26 @@ export interface PipelineOptions {
   env?: Record<string, string | undefined>;
   adapters?: readonly SourceAdapter[];
   sleep?: SleepFn;
+  sourceTimeoutMs?: number;
+  sourceMaxRetries?: number;
+  sourceRetryBaseDelayMs?: number;
+}
+
+export type HealthAlertAction =
+  | 'created'
+  | 'commented'
+  | 'closed'
+  | 'none'
+  | 'skipped'
+  | 'error';
+
+export interface HealthAlertResult {
+  action: HealthAlertAction;
+  triggered: boolean;
+  issueNumber?: number;
+  issueUrl?: string;
+  reason?: string;
+  error?: string;
 }
 
 export interface PipelineResult {
@@ -113,6 +134,10 @@ export interface PipelineResult {
   monthlyEditionPath: string;
   dailyEditionPath: string;
   sourceHealth: SourceHealth[];
+  healthSummary: SourceHealthSummary;
   totalSignals: number;
   aborted: boolean;
+  circuitBreakerTriggered: boolean;
+  squashTriggered: boolean;
+  alertResult?: HealthAlertResult;
 }

@@ -13,7 +13,8 @@
     "typecheck": "astro check && tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "pipeline": "tsx pipeline/cli.ts"
+    "pipeline": "tsx pipeline/cli.ts",
+    "verify:zero-external-assets": "node scripts/verify-zero-external-assets.mjs dist"
   },
   "dependencies": {
     "@astrojs/preact": "^4.1.1",
