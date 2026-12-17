@@ -1,0 +1,26 @@
+{
+  "20261217": {
+    "text": {
+      "overall": {
+        "gemini-3.0-pro": 1420,
+        "claude-4.5-sonnet": 1412,
+        "gpt-5.2-mini": 1404,
+        "deepseek-v4-chat": 1396,
+        "qwen3-max": 1389,
+        "llama-4-maverick": 1374
+      }
+    }
+  },
+  "20261218": {
+    "text": {
+      "overall": {
+        "gemini-3.5-flash-lite": { "rating": 1434, "votes": 14820 },
+        "gemini-3.0-pro": { "rating": 1420, "votes": 82410 },
+        "claude-4.5-sonnet": { "rating": 1412, "votes": 91200 },
+        "gpt-5.2-mini": { "rating": 1404, "votes": 64300 },
+        "deepseek-v4-chat": { "rating": 1396, "votes": 52100 },
+        "qwen3-max": { "rating": 1389, "votes": 41200 }
+      }
+    }
+  }
+}

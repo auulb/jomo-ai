@@ -15,7 +15,14 @@ import {
   type SourceHealth,
   type SourcesConfig,
 } from '@shared/index';
+import { benchmarksAdapter } from './adapters/benchmarks';
 import { githubTrendingAdapter } from './adapters/github-trending';
+import { huggingFaceModelsAdapter } from './adapters/huggingface-models';
+import { huggingFaceSpacesDatasetsAdapter } from './adapters/huggingface-spaces-datasets';
+import { modelScopeModelsAdapter } from './adapters/modelscope-models';
+import { modelScopeStudiosDatasetsAdapter } from './adapters/modelscope-studios-datasets';
+import { ollamaLibraryAdapter } from './adapters/ollama-library';
+import { openRouterModelsAdapter } from './adapters/openrouter-models';
 import {
   mergeCanonicalObservations,
 } from './canonical';
@@ -51,7 +58,16 @@ import type {
   SourceAdapter,
 } from './types';
 
-const REGISTERED_ADAPTERS: readonly SourceAdapter[] = [githubTrendingAdapter];
+const REGISTERED_ADAPTERS: readonly SourceAdapter[] = [
+  githubTrendingAdapter,
+  huggingFaceModelsAdapter,
+  modelScopeModelsAdapter,
+  ollamaLibraryAdapter,
+  openRouterModelsAdapter,
+  benchmarksAdapter,
+  huggingFaceSpacesDatasetsAdapter,
+  modelScopeStudiosDatasetsAdapter,
+];
 
 function formatDateInShanghai(date: Date): { dateStr: string; monthStr: string; isoStr: string } {
   const formatter = new Intl.DateTimeFormat('en-CA', {
@@ -295,6 +311,7 @@ export async function runPipeline(options: PipelineOptions): Promise<PipelineRes
     sourcesConfig,
     creatorsConfig,
     env,
+    dataDir: options.dataDir,
   };
 
   const collectedItems: RawSourceItem[] = [];

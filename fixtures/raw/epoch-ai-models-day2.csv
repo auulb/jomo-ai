@@ -1,0 +1,5 @@
+Model,Domain,Organization,Publication date,Parameters,Training compute (FLOP),Notability criteria,Link,Frontier model
+"DeepSeek-V4.1-Flash","Language,Multimodal","DeepSeek",2026-12-18,236000000000,6.2e25,"Frontier","https://deepseek.com/v4-1-flash",TRUE
+"GPT-5.2 Mini","Language,Multimodal","OpenAI",2026-12-08,120000000000,4.5e25,"Frontier","https://openai.com/index/gpt-5-2-mini/",TRUE
+"Claude 4.5 Sonnet","Language,Multimodal","Anthropic",2026-10-22,,8.0e25,"Frontier","https://www.anthropic.com/news/claude-4-5-sonnet",TRUE
+"Small Academic Baseline","Vision","Example University",2024-03-11,500000000,1.0e20,"","https://example.edu/paper",FALSE

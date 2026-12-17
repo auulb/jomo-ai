@@ -8,6 +8,7 @@ import {
   validateEditionIndex,
   validateSnapshot,
 } from '@shared/index';
+import { githubTrendingAdapter } from '@pipeline/adapters/github-trending';
 import { runPipeline } from '@pipeline/run-pipeline';
 import type {
   Clock,
@@ -76,6 +77,7 @@ describe('Seam 1: Top-level daily pipeline end-to-end', () => {
       mode: 'full',
       httpClient,
       clock: createFixedClock('2026-12-17T06:17:00+08:00'),
+      adapters: [githubTrendingAdapter],
     });
 
     expect(result.aborted).toBe(false);
@@ -190,6 +192,7 @@ describe('Seam 1: Top-level daily pipeline end-to-end', () => {
       configDir: CONFIG_DIR,
       httpClient: okClient,
       clock: createFixedClock('2026-12-17T06:17:00+08:00'),
+      adapters: [githubTrendingAdapter],
     });
 
     const day1Monthly = fs.readFileSync(
@@ -210,6 +213,7 @@ describe('Seam 1: Top-level daily pipeline end-to-end', () => {
       configDir: CONFIG_DIR,
       httpClient: failingClient,
       clock: createFixedClock('2026-12-18T06:17:00+08:00'),
+      adapters: [githubTrendingAdapter],
     });
 
     expect(day2Result.aborted).toBe(true);

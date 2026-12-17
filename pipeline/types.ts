@@ -1,10 +1,12 @@
 import type {
+  ControlledTag,
   CreatorsConfig,
   PipelineMode,
   SectionId,
   SourceHealth,
   SourceMetricEntry,
   SourcesConfig,
+  TranslationStatus,
 } from '@shared/index';
 
 export interface HttpRequest {
@@ -45,7 +47,11 @@ export interface RawSourceItem {
   sourceId: string;
   sourceLabel: string;
   titleEn: string;
+  titleZh?: string;
+  summaryZh?: string | null;
   rawSummaryEn: string;
+  tags?: ControlledTag[];
+  translationStatus?: TranslationStatus;
   url: string;
   targetUrl?: string;
   papersCoolUrl?: string;
@@ -72,6 +78,7 @@ export interface AdapterContext {
   sourcesConfig: SourcesConfig;
   creatorsConfig: CreatorsConfig;
   env: Record<string, string | undefined>;
+  dataDir?: string;
 }
 
 export interface SourceAdapter {
