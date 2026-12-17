@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import type { Edition, SectionId, Signal } from '@shared/index';
+import type { SectionId, Signal } from '@shared/index';
 import { daysBetweenDates, monthsBetweenPeriods, type MonthlyRollup } from './rollup';
 
 export const MONTHLY_SECTION_CAP = 60;
@@ -37,54 +37,33 @@ export function capSignalsPerSection(
   return kept;
 }
 
+function freezeMonthlyJsonFilesInDir(dir: string, currentMonth: string): void {
+  if (!fs.existsSync(dir)) return;
+  const files = fs.readdirSync(dir).filter((f) => /^\d{4}-\d{2}\.json$/.test(f));
+
+  for (const file of files) {
+    const period = file.slice(0, 7);
+    if (period >= currentMonth) continue;
+    const fullPath = path.join(dir, file);
+    try {
+      const payload = JSON.parse(fs.readFileSync(fullPath, 'utf-8')) as { frozen?: boolean };
+      if (!payload.frozen) {
+        payload.frozen = true;
+        writeJsonAtomic(fullPath, payload);
+      }
+    } catch {
+      // Ignore unreadable archive/rollup files
+    }
+  }
+}
+
 /**
  * Freezes all prior calendar months (< currentMonth) in both `editions/monthly/`
  * and `state/monthly-rollup/` on month rollover (ADR 0002).
  */
 export function freezePriorMonths(dataDir: string, currentMonth: string): void {
-  const monthlyDir = path.join(dataDir, 'editions/monthly');
-  if (fs.existsSync(monthlyDir)) {
-    const files = fs
-      .readdirSync(monthlyDir)
-      .filter((f) => /^\d{4}-\d{2}\.json$/.test(f));
-
-    for (const file of files) {
-      const period = file.slice(0, 7);
-      if (period >= currentMonth) continue;
-      const fullPath = path.join(monthlyDir, file);
-      try {
-        const edition = JSON.parse(fs.readFileSync(fullPath, 'utf-8')) as Edition;
-        if (!edition.frozen) {
-          edition.frozen = true;
-          writeJsonAtomic(fullPath, edition);
-        }
-      } catch {
-        // Ignore unreadable archive files
-      }
-    }
-  }
-
-  const rollupDir = path.join(dataDir, 'state/monthly-rollup');
-  if (fs.existsSync(rollupDir)) {
-    const files = fs
-      .readdirSync(rollupDir)
-      .filter((f) => /^\d{4}-\d{2}\.json$/.test(f));
-
-    for (const file of files) {
-      const period = file.slice(0, 7);
-      if (period >= currentMonth) continue;
-      const fullPath = path.join(rollupDir, file);
-      try {
-        const rollup = JSON.parse(fs.readFileSync(fullPath, 'utf-8')) as MonthlyRollup;
-        if (!rollup.frozen) {
-          rollup.frozen = true;
-          writeJsonAtomic(fullPath, rollup);
-        }
-      } catch {
-        // Ignore unreadable rollup files
-      }
-    }
-  }
+  freezeMonthlyJsonFilesInDir(path.join(dataDir, 'editions/monthly'), currentMonth);
+  freezeMonthlyJsonFilesInDir(path.join(dataDir, 'state/monthly-rollup'), currentMonth);
 }
 
 /**

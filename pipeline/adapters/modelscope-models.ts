@@ -101,6 +101,7 @@ export const modelScopeModelsAdapter: SourceAdapter = {
   id: 'modelscope_models',
   name: '魔搭 ModelScope Models',
   section: 'models-benchmarks',
+  timeoutMs: 30_000,
 
   async fetch(ctx: AdapterContext): Promise<RawSourceItem[]> {
     const sourceCfg = ctx.sourcesConfig.sources.modelscope_models;

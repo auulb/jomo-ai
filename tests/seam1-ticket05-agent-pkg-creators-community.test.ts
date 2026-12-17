@@ -119,7 +119,7 @@ describe('Ticket 05 Config Integrity & Banned Source Guardrails', () => {
     expect(cfg.sources.lobsters?.tags).not.toContain('t/ml');
   });
 
-  it('loads production config/creators.yaml with all 15 independent creators, 2 watch ai_filter creators, 9 labs, 4 podcasts, and 6 Bluesky handles', () => {
+  it('loads production config/creators.yaml with all 15 independent creators, 2 watch ai_filter creators, 8 labs (Cursor Changelog owned by releases), 4 podcasts, and 6 Bluesky handles', () => {
     const cfg = loadCreatorsConfig(CONFIG_DIR);
 
     const coreCreators = cfg.creators.filter((c) => c.kind === 'creator' && c.tier === 'core');
@@ -134,7 +134,7 @@ describe('Ticket 05 Config Integrity & Banned Source Guardrails', () => {
 
     expect(coreCreators).toHaveLength(15);
     expect(watchCreators.map((c) => c.id).sort()).toEqual(['fireship', 'theo-t3gg']);
-    expect(labs).toHaveLength(9);
+    expect(labs).toHaveLength(8);
     expect(podcasts).toHaveLength(4);
     expect(blueskyHandles.sort()).toEqual([
       'emollick.bsky.social',
@@ -151,10 +151,8 @@ describe('Ticket 05 Config Integrity & Banned Source Guardrails', () => {
     const anthropicBlogs = (anthropic?.blogs ?? []).map((b) => (typeof b === 'string' ? b : b.url));
     expect(anthropicBlogs.some((u) => u.includes('Olshansk/rss-feeds'))).toBe(true);
 
-    // Cursor Changelog uses RSS endpoint, not HTML page
-    const cursor = labs.find((l) => l.id === 'cursor-changelog');
-    const cursorBlogs = (cursor?.blogs ?? []).map((b) => (typeof b === 'string' ? b : b.url));
-    expect(cursorBlogs).toContain('https://cursor.com/changelog/rss.xml');
+    // Cursor Changelog is exclusively owned by releases (cursor_changelog adapter), not duplicated in creators.yaml
+    expect(labs.find((l) => l.id === 'cursor-changelog')).toBeUndefined();
 
     // Matt Pocock Total TypeScript blog carries per-blog ai_filter: true
     const matt = coreCreators.find((c) => c.id === 'matt-pocock');
@@ -809,11 +807,11 @@ creators:
     expect(ids).toContain('post:https://www.anthropic.com/engineering/effective-context-engineering');
     // Podcast metadata-only
     expect(ids.some((id: string) => id.startsWith('podcast:'))).toBe(true);
-    // Bluesky original high-engagement post only
-    expect(ids).toContain('bsky:did:plc:simonwillison123/3lxyz789');
-    expect(ids).not.toContain('bsky:did:plc:simonwillison123/3llowengage');
-    expect(ids).not.toContain('bsky:did:plc:otheruser999/3lrepost01');
-    expect(ids).not.toContain('bsky:did:plc:simonwillison123/3lreply01');
+    // Bluesky original high-engagement post only (lowercase handle/rkey canonical ID)
+    expect(ids).toContain('bsky:simonwillison.net/3lxyz789');
+    expect(ids).not.toContain('bsky:simonwillison.net/3llowengage');
+    expect(ids).not.toContain('bsky:otheruser.bsky.social/3lrepost01');
+    expect(ids).not.toContain('bsky:simonwillison.net/3lreply01');
   });
 });
 
@@ -1129,7 +1127,8 @@ creators:
       configDir: CONFIG_DIR,
       httpClient,
       clock: createFixedClock('2026-12-17T06:17:00+08:00'),
-      env: { JOMO_YOUTUBE_DELAY_MS: '0' },
+      sleep: async () => {},
+      env: {},
     });
 
     expect(result.aborted).toBe(false);

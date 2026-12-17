@@ -101,6 +101,49 @@ function buildEditionUrl(basePath: string, relPath: string): string {
   return `${cleanBase}/${cleanRel}`;
 }
 
+function buildHomeUrl(basePath: string): string {
+  const cleanBase = basePath.replace(/\/+$/, '');
+  return cleanBase ? `${cleanBase}/` : '/';
+}
+
+function resolveCoSourceUrl(sig: Signal, coBadge: string): string {
+  const direct = sig.sources[coBadge];
+  if (direct?.url) return direct.url;
+
+  const lower = coBadge.toLowerCase();
+  const entries = Object.entries(sig.sources);
+  const findByKeys = (keys: readonly string[]): string | undefined => {
+    for (const [key, entry] of entries) {
+      if (keys.includes(key.toLowerCase()) && entry.url) return entry.url;
+    }
+    return undefined;
+  };
+
+  if (lower.startsWith('hn')) {
+    const url = findByKeys(['hacker_news', 'hn']);
+    if (url) return url;
+  } else if (lower.startsWith('lobste.rs')) {
+    const url = findByKeys(['lobsters']);
+    if (url) return url;
+  } else if (lower.startsWith('alphaxiv')) {
+    const url = findByKeys(['alphaxiv']);
+    if (url) return url;
+  } else if (lower.startsWith('hf papers')) {
+    const url = findByKeys(['hf_daily_papers', 'huggingface_papers']);
+    if (url) return url;
+  } else if (lower.startsWith('arxiv')) {
+    const url = findByKeys(['arxiv_rss', 'arxiv']);
+    if (url) return url;
+  }
+
+  for (const [, entry] of entries) {
+    if (entry.url && entry.label && lower.startsWith(entry.label.toLowerCase())) {
+      return entry.url;
+    }
+  }
+  return sig.url;
+}
+
 function groupMonthsByYear(
   months: readonly MonthIndexEntry[],
 ): Array<{ year: string; items: MonthIndexEntry[] }> {
@@ -396,6 +439,13 @@ export function Workbench({ initialIndex, initialEdition, basePath }: WorkbenchP
   const activeSecMeta = activeSection === 'all' ? null : SECTION_MAP[activeSection];
   const formattedUpdateTime = initialIndex.updated_at.slice(0, 16).replace('T', ' ');
 
+  const isHistoricalView =
+    (edition.type === 'monthly' &&
+      (edition.frozen || edition.period !== initialIndex.latest_month)) ||
+    (edition.type === 'daily' && edition.period !== initialIndex.latest_daily);
+  const kpiHealthyCount = isHistoricalView ? edition.meta.stats.healthy_sources : healthyCount;
+  const kpiTotalSources = isHistoricalView ? edition.meta.stats.total_sources : totalSourceCount;
+
   const kpis = [
     {
       label: '当期收录去重',
@@ -413,15 +463,21 @@ export function Workbench({ initialIndex, initialEdition, basePath }: WorkbenchP
       tone: 'teal',
     },
     {
-      label: '覆盖正常数据源',
-      value: `${healthyCount} / ${totalSourceCount}`,
-      sub: healthyCount === totalSourceCount ? '全部启用源健康' : '部分源异常已隔离',
-      tone: healthyCount === totalSourceCount ? 'accent' : 'amber',
+      label: isHistoricalView ? '当期覆盖数据源' : '覆盖正常数据源',
+      value: `${kpiHealthyCount} / ${kpiTotalSources}`,
+      sub: isHistoricalView
+        ? edition.type === 'monthly'
+          ? '历史归档快照统计'
+          : '历史日刊快照统计'
+        : kpiHealthyCount === kpiTotalSources
+          ? '全部启用源健康'
+          : '部分源异常已隔离',
+      tone: kpiHealthyCount === kpiTotalSources ? 'accent' : 'amber',
     },
     {
       label: '最近更新时间',
       value: loadingEdition ? '加载中…' : edition.generated_at.slice(5, 16).replace('T', ' '),
-      sub: `北京时间 · 同源路径 ${basePath}/editions/`,
+      sub: `北京时间 · 同源路径 ${buildEditionUrl(basePath, 'editions/')}`,
       tone: 'amber',
     },
   ];
@@ -439,7 +495,7 @@ export function Workbench({ initialIndex, initialEdition, basePath }: WorkbenchP
     <div class="jomo-app">
       <header class="topbar">
         <div class="topbar-inner">
-          <a class="brand" href={`${basePath}/`}>
+          <a class="brand" href={buildHomeUrl(basePath)}>
             <span class="brand-mark">J</span>
             <span class="brand-name">JOMO</span>
             <span class="brand-sub">错过AI不焦虑 · $0/月静态追踪</span>
@@ -563,7 +619,7 @@ export function Workbench({ initialIndex, initialEdition, basePath }: WorkbenchP
           {SECTIONS.map((sec) => {
             const count =
               sec.id === 'package-pulse'
-                ? edition.packages.pypi.length + edition.packages.npm.length || 16
+                ? edition.packages.pypi.length + edition.packages.npm.length
                 : edition.signals.filter((s) => s.section === sec.id).length;
             return (
               <button
@@ -606,7 +662,7 @@ export function Workbench({ initialIndex, initialEdition, basePath }: WorkbenchP
           {SECTIONS.map((sec) => {
             const count =
               sec.id === 'package-pulse'
-                ? edition.packages.pypi.length + edition.packages.npm.length || 16
+                ? edition.packages.pypi.length + edition.packages.npm.length
                 : edition.signals.filter((s) => s.section === sec.id).length;
 
             return (
@@ -994,9 +1050,20 @@ export function Workbench({ initialIndex, initialEdition, basePath }: WorkbenchP
                               </a>
                             )}
                             {sig.co_sources.slice(0, 2).map((co) => (
-                              <span key={co} class="chip chip--co">
+                              <a
+                                key={co}
+                                class="chip chip--co"
+                                href={resolveCoSourceUrl(sig, co)}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setSelectedId(sig.id);
+                                }}
+                                title={`新标签页打开共现来源：${co}`}
+                              >
                                 {co}
-                              </span>
+                              </a>
                             ))}
                           </div>
                         </div>
@@ -1175,6 +1242,9 @@ export function Workbench({ initialIndex, initialEdition, basePath }: WorkbenchP
                       class="vb-source-item vb-source-item--btn"
                       onClick={() => {
                         setActiveSection('all');
+                        if (activeTag && !rel.tags.includes(activeTag)) {
+                          setActiveTag(null);
+                        }
                         setSelectedId(rel.id);
                       }}
                     >

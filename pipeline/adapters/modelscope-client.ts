@@ -73,6 +73,8 @@ export interface ModelScopeFetchResult {
  * 2. On network error, non-2xx HTTP status, WAF/HTML response, or non-200 API Code,
  *    automatically falls back to https://modelscope.cn.
  */
+export const MODELSCOPE_PRIMARY_TIMEOUT_MS = 10_000;
+
 export async function requestModelScopeWithFallback(
   httpClient: HttpClient,
   pathAndQuery: string,
@@ -91,7 +93,7 @@ export async function requestModelScopeWithFallback(
       ...init,
       url: `${MODELSCOPE_PRIMARY_ORIGIN}${normalizedPath}`,
       headers: baseHeaders,
-      timeoutMs: init.timeoutMs ?? 15_000,
+      timeoutMs: Math.min(init.timeoutMs ?? MODELSCOPE_PRIMARY_TIMEOUT_MS, MODELSCOPE_PRIMARY_TIMEOUT_MS),
     });
     if (isValidModelScopeJsonResponse(primaryRes)) {
       return {

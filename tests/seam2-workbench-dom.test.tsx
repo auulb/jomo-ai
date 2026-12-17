@@ -915,4 +915,112 @@ describe('Seam 2b: Variant B Workbench DOM interactions', () => {
     const warnDot = footerDegraded.querySelector('.dot') as HTMLElement;
     expect(warnDot.classList.contains('dot--warn')).toBe(true);
   });
+
+  it('renders clickable co-occurrence badges (Dual Hot-Zone) opening target source URL in new tab without opening drawer, and clears incompatible activeTag on related_ids jump', () => {
+    render(
+      <Workbench
+        initialIndex={SAMPLE_INDEX}
+        initialEdition={SAMPLE_MONTHLY}
+        basePath="/jomo-ai"
+      />,
+    );
+
+    const inspector = screen.getByLabelText('双语详情检视台');
+    // 1. Co-occurrence badge on paper:2612.04192 ("AlphaXiv +194") must be an <a> pointing to AlphaXiv URL
+    const paperRow = document.querySelector(
+      '.vb-list-row[data-signal-id="paper:2612.04192"]',
+    ) as HTMLElement;
+    const alphaxivBadge = within(paperRow).getByRole('link', {
+      name: /AlphaXiv \+194/,
+    }) as HTMLAnchorElement;
+    expect(alphaxivBadge.href).toBe('https://www.alphaxiv.org/abs/2612.04192');
+    expect(alphaxivBadge.target).toBe('_blank');
+    expect(alphaxivBadge.rel).toContain('noopener');
+
+    // Clicking the co-occurrence badge selects that row without opening the drawer
+    fireEvent.click(alphaxivBadge);
+    expect(within(inspector).getByText(/Native Sparse Decoding/)).toBeTruthy();
+    expect(inspector.classList.contains('is-drawer-open')).toBe(false);
+
+    // Co-occurrence badge on Signal 0 ("HN +684") points to HN discussion URL; fallback badge ("Lobste.rs +52") falls back to sig.url
+    const firstRow = document.querySelector(
+      '.vb-list-row[data-signal-id="repo:anthropics/claude-agent-sandbox"]',
+    ) as HTMLElement;
+    const hnBadge = within(firstRow).getByRole('link', { name: /HN \+684/ }) as HTMLAnchorElement;
+    expect(hnBadge.href).toBe('https://news.ycombinator.com/item?id=491021');
+    const lobstersBadge = within(firstRow).getByRole('link', {
+      name: /Lobste\.rs \+52/,
+    }) as HTMLAnchorElement;
+    expect(lobstersBadge.href).toBe('https://github.com/anthropics/claude-agent-sandbox');
+
+    // 2. Activate a Tag ("架构与算法") that matches paper:2612.04192 but NOT its related repo FlashMLA v3
+    const tagBar = screen.getByLabelText('受控主题标签筛选');
+    const expandBtn = within(tagBar).queryByRole('button', { name: /全部 20 个 Tag/ });
+    if (expandBtn) fireEvent.click(expandBtn);
+    fireEvent.click(within(tagBar).getByRole('button', { name: '架构与算法' }));
+    expect(document.querySelectorAll('.vb-list-row')).toHaveLength(1);
+
+    // Click related_ids jump button to FlashMLA v3 -> must clear incompatible activeTag and display FlashMLA v3!
+    const jumpBtn = within(inspector).getByRole('button', { name: /FlashMLA v3/ });
+    fireEvent.click(jumpBtn);
+    expect(
+      within(inspector).getByText(/Open-source FP8 sparse attention CUDA kernels/),
+    ).toBeTruthy();
+    expect(document.querySelectorAll('.vb-list-row').length).toBeGreaterThan(1);
+  });
+
+  it('displays 0 (not 16) for empty package-pulse counts, uses edition stats for historical archive KPI #3, and handles root basePath="/" cleanly', async () => {
+    const historicalArchive: Edition = {
+      ...SAMPLE_FROZEN_MONTHLY,
+      meta: {
+        stats: {
+          ...SAMPLE_FROZEN_MONTHLY.meta.stats,
+          healthy_sources: 2,
+          total_sources: 3,
+        },
+      },
+      packages: { pypi: [], npm: [] },
+    };
+
+    const fetchMock = vi.fn(async (input: string | URL | Request) => {
+      const url = String(input);
+      if (url === '/editions/monthly/2026-11.json') {
+        return new Response(JSON.stringify(historicalArchive), { status: 200 });
+      }
+      return new Response('Not Found', { status: 404 });
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    render(
+      <Workbench
+        initialIndex={SAMPLE_INDEX}
+        initialEdition={{ ...SAMPLE_MONTHLY, packages: { pypi: [], npm: [] } }}
+        basePath="/"
+      />,
+    );
+
+    // Empty packages must show 0 (not 16) in both left rail and mobile strip
+    const rail = screen.getByLabelText('栏目与来源站点导航');
+    const pkgRailCard = rail.querySelector('[data-section-id="package-pulse"]') as HTMLElement;
+    expect(pkgRailCard.querySelector('.vb-nav-cnt')?.textContent).toBe('0');
+    const mobileStrip = screen.getByRole('navigation', { name: '移动端栏目切换' });
+    const pkgMobileBtn = within(mobileStrip).getByRole('button', { name: /生态风向标/ });
+    expect(pkgMobileBtn.querySelector('.vb-mobile-pill-cnt')?.textContent).toBe('0');
+
+    // Brand link & KPI #4 must have zero double slashes under basePath="/"
+    const brandLink = document.querySelector('a.brand') as HTMLAnchorElement;
+    expect(brandLink.getAttribute('href')).toBe('/');
+    expect(document.body.textContent).not.toContain('//editions/');
+
+    // Switch to frozen 2026-11 archive -> fetches /editions/monthly/2026-11.json & KPI #3 uses archive's 2 / 3 stats (not live 4 / 4)
+    fireEvent.click(screen.getByRole('button', { name: /2026-11/ }));
+    await waitFor(() => {
+      expect(screen.getByText(/已冻结只读归档/)).toBeTruthy();
+    });
+    expect(fetchMock).toHaveBeenCalledWith('/editions/monthly/2026-11.json');
+
+    const kpiCards = document.querySelectorAll('.kpi-card');
+    expect(kpiCards[2]?.textContent).toContain('2 / 3');
+    expect(kpiCards[2]?.textContent).toContain('历史归档');
+  });
 });

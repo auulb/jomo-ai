@@ -150,6 +150,7 @@ export const hackerNewsAdapter: SourceAdapter = {
   id: 'hacker_news',
   name: 'Hacker News',
   section: 'community',
+  timeoutMs: 60_000,
 
   async fetch(ctx: AdapterContext): Promise<RawSourceItem[]> {
     const cfg = ctx.sourcesConfig.sources.hacker_news;

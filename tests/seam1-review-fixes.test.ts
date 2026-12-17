@@ -1,0 +1,1079 @@
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { createCreatorsLabsAdapter, creatorsLabsAdapter } from '@pipeline/adapters/creators-labs';
+import { githubReleasesAdapter } from '@pipeline/adapters/github-releases';
+import { packagePulseAdapter } from '@pipeline/adapters/package-pulse';
+import { modelScopeModelsAdapter } from '@pipeline/adapters/modelscope-models';
+import { modelScopeStudiosDatasetsAdapter } from '@pipeline/adapters/modelscope-studios-datasets';
+import { arxivRssAdapter } from '@pipeline/adapters/arxiv-rss';
+import { hackerNewsAdapter } from '@pipeline/adapters/community';
+import { benchmarksAdapter } from '@pipeline/adapters/benchmarks';
+import { githubSearchAdapter } from '@pipeline/adapters/github-search';
+import { loadCreatorsConfig } from '@pipeline/config-loader';
+import { cursorChangelogAdapter } from '@pipeline/adapters/cursor-changelog';
+import { createFetchHttpClient } from '@pipeline/http';
+import { backfillYouTubeChannelIds } from '../scripts/resolve-youtube-channels';
+import { runPipeline } from '@pipeline/run-pipeline';
+import type { Clock, HttpClient, HttpRequest, HttpResponse, SourceAdapter } from '@pipeline/types';
+
+const ROOT_DIR = path.resolve(import.meta.dirname, '..');
+const CONFIG_DIR = path.join(ROOT_DIR, 'config');
+const RAW_DIR = path.join(ROOT_DIR, 'fixtures/raw');
+
+function createFixedClock(isoString: string): Clock {
+  return { now: () => new Date(isoString) };
+}
+
+describe('Seam 1 (Review Fixes): Timeout budgets, AbortSignal & Seam discipline', () => {
+  const tempDirs: string[] = [];
+
+  function makeTempDir(prefix = 'jomo-fix-'): string {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), prefix));
+    tempDirs.push(dir);
+    return dir;
+  }
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+    for (const dir of tempDirs.splice(0)) {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('passes an AbortSignal into AdapterContext and HttpRequest, aborting timed-out attempts cleanly without leaking retries', async () => {
+    const dataDir = makeTempDir();
+    const observedAdapterSignals: Array<AbortSignal | undefined> = [];
+    const observedReqSignals: Array<AbortSignal | undefined> = [];
+    let leakedAfterAbort = false;
+
+    const hangingHttpClient: HttpClient = {
+      async request(req: HttpRequest): Promise<HttpResponse> {
+        observedReqSignals.push(req.signal);
+        return new Promise<HttpResponse>((resolve, reject) => {
+          const timer = setTimeout(() => {
+            leakedAfterAbort = true;
+            resolve({ status: 200, ok: true, headers: {}, text: 'late' });
+          }, 250);
+          req.signal?.addEventListener(
+            'abort',
+            () => {
+              clearTimeout(timer);
+              reject(new Error('aborted by signal'));
+            },
+            { once: true },
+          );
+        });
+      },
+    };
+
+    const slowAdapter: SourceAdapter = {
+      id: 'slow_src',
+      name: 'Slow Source',
+      section: 'open-source',
+      async fetch(ctx) {
+        observedAdapterSignals.push(ctx.signal);
+        await ctx.httpClient.request({ url: 'https://example.com/slow', method: 'GET' });
+        return [];
+      },
+    };
+
+    const okAdapter: SourceAdapter = {
+      id: 'ok_src',
+      name: 'OK Source',
+      section: 'open-source',
+      async fetch() {
+        return [];
+      },
+    };
+
+    const result = await runPipeline({
+      dataDir,
+      configDir: CONFIG_DIR,
+      clock: createFixedClock('2026-12-17T06:17:00+08:00'),
+      httpClient: hangingHttpClient,
+      adapters: [slowAdapter, okAdapter],
+      sourceTimeoutMs: 35,
+      sourceMaxRetries: 1,
+      sleep: async () => {},
+      env: {},
+    });
+
+    expect(result.aborted).toBe(false);
+    expect(observedAdapterSignals).toHaveLength(2);
+    expect(observedAdapterSignals[0]).toBeInstanceOf(AbortSignal);
+    expect(observedAdapterSignals[0]?.aborted).toBe(true);
+    expect(observedAdapterSignals[1]?.aborted).toBe(true);
+    expect(observedReqSignals[0]).toBeInstanceOf(AbortSignal);
+    expect(observedReqSignals[0]?.aborted).toBe(true);
+
+    // Wait briefly to ensure no leaked timer resolved after abort
+    await new Promise((r) => setTimeout(r, 60));
+    expect(leakedAfterAbort).toBe(false);
+  });
+
+  it('createFetchHttpClient honors req.signal and aborts immediately without retrying', async () => {
+    let fetchCalls = 0;
+    const fetchMock = vi.fn((_url: string, init?: RequestInit) => {
+      fetchCalls += 1;
+      return new Promise<Response>((_resolve, reject) => {
+        if (init?.signal?.aborted) {
+          reject(new DOMException('Aborted', 'AbortError'));
+          return;
+        }
+        init?.signal?.addEventListener(
+          'abort',
+          () => reject(new DOMException('Aborted', 'AbortError')),
+          { once: true },
+        );
+      });
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    const client = createFetchHttpClient(2);
+    const controller = new AbortController();
+    setTimeout(() => controller.abort(new Error('caller cancelled')), 20);
+
+    await expect(
+      client.request({
+        url: 'https://example.com/abort-test',
+        method: 'GET',
+        timeoutMs: 15_000,
+        signal: controller.signal,
+      }),
+    ).rejects.toThrow();
+
+    expect(fetchCalls).toBe(1);
+  });
+
+  it('declares multi-request wall-clock timeoutMs budgets on multi-request adapters and uses <=10s primary timeout on ModelScope .ai before .cn fallback', async () => {
+    expect(creatorsLabsAdapter.timeoutMs).toBeGreaterThanOrEqual(120_000);
+    expect(githubReleasesAdapter.timeoutMs).toBeGreaterThanOrEqual(60_000);
+    expect(packagePulseAdapter.timeoutMs).toBeGreaterThanOrEqual(60_000);
+    expect(hackerNewsAdapter.timeoutMs).toBeGreaterThanOrEqual(60_000);
+    expect(modelScopeModelsAdapter.timeoutMs).toBeGreaterThanOrEqual(30_000);
+    expect(modelScopeStudiosDatasetsAdapter.timeoutMs).toBeGreaterThanOrEqual(30_000);
+    expect(arxivRssAdapter.timeoutMs).toBeGreaterThanOrEqual(30_000);
+    expect(benchmarksAdapter.timeoutMs).toBeGreaterThanOrEqual(30_000);
+    expect(githubSearchAdapter.timeoutMs).toBeGreaterThanOrEqual(30_000);
+
+    // Verify ModelScope primary .ai request uses <= 10_000ms timeout before falling back to .cn
+    const dataDir = makeTempDir();
+    const recordedTimeouts: Array<{ url: string; timeoutMs?: number }> = [];
+    const msFixture = fs.readFileSync(path.join(RAW_DIR, 'modelscope-models.json'), 'utf-8');
+
+    const res = await runPipeline({
+      dataDir,
+      configDir: CONFIG_DIR,
+      clock: createFixedClock('2026-12-17T06:17:00+08:00'),
+      adapters: [modelScopeModelsAdapter],
+      sleep: async () => {},
+      env: {},
+      httpClient: {
+        async request(req) {
+          recordedTimeouts.push({ url: req.url, timeoutMs: req.timeoutMs });
+          if (req.url.startsWith('https://modelscope.ai/')) {
+            throw new Error('simulated .ai timeout');
+          }
+          return { status: 200, ok: true, headers: {}, text: msFixture };
+        },
+      },
+    });
+
+    expect(res.aborted).toBe(false);
+    const aiReq = recordedTimeouts.find((r) => r.url.startsWith('https://modelscope.ai/'));
+    const cnReq = recordedTimeouts.find((r) => r.url.startsWith('https://modelscope.cn/'));
+    expect(aiReq?.timeoutMs).toBeLessThanOrEqual(10_000);
+    expect(cnReq).toBeDefined();
+  });
+
+  it('creators_labs paces YouTube requests via ctx.sleep (no VITEST env shortcut)', async () => {
+    const dataDir = makeTempDir();
+    const sleepCalls: number[] = [];
+    const ytXml = fs.readFileSync(path.join(RAW_DIR, 'youtube-uulf-mattpocock.xml'), 'utf-8');
+
+    const adapter = createCreatorsLabsAdapter();
+    const result = await runPipeline({
+      dataDir,
+      configDir: CONFIG_DIR,
+      clock: createFixedClock('2026-12-17T06:17:00+08:00'),
+      adapters: [adapter],
+      env: {},
+      sleep: async (ms) => {
+        sleepCalls.push(ms);
+      },
+      httpClient: {
+        async request(req) {
+          if (req.url.includes('youtube.com/feeds/videos.xml')) {
+            return { status: 200, ok: true, headers: {}, text: ytXml };
+          }
+          return { status: 404, ok: false, headers: {}, text: 'Not Found' };
+        },
+      },
+    });
+
+    expect(result.aborted).toBe(false);
+    // Multiple YouTube channels in config/creators.yaml -> ctx.sleep invoked with default 2200ms pacing even under Vitest!
+    expect(sleepCalls.filter((ms) => ms === 2200).length).toBeGreaterThanOrEqual(5);
+  });
+});
+
+describe('Seam 1 (Review Fixes): Cursor Changelog deduplication, Bluesky handle IDs & case-insensitive canonical IDs', () => {
+  const tempDirs: string[] = [];
+
+  function makeTempDir(prefix = 'jomo-fix-canon-'): string {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), prefix));
+    tempDirs.push(dir);
+    return dir;
+  }
+
+  afterEach(() => {
+    for (const dir of tempDirs.splice(0)) {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('removes cursor-changelog from config/creators.yaml and merges HN links to cursor.com/changelog into releases', async () => {
+    const creatorsCfg = loadCreatorsConfig(CONFIG_DIR);
+    expect(creatorsCfg.creators.some((c) => c.id === 'cursor-changelog')).toBe(false);
+
+    const dataDir = makeTempDir();
+    const cursorXml = fs.readFileSync(path.join(RAW_DIR, 'cursor-changelog.xml'), 'utf-8');
+
+    const result = await runPipeline({
+      dataDir,
+      configDir: CONFIG_DIR,
+      clock: createFixedClock('2026-12-17T06:17:00+08:00'),
+      adapters: [cursorChangelogAdapter, hackerNewsAdapter],
+      sleep: async () => {},
+      env: {},
+      httpClient: {
+        async request(req) {
+          if (req.url === 'https://cursor.com/changelog/rss.xml') {
+            return { status: 200, ok: true, headers: {}, text: cursorXml };
+          }
+          if (req.url.startsWith('https://hn.algolia.com/api/v1/search?')) {
+            return {
+              status: 200,
+              ok: true,
+              headers: {},
+              text: JSON.stringify({
+                hits: [
+                  {
+                    objectID: '900101',
+                    title: 'Cursor 2.4 Background Agent Sandboxing',
+                    url: 'https://cursor.com/changelog#2-4',
+                    points: 320,
+                    num_comments: 140,
+                    created_at: '2026-12-16T20:00:00Z',
+                  },
+                  {
+                    objectID: '900102',
+                    title: 'Cursor Changelog 2026-12-10 AI Update',
+                    url: 'https://cursor.com/changelog/2026-12-10',
+                    points: 180,
+                    num_comments: 60,
+                    created_at: '2026-12-16T21:00:00Z',
+                  },
+                ],
+              }),
+            };
+          }
+          if (req.url.startsWith('https://hn.algolia.com/api/v1/search_by_date?')) {
+            return { status: 200, ok: true, headers: {}, text: JSON.stringify({ hits: [] }) };
+          }
+          return { status: 404, ok: false, headers: {}, text: 'Not Found' };
+        },
+      },
+    });
+
+    expect(result.aborted).toBe(false);
+    const monthly = JSON.parse(
+      fs.readFileSync(path.join(dataDir, 'editions/monthly/2026-12.json'), 'utf-8'),
+    );
+
+    // Zero items leaked into community or creators-labs
+    expect(monthly.signals.filter((s: { section: string }) => s.section === 'community')).toHaveLength(0);
+    expect(monthly.signals.filter((s: { section: string }) => s.section === 'creators-labs')).toHaveLength(0);
+
+    // Cursor 2.4 merged with HN into a single releases Signal carrying HN co-occurrence
+    const cursor24 = monthly.signals.find((s: { id: string }) => s.id === 'changelog:cursor@2026-12-16');
+    expect(cursor24).toBeDefined();
+    expect(cursor24.section).toBe('releases');
+    expect(cursor24.co_sources).toContain('HN +320');
+
+    // Standalone HN link to cursor.com/changelog/2026-12-10 also routes to releases
+    const cursor10 = monthly.signals.find((s: { id: string }) => s.id === 'changelog:cursor@2026-12-10');
+    expect(cursor10).toBeDefined();
+    expect(cursor10.section).toBe('releases');
+  });
+
+  it('aligns Bluesky canonical IDs to lowercase handle/rkey across creators_labs and HN URLs and lowercases model/space/dataset/bsky IDs', async () => {
+    const dataDir = makeTempDir();
+    const bskyFeed = JSON.stringify({
+      feed: [
+        {
+          post: {
+            uri: 'at://did:plc:simonwillison123/app.bsky.feed.post/3Lxyz789',
+            author: { did: 'did:plc:simonwillison123', handle: 'SimonWillison.net' },
+            record: {
+              text: 'Detailed AI agent sandboxing patterns with SQLite and MCP tools.',
+              createdAt: '2026-12-16T14:00:00Z',
+            },
+            likeCount: 120,
+            repostCount: 35,
+          },
+        },
+      ],
+    });
+
+    const mixedCaseModelAdapter: SourceAdapter = {
+      id: 'huggingface_models',
+      name: 'HF Models',
+      section: 'models-benchmarks',
+      async fetch() {
+        return [
+          {
+            canonicalId: 'model:hf:DeepSeek-AI/DeepSeek-V4.1',
+            section: 'models-benchmarks',
+            sourceId: 'huggingface_models',
+            sourceLabel: 'HuggingFace',
+            titleEn: 'DeepSeek-AI/DeepSeek-V4.1',
+            rawSummaryEn: 'Open weight reasoning model.',
+            url: 'https://huggingface.co/DeepSeek-AI/DeepSeek-V4.1',
+            publishedAt: '2026-12-15T00:00:00Z',
+            metricKind: 'likes',
+            metricValue: 1200,
+            nativeDelta24h: 300,
+            unitLabel: '♥',
+            sourceEntry: {
+              label: 'HuggingFace',
+              value: '1,200♥',
+              url: 'https://huggingface.co/DeepSeek-AI/DeepSeek-V4.1',
+              raw_value: 1200,
+            },
+          },
+          {
+            canonicalId: 'space:ms:Baidu/Unlimited-SVG',
+            section: 'spaces-datasets',
+            sourceId: 'modelscope_studios_datasets',
+            sourceLabel: '魔搭创空间',
+            titleEn: 'Baidu/Unlimited-SVG',
+            rawSummaryEn: 'SVG generation studio.',
+            url: 'https://modelscope.cn/studios/Baidu/Unlimited-SVG',
+            publishedAt: '2026-12-15T00:00:00Z',
+            metricKind: 'stars',
+            metricValue: 400,
+            nativeDelta24h: 50,
+            unitLabel: '★',
+            sourceEntry: {
+              label: '魔搭创空间',
+              value: '400★',
+              url: 'https://modelscope.cn/studios/Baidu/Unlimited-SVG',
+              raw_value: 400,
+            },
+          },
+          {
+            canonicalId: 'dataset:ms:Open-R1/Chinese-Math-RLVR',
+            section: 'spaces-datasets',
+            sourceId: 'modelscope_studios_datasets',
+            sourceLabel: '魔搭数据集',
+            titleEn: 'Open-R1/Chinese-Math-RLVR',
+            rawSummaryEn: 'Math RLVR dataset.',
+            url: 'https://modelscope.cn/datasets/Open-R1/Chinese-Math-RLVR',
+            publishedAt: '2026-12-15T00:00:00Z',
+            metricKind: 'likes',
+            metricValue: 200,
+            nativeDelta24h: 40,
+            unitLabel: '♥',
+            sourceEntry: {
+              label: '魔搭数据集',
+              value: '200♥',
+              url: 'https://modelscope.cn/datasets/Open-R1/Chinese-Math-RLVR',
+              raw_value: 200,
+            },
+          },
+        ];
+      },
+    };
+
+    const result = await runPipeline({
+      dataDir,
+      configDir: CONFIG_DIR,
+      clock: createFixedClock('2026-12-17T06:17:00+08:00'),
+      adapters: [creatorsLabsAdapter, mixedCaseModelAdapter, hackerNewsAdapter],
+      sleep: async () => {},
+      env: {},
+      httpClient: {
+        async request(req) {
+          if (req.url.includes('actor=simonwillison.net')) {
+            return { status: 200, ok: true, headers: {}, text: bskyFeed };
+          }
+          if (req.url.startsWith('https://hn.algolia.com/api/v1/search?')) {
+            return {
+              status: 200,
+              ok: true,
+              headers: {},
+              text: JSON.stringify({
+                hits: [
+                  {
+                    objectID: '900201',
+                    title: 'Simon Willison on AI agent sandboxing (Bluesky)',
+                    url: 'https://bsky.app/profile/simonwillison.net/post/3Lxyz789',
+                    points: 245,
+                    num_comments: 80,
+                    created_at: '2026-12-16T18:00:00Z',
+                  },
+                  {
+                    objectID: '900202',
+                    title: 'DeepSeek-V4.1 weights released on HuggingFace',
+                    url: 'https://huggingface.co/deepseek-ai/deepseek-v4.1',
+                    points: 510,
+                    num_comments: 210,
+                    created_at: '2026-12-16T18:30:00Z',
+                  },
+                ],
+              }),
+            };
+          }
+          if (req.url.startsWith('https://hn.algolia.com/api/v1/search_by_date?')) {
+            return { status: 200, ok: true, headers: {}, text: JSON.stringify({ hits: [] }) };
+          }
+          return { status: 404, ok: false, headers: {}, text: 'Not Found' };
+        },
+      },
+    });
+
+    expect(result.aborted).toBe(false);
+    const monthly = JSON.parse(
+      fs.readFileSync(path.join(dataDir, 'editions/monthly/2026-12.json'), 'utf-8'),
+    );
+
+    const bskySignals = monthly.signals.filter((s: { id: string }) => s.id.startsWith('bsky:'));
+    expect(bskySignals).toHaveLength(1);
+    expect(bskySignals[0].id).toBe('bsky:simonwillison.net/3lxyz789');
+    expect(bskySignals[0].co_sources).toContain('HN +245');
+
+    const modelSignals = monthly.signals.filter((s: { id: string }) => s.id.startsWith('model:hf:'));
+    expect(modelSignals).toHaveLength(1);
+    expect(modelSignals[0].id).toBe('model:hf:deepseek-ai/deepseek-v4.1');
+    expect(modelSignals[0].co_sources).toContain('HN +510');
+
+    expect(monthly.signals.some((s: { id: string }) => s.id === 'space:ms:baidu/unlimited-svg')).toBe(true);
+    expect(
+      monthly.signals.some((s: { id: string }) => s.id === 'dataset:ms:open-r1/chinese-math-rlvr'),
+    ).toBe(true);
+  });
+});
+
+describe('Seam 1 (Review Fixes): Cross-day primary-source & metric-kind transitions in rollup', () => {
+  const tempDirs: string[] = [];
+
+  function makeTempDir(prefix = 'jomo-fix-rollup-'): string {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), prefix));
+    tempDirs.push(dir);
+    return dir;
+  }
+
+  afterEach(() => {
+    for (const dir of tempDirs.splice(0)) {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('upgrades primary_source_id from HN to GitHub Trending and re-anchors baseline/delta without subtracting stars minus HN points', async () => {
+    const dataDir = makeTempDir();
+
+    const day1HnOnly: SourceAdapter = {
+      id: 'hacker_news',
+      name: 'Hacker News',
+      section: 'community',
+      async fetch() {
+        return [
+          {
+            canonicalId: 'community:hn:88001',
+            section: 'community',
+            sourceId: 'hacker_news',
+            sourceLabel: 'Hacker News',
+            titleEn: 'org/upgraded-agent — Fast coding agent runtime',
+            rawSummaryEn: 'HN discussion about upgraded-agent.',
+            url: 'https://news.ycombinator.com/item?id=88001',
+            targetUrl: 'https://github.com/org/upgraded-agent',
+            publishedAt: '2025-01-15T00:00:00Z',
+            metricKind: 'points',
+            metricValue: 300,
+            nativeDelta24h: 300,
+            unitLabel: 'pts',
+            sourceEntry: {
+              label: 'Hacker News',
+              value: '300 pts',
+              url: 'https://news.ycombinator.com/item?id=88001',
+              raw_value: 300,
+            },
+          },
+        ];
+      },
+    };
+
+    const day2GithubTrending: SourceAdapter = {
+      id: 'github_trending',
+      name: 'GitHub Trending',
+      section: 'open-source',
+      async fetch() {
+        return [
+          {
+            canonicalId: 'repo:org/upgraded-agent',
+            section: 'open-source',
+            sourceId: 'github_trending',
+            sourceLabel: 'GitHub Trending',
+            titleEn: 'org/upgraded-agent — Fast coding agent runtime',
+            rawSummaryEn: 'Fast coding agent runtime in Rust.',
+            url: 'https://github.com/org/upgraded-agent',
+            publishedAt: '2025-01-15T00:00:00Z',
+            metricKind: 'stars',
+            metricValue: 15_000,
+            nativeDelta24h: 450,
+            unitLabel: '★',
+            sourceEntry: {
+              label: 'GitHub Trending',
+              value: '15,000★',
+              delta: '+450',
+              url: 'https://github.com/org/upgraded-agent',
+              raw_value: 15_000,
+              raw_delta: 450,
+            },
+          },
+        ];
+      },
+    };
+
+    await runPipeline({
+      dataDir,
+      configDir: CONFIG_DIR,
+      clock: createFixedClock('2026-12-10T06:17:00+08:00'),
+      adapters: [day1HnOnly],
+      sleep: async () => {},
+      env: {},
+    });
+
+    await runPipeline({
+      dataDir,
+      configDir: CONFIG_DIR,
+      clock: createFixedClock('2026-12-11T06:17:00+08:00'),
+      adapters: [day2GithubTrending],
+      sleep: async () => {},
+      env: {},
+    });
+
+    const monthly = JSON.parse(
+      fs.readFileSync(path.join(dataDir, 'editions/monthly/2026-12.json'), 'utf-8'),
+    );
+    const sig = monthly.signals.find((s: { id: string }) => s.id === 'repo:org/upgraded-agent');
+    expect(sig).toBeDefined();
+    expect(sig.primary_metric).toMatchObject({
+      source: 'GitHub Trending',
+      kind: 'stars',
+      unit_label: '★',
+      baseline: 14_550,
+      current: 15_000,
+      delta_24h: 450,
+      delta_month: 450,
+    });
+    expect(sig.co_sources).toContain('HN +300');
+  });
+
+  it('preserves primary carrier metric when a lower-priority secondary source arrives on a later day and re-anchors cleanly on incompatible metric_kind switches (downloads -> stars)', async () => {
+    const dataDir = makeTempDir();
+
+    const day1Adapter: SourceAdapter = {
+      id: 'github_trending',
+      name: 'GitHub Trending',
+      section: 'open-source',
+      async fetch() {
+        return [
+          {
+            canonicalId: 'repo:org/primary-kept',
+            section: 'open-source',
+            sourceId: 'github_trending',
+            sourceLabel: 'GitHub Trending',
+            titleEn: 'org/primary-kept — LLM inference CUDA kernel library',
+            rawSummaryEn: 'Fast LLM inference CUDA kernel library.',
+            url: 'https://github.com/org/primary-kept',
+            publishedAt: '2025-05-01T00:00:00Z',
+            metricKind: 'stars',
+            metricValue: 5000,
+            nativeDelta24h: 200,
+            unitLabel: '★',
+            sourceEntry: {
+              label: 'GitHub Trending',
+              value: '5,000★',
+              url: 'https://github.com/org/primary-kept',
+              raw_value: 5000,
+            },
+          },
+        ];
+      },
+    };
+
+    const day1MsAdapter: SourceAdapter = {
+      id: 'modelscope_models',
+      name: '魔搭 ModelScope Models',
+      section: 'models-benchmarks',
+      async fetch() {
+        return [
+          {
+            canonicalId: 'model:ms:org/metric-switch-model',
+            section: 'models-benchmarks',
+            sourceId: 'modelscope_models',
+            sourceLabel: '魔搭 ModelScope',
+            titleEn: 'org/metric-switch-model',
+            rawSummaryEn: 'New ModelScope model initially measured by downloads.',
+            url: 'https://modelscope.cn/models/org/metric-switch-model',
+            publishedAt: '2026-12-09T00:00:00Z',
+            metricKind: 'downloads',
+            metricValue: 5000,
+            nativeDelta24h: 0,
+            unitLabel: '下载',
+            sourceEntry: {
+              label: '魔搭',
+              value: '5,000 下载',
+              url: 'https://modelscope.cn/models/org/metric-switch-model',
+              raw_value: 5000,
+            },
+          },
+        ];
+      },
+    };
+
+    const day2HnAdapter: SourceAdapter = {
+      id: 'hacker_news',
+      name: 'Hacker News',
+      section: 'community',
+      async fetch() {
+        return [
+          {
+            canonicalId: 'community:hn:88002',
+            section: 'community',
+            sourceId: 'hacker_news',
+            sourceLabel: 'Hacker News',
+            titleEn: 'org/primary-kept discussed on HN',
+            rawSummaryEn: 'HN discussion.',
+            url: 'https://news.ycombinator.com/item?id=88002',
+            targetUrl: 'https://github.com/org/primary-kept',
+            publishedAt: '2026-12-11T00:00:00Z',
+            metricKind: 'points',
+            metricValue: 350,
+            nativeDelta24h: 350,
+            unitLabel: 'pts',
+            sourceEntry: {
+              label: 'Hacker News',
+              value: '350 pts',
+              url: 'https://news.ycombinator.com/item?id=88002',
+              raw_value: 350,
+            },
+          },
+        ];
+      },
+    };
+
+    const day2MsAdapter: SourceAdapter = {
+      id: 'modelscope_models',
+      name: '魔搭 ModelScope Models',
+      section: 'models-benchmarks',
+      async fetch() {
+        return [
+          {
+            canonicalId: 'model:ms:org/metric-switch-model',
+            section: 'models-benchmarks',
+            sourceId: 'modelscope_models',
+            sourceLabel: '魔搭 ModelScope',
+            titleEn: 'org/metric-switch-model',
+            rawSummaryEn: 'ModelScope model now has stars.',
+            url: 'https://modelscope.cn/models/org/metric-switch-model',
+            publishedAt: '2026-12-09T00:00:00Z',
+            metricKind: 'stars',
+            metricValue: 42,
+            nativeDelta24h: 0,
+            unitLabel: '★',
+            sourceEntry: {
+              label: '魔搭',
+              value: '42★',
+              url: 'https://modelscope.cn/models/org/metric-switch-model',
+              raw_value: 42,
+            },
+          },
+        ];
+      },
+    };
+
+    await runPipeline({
+      dataDir,
+      configDir: CONFIG_DIR,
+      clock: createFixedClock('2026-12-10T06:17:00+08:00'),
+      adapters: [day1Adapter, day1MsAdapter],
+      sleep: async () => {},
+      env: {},
+    });
+
+    await runPipeline({
+      dataDir,
+      configDir: CONFIG_DIR,
+      clock: createFixedClock('2026-12-11T06:17:00+08:00'),
+      adapters: [day2HnAdapter, day2MsAdapter],
+      sleep: async () => {},
+      env: {},
+    });
+
+    const monthly = JSON.parse(
+      fs.readFileSync(path.join(dataDir, 'editions/monthly/2026-12.json'), 'utf-8'),
+    );
+
+    const kept = monthly.signals.find((s: { id: string }) => s.id === 'repo:org/primary-kept');
+    expect(kept.primary_metric).toMatchObject({
+      source: 'GitHub Trending',
+      kind: 'stars',
+      unit_label: '★',
+      baseline: 4800,
+      current: 5000,
+      delta_month: 200,
+    });
+    expect(kept.co_sources).toContain('HN +350');
+
+    const switched = monthly.signals.find(
+      (s: { id: string }) => s.id === 'model:ms:org/metric-switch-model',
+    );
+    expect(switched.primary_metric).toMatchObject({
+      kind: 'stars',
+      unit_label: '★',
+      baseline: 0,
+      current: 42,
+      delta_24h: 42,
+      delta_month: 42,
+    });
+  });
+});
+
+describe('Seam 1 (Review Fixes): Daily 3-day cooldown edge cases', () => {
+  const tempDirs: string[] = [];
+
+  function makeTempDir(prefix = 'jomo-fix-cd-'): string {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), prefix));
+    tempDirs.push(dir);
+    return dir;
+  }
+
+  afterEach(() => {
+    for (const dir of tempDirs.splice(0)) {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('allows Day-1 delta=0 incumbents to break cooldown when Day-2 delta>0 and preserves cooldown_break=true on same-day full re-runs', async () => {
+    const dataDir = makeTempDir();
+
+    const makeAdapter = (zeroIncumbentStars: number, surgingStars: number, surgingNativeDelta: number): SourceAdapter => ({
+      id: 'github_search',
+      name: 'GitHub AI Search',
+      section: 'open-source',
+      async fetch() {
+        return [
+          {
+            canonicalId: 'repo:org/zero-day1-incumbent',
+            section: 'open-source',
+            sourceId: 'github_search',
+            sourceLabel: 'GitHub AI Search',
+            titleEn: 'org/zero-day1-incumbent — LLM inference engine',
+            rawSummaryEn: 'Established LLM inference engine.',
+            url: 'https://github.com/org/zero-day1-incumbent',
+            publishedAt: '2024-06-01T00:00:00Z',
+            metricKind: 'stars',
+            metricValue: zeroIncumbentStars,
+            nativeDelta24h: 0,
+            unitLabel: '★',
+            sourceEntry: {
+              label: 'GitHub AI Search',
+              value: `${zeroIncumbentStars}★`,
+              url: 'https://github.com/org/zero-day1-incumbent',
+              raw_value: zeroIncumbentStars,
+            },
+          },
+          {
+            canonicalId: 'repo:org/surging-agent',
+            section: 'open-source',
+            sourceId: 'github_search',
+            sourceLabel: 'GitHub AI Search',
+            titleEn: 'org/surging-agent — Autonomous coding agent',
+            rawSummaryEn: 'Autonomous coding agent.',
+            url: 'https://github.com/org/surging-agent',
+            publishedAt: '2025-02-01T00:00:00Z',
+            metricKind: 'stars',
+            metricValue: surgingStars,
+            nativeDelta24h: surgingNativeDelta,
+            unitLabel: '★',
+            sourceEntry: {
+              label: 'GitHub AI Search',
+              value: `${surgingStars}★`,
+              url: 'https://github.com/org/surging-agent',
+              raw_value: surgingStars,
+            },
+          },
+        ];
+      },
+    });
+
+    // Day 1: zero-day1-incumbent has delta_24h = 0; surging-agent has delta_24h = 100
+    await runPipeline({
+      dataDir,
+      configDir: CONFIG_DIR,
+      clock: createFixedClock('2026-12-10T06:17:00+08:00'),
+      adapters: [makeAdapter(5000, 1000, 100)],
+      sleep: async () => {},
+      env: {},
+    });
+
+    // Day 2 Run 1: zero-day1-incumbent gains +300 stars (> 0); surging-agent gains +200 stars (>= 1.5 * 100)
+    await runPipeline({
+      dataDir,
+      configDir: CONFIG_DIR,
+      clock: createFixedClock('2026-12-11T06:17:00+08:00'),
+      adapters: [makeAdapter(5300, 1200, 200)],
+      sleep: async () => {},
+      env: {},
+    });
+
+    const day2Run1 = JSON.parse(
+      fs.readFileSync(path.join(dataDir, 'editions/daily/2026-12-11.json'), 'utf-8'),
+    );
+    const incRun1 = day2Run1.signals.find((s: { id: string }) => s.id === 'repo:org/zero-day1-incumbent');
+    const surgeRun1 = day2Run1.signals.find((s: { id: string }) => s.id === 'repo:org/surging-agent');
+    expect(incRun1).toBeDefined();
+    expect(incRun1.cooldown_break).toBe(true);
+    expect(surgeRun1).toBeDefined();
+    expect(surgeRun1.cooldown_break).toBe(true);
+
+    // Day 2 Run 2 (same-day idempotent re-run): BOTH must still preserve cooldown_break = true!
+    await runPipeline({
+      dataDir,
+      configDir: CONFIG_DIR,
+      clock: createFixedClock('2026-12-11T14:30:00+08:00'),
+      adapters: [makeAdapter(5300, 1200, 200)],
+      sleep: async () => {},
+      env: {},
+    });
+
+    const day2Run2 = JSON.parse(
+      fs.readFileSync(path.join(dataDir, 'editions/daily/2026-12-11.json'), 'utf-8'),
+    );
+    const incRun2 = day2Run2.signals.find((s: { id: string }) => s.id === 'repo:org/zero-day1-incumbent');
+    const surgeRun2 = day2Run2.signals.find((s: { id: string }) => s.id === 'repo:org/surging-agent');
+    expect(incRun2).toBeDefined();
+    expect(incRun2.cooldown_break).toBe(true);
+    expect(surgeRun2).toBeDefined();
+    expect(surgeRun2.cooldown_break).toBe(true);
+  });
+});
+
+describe('Seam 1 (Review Fixes): Benchmarks same-rank wording & GitHub Releases REST duplicate-tag suppression', () => {
+  const tempDirs: string[] = [];
+
+  function makeTempDir(prefix = 'jomo-fix-minor-'): string {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), prefix));
+    tempDirs.push(dir);
+    return dir;
+  }
+
+  afterEach(() => {
+    for (const dir of tempDirs.splice(0)) {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('formats same-rank benchmark score improvement as 蝉联第 X 名（得分由 A 升至 B）instead of 排名由第 1 名升至第 1 名', async () => {
+    const dataDir = makeTempDir();
+    let day = 1;
+
+    const httpClient: HttpClient = {
+      async request(req) {
+        if (req.url.includes('leaderboards.json')) {
+          const score = day === 1 ? 70.2 : 72.8;
+          return {
+            status: 200,
+            ok: true,
+            headers: {},
+            text: JSON.stringify({
+              leaderboards: [
+                {
+                  name: 'Verified',
+                  results: [
+                    { name: 'Claude-4.5-Opus', resolved: score, date: '2026-12-10', oss: false },
+                    { name: 'GPT-5.2', resolved: 68.0, date: '2026-12-09', oss: false },
+                  ],
+                },
+              ],
+            }),
+          };
+        }
+        return { status: 404, ok: false, headers: {}, text: 'Not Found' };
+      },
+    };
+
+    await runPipeline({
+      dataDir,
+      configDir: CONFIG_DIR,
+      clock: createFixedClock('2026-12-10T06:17:00+08:00'),
+      adapters: [benchmarksAdapter],
+      httpClient,
+      sleep: async () => {},
+      env: {},
+    });
+
+    day = 2;
+    await runPipeline({
+      dataDir,
+      configDir: CONFIG_DIR,
+      clock: createFixedClock('2026-12-11T06:17:00+08:00'),
+      adapters: [benchmarksAdapter],
+      httpClient,
+      sleep: async () => {},
+      env: {},
+    });
+
+    const daily2 = JSON.parse(
+      fs.readFileSync(path.join(dataDir, 'editions/daily/2026-12-11.json'), 'utf-8'),
+    );
+    const sig = daily2.signals.find((s: { id: string }) => s.id.startsWith('bench:swebench:'));
+    expect(sig).toBeDefined();
+    expect(sig.summary_zh).toContain('蝉联第 1 名（得分由 70.2% 升至 72.8%');
+    expect(sig.summary_zh).not.toContain('排名由第 1 名升至第 1 名');
+  });
+
+  it('suppresses re-emitting an already-seen GitHub release tag on HTTP 200 REST response when release notes are edited', async () => {
+    const dataDir = makeTempDir();
+    let day = 1;
+
+    const httpClient: HttpClient = {
+      async request(req): Promise<HttpResponse> {
+        if (req.url === 'https://api.github.com/repos/anthropics/claude-code/releases/latest') {
+          return {
+            status: 200,
+            ok: true,
+            headers: { etag: day === 1 ? '"etag-v1"' : '"etag-v2-notes-edited"' },
+            text: JSON.stringify({
+              tag_name: 'v3.0.0',
+              name: 'Claude Code v3.0.0',
+              html_url: 'https://github.com/anthropics/claude-code/releases/tag/v3.0.0',
+              published_at: '2026-12-16T10:00:00Z',
+              prerelease: false,
+              draft: false,
+              body: day === 1 ? 'Initial release notes.' : 'Edited typo in release notes.',
+            }),
+          };
+        }
+        return { status: 404, ok: false, headers: {}, text: 'Not Found' };
+      },
+    };
+
+    await runPipeline({
+      dataDir,
+      configDir: CONFIG_DIR,
+      clock: createFixedClock('2026-12-16T06:17:00+08:00'),
+      adapters: [githubReleasesAdapter],
+      httpClient,
+      sleep: async () => {},
+      env: {},
+    });
+
+    const daily1 = JSON.parse(
+      fs.readFileSync(path.join(dataDir, 'editions/daily/2026-12-16.json'), 'utf-8'),
+    );
+    expect(
+      daily1.signals.some((s: { id: string }) => s.id === 'release:anthropics/claude-code@v3.0.0'),
+    ).toBe(true);
+
+    // Day 2: HTTP 200 with changed ETag (edited notes), same tag_name v3.0.0 -> MUST NOT re-emit!
+    day = 2;
+    await runPipeline({
+      dataDir,
+      configDir: CONFIG_DIR,
+      clock: createFixedClock('2026-12-17T06:17:00+08:00'),
+      adapters: [githubReleasesAdapter],
+      httpClient,
+      sleep: async () => {},
+      env: {},
+    });
+
+    const daily2 = JSON.parse(
+      fs.readFileSync(path.join(dataDir, 'editions/daily/2026-12-17.json'), 'utf-8'),
+    );
+    expect(
+      daily2.signals.some((s: { id: string }) => s.id === 'release:anthropics/claude-code@v3.0.0'),
+    ).toBe(false);
+  });
+});
+
+describe('Seam 1 (Review Fixes): YouTube @handle -> channel_id backfill CLI script', () => {
+  const tempDirs: string[] = [];
+
+  function makeTempDir(prefix = 'jomo-fix-yt-'): string {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), prefix));
+    tempDirs.push(dir);
+    return dir;
+  }
+
+  afterEach(() => {
+    for (const dir of tempDirs.splice(0)) {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('resolves missing youtube_channel_id from youtube_handle and writes backfilled IDs cleanly into creators.yaml', async () => {
+    const tmpDir = makeTempDir();
+    const tmpCreatorsPath = path.join(tmpDir, 'creators.yaml');
+    const ytHandleHtml = fs.readFileSync(path.join(RAW_DIR, 'youtube-handle-page.html'), 'utf-8');
+
+    // Create a temp copy of creators.yaml with one missing youtube_channel_id
+    const originalYaml = fs.readFileSync(path.join(CONFIG_DIR, 'creators.yaml'), 'utf-8');
+    const modifiedYaml = originalYaml.replace(
+      '    youtube_channel_id: "UCswG6FSbgZjbWtdf_hMLaow"\n',
+      '',
+    );
+    fs.writeFileSync(tmpCreatorsPath, modifiedYaml, 'utf-8');
+
+    const requestedUrls: string[] = [];
+    const httpClient: HttpClient = {
+      async request(req) {
+        requestedUrls.push(req.url);
+        if (req.url === 'https://www.youtube.com/@mattpocockuk') {
+          return { status: 200, ok: true, headers: {}, text: ytHandleHtml };
+        }
+        return { status: 404, ok: false, headers: {}, text: 'Not Found' };
+      },
+    };
+
+    const result = await backfillYouTubeChannelIds({
+      configPath: tmpCreatorsPath,
+      httpClient,
+    });
+
+    // Only requested the creator missing youtube_channel_id; existing ones skipped!
+    expect(requestedUrls).toEqual(['https://www.youtube.com/@mattpocockuk']);
+    expect(result.updated).toHaveLength(1);
+    expect(result.updated[0]).toMatchObject({
+      id: 'matt-pocock',
+      handle: '@mattpocockuk',
+    });
+    expect(result.updated[0]!.channelId).toMatch(/^UC[\w-]{10,}$/);
+    expect(result.failed).toHaveLength(0);
+
+    // Reload via production config loader and confirm backfilled channel_id persisted cleanly
+    const reloaded = loadCreatorsConfig(tmpDir);
+    const matt = reloaded.creators.find((c) => c.id === 'matt-pocock');
+    expect(matt?.youtube_channel_id).toBe(result.updated[0]!.channelId);
+
+    // package.json exposes resolve:youtube-channels script
+    const pkg = JSON.parse(fs.readFileSync(path.join(ROOT_DIR, 'package.json'), 'utf-8'));
+    expect(pkg.scripts['resolve:youtube-channels']).toContain('resolve-youtube-channels');
+  });
+});

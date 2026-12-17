@@ -10,7 +10,6 @@ import { inferControlledTags } from '../scoring';
 import type { HttpClient } from '../types';
 import { matchesStrictLocalAiFilter } from './ai-filter';
 import {
-  cleanTextForLocalization,
   normalizeTitleForHash,
   prepareSummaryForLocalization,
 } from './cache';
@@ -605,9 +604,4 @@ export async function translateCandidatesWaterfall(
   }
 
   return resolved;
-}
-
-export function cleanEnglishSnippetForFallback(rawSummaryEn: string | undefined, maxLen = 160): string {
-  if (!rawSummaryEn) return '';
-  return gracefulTruncate(cleanTextForLocalization(rawSummaryEn), maxLen);
 }

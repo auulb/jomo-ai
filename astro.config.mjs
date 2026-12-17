@@ -5,6 +5,14 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT_DIR = path.dirname(fileURLToPath(import.meta.url));
+const SITE_URL = (process.env.JOMO_SITE_URL || 'https://auulb.github.io').trim();
+const rawSiteBase = (process.env.JOMO_SITE_BASE || '/jomo-ai').trim();
+const normalizedBase = rawSiteBase.startsWith('/') ? rawSiteBase : `/${rawSiteBase}`;
+const SITE_BASE = normalizedBase === '/' ? '/' : normalizedBase.replace(/\/+$/, '');
+
+function escapeRegex(value) {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
 
 function resolveEditionsSourceDir() {
   const candidates = [];
@@ -27,9 +35,11 @@ function copyEditionsIntegration() {
     name: 'jomo-copy-editions',
     hooks: {
       'astro:server:setup': ({ server }) => {
+        const basePrefix = SITE_BASE === '/' ? '' : `(?:${escapeRegex(SITE_BASE.slice(1))}\\/)?`;
+        const editionsPattern = new RegExp(`^\\/${basePrefix}editions\\/(.+?)(?:\\?.*)?$`);
         server.middlewares.use((req, res, next) => {
           const rawUrl = req.url || '';
-          const match = rawUrl.match(/^\/(?:jomo-ai\/)?editions\/(.+?)(?:\?.*)?$/);
+          const match = rawUrl.match(editionsPattern);
           if (!match) {
             next();
             return;
@@ -59,8 +69,8 @@ function copyEditionsIntegration() {
 }
 
 export default defineConfig({
-  site: 'https://auulb.github.io',
-  base: '/jomo-ai',
+  site: SITE_URL,
+  base: SITE_BASE,
   output: 'static',
   image: {
     service: passthroughImageService(),

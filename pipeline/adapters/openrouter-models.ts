@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import type { ControlledTag } from '@shared/index';
+import { formatDateInShanghai } from '../date-utils';
 import { writeJsonAtomic } from '../storage';
 import type { AdapterContext, RawSourceItem, SourceAdapter } from '../types';
 
@@ -146,20 +147,6 @@ function buildTemplatedChineseForModel(model: OpenRouterModelRecord): {
   return { titleZh, summaryZh };
 }
 
-function formatDateInShanghai(date: Date): string {
-  const parts = Object.fromEntries(
-    new Intl.DateTimeFormat('en-CA', {
-      timeZone: 'Asia/Shanghai',
-      year: 'numeric',
-      month: '2-digit',
-      day: '2-digit',
-    })
-      .formatToParts(date)
-      .map((p) => [p.type, p.value]),
-  );
-  return `${parts.year}-${parts.month}-${parts.day}`;
-}
-
 function loadBaseline(statePath: string): OpenRouterBaselineState | null {
   if (!fs.existsSync(statePath)) return null;
   try {
@@ -244,7 +231,7 @@ export const openRouterModelsAdapter: SourceAdapter = {
     const sourceCfg = ctx.sourcesConfig.sources.openrouter_models;
     const quota = sourceCfg?.daily_quota ?? 15;
     const now = ctx.clock.now();
-    const todayDate = formatDateInShanghai(now);
+    const todayDate = formatDateInShanghai(now).dateStr;
 
     const res = await ctx.httpClient.request({
       url: OPENROUTER_MODELS_API_URL,

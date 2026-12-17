@@ -143,6 +143,7 @@ export const arxivRssAdapter: SourceAdapter = {
   id: 'arxiv_rss',
   name: 'arXiv RSS (cs.AI+cs.CL+cs.LG+cs.SE)',
   section: 'papers',
+  timeoutMs: 40_000,
 
   async fetch(ctx: AdapterContext): Promise<RawSourceItem[]> {
     const sourceCfg = ctx.sourcesConfig.sources.arxiv_rss;
