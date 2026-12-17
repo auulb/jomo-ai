@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/preact';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { SECTIONS, type Edition, type EditionIndex } from '@shared/index';
+import { CONTROLLED_TAGS, SECTIONS, type Edition, type EditionIndex } from '@shared/index';
 import { Workbench } from '@src/components/Workbench';
 
 const FIXTURES_DIR = path.resolve(import.meta.dirname, '../fixtures/editions');
@@ -312,5 +312,126 @@ describe('Seam 2b: Variant B Workbench DOM interactions', () => {
       within(inspector).getByText(/Open-source FP8 sparse attention CUDA kernels/),
     ).toBeTruthy();
     expect(within(inspector).getByText(/Base 71 \+ 共现 \+23/)).toBeTruthy();
+  });
+
+  it('renders collapsible 20-Tag filter bar (default Top 8 + expand all 20) and supports cross-Section and Section-combined Tag filtering', () => {
+    render(
+      <Workbench
+        initialIndex={SAMPLE_INDEX}
+        initialEdition={SAMPLE_MONTHLY}
+        basePath="/jomo-ai"
+      />,
+    );
+
+    const tagBar = screen.getByLabelText('受控主题标签筛选');
+    // Default collapsed: 全部 + Top 8 tag chips + expand toggle ("全部 20 个 Tag ▾")
+    const collapsedTagChips = tagBar.querySelectorAll('button[data-tag-value]');
+    expect(collapsedTagChips).toHaveLength(8);
+    const expandBtn = within(tagBar).getByRole('button', { name: '全部 20 个 Tag ▾' });
+    expect(expandBtn).toBeTruthy();
+
+    // Expand to show all 20 controlled tags
+    fireEvent.click(expandBtn);
+    const expandedTagChips = tagBar.querySelectorAll('button[data-tag-value]');
+    expect(expandedTagChips).toHaveLength(CONTROLLED_TAGS.length);
+    expect(within(tagBar).getByRole('button', { name: '收起标签 ↑' })).toBeTruthy();
+    for (const tag of CONTROLLED_TAGS) {
+      expect(within(tagBar).getByRole('button', { name: tag })).toBeTruthy();
+    }
+
+    // Cross-Section Tag filtering: "推理优化" matches signals across open-source, papers, and releases
+    fireEvent.click(within(tagBar).getByRole('button', { name: '推理优化' }));
+    const crossSectionRows = [...document.querySelectorAll('.vb-list-row')];
+    const expectedIds = SAMPLE_MONTHLY.signals
+      .filter((s) => s.tags.includes('推理优化'))
+      .map((s) => s.id);
+    expect(crossSectionRows.map((r) => r.getAttribute('data-signal-id'))).toEqual(expectedIds);
+    expect(crossSectionRows.length).toBeGreaterThanOrEqual(3);
+
+    // Combine with a specific Section (papers) -> narrows to papers with "推理优化"
+    const rail = screen.getByLabelText('栏目与来源站点导航');
+    fireEvent.click(rail.querySelector('[data-section-id="papers"]') as HTMLElement);
+    const combinedRows = [...document.querySelectorAll('.vb-list-row')];
+    expect(combinedRows).toHaveLength(1);
+    expect(combinedRows[0]?.getAttribute('data-signal-id')).toBe('paper:2612.04192');
+
+    // Reset Tag filter via "全部"
+    fireEvent.click(within(tagBar).getByRole('button', { name: '全部' }));
+    expect(document.querySelectorAll('.vb-list-row')).toHaveLength(1);
+    fireEvent.click(rail.querySelector('[data-section-id="all"]') as HTMLElement);
+    expect(document.querySelectorAll('.vb-list-row')).toHaveLength(SAMPLE_MONTHLY.signals.length);
+  });
+
+  it('displays fallback badges only on mt_fallback (with truncated English snippet) and pending signals, with zero badge on llm_ok', () => {
+    const longEnglishSummary =
+      'An extremely detailed technical abstract describing sparse KV-cache compression kernels on Hopper GPUs with deterministic FP8 quantization and sub-millisecond dispatch overhead across distributed inference clusters for long-context reasoning workloads.';
+
+    const mixedEdition: Edition = {
+      ...SAMPLE_MONTHLY,
+      signals: [
+        {
+          ...SAMPLE_MONTHLY.signals[0]!,
+          id: 'repo:test/llm-ok',
+          translation_status: 'llm_ok',
+          title_zh: '正常精译标题',
+          summary_zh: '高质量中文工程看点。',
+        },
+        {
+          ...SAMPLE_MONTHLY.signals[1]!,
+          id: 'repo:test/mt-fallback',
+          translation_status: 'mt_fallback',
+          title_en: 'Sparse KV-Cache Compression Kernel',
+          title_zh: '稀疏 KV 缓存压缩内核',
+          summary_zh: null,
+          raw_summary_en: longEnglishSummary,
+        },
+        {
+          ...SAMPLE_MONTHLY.signals[2]!,
+          id: 'paper:2612.88888',
+          translation_status: 'pending',
+          title_en: 'Pending Paper on Deterministic Agent Verification',
+          title_zh: 'Pending Paper on Deterministic Agent Verification',
+          summary_zh: null,
+          raw_summary_en: 'Deterministic verification framework for autonomous coding agents.',
+        },
+      ],
+    };
+
+    render(
+      <Workbench
+        initialIndex={SAMPLE_INDEX}
+        initialEdition={mixedEdition}
+        basePath="/jomo-ai"
+      />,
+    );
+
+    const llmOkRow = document.querySelector('[data-signal-id="repo:test/llm-ok"]') as HTMLElement;
+    const mtRow = document.querySelector('[data-signal-id="repo:test/mt-fallback"]') as HTMLElement;
+    const pendingRow = document.querySelector('[data-signal-id="paper:2612.88888"]') as HTMLElement;
+
+    // 1. llm_ok has ZERO degradation badges
+    expect(within(llmOkRow).queryByText('机翻标题')).toBeNull();
+    expect(within(llmOkRow).queryByText('待译')).toBeNull();
+
+    // 2. mt_fallback displays "机翻标题" badge and falls back to a truncated English snippet (never fabricating Chinese)
+    expect(within(mtRow).getByText('机翻标题')).toBeTruthy();
+    expect(within(mtRow).queryByText('待译')).toBeNull();
+    const mtSummaryEl = mtRow.querySelector('.vb-row-summary') as HTMLElement;
+    expect(mtSummaryEl.textContent).toContain('An extremely detailed technical abstract');
+    expect(mtSummaryEl.textContent!.length).toBeLessThan(longEnglishSummary.length);
+    expect(mtSummaryEl.textContent!.endsWith('…')).toBe(true);
+
+    // 3. pending displays "待译" badge and English snippet
+    expect(within(pendingRow).getByText('待译')).toBeTruthy();
+    expect(within(pendingRow).queryByText('机翻标题')).toBeNull();
+    expect(pendingRow.querySelector('.vb-row-summary')?.textContent).toContain(
+      'Deterministic verification framework',
+    );
+
+    // 4. Selecting mt_fallback row also shows "机翻标题" badge in right bilingual inspector
+    fireEvent.click(mtRow);
+    const inspector = screen.getByLabelText('双语详情检视台');
+    expect(within(inspector).getByText('机翻标题')).toBeTruthy();
+    expect(within(inspector).getByText(/An extremely detailed technical abstract/)).toBeTruthy();
   });
 });
