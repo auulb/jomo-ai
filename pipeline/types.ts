@@ -96,6 +96,7 @@ export interface PipelineOptions {
   clock?: Clock;
   env?: Record<string, string | undefined>;
   adapters?: readonly SourceAdapter[];
+  sleep?: (ms: number) => Promise<void>;
 }
 
 export interface PipelineResult {

@@ -55,6 +55,7 @@ export interface RollupSignalRecord {
   sources: Record<string, SourceMetricEntry>;
   co_sources: string[];
   related_ids: string[];
+  ai_filter_applied?: boolean;
   recent_valid: ValidMetricObservation[];
 }
 
@@ -399,6 +400,11 @@ export function updateMonthlyRollup(
       sources: mergedSources,
       co_sources: mergedCoSources,
       related_ids: [...relatedSet],
+      ...(obs.aiFilterApplied !== undefined
+        ? { ai_filter_applied: obs.aiFilterApplied }
+        : existing?.ai_filter_applied !== undefined
+          ? { ai_filter_applied: existing.ai_filter_applied }
+          : {}),
       recent_valid: trimmedRecentValid,
     };
 
