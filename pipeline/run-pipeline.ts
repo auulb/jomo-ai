@@ -32,6 +32,7 @@ import { modelScopeStudiosDatasetsAdapter } from './adapters/modelscope-studios-
 import { ollamaLibraryAdapter } from './adapters/ollama-library';
 import { openRouterModelsAdapter } from './adapters/openrouter-models';
 import { packagePulseAdapter } from './adapters/package-pulse';
+import { reconcileHealthAlertIssue } from './alerts';
 import {
   mergeCanonicalObservations,
 } from './canonical';
@@ -39,6 +40,17 @@ import { loadCreatorsConfig, loadSourcesConfig } from './config-loader';
 import { applyDailyCooldown, loadCooldownState } from './cooldown';
 import { createFetchHttpClient } from './http';
 import { localizeRollupAndBackfill } from './localization/index';
+import {
+  DEFAULT_SOURCE_MAX_RETRIES,
+  DEFAULT_SOURCE_RETRY_BASE_DELAY_MS,
+  DEFAULT_SOURCE_TIMEOUT_MS,
+  loadPriorConsecutiveFailures,
+  runAdapterWithFaultTolerance,
+  shouldTriggerCircuitBreaker,
+  shouldTriggerMonthlySquash,
+  summarizeSourceHealth,
+  writeSourceHealthState,
+} from './resilience';
 import {
   buildPackagePulseFromRollup,
   createEmptyRollup,
@@ -313,9 +325,7 @@ export async function runPipeline(options: PipelineOptions): Promise<PipelineRes
   const now = clock.now();
   const { dateStr, monthStr, isoStr } = formatDateInShanghai(now);
   const previousIndex = readExistingIndex(options.dataDir);
-  const prevFailureMap = new Map<string, number>(
-    (previousIndex?.source_health ?? []).map((h) => [h.source_id, h.consecutive_failures]),
-  );
+  const prevFailureMap = loadPriorConsecutiveFailures(options.dataDir, previousIndex);
 
   const snapshotPath = path.join(options.dataDir, 'state/snapshots', `${dateStr}.json`);
   const indexPath = path.join(options.dataDir, 'editions/index.json');
@@ -419,8 +429,94 @@ export async function runPipeline(options: PipelineOptions): Promise<PipelineRes
       monthlyEditionPath,
       dailyEditionPath,
       sourceHealth,
+      healthSummary: summarizeSourceHealth(sourceHealth),
       totalSignals: totalPublished,
       aborted: false,
+      circuitBreakerTriggered: false,
+      squashTriggered: false,
+    };
+  }
+
+  // Rebuild-editions mode: recompute current Monthly Edition and EditionIndex from existing
+  // state/monthly-rollup without scraping any Source adapters or consuming LLM quota.
+  if (mode === 'rebuild-editions') {
+    freezePriorMonths(options.dataDir, monthStr);
+
+    const existingRollup =
+      loadMonthlyRollup(options.dataDir, monthStr) ?? createEmptyRollup(monthStr, isoStr);
+    const sourceHealth = previousIndex?.source_health ?? [];
+    const healthSummary = summarizeSourceHealth(sourceHealth);
+    const packages = buildPackagePulseFromRollup(existingRollup);
+    const monthlySignals = Object.values(existingRollup.signals).map((rec) =>
+      rollupRecordToMonthlySignal(rec, dateStr, sourcesConfig),
+    );
+    const monthlyEdition = buildEdition(
+      'monthly',
+      monthStr,
+      isoStr,
+      monthlySignals,
+      sourceHealth,
+      packages,
+      { cooldownHiddenCount: 0, frozen: false },
+    );
+    const monthlyValidation = validateEdition(monthlyEdition);
+    if (!monthlyValidation.ok) {
+      throw new Error(
+        `Rebuilt Monthly Edition failed validation: ${monthlyValidation.errors.join('; ')}`,
+      );
+    }
+    writeJsonAtomic(monthlyEditionPath, monthlyEdition);
+
+    const existingMonths = (previousIndex?.months ?? [])
+      .filter((m) => m.period !== monthStr)
+      .map((m) => (m.period < monthStr ? { ...m, frozen: true } : m));
+    const months = [
+      {
+        period: monthStr,
+        label: formatMonthLabel(monthStr),
+        frozen: false,
+        total_signals: monthlyEdition.meta.stats.total_signals,
+        path: `editions/monthly/${monthStr}.json`,
+      },
+      ...existingMonths,
+    ].sort((a, b) => b.period.localeCompare(a.period));
+
+    const editionIndex: EditionIndex = {
+      schema_version: 1,
+      updated_at: isoStr,
+      latest_month: monthStr,
+      latest_daily: previousIndex?.latest_daily ?? dateStr,
+      months,
+      daily_dates: previousIndex?.daily_dates ?? [],
+      source_health: sourceHealth,
+      health_summary: healthSummary,
+    };
+    const indexValidation = validateEditionIndex(editionIndex);
+    if (!indexValidation.ok) {
+      throw new Error(
+        `Rebuilt EditionIndex failed validation: ${indexValidation.errors.join('; ')}`,
+      );
+    }
+    writeJsonAtomic(indexPath, editionIndex);
+
+    pruneOldSnapshots(options.dataDir, dateStr);
+    pruneOldDailyEditions(options.dataDir, DAILY_EDITION_RETENTION_COUNT);
+    pruneExpiredMonthlyRollups(options.dataDir, monthStr);
+
+    return {
+      date: dateStr,
+      month: monthStr,
+      mode,
+      snapshotPath,
+      indexPath,
+      monthlyEditionPath,
+      dailyEditionPath,
+      sourceHealth,
+      healthSummary,
+      totalSignals: monthlyEdition.signals.length,
+      aborted: false,
+      circuitBreakerTriggered: false,
+      squashTriggered: false,
     };
   }
 
@@ -431,6 +527,10 @@ export async function runPipeline(options: PipelineOptions): Promise<PipelineRes
       );
 
   const sleep = options.sleep ?? ((ms: number) => new Promise((resolve) => setTimeout(resolve, ms)));
+  const sourceTimeoutMs = options.sourceTimeoutMs ?? DEFAULT_SOURCE_TIMEOUT_MS;
+  const sourceMaxRetries = options.sourceMaxRetries ?? DEFAULT_SOURCE_MAX_RETRIES;
+  const sourceRetryBaseDelayMs =
+    options.sourceRetryBaseDelayMs ?? DEFAULT_SOURCE_RETRY_BASE_DELAY_MS;
 
   const collectedItems: RawSourceItem[] = [];
   const sourceHealth: SourceHealth[] = [];
@@ -447,41 +547,45 @@ export async function runPipeline(options: PipelineOptions): Promise<PipelineRes
   };
 
   for (const adapter of enabledAdapters) {
-    const startMs = Date.now();
-    try {
-      const items = await adapter.fetch(adapterCtx);
-      collectedItems.push(...items);
-      sourceHealth.push({
-        source_id: adapter.id,
-        name: adapter.name,
-        section: adapter.section,
-        ok: true,
-        item_count: items.length,
-        latency_ms: Math.max(0, Date.now() - startMs),
-        checked_at: isoStr,
-        consecutive_failures: 0,
-      });
-    } catch (err) {
-      const prevFailures = prevFailureMap.get(adapter.id) ?? 0;
-      sourceHealth.push({
-        source_id: adapter.id,
-        name: adapter.name,
-        section: adapter.section,
-        ok: false,
-        item_count: 0,
-        latency_ms: Math.max(0, Date.now() - startMs),
-        checked_at: isoStr,
-        consecutive_failures: prevFailures + 1,
-        error: err instanceof Error ? err.message : String(err),
-      });
+    const prevFailures = prevFailureMap.get(adapter.id) ?? 0;
+    const outcome = await runAdapterWithFaultTolerance(adapter, adapterCtx, {
+      timeoutMs: sourceTimeoutMs,
+      maxRetries: sourceMaxRetries,
+      retryBaseDelayMs: sourceRetryBaseDelayMs,
+      sleep,
+      checkedAtIso: isoStr,
+      prevConsecutiveFailures: prevFailures,
+    });
+    if (outcome.items.length > 0) {
+      collectedItems.push(...outcome.items);
     }
+    sourceHealth.push(outcome.health);
   }
 
-  const failedCount = sourceHealth.filter((h) => !h.ok).length;
-  const failureRatio = sourceHealth.length > 0 ? failedCount / sourceHealth.length : 0;
+  const healthSummary = summarizeSourceHealth(sourceHealth);
+  const circuitBreakerTriggered = shouldTriggerCircuitBreaker(sourceHealth);
+
+  // Always persist internal source-health state so consecutive_failures accumulate across days
+  writeSourceHealthState(
+    options.dataDir,
+    dateStr,
+    isoStr,
+    sourceHealth,
+    healthSummary,
+    circuitBreakerTriggered,
+  );
 
   // Circuit breaker: >70% enabled sources failed -> preserve previous published editions
-  if (failureRatio > 0.7) {
+  if (circuitBreakerTriggered) {
+    const alertResult = await reconcileHealthAlertIssue({
+      dateStr,
+      isoStr,
+      sourceHealth,
+      healthSummary,
+      circuitBreakerTriggered: true,
+      httpClient,
+      env,
+    });
     return {
       date: dateStr,
       month: monthStr,
@@ -491,8 +595,12 @@ export async function runPipeline(options: PipelineOptions): Promise<PipelineRes
       monthlyEditionPath,
       dailyEditionPath,
       sourceHealth,
+      healthSummary,
       totalSignals: 0,
       aborted: true,
+      circuitBreakerTriggered: true,
+      squashTriggered: false,
+      alertResult,
     };
   }
 
@@ -682,6 +790,7 @@ export async function runPipeline(options: PipelineOptions): Promise<PipelineRes
     months,
     daily_dates: dailyDates,
     source_health: sourceHealth,
+    health_summary: healthSummary,
   };
 
   const indexValidation = validateEditionIndex(editionIndex);
@@ -692,6 +801,17 @@ export async function runPipeline(options: PipelineOptions): Promise<PipelineRes
   }
   writeJsonAtomic(indexPath, editionIndex);
 
+  const squashTriggered = shouldTriggerMonthlySquash(dateStr);
+  const alertResult = await reconcileHealthAlertIssue({
+    dateStr,
+    isoStr,
+    sourceHealth,
+    healthSummary,
+    circuitBreakerTriggered: false,
+    httpClient,
+    env,
+  });
+
   return {
     date: dateStr,
     month: monthStr,
@@ -701,7 +821,11 @@ export async function runPipeline(options: PipelineOptions): Promise<PipelineRes
     monthlyEditionPath,
     dailyEditionPath,
     sourceHealth,
+    healthSummary,
     totalSignals: monthlyEdition.signals.length,
     aborted: false,
+    circuitBreakerTriggered: false,
+    squashTriggered,
+    alertResult,
   };
 }

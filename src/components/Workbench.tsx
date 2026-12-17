@@ -382,8 +382,17 @@ export function Workbench({ initialIndex, initialEdition, basePath }: WorkbenchP
     }
   };
 
-  const healthyCount = initialIndex.source_health.filter((h) => h.ok).length;
-  const totalSourceCount = initialIndex.source_health.length;
+  const healthyCount =
+    initialIndex.health_summary?.ok_count ?? initialIndex.source_health.filter((h) => h.ok).length;
+  const degradedCount =
+    initialIndex.health_summary?.degraded_count ??
+    initialIndex.source_health.filter((h) => h.status === 'degraded').length;
+  const failedCount =
+    initialIndex.health_summary?.failed_count ??
+    initialIndex.source_health.filter((h) => !h.ok).length;
+  const totalSourceCount =
+    initialIndex.health_summary?.total_count ?? initialIndex.source_health.length;
+  const hasHealthWarning = failedCount > 0 || degradedCount > 0 || healthyCount < totalSourceCount;
   const activeSecMeta = activeSection === 'all' ? null : SECTION_MAP[activeSection];
   const formattedUpdateTime = initialIndex.updated_at.slice(0, 16).replace('T', ' ');
 
@@ -642,9 +651,16 @@ export function Workbench({ initialIndex, initialEdition, basePath }: WorkbenchP
 
           <div class="vb-rail-health">
             <div class="vb-rail-health-row">
-              <span class="health-dot-item">
-                <span class={`dot ${healthyCount < totalSourceCount ? 'dot--warn' : ''}`} />
-                源状态 {healthyCount}/{totalSourceCount}
+              <span
+                class="health-dot-item"
+                title={
+                  hasHealthWarning
+                    ? `正常 ${healthyCount} / 总计 ${totalSourceCount}（降级 ${degradedCount}，失败 ${failedCount}）`
+                    : `全部 ${totalSourceCount} 个数据源状态正常`
+                }
+              >
+                <span class={`dot ${hasHealthWarning ? 'dot--warn' : ''}`} />
+                {healthyCount}/{totalSourceCount} 源正常
               </span>
               <span class="mono">{theme === 'dark' ? '黑夜' : '白天'}</span>
             </div>

@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+concurrency:
+  group: jomo-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Typecheck, Test & Sample SSG Build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck (Astro + TypeScript)
+        run: npm run typecheck
+
+      - name: Run full Vitest suite
+        run: npm test
+
+      - name: Build static site from sample fixtures
+        run: npm run build
+
+      - name: Verify Zero-External-Assets guardrail
+        run: npm run verify:zero-external-assets

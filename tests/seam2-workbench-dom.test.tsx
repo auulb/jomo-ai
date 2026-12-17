@@ -860,4 +860,59 @@ describe('Seam 2b: Variant B Workbench DOM interactions', () => {
     );
     expect(document.documentElement.getAttribute('data-theme')).toBe('light');
   });
+
+  it('renders transparent N/M 源正常 count, status dot, and last updated time in left-rail footer', () => {
+    // 1. All healthy sources
+    const healthyView = render(
+      <Workbench
+        initialIndex={SAMPLE_INDEX}
+        initialEdition={SAMPLE_MONTHLY}
+        basePath="/jomo-ai"
+      />,
+    );
+    const railHealthy = screen.getByLabelText('栏目与来源站点导航');
+    const footerHealthy = railHealthy.querySelector('.vb-rail-health') as HTMLElement;
+    expect(footerHealthy).toBeTruthy();
+    expect(footerHealthy.textContent).toContain('4/4 源正常');
+    expect(footerHealthy.textContent).toContain('2026-12-17 06:28');
+    const okDot = footerHealthy.querySelector('.dot') as HTMLElement;
+    expect(okDot).toBeTruthy();
+    expect(okDot.classList.contains('dot--warn')).toBe(false);
+    healthyView.unmount();
+
+    // 2. Partial source failure reflected via health_summary -> warns with dot--warn
+    const degradedIndex: EditionIndex = {
+      ...SAMPLE_INDEX,
+      source_health: SAMPLE_INDEX.source_health.map((h, idx) =>
+        idx === 0
+          ? { ...h, ok: false, status: 'failed', consecutive_failures: 1, error: 'HTTP 503' }
+          : { ...h, status: 'ok' },
+      ),
+      health_summary: {
+        ok_count: 3,
+        degraded_count: 0,
+        failed_count: 1,
+        total_count: 4,
+        statuses: {
+          github_trending: 'failed',
+          huggingface_models: 'ok',
+          modelscope_models: 'ok',
+          hf_daily_papers: 'ok',
+        },
+      },
+    };
+
+    render(
+      <Workbench
+        initialIndex={degradedIndex}
+        initialEdition={SAMPLE_MONTHLY}
+        basePath="/jomo-ai"
+      />,
+    );
+    const railDegraded = screen.getByLabelText('栏目与来源站点导航');
+    const footerDegraded = railDegraded.querySelector('.vb-rail-health') as HTMLElement;
+    expect(footerDegraded.textContent).toContain('3/4 源正常');
+    const warnDot = footerDegraded.querySelector('.dot') as HTMLElement;
+    expect(warnDot.classList.contains('dot--warn')).toBe(true);
+  });
 });

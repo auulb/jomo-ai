@@ -62,16 +62,29 @@ export interface PackagePulseItem {
   url: string;
 }
 
+export type SourceHealthStatus = 'ok' | 'degraded' | 'failed';
+
 export interface SourceHealth {
   source_id: string;
   name: string;
   section: SectionId;
   ok: boolean;
+  status?: SourceHealthStatus;
   item_count: number;
   latency_ms: number;
+  duration_ms?: number;
+  retries?: number;
   checked_at: string;
   consecutive_failures: number;
   error?: string;
+}
+
+export interface SourceHealthSummary {
+  ok_count: number;
+  degraded_count: number;
+  failed_count: number;
+  total_count: number;
+  statuses: Record<string, SourceHealthStatus>;
 }
 
 export interface EditionStats {
@@ -123,6 +136,7 @@ export interface EditionIndex {
   months: MonthIndexEntry[];
   daily_dates: DailyIndexEntry[];
   source_health: SourceHealth[];
+  health_summary?: SourceHealthSummary;
 }
 
 export interface SnapshotSignal {

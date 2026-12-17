@@ -1,0 +1,95 @@
+name: Daily Data Pipeline
+
+on:
+  schedule:
+    # UTC 22:17 = Beijing (UTC+8) 06:17 — off-peak to complete before 07:00 CST
+    - cron: '17 22 * * *'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'Pipeline execution mode'
+        type: choice
+        default: 'full'
+        options:
+          - full
+          - backfill-only
+          - rebuild-editions
+      force_squash:
+        description: 'Force lossless orphan history squash on data branch'
+        type: boolean
+        default: false
+
+concurrency:
+  group: jomo-data-pipeline
+  cancel-in-progress: false
+
+jobs:
+  run-pipeline:
+    name: Collect, Score, Localize & Publish Data
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      issues: write
+    outputs:
+      date: ${{ steps.pipeline.outputs.date }}
+      aborted: ${{ steps.pipeline.outputs.aborted }}
+      squash_triggered: ${{ steps.pipeline.outputs.squash_triggered }}
+    steps:
+      - name: Checkout main codebase
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Bootstrap or checkout orphan data branch
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: |
+          bash scripts/data-branch.sh bootstrap ./data \
+            "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+
+      - name: Run daily data pipeline
+        id: pipeline
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          # Optional L1/L2/L3 free translation secrets (strictly isolated from mirror deploy secrets)
+          CF_AI_API_TOKEN: ${{ secrets.CF_AI_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          ZHIPU_API_KEY: ${{ secrets.ZHIPU_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          MYMEMORY_EMAIL: ${{ secrets.MYMEMORY_EMAIL }}
+        run: |
+          MODE="${{ inputs.mode || 'full' }}"
+          npm run pipeline -- --mode="$MODE" --data-dir=./data --config-dir=./config
+
+      - name: Commit and push data branch (Day-4 lossless squash when triggered)
+        if: ${{ always() && steps.pipeline.outputs.date != '' }}
+        run: |
+          SQUASH_ARG=""
+          if [ "${{ steps.pipeline.outputs.aborted }}" != "true" ] && { [ "${{ steps.pipeline.outputs.squash_triggered }}" = "true" ] || [ "${{ inputs.force_squash }}" = "true" ]; }; then
+            SQUASH_ARG="--squash"
+          fi
+          bash scripts/data-branch.sh commit-and-push ./data "${{ steps.pipeline.outputs.date }}" $SQUASH_ARG
+
+  deploy:
+    name: Deploy Static Site
+    needs: run-pipeline
+    if: ${{ needs.run-pipeline.result == 'success' && needs.run-pipeline.outputs.aborted != 'true' }}
+    uses: ./.github/workflows/deploy-pages.yml
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    secrets: inherit

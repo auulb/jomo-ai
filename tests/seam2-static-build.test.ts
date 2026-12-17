@@ -88,6 +88,7 @@ describe('Seam 2a: Real Astro SSG build & zero-external-assets guardrail', () =>
     expect(html).toContain('原生增量');
     expect(html).toContain('最新发布');
     expect(html).toContain('移动端栏目切换');
+    expect(html).toContain('4/4 源正常');
     expect(html).toContain('高校校园网 IPv6 直连更佳；点击原文外链前往海外源站时按需使用网络工具');
     expect(html).toContain('https://github.com/auulb/jomo-ai');
 
