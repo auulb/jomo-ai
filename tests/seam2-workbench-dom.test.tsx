@@ -313,4 +313,38 @@ describe('Seam 2b: Variant B Workbench DOM interactions', () => {
     ).toBeTruthy();
     expect(within(inspector).getByText(/Base 71 \+ 共现 \+23/)).toBeTruthy();
   });
+
+  it('renders Papers.cool 精读 ↗ new-tab link in both paper list row and right bilingual inspector', () => {
+    render(
+      <Workbench
+        initialIndex={SAMPLE_INDEX}
+        initialEdition={SAMPLE_MONTHLY}
+        basePath="/jomo-ai"
+      />,
+    );
+
+    const rail = screen.getByLabelText('栏目与来源站点导航');
+    fireEvent.click(rail.querySelector('[data-section-id="papers"]') as HTMLElement);
+
+    // 1. Paper list row must render `Papers.cool 精读 ↗` opening in new tab
+    const paperRow = document.querySelector(
+      '.vb-list-row[data-signal-id="paper:2612.04192"]',
+    ) as HTMLElement;
+    expect(paperRow).toBeTruthy();
+    const rowPapersCool = within(paperRow).getByRole('link', {
+      name: /Papers\.cool 精读 ↗/,
+    }) as HTMLAnchorElement;
+    expect(rowPapersCool.href).toBe('https://papers.cool/arxiv/2612.04192');
+    expect(rowPapersCool.target).toBe('_blank');
+    expect(rowPapersCool.rel).toContain('noopener');
+
+    // 2. Right bilingual inspector must also render `Papers.cool 精读 ↗` opening in new tab
+    const inspector = screen.getByLabelText('双语详情检视台');
+    const inspPapersCool = within(inspector).getByRole('link', {
+      name: /Papers\.cool 精读 ↗/,
+    }) as HTMLAnchorElement;
+    expect(inspPapersCool.href).toBe('https://papers.cool/arxiv/2612.04192');
+    expect(inspPapersCool.target).toBe('_blank');
+    expect(inspPapersCool.rel).toContain('noopener');
+  });
 });

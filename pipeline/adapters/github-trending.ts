@@ -73,7 +73,7 @@ export function parseGitHubTrendingHtml(
 }
 
 const LOCAL_AI_RECALL_REGEX =
-  /\b(ai|llm|llms|gpt|claude|gemini|deepseek|qwen|llama|mistral|openai|anthropic|agent|agents|agentic|mcp|model context protocol|skill|skills|rag|embedding|vector|cuda|tensor|transformer|diffusion|multimodal|vlm|vllm|sglang|ollama|gguf|mlx|lora|rlhf|rlvr|fine-?tun|inference|quantiz|eval|evals|benchmark|prompt|copilot|codex|cursor|langchain|langgraph|huggingface|modelscope|arxiv|neural|vision|speech|asr|tts|kv-?cache|fp8|sparse attention)\b/i;
+  /\b(ai|llm|llms|gpt|claude|gemini|deepseek|qwen|llama|mistral|glm|kimi|minimax|moonshot|gemma|grok|sonnet|opus|openai|anthropic|agent|agents|agentic|mcp|model context protocol|skill|skills|rag|embedding|embeddings|vector|cuda|triton|tensor|transformer|diffusion|multimodal|vlm|vla|vllm|sglang|ollama|gguf|mlx|lora|dpo|grpo|rlhf|rlvr|sft|fine-?tun\w*|inference|quantiz\w*|eval|evals|benchmark|prompt|copilot|codex|cursor|aider|cline|openhands|openclaw|clawhub|langchain|langgraph|pydantic-?ai|litellm|huggingface|modelscope|arxiv|neural|vision|speech|asr|tts|whisper|ocr|kv-?cache|fp8|moe|mla|mamba|sparse attention|flash-?attention|radixattention|speculative decoding|context engineering|safetensors|onnx|tensorrt|comfyui|alignment|guardrail)\b/i;
 
 export function matchesLocalAiFilter(text: string): boolean {
   return LOCAL_AI_RECALL_REGEX.test(text);

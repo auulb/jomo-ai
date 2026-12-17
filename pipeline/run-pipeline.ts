@@ -15,7 +15,7 @@ import {
   type SourceHealth,
   type SourcesConfig,
 } from '@shared/index';
-import { githubTrendingAdapter } from './adapters/github-trending';
+import { CODE_RELEASES_PAPERS_ADAPTERS } from './adapters/code-releases-papers';
 import {
   mergeCanonicalObservations,
 } from './canonical';
@@ -51,7 +51,7 @@ import type {
   SourceAdapter,
 } from './types';
 
-const REGISTERED_ADAPTERS: readonly SourceAdapter[] = [githubTrendingAdapter];
+const REGISTERED_ADAPTERS: readonly SourceAdapter[] = [...CODE_RELEASES_PAPERS_ADAPTERS];
 
 function formatDateInShanghai(date: Date): { dateStr: string; monthStr: string; isoStr: string } {
   const formatter = new Intl.DateTimeFormat('en-CA', {
@@ -289,16 +289,21 @@ export async function runPipeline(options: PipelineOptions): Promise<PipelineRes
         (adapter) => sourcesConfig.sources[adapter.id]?.enabled === true,
       );
 
+  const sleep = options.sleep ?? ((ms: number) => new Promise((resolve) => setTimeout(resolve, ms)));
+
+  const collectedItems: RawSourceItem[] = [];
+  const sourceHealth: SourceHealth[] = [];
+
   const adapterCtx: AdapterContext = {
     httpClient,
     clock,
     sourcesConfig,
     creatorsConfig,
     env,
+    dataDir: options.dataDir,
+    sleep,
+    collectedItems,
   };
-
-  const collectedItems: RawSourceItem[] = [];
-  const sourceHealth: SourceHealth[] = [];
 
   for (const adapter of enabledAdapters) {
     const startMs = Date.now();

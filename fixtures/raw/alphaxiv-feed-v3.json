@@ -1,0 +1,54 @@
+{
+  "papers": [
+    {
+      "universal_paper_id": "2612.21970",
+      "source_name": "arXiv",
+      "title": "ArtRL: Adaptively Rewriting Tasks Online for Agentic RL",
+      "abstract": "Online task rewriting for agentic reinforcement learning improves generalization across multi-step tool-use environments.",
+      "metrics": {
+        "visits_count": { "all": 806, "last_7_days": 806 },
+        "total_votes": 28,
+        "public_total_votes": 76
+      },
+      "github_stars": 310,
+      "github_url": "https://github.com/berkeley-rl/artrl",
+      "citations_count": 0,
+      "first_publication_date": "2026-12-14T10:56:54.000Z",
+      "topics": ["Computer Science", "cs.LG"],
+      "organization_info": [
+        { "name": "University of California, Berkeley", "organization": { "short_name": "UC Berkeley" } },
+        { "name": "Meta Superintelligence Labs" }
+      ]
+    },
+    {
+      "universal_paper_id": "top-100-ai-papers-2026",
+      "source_name": "alphaXiv",
+      "title": "The Top 100 AI Papers in 2026",
+      "abstract": "Editorial roundup blog post hosted natively on alphaXiv.",
+      "metrics": {
+        "visits_count": { "all": 12400, "last_7_days": 5200 },
+        "total_votes": 410,
+        "public_total_votes": 410
+      },
+      "github_stars": null,
+      "github_url": null,
+      "first_publication_date": "2026-12-10T00:00:00.000Z",
+      "topics": ["Editorial"]
+    },
+    {
+      "universal_paper_id": "2612.24001",
+      "source_name": "arXiv",
+      "title": "Verifiable Tool-Use Trajectories for Coding Agents",
+      "abstract": "Synthesizes deterministic sandbox execution traces for MCP-enabled coding agents.",
+      "metrics": {
+        "visits_count": { "all": 510, "last_7_days": 510 },
+        "total_votes": 22,
+        "public_total_votes": 54
+      },
+      "github_stars": null,
+      "github_url": null,
+      "first_publication_date": "2026-12-16T08:00:00.000Z",
+      "topics": ["Computer Science", "cs.SE"]
+    }
+  ]
+}
