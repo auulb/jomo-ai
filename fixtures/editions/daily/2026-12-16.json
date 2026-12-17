@@ -1,0 +1,102 @@
+{
+  "schema_version": 1,
+  "type": "daily",
+  "period": "2026-12-16",
+  "generated_at": "2026-12-16T06:26:00+08:00",
+  "frozen": false,
+  "meta": {
+    "stats": {
+      "total_signals": 2,
+      "published_signals": 2,
+      "top_jomo_score": 91,
+      "top_signal_title": "vLLM v0.9.2 正式版：分离式 Prefill/Decode 稳定支持与 FP8 KV 缓存",
+      "healthy_sources": 4,
+      "total_sources": 4,
+      "cooldown_hidden_count": 5,
+      "section_counts": {
+        "releases": 1,
+        "papers": 1,
+        "package-pulse": 16
+      }
+    }
+  },
+  "signals": [
+    {
+      "id": "paper:2612.04192",
+      "section": "papers",
+      "title_en": "Native Sparse Decoding with FP8 Block-Quantized KV-Cache for 1M Context Reasoning",
+      "title_zh": "面向百万上下文推理的 FP8 分块量化 KV-Cache 稀疏解码方法",
+      "summary_zh": "提出硬件感知的分块稀疏注意力机制，在几乎不损失数学与代码推理精度的前提下，将 1M 上下文显存占用压降 68%。",
+      "tags": ["长上下文", "推理优化", "架构与算法"],
+      "translation_status": "llm_ok",
+      "url": "https://arxiv.org/abs/2612.04192",
+      "papers_cool_url": "https://papers.cool/arxiv/2612.04192",
+      "published_at": "2026-12-05T18:00:00Z",
+      "first_seen_at": "2026-12-06",
+      "last_seen_at": "2026-12-16",
+      "jomo_score": 91,
+      "score_breakdown": { "base": 72, "co_occurrence": 19 },
+      "primary_metric": {
+        "source": "HF Papers",
+        "kind": "upvotes",
+        "baseline": 0,
+        "current": 238,
+        "delta_24h": 84,
+        "delta_month": 238,
+        "unit_label": "▲"
+      },
+      "sources": {
+        "hf_daily_papers": {
+          "label": "HF Daily Papers",
+          "value": "238▲",
+          "delta": "+84▲/24h",
+          "url": "https://huggingface.co/papers/2612.04192"
+        }
+      },
+      "co_sources": ["AlphaXiv +140"],
+      "related_ids": [],
+      "is_newborn_month": true,
+      "cooldown_break": false
+    },
+    {
+      "id": "release:vllm-project/vllm@v0.9.2",
+      "section": "releases",
+      "title_en": "vllm-project/vllm v0.9.2 — Disaggregated prefill-decode stability & FP8 KV-Cache",
+      "title_zh": "vLLM v0.9.2 正式版：分离式 Prefill/Decode 稳定支持与 FP8 KV 缓存",
+      "summary_zh": "修复高并发下分离式推理节点的显存碎片问题，默认启用多机分布式 KV-Cache 传输优化。",
+      "tags": ["推理优化", "生态与工具链", "算力与硬件"],
+      "translation_status": "llm_ok",
+      "url": "https://github.com/vllm-project/vllm/releases/tag/v0.9.2",
+      "published_at": "2026-12-16T12:00:00Z",
+      "first_seen_at": "2026-12-16",
+      "last_seen_at": "2026-12-16",
+      "jomo_score": 68,
+      "score_breakdown": { "base": 68, "co_occurrence": 0 },
+      "primary_metric": {
+        "source": "GitHub Releases",
+        "kind": "release",
+        "baseline": 0,
+        "current": 1,
+        "delta_24h": 1,
+        "delta_month": 1,
+        "unit_label": "版本",
+        "badge": "v0.9.2"
+      },
+      "sources": {
+        "github_releases": {
+          "label": "GitHub Releases",
+          "value": "v0.9.2",
+          "url": "https://github.com/vllm-project/vllm/releases/tag/v0.9.2"
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": true,
+      "cooldown_break": false
+    }
+  ],
+  "packages": {
+    "pypi": [],
+    "npm": []
+  }
+}

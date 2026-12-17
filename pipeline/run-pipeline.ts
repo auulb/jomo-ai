@@ -7,6 +7,7 @@ import {
   validateSnapshot,
   type Edition,
   type EditionIndex,
+  type PackagePulseItem,
   type SectionId,
   type Signal,
   type Snapshot,
@@ -15,9 +16,32 @@ import {
   type SourcesConfig,
 } from '@shared/index';
 import { githubTrendingAdapter } from './adapters/github-trending';
+import {
+  mergeCanonicalObservations,
+} from './canonical';
 import { loadCreatorsConfig, loadSourcesConfig } from './config-loader';
+import { applyDailyCooldown, loadCooldownState } from './cooldown';
 import { createFetchHttpClient } from './http';
-import { computeJomoScore, computeMetricBaseScore, inferControlledTags } from './scoring';
+import {
+  buildPackagePulseFromRollup,
+  createEmptyRollup,
+  loadMonthlyRollup,
+  loadRecentSnapshotObservations,
+  updateMonthlyRollup,
+  type DailyComputedSignal,
+  type RollupSignalRecord,
+} from './rollup';
+import { scoreSignalForWindow } from './scoring';
+import {
+  capSignalsPerSection,
+  DAILY_EDITION_RETENTION_COUNT,
+  freezePriorMonths,
+  MONTHLY_SECTION_CAP,
+  pruneExpiredMonthlyRollups,
+  pruneOldDailyEditions,
+  pruneOldSnapshots,
+  writeJsonAtomic,
+} from './storage';
 import type {
   AdapterContext,
   Clock,
@@ -54,13 +78,6 @@ function formatMonthLabel(monthStr: string): string {
   return `${year} 年 ${Number(month)} 月`;
 }
 
-function writeJsonAtomic(filePath: string, data: unknown): void {
-  fs.mkdirSync(path.dirname(filePath), { recursive: true });
-  const tmpPath = `${filePath}.tmp`;
-  fs.writeFileSync(tmpPath, `${JSON.stringify(data, null, 2)}\n`, 'utf-8');
-  fs.renameSync(tmpPath, filePath);
-}
-
 function readExistingIndex(dataDir: string): EditionIndex | null {
   const indexPath = path.join(dataDir, 'editions/index.json');
   if (!fs.existsSync(indexPath)) return null;
@@ -88,107 +105,165 @@ function buildEdition(
   generatedAt: string,
   signals: Signal[],
   sourceHealth: SourceHealth[],
+  packages: { pypi: PackagePulseItem[]; npm: PackagePulseItem[] },
+  options: {
+    cooldownHiddenCount?: number;
+    frozen?: boolean;
+  } = {},
 ): Edition {
   const sorted = [...signals].sort(
     (a, b) =>
       b.jomo_score - a.jomo_score ||
-      b.primary_metric.delta_24h - a.primary_metric.delta_24h ||
+      (type === 'monthly'
+        ? b.primary_metric.delta_month - a.primary_metric.delta_month
+        : b.primary_metric.delta_24h - a.primary_metric.delta_24h) ||
       a.id.localeCompare(b.id),
   );
-  const topSignal = sorted[0];
+  const publishedSignals =
+    type === 'monthly' ? capSignalsPerSection(sorted, MONTHLY_SECTION_CAP) : sorted;
+  const topSignal = publishedSignals[0] ?? sorted[0];
   const healthySources = sourceHealth.filter((h) => h.ok).length;
+  const sectionCounts = buildSectionCounts(sorted);
+  sectionCounts['package-pulse'] = packages.pypi.length + packages.npm.length;
 
   return {
     schema_version: 1,
     type,
     period,
     generated_at: generatedAt,
-    frozen: false,
+    frozen: options.frozen ?? false,
     meta: {
       stats: {
         total_signals: sorted.length,
-        published_signals: sorted.length,
+        published_signals: publishedSignals.length,
         top_jomo_score: topSignal?.jomo_score ?? 0,
         top_signal_title: topSignal?.title_zh ?? '',
         healthy_sources: healthySources,
         total_sources: sourceHealth.length,
-        cooldown_hidden_count: 0,
-        section_counts: buildSectionCounts(sorted),
+        cooldown_hidden_count: options.cooldownHiddenCount ?? 0,
+        section_counts: sectionCounts,
       },
     },
-    signals: sorted,
-    packages: {
-      pypi: [],
-      npm: [],
-    },
+    signals: publishedSignals,
+    packages,
   };
 }
 
-function toSignals(
-  items: readonly RawSourceItem[],
+function rollupRecordToMonthlySignal(
+  rec: RollupSignalRecord,
   dateStr: string,
   sourcesConfig: SourcesConfig,
-  window: 'daily' | 'monthly',
-): Signal[] {
-  const merged = new Map<string, RawSourceItem>();
-  for (const item of items) {
-    if (!merged.has(item.canonicalId)) {
-      merged.set(item.canonicalId, item);
-    }
-  }
+): Signal {
+  const { score, breakdown } = scoreSignalForWindow(
+    {
+      id: rec.id,
+      section: rec.section,
+      primarySourceId: rec.primary_source_id,
+      metricKind: rec.metric_kind,
+      ...(rec.badge ? { badge: rec.badge } : {}),
+      delta: rec.max_delta_month,
+      isEventSource: rec.is_event_source,
+      ...(rec.event_prior_tier ? { eventPriorTier: rec.event_prior_tier } : {}),
+      ...(rec.event_prior_score !== undefined ? { eventPriorScore: rec.event_prior_score } : {}),
+      publishedAt: rec.published_at,
+      sources: rec.sources,
+    },
+    'monthly',
+    dateStr,
+    sourcesConfig,
+  );
 
-  const signals: Signal[] = [];
-  for (const item of merged.values()) {
-    const srcCfg = sourcesConfig.sources[item.sourceId];
-    const anchor =
-      window === 'daily'
-        ? (srcCfg?.anchors?.daily ?? 1000)
-        : (srcCfg?.anchors?.monthly ?? 10000);
-    const deltaForWindow = item.nativeDelta24h;
-    const baseScore = computeMetricBaseScore(deltaForWindow, anchor);
-    const { score, breakdown } = computeJomoScore(baseScore, 0, false);
+  return {
+    id: rec.id,
+    section: rec.section,
+    title_en: rec.title_en,
+    title_zh: rec.title_zh,
+    summary_zh: rec.summary_zh,
+    raw_summary_en: rec.raw_summary_en,
+    tags: rec.tags,
+    translation_status: rec.translation_status,
+    url: rec.url,
+    ...(rec.papers_cool_url ? { papers_cool_url: rec.papers_cool_url } : {}),
+    published_at: rec.published_at,
+    first_seen_at: rec.first_seen_at,
+    last_seen_at: rec.last_seen_at,
+    jomo_score: score,
+    score_breakdown: breakdown,
+    primary_metric: {
+      source: rec.primary_source_label,
+      kind: rec.metric_kind,
+      baseline: rec.baseline,
+      current: rec.max_seen_value,
+      delta_24h: rec.last_delta_24h,
+      delta_month: rec.max_delta_month,
+      unit_label: rec.unit_label,
+      ...(rec.badge ? { badge: rec.badge } : {}),
+    },
+    sources: rec.sources,
+    co_sources: rec.co_sources,
+    related_ids: rec.related_ids,
+    is_newborn_month: rec.is_newborn_month,
+    cooldown_break: false,
+  };
+}
 
-    // Day-1 existing baseline: max(0, current - native_24h_delta)
-    const baseline = Math.max(0, item.metricValue - item.nativeDelta24h);
-    const deltaMonth = Math.max(item.nativeDelta24h, item.metricValue - baseline);
+function dailyComputedToSignal(
+  item: DailyComputedSignal,
+  dateStr: string,
+  sourcesConfig: SourcesConfig,
+): Signal {
+  const rec = item.record;
+  const { score, breakdown } = scoreSignalForWindow(
+    {
+      id: rec.id,
+      section: rec.section,
+      primarySourceId: rec.primary_source_id,
+      metricKind: rec.metric_kind,
+      ...(rec.badge ? { badge: rec.badge } : {}),
+      delta: item.delta24h,
+      isEventSource: rec.is_event_source,
+      ...(rec.event_prior_tier ? { eventPriorTier: rec.event_prior_tier } : {}),
+      ...(rec.event_prior_score !== undefined ? { eventPriorScore: rec.event_prior_score } : {}),
+      publishedAt: rec.published_at,
+      sources: item.todaySources,
+    },
+    'daily',
+    dateStr,
+    sourcesConfig,
+  );
 
-    signals.push({
-      id: item.canonicalId,
-      section: item.section,
-      title_en: item.titleEn,
-      title_zh: item.titleEn,
-      summary_zh: null,
-      raw_summary_en: item.rawSummaryEn,
-      tags: inferControlledTags(`${item.titleEn} ${item.rawSummaryEn}`, item.section),
-      translation_status: 'pending',
-      url: item.url,
-      ...(item.papersCoolUrl ? { papers_cool_url: item.papersCoolUrl } : {}),
-      published_at: item.publishedAt,
-      first_seen_at: dateStr,
-      last_seen_at: dateStr,
-      jomo_score: score,
-      score_breakdown: breakdown,
-      primary_metric: {
-        source: item.sourceLabel,
-        kind: item.metricKind,
-        baseline,
-        current: item.metricValue,
-        delta_24h: item.nativeDelta24h,
-        delta_month: deltaMonth,
-        unit_label: item.unitLabel,
-        ...(item.badge ? { badge: item.badge } : {}),
-      },
-      sources: {
-        [item.sourceId]: item.sourceEntry,
-      },
-      co_sources: [],
-      related_ids: item.relatedIds ?? [],
-      is_newborn_month: baseline === 0,
-      cooldown_break: false,
-    });
-  }
-
-  return signals;
+  return {
+    id: rec.id,
+    section: rec.section,
+    title_en: rec.title_en,
+    title_zh: rec.title_zh,
+    summary_zh: rec.summary_zh,
+    raw_summary_en: rec.raw_summary_en,
+    tags: rec.tags,
+    translation_status: rec.translation_status,
+    url: rec.url,
+    ...(rec.papers_cool_url ? { papers_cool_url: rec.papers_cool_url } : {}),
+    published_at: rec.published_at,
+    first_seen_at: rec.first_seen_at,
+    last_seen_at: rec.last_seen_at,
+    jomo_score: score,
+    score_breakdown: breakdown,
+    primary_metric: {
+      source: rec.primary_source_label,
+      kind: rec.metric_kind,
+      baseline: rec.baseline,
+      current: item.effectiveCurrent,
+      delta_24h: item.delta24h,
+      delta_month: rec.max_delta_month,
+      unit_label: rec.unit_label,
+      ...(rec.badge ? { badge: rec.badge } : {}),
+    },
+    sources: item.todaySources,
+    co_sources: item.todayCoSources,
+    related_ids: rec.related_ids,
+    is_newborn_month: rec.is_newborn_month,
+    cooldown_break: false,
+  };
 }
 
 export async function runPipeline(options: PipelineOptions): Promise<PipelineResult> {
@@ -208,9 +283,11 @@ export async function runPipeline(options: PipelineOptions): Promise<PipelineRes
     (previousIndex?.source_health ?? []).map((h) => [h.source_id, h.consecutive_failures]),
   );
 
-  const enabledAdapters = REGISTERED_ADAPTERS.filter(
-    (adapter) => sourcesConfig.sources[adapter.id]?.enabled === true,
-  );
+  const enabledAdapters = options.adapters
+    ? [...options.adapters]
+    : REGISTERED_ADAPTERS.filter(
+        (adapter) => sourcesConfig.sources[adapter.id]?.enabled === true,
+      );
 
   const adapterCtx: AdapterContext = {
     httpClient,
@@ -279,24 +356,38 @@ export async function runPipeline(options: PipelineOptions): Promise<PipelineRes
     };
   }
 
+  // Load existing internal monthly rollup and recent 3-day snapshot valid observations
+  const existingRollup =
+    loadMonthlyRollup(options.dataDir, monthStr) ?? createEmptyRollup(monthStr, isoStr);
+  const knownPostIds = new Set<string>(
+    Object.keys(existingRollup.signals).filter((id) => id.startsWith('post:')),
+  );
+  const recentSnapshotValid = loadRecentSnapshotObservations(options.dataDir, dateStr, 3);
+
+  // Merge raw observations across all 9 canonical namespaces
+  const { observations, packageObservations } = mergeCanonicalObservations(
+    collectedItems,
+    knownPostIds,
+  );
+
   // Persist Snapshot
-  const snapshotSignals: SnapshotSignal[] = collectedItems.map((item) => ({
+  const snapshotSignals: SnapshotSignal[] = observations.map((item) => ({
     id: item.canonicalId,
     section: item.section,
     title_en: item.titleEn,
     raw_summary_en: item.rawSummaryEn,
     url: item.url,
     published_at: item.publishedAt,
-    primary_source: item.sourceLabel,
+    primary_source: item.primarySourceLabel,
     metric_kind: item.metricKind,
     metric_value: item.metricValue,
     native_delta_24h: item.nativeDelta24h,
     unit_label: item.unitLabel,
-    sources: { [item.sourceId]: item.sourceEntry },
-    co_sources: [],
-    related_ids: item.relatedIds ?? [],
+    sources: item.sources,
+    co_sources: item.coSources,
+    related_ids: item.relatedIds,
     ...(item.language ? { language: item.language } : {}),
-    ...(item.aiFilterRequired !== undefined ? { ai_filter_applied: item.aiFilterRequired } : {}),
+    ...(item.aiFilterApplied !== undefined ? { ai_filter_applied: item.aiFilterApplied } : {}),
   }));
 
   const snapshot: Snapshot = {
@@ -313,12 +404,54 @@ export async function runPipeline(options: PipelineOptions): Promise<PipelineRes
   }
   writeJsonAtomic(snapshotPath, snapshot);
 
-  // Build Monthly & Daily Editions
-  const monthlySignals = toSignals(collectedItems, dateStr, sourcesConfig, 'monthly');
-  const dailySignals = toSignals(collectedItems, dateStr, sourcesConfig, 'daily');
+  // Update & persist internal full 100% monthly rollup ledger
+  const { rollup, dailyComputed } = updateMonthlyRollup(
+    existingRollup,
+    observations,
+    packageObservations,
+    dateStr,
+    monthStr,
+    isoStr,
+    recentSnapshotValid,
+    sourcesConfig,
+  );
+  const rollupPath = path.join(options.dataDir, 'state/monthly-rollup', `${monthStr}.json`);
+  writeJsonAtomic(rollupPath, rollup);
 
-  const monthlyEdition = buildEdition('monthly', monthStr, isoStr, monthlySignals, sourceHealth);
-  const dailyEdition = buildEdition('daily', dateStr, isoStr, dailySignals, sourceHealth);
+  const packages = buildPackagePulseFromRollup(rollup);
+
+  // Build Monthly & Daily Editions (apply 3-day cooldown ONLY to Daily Edition)
+  const monthlySignals = Object.values(rollup.signals).map((rec) =>
+    rollupRecordToMonthlySignal(rec, dateStr, sourcesConfig),
+  );
+  const rawDailySignals = dailyComputed.map((item) =>
+    dailyComputedToSignal(item, dateStr, sourcesConfig),
+  );
+
+  const prevCooldownState = loadCooldownState(options.dataDir, isoStr);
+  const { visibleSignals: dailySignals, cooldownHiddenCount, nextState: nextCooldownState } =
+    applyDailyCooldown(rawDailySignals, prevCooldownState, dateStr, isoStr);
+  const cooldownsPath = path.join(options.dataDir, 'state/cooldowns.json');
+  writeJsonAtomic(cooldownsPath, nextCooldownState);
+
+  const monthlyEdition = buildEdition(
+    'monthly',
+    monthStr,
+    isoStr,
+    monthlySignals,
+    sourceHealth,
+    packages,
+    { cooldownHiddenCount: 0, frozen: false },
+  );
+  const dailyEdition = buildEdition(
+    'daily',
+    dateStr,
+    isoStr,
+    dailySignals,
+    sourceHealth,
+    packages,
+    { cooldownHiddenCount, frozen: false },
+  );
 
   const monthlyValidation = validateEdition(monthlyEdition);
   if (!monthlyValidation.ok) {
@@ -337,8 +470,16 @@ export async function runPipeline(options: PipelineOptions): Promise<PipelineRes
   writeJsonAtomic(dailyEditionPath, dailyEdition);
   writeJsonAtomic(latestDailyPath, dailyEdition);
 
+  // Enforce ADR 0002 month rollover freezing & tiered storage retention pruning
+  freezePriorMonths(options.dataDir, monthStr);
+  pruneOldSnapshots(options.dataDir, dateStr);
+  pruneOldDailyEditions(options.dataDir, DAILY_EDITION_RETENTION_COUNT);
+  pruneExpiredMonthlyRollups(options.dataDir, monthStr);
+
   // Merge and persist global EditionIndex
-  const existingMonths = (previousIndex?.months ?? []).filter((m) => m.period !== monthStr);
+  const existingMonths = (previousIndex?.months ?? [])
+    .filter((m) => m.period !== monthStr)
+    .map((m) => (m.period < monthStr ? { ...m, frozen: true } : m));
   const months = [
     {
       period: monthStr,
@@ -360,7 +501,7 @@ export async function runPipeline(options: PipelineOptions): Promise<PipelineRes
     ...existingDailies,
   ]
     .sort((a, b) => b.date.localeCompare(a.date))
-    .slice(0, 7);
+    .slice(0, DAILY_EDITION_RETENTION_COUNT);
 
   const editionIndex: EditionIndex = {
     schema_version: 1,

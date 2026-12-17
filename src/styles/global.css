@@ -240,19 +240,80 @@ button {
   border-radius: 2px 2px 0 0;
 }
 
+.period-picker {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px;
+  border-radius: 8px;
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  max-width: 460px;
+  overflow-x: auto;
+}
+
 .period-pill {
   padding: 4px 10px;
   border-radius: 6px;
   font-size: 12px;
   font-family: var(--font-mono);
+  color: var(--text-tertiary);
+  border: 1px solid transparent;
+  transition: all 0.14s ease;
+  white-space: nowrap;
+}
+
+.period-pill:hover {
+  color: var(--text-primary);
+  background: var(--surface-hover);
+}
+
+.period-pill.is-active {
   background: var(--accent-bg);
   color: var(--accent);
-  border: 1px solid var(--accent-border);
+  border-color: var(--accent-border);
   font-weight: 600;
 }
 
-:root[data-theme="dark"] .period-pill {
+:root[data-theme="dark"] .period-pill.is-active {
   color: var(--accent-bright);
+}
+
+.period-select {
+  height: 28px;
+  padding: 0 8px;
+  border-radius: 6px;
+  border: 1px solid var(--accent-border);
+  background: var(--accent-bg);
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+:root[data-theme="dark"] .period-select {
+  color: var(--accent-bright);
+  background: var(--surface-solid);
+}
+
+.notice-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 14px;
+  border-radius: 9px;
+  border: 1px solid var(--teal-border);
+  background: var(--teal-bg);
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  flex-wrap: wrap;
+}
+
+.notice-strip--frozen {
+  border-color: var(--amber-border);
+  background: var(--amber-bg);
 }
 
 .topbar-spacer {
@@ -704,6 +765,13 @@ button {
   color: var(--amber);
 }
 
+.chip--break {
+  border-color: var(--amber-border);
+  background: var(--amber-bg);
+  color: var(--amber);
+  font-weight: 600;
+}
+
 .chip--link {
   border-color: var(--hairline-strong);
   color: var(--text-secondary);
@@ -886,6 +954,18 @@ button {
   border: 1px solid var(--hairline);
   background: var(--surface);
   font-size: 12px;
+}
+
+.vb-source-item--btn {
+  width: 100%;
+  text-align: left;
+  transition: all 0.12s ease;
+}
+
+.vb-source-item--btn:hover {
+  background: var(--surface-hover);
+  border-color: var(--teal-border);
+  color: var(--teal);
 }
 
 .vb-insp-actions {
