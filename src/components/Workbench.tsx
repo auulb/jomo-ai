@@ -13,7 +13,7 @@ import {
   type SectionId,
   type Signal,
 } from '@shared/index';
-import { MoonIcon, SunIcon } from './Icons';
+import { MoonIcon, SearchIcon, SunIcon } from './Icons';
 
 export interface WorkbenchProps {
   initialIndex: EditionIndex;
@@ -22,6 +22,30 @@ export interface WorkbenchProps {
 }
 
 type ThemeMode = 'light' | 'dark';
+type SortMode = 'score' | 'delta' | 'recent';
+
+function sortSignals(signals: readonly Signal[], sortBy: SortMode, mode: EditionType): Signal[] {
+  const copy = [...signals];
+  if (sortBy === 'delta') {
+    copy.sort((a, b) => {
+      const da = mode === 'daily' ? a.primary_metric.delta_24h : a.primary_metric.delta_month;
+      const db = mode === 'daily' ? b.primary_metric.delta_24h : b.primary_metric.delta_month;
+      return db - da || b.jomo_score - a.jomo_score;
+    });
+  } else if (sortBy === 'recent') {
+    copy.sort((a, b) => {
+      const ta = Date.parse(a.published_at);
+      const tb = Date.parse(b.published_at);
+      if (!Number.isNaN(ta) && !Number.isNaN(tb) && tb !== ta) {
+        return tb - ta;
+      }
+      return b.published_at.localeCompare(a.published_at) || b.jomo_score - a.jomo_score;
+    });
+  } else {
+    copy.sort((a, b) => b.jomo_score - a.jomo_score);
+  }
+  return copy;
+}
 
 function formatNum(value: number): string {
   if (value >= 1_000_000) return `${(value / 1_000_000).toFixed(2)}M`;
@@ -52,8 +76,6 @@ function detectInitialTheme(): ThemeMode {
   try {
     const saved = window.localStorage.getItem('jomo-theme');
     if (saved === 'light' || saved === 'dark') return saved;
-    const attr = document.documentElement.getAttribute('data-theme');
-    if (attr === 'light' || attr === 'dark') return attr;
     if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
       return 'dark';
     }
@@ -97,6 +119,26 @@ function groupMonthsByYear(
     .map(([year, items]) => ({ year, items }));
 }
 
+function matchesSearchQuery(sig: Signal, query: string): boolean {
+  const trimmed = query.trim().toLowerCase();
+  if (!trimmed) return true;
+  const tokens = trimmed.split(/\s+/).filter(Boolean);
+  const sourceLabels = Object.values(sig.sources).map((entry) => entry.label);
+  const haystack = [
+    sig.title_zh,
+    sig.title_en,
+    sig.summary_zh ?? '',
+    sig.raw_summary_en ?? '',
+    sig.primary_metric.source,
+    ...sourceLabels,
+    ...sig.co_sources,
+    ...sig.tags,
+  ]
+    .join(' ')
+    .toLowerCase();
+  return tokens.every((token) => haystack.includes(token));
+}
+
 export function Workbench({ initialIndex, initialEdition, basePath }: WorkbenchProps) {
   const [theme, setTheme] = useState<ThemeMode>(detectInitialTheme);
   const [mode, setMode] = useState<EditionType>(initialEdition.type);
@@ -108,10 +150,16 @@ export function Workbench({ initialIndex, initialEdition, basePath }: WorkbenchP
   const [loadingEdition, setLoadingEdition] = useState<boolean>(false);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [activeSection, setActiveSection] = useState<'all' | SectionId>('all');
+  const [sortBy, setSortBy] = useState<SortMode>('score');
   const [activeTag, setActiveTag] = useState<ControlledTag | null>(null);
   const [showAllTags, setShowAllTags] = useState<boolean>(false);
   const [selectedId, setSelectedId] = useState<string>(initialEdition.signals[0]?.id ?? '');
+  const [drawerOpen, setDrawerOpen] = useState<boolean>(false);
+  const [searchOpen, setSearchOpen] = useState<boolean>(false);
+  const [searchQuery, setSearchQuery] = useState<string>('');
+  const [searchActiveIdx, setSearchActiveIdx] = useState<number>(0);
 
+  const searchInputRef = useRef<HTMLInputElement | null>(null);
   const cacheRef = useRef<Map<string, Edition>>(
     new Map([[`${initialEdition.type}:${initialEdition.period}`, initialEdition]]),
   );
@@ -231,16 +279,68 @@ export function Workbench({ initialIndex, initialEdition, basePath }: WorkbenchP
     const byTag = activeTag
       ? bySection.filter((s) => s.tags.includes(activeTag))
       : bySection;
-    return [...byTag].sort((a, b) => b.jomo_score - a.jomo_score);
-  }, [edition.signals, activeSection, activeTag, isPackagePulse]);
+    return sortSignals(byTag, sortBy, edition.type);
+  }, [edition.signals, edition.type, activeSection, activeTag, sortBy, isPackagePulse]);
 
   const selectedSignal = useMemo(() => {
     if (isPackagePulse) return null;
     return visibleSignals.find((s) => s.id === selectedId) ?? visibleSignals[0] ?? null;
   }, [visibleSignals, selectedId, isPackagePulse]);
 
+  const searchHits = useMemo(() => {
+    if (!searchOpen) return [];
+    return edition.signals
+      .filter((sig) => matchesSearchQuery(sig, searchQuery))
+      .slice(0, 12);
+  }, [edition.signals, searchOpen, searchQuery]);
+
+  useEffect(() => {
+    setSearchActiveIdx(0);
+  }, [searchQuery, searchOpen, edition]);
+
+  useEffect(() => {
+    if (searchOpen) {
+      searchInputRef.current?.focus();
+    }
+  }, [searchOpen]);
+
+  const handleSelectSection = (sectionId: 'all' | SectionId) => {
+    setActiveSection(sectionId);
+    setDrawerOpen(false);
+  };
+
+  const handleSelectSearchHit = (sig: Signal) => {
+    if (activeSection !== 'all' && activeSection !== sig.section) {
+      setActiveSection(sig.section);
+    }
+    if (activeTag && !sig.tags.includes(activeTag)) {
+      setActiveTag(null);
+    }
+    setSelectedId(sig.id);
+    setDrawerOpen(true);
+    setSearchOpen(false);
+  };
+
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        setSearchOpen((prev) => !prev);
+        return;
+      }
+      if (event.key === 'Escape') {
+        if (searchOpen) {
+          event.preventDefault();
+          setSearchOpen(false);
+          return;
+        }
+        if (drawerOpen) {
+          event.preventDefault();
+          setDrawerOpen(false);
+          return;
+        }
+      }
+      if (searchOpen) return;
       if (isPackagePulse || visibleSignals.length === 0) return;
       const target = event.target as HTMLElement | null;
       if (
@@ -269,7 +369,7 @@ export function Workbench({ initialIndex, initialEdition, basePath }: WorkbenchP
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [visibleSignals, selectedSignal, isPackagePulse]);
+  }, [visibleSignals, selectedSignal, isPackagePulse, searchOpen, drawerOpen]);
 
   const handleToggleTheme = () => {
     const next: ThemeMode = theme === 'dark' ? 'light' : 'dark';
@@ -407,6 +507,18 @@ export function Workbench({ initialIndex, initialEdition, basePath }: WorkbenchP
           <div class="topbar-actions">
             <button
               type="button"
+              class="icon-btn search-trigger"
+              onClick={() => setSearchOpen(true)}
+              aria-label="全局检索 (⌘K)"
+              title="全局检索 (⌘K)"
+            >
+              <SearchIcon />
+              <span class="search-trigger-label">检索</span>
+              <span class="kbd">⌘K</span>
+            </button>
+
+            <button
+              type="button"
               class="icon-btn icon-btn--square"
               onClick={handleToggleTheme}
               aria-label="切换白天/黑夜模式"
@@ -429,6 +541,35 @@ export function Workbench({ initialIndex, initialEdition, basePath }: WorkbenchP
       </header>
 
       <main class={`vb-shell ${isPackagePulse ? 'vb-shell--wide' : ''}`}>
+        {/* Mobile Horizontal-Scroll Section Pill Strip (< 960px) */}
+        <nav class="vb-mobile-sections" aria-label="移动端栏目切换">
+          <button
+            type="button"
+            class={`vb-mobile-pill ${activeSection === 'all' ? 'is-active' : ''}`}
+            onClick={() => handleSelectSection('all')}
+          >
+            <span>全部飙升总榜</span>
+            <span class="vb-mobile-pill-cnt mono">{edition.signals.length}</span>
+          </button>
+          {SECTIONS.map((sec) => {
+            const count =
+              sec.id === 'package-pulse'
+                ? edition.packages.pypi.length + edition.packages.npm.length || 16
+                : edition.signals.filter((s) => s.section === sec.id).length;
+            return (
+              <button
+                key={sec.id}
+                type="button"
+                class={`vb-mobile-pill ${activeSection === sec.id ? 'is-active' : ''}`}
+                onClick={() => handleSelectSection(sec.id)}
+              >
+                <span>{sec.name}</span>
+                <span class="vb-mobile-pill-cnt mono">{count}</span>
+              </button>
+            );
+          })}
+        </nav>
+
         {/* Left Navigation Rail: 全部飙升总榜 + 9 大 Section 双行卡片 */}
         <aside class="vb-rail" aria-label="栏目与来源站点导航">
           <div class="vb-rail-title">SECTIONS · 点击来源直达官网 ↗</div>
@@ -438,11 +579,11 @@ export function Workbench({ initialIndex, initialEdition, basePath }: WorkbenchP
             data-section-id="all"
             role="button"
             tabIndex={0}
-            onClick={() => setActiveSection('all')}
+            onClick={() => handleSelectSection('all')}
             onKeyDown={(e) => {
               if (e.key === 'Enter' || e.key === ' ') {
                 e.preventDefault();
-                setActiveSection('all');
+                handleSelectSection('all');
               }
             }}
           >
@@ -466,11 +607,11 @@ export function Workbench({ initialIndex, initialEdition, basePath }: WorkbenchP
                 data-section-id={sec.id}
                 role="button"
                 tabIndex={0}
-                onClick={() => setActiveSection(sec.id)}
+                onClick={() => handleSelectSection(sec.id)}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter' || e.key === ' ') {
                     e.preventDefault();
-                    setActiveSection(sec.id);
+                    handleSelectSection(sec.id);
                   }
                 }}
               >
@@ -572,6 +713,22 @@ export function Workbench({ initialIndex, initialEdition, basePath }: WorkbenchP
                   <span class="vb-toolbar-hint">日均下载量与周期环比增速</span>
                 </div>
               </div>
+              {activeSecMeta && (
+                <div class="vb-source-strip" aria-label="本栏来源站点直达">
+                  <span class="mono">本栏数据源直达:</span>
+                  {activeSecMeta.sites.map((site) => (
+                    <a
+                      key={site.url}
+                      class="chip chip--link"
+                      href={site.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {site.name} ↗
+                    </a>
+                  ))}
+                </div>
+              )}
               <div class="pkg-dual">
                 <div class="pkg-col">
                   <div class="pkg-col-head">
@@ -644,10 +801,36 @@ export function Workbench({ initialIndex, initialEdition, basePath }: WorkbenchP
                     共 {visibleSignals.length} 条 · 点标题新开原文，点行空白或 ↑/↓ 切右侧检视
                   </span>
                 </div>
+                <div class="vb-sort-group" role="group" aria-label="排序方式">
+                  <button
+                    type="button"
+                    class={`vb-sort-btn ${sortBy === 'score' ? 'is-active' : ''}`}
+                    aria-pressed={sortBy === 'score' ? 'true' : 'false'}
+                    onClick={() => setSortBy('score')}
+                  >
+                    JOMO 分
+                  </button>
+                  <button
+                    type="button"
+                    class={`vb-sort-btn ${sortBy === 'delta' ? 'is-active' : ''}`}
+                    aria-pressed={sortBy === 'delta' ? 'true' : 'false'}
+                    onClick={() => setSortBy('delta')}
+                  >
+                    原生增量
+                  </button>
+                  <button
+                    type="button"
+                    class={`vb-sort-btn ${sortBy === 'recent' ? 'is-active' : ''}`}
+                    aria-pressed={sortBy === 'recent' ? 'true' : 'false'}
+                    onClick={() => setSortBy('recent')}
+                  >
+                    最新发布
+                  </button>
+                </div>
               </div>
 
               {activeSecMeta && (
-                <div class="vb-source-strip">
+                <div class="vb-source-strip" aria-label="本栏来源站点直达">
                   <span class="mono">本栏数据源直达:</span>
                   {activeSecMeta.sites.map((site) => (
                     <a
@@ -719,7 +902,10 @@ export function Workbench({ initialIndex, initialEdition, basePath }: WorkbenchP
                         key={sig.id}
                         class={`vb-list-row ${isSelected ? 'is-selected' : ''}`}
                         data-signal-id={sig.id}
-                        onClick={() => setSelectedId(sig.id)}
+                        onClick={() => {
+                          setSelectedId(sig.id);
+                          setDrawerOpen(true);
+                        }}
                       >
                         <span class={`rank-num ${idx < 3 ? 'rank-num--top' : ''}`}>
                           {String(idx + 1).padStart(2, '0')}
@@ -821,30 +1007,50 @@ export function Workbench({ initialIndex, initialEdition, basePath }: WorkbenchP
           )}
         </section>
 
-        {/* Right Column: Permanent Bilingual Inspector */}
+        {/* Right Column: Permanent Bilingual Inspector (> 1240px) / Slide-over Drawer (<= 1240px) */}
         {!isPackagePulse && selectedSignal && selectedDelta && (
-          <aside class="vb-inspector bracket-box" aria-label="双语详情检视台">
-            <div class="vb-insp-head">
-              <div class="vb-insp-badges">
-                <span class="chip chip--co">{SECTION_MAP[selectedSignal.section].name}</span>
-                <span class="chip mono">{selectedSignal.primary_metric.source}</span>
-                {selectedSignal.is_newborn_month && <span class="chip chip--new">本月新发</span>}
-                {edition.type === 'daily' && selectedSignal.cooldown_break && (
-                  <span class="chip chip--break">⚡ 1.5x 破冷却</span>
-                )}
-                {selectedSignal.translation_status === 'mt_fallback' && (
-                  <span class="chip chip--warn" title="LLM 通道降级，仅机翻标题，不编造中文看点">
-                    机翻标题
-                  </span>
-                )}
-                {selectedSignal.translation_status === 'pending' && (
-                  <span class="chip chip--warn" title="保留英文原文，待次日自动补译">
-                    待译
-                  </span>
-                )}
+          <>
+            <div
+              class={`vb-drawer-backdrop ${drawerOpen ? 'is-open' : ''}`}
+              aria-hidden="true"
+              onClick={() => setDrawerOpen(false)}
+            />
+            <aside
+              class={`vb-inspector bracket-box ${drawerOpen ? 'is-drawer-open' : ''}`}
+              data-drawer-open={drawerOpen ? 'true' : 'false'}
+              aria-label="双语详情检视台"
+            >
+              <div class="vb-insp-head">
+                <div class="vb-insp-badges">
+                  <span class="chip chip--co">{SECTION_MAP[selectedSignal.section].name}</span>
+                  <span class="chip mono">{selectedSignal.primary_metric.source}</span>
+                  {selectedSignal.is_newborn_month && <span class="chip chip--new">本月新发</span>}
+                  {edition.type === 'daily' && selectedSignal.cooldown_break && (
+                    <span class="chip chip--break">⚡ 1.5x 破冷却</span>
+                  )}
+                  {selectedSignal.translation_status === 'mt_fallback' && (
+                    <span class="chip chip--warn" title="LLM 通道降级，仅机翻标题，不编造中文看点">
+                      机翻标题
+                    </span>
+                  )}
+                  {selectedSignal.translation_status === 'pending' && (
+                    <span class="chip chip--warn" title="保留英文原文，待次日自动补译">
+                      待译
+                    </span>
+                  )}
+                </div>
+                <div class="vb-insp-head-right">
+                  <span class="mono delta-sub">{selectedSignal.published_at.slice(0, 10)}</span>
+                  <button
+                    type="button"
+                    class="icon-btn vb-drawer-close"
+                    aria-label="关闭双语检视抽屉"
+                    onClick={() => setDrawerOpen(false)}
+                  >
+                    关闭 ✕
+                  </button>
+                </div>
               </div>
-              <span class="mono delta-sub">{selectedSignal.published_at.slice(0, 10)}</span>
-            </div>
 
             <h2 class="vb-insp-title-zh">
               <a
@@ -861,13 +1067,21 @@ export function Workbench({ initialIndex, initialEdition, basePath }: WorkbenchP
               <div>{selectedSignal.title_en}</div>
             </div>
 
-            <div class="vb-insp-badges">
-              {selectedSignal.tags.map((tag) => (
-                <span key={tag} class="chip">
-                  # {tag}
-                </span>
-              ))}
-            </div>
+              <div class="vb-insp-badges">
+                {selectedSignal.tags.map((tag) => (
+                  <button
+                    key={tag}
+                    type="button"
+                    class="chip chip--link"
+                    onClick={() => {
+                      setActiveTag(tag);
+                      setDrawerOpen(false);
+                    }}
+                  >
+                    # {tag}
+                  </button>
+                ))}
+              </div>
 
             <div>
               <div class="vb-insp-section-label">核心看点 · WHY IT MATTERS</div>
@@ -953,34 +1167,151 @@ export function Workbench({ initialIndex, initialEdition, basePath }: WorkbenchP
               </div>
             )}
 
-            <div class="vb-insp-actions">
-              <a
-                class="cta-pill"
-                href={selectedSignal.url}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                原文直达 ↗
-              </a>
-              {selectedSignal.papers_cool_url && (
+              <div class="vb-insp-actions">
                 <a
-                  class="icon-btn"
-                  href={selectedSignal.papers_cool_url}
+                  class="cta-pill"
+                  href={selectedSignal.url}
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  Papers.cool 精读 ↗
+                  原文直达 ↗
                 </a>
-              )}
-            </div>
-          </aside>
+                {selectedSignal.papers_cool_url && (
+                  <a
+                    class="icon-btn"
+                    href={selectedSignal.papers_cool_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Papers.cool 精读 ↗
+                  </a>
+                )}
+              </div>
+            </aside>
+          </>
         )}
       </main>
 
       <footer class="site-footer">
-        <span>JOMO 错过AI不焦虑 · 纯静态零外链构建，国内免代理直连。</span>
-        <span>高校校园网 IPv6 直连更佳；点击原文外链前往海外源站按需自备网络工具。</span>
+        <div class="site-footer-left">
+          <span>JOMO 错过AI不焦虑 · 纯静态零外链构建，国内免代理直连</span>
+          <span class="site-footer-sep" aria-hidden="true">·</span>
+          <span>高校校园网 IPv6 直连更佳；点击原文外链前往海外源站时按需使用网络工具。</span>
+        </div>
+        <div class="site-footer-right">
+          <a
+            class="site-footer-link"
+            href={REPO_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            GitHub 仓库 ↗
+          </a>
+        </div>
       </footer>
+
+      {searchOpen && (
+        <div
+          class="modal-backdrop is-open"
+          role="dialog"
+          aria-modal="true"
+          aria-label="全局检索"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) {
+              setSearchOpen(false);
+            }
+          }}
+        >
+          <div class="modal-panel">
+            <div class="modal-input-wrap">
+              <SearchIcon />
+              <input
+                ref={searchInputRef}
+                type="search"
+                class="modal-input"
+                value={searchQuery}
+                onInput={(e) => setSearchQuery((e.target as HTMLInputElement).value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'ArrowDown') {
+                    e.preventDefault();
+                    setSearchActiveIdx((prev) =>
+                      searchHits.length === 0 ? 0 : Math.min(searchHits.length - 1, prev + 1),
+                    );
+                  } else if (e.key === 'ArrowUp') {
+                    e.preventDefault();
+                    setSearchActiveIdx((prev) => Math.max(0, prev - 1));
+                  } else if (e.key === 'Enter') {
+                    const hit = searchHits[searchActiveIdx];
+                    if (hit) {
+                      e.preventDefault();
+                      handleSelectSearchHit(hit);
+                    }
+                  } else if (e.key === 'Escape') {
+                    e.preventDefault();
+                    setSearchOpen(false);
+                  }
+                }}
+                placeholder="搜索中文标题、英文原名、核心看点、来源或 Tag（如 MCP、vLLM、AlphaXiv）…"
+                autocomplete="off"
+                aria-label="搜索当前榜单信号条目"
+              />
+              <button
+                type="button"
+                class="kbd"
+                onClick={() => setSearchOpen(false)}
+                aria-label="关闭全局检索"
+              >
+                ESC
+              </button>
+            </div>
+            <div class="modal-results" role="listbox" aria-label="检索结果">
+              {searchHits.length === 0 ? (
+                <div class="empty-state">
+                  未找到与「{searchQuery.trim()}」匹配的信号条目
+                </div>
+              ) : (
+                searchHits.map((sig, idx) => {
+                  const delta = formatPrimaryDelta(sig, edition.type);
+                  const secMeta = SECTION_MAP[sig.section];
+                  const isActive = idx === searchActiveIdx;
+                  return (
+                    <button
+                      key={sig.id}
+                      type="button"
+                      role="option"
+                      aria-selected={isActive ? 'true' : 'false'}
+                      data-search-hit-id={sig.id}
+                      class={`modal-hit ${isActive ? 'is-active' : ''}`}
+                      onMouseEnter={() => setSearchActiveIdx(idx)}
+                      onClick={() => handleSelectSearchHit(sig)}
+                    >
+                      <div class="modal-hit-main">
+                        <div class="modal-hit-title">{sig.title_zh}</div>
+                        <div class="modal-hit-en mono">{sig.title_en}</div>
+                        <div class="vb-row-meta">
+                          <span class="chip">{secMeta.name}</span>
+                          <span class="chip mono">{sig.primary_metric.source}</span>
+                          <span
+                            class={`score-pill ${sig.jomo_score >= 90 ? 'score-pill--high' : ''}`}
+                          >
+                            JOMO {sig.jomo_score}
+                          </span>
+                        </div>
+                      </div>
+                      <div class="modal-hit-right">
+                        <div class={delta.isEvent ? 'delta-val delta-val--event' : 'delta-val'}>
+                          {delta.main}
+                        </div>
+                        <div class="delta-sub">定位检视 ↵</div>
+                      </div>
+                    </button>
+                  );
+                })
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

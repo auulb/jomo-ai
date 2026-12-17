@@ -75,6 +75,21 @@ describe('Seam 2a: Real Astro SSG build & zero-external-assets guardrail', () =>
     // Respects /jomo-ai base path
     expect(html).toContain('/jomo-ai/');
 
+    // Early inline theme script in <head> prevents FOUC flash
+    const headMatch = html.match(/<head>([\s\S]*?)<\/head>/i);
+    expect(headMatch).toBeTruthy();
+    expect(headMatch![1]).toContain("localStorage.getItem('jomo-theme')");
+    expect(headMatch![1]).toContain('prefers-color-scheme: dark');
+
+    // Prerendered Variant B polish controls: search trigger, sort controls, mobile pill strip, domestic footer & repo link
+    expect(html).toContain('全局检索');
+    expect(html).toContain('JOMO 分');
+    expect(html).toContain('原生增量');
+    expect(html).toContain('最新发布');
+    expect(html).toContain('移动端栏目切换');
+    expect(html).toContain('高校校园网 IPv6 直连更佳；点击原文外链前往海外源站时按需使用网络工具');
+    expect(html).toContain('https://github.com/auulb/jomo-ai');
+
     // Same-origin static editions JSON assets copied into output (current + frozen history + dailies)
     const editionsIndexPath = path.join(outDir, 'editions/index.json');
     const monthlyEditionPath = path.join(outDir, 'editions/monthly/2026-12.json');
@@ -94,6 +109,15 @@ describe('Seam 2a: Real Astro SSG build & zero-external-assets guardrail', () =>
     expect(validateEdition(JSON.parse(fs.readFileSync(frozenMonthlyPath, 'utf-8'))).ok).toBe(true);
     expect(validateEdition(JSON.parse(fs.readFileSync(daily17Path, 'utf-8'))).ok).toBe(true);
     expect(validateEdition(JSON.parse(fs.readFileSync(daily16Path, 'utf-8'))).ok).toBe(true);
+
+    // Responsive breakpoints (1240px drawer + 960px mobile strip) compiled into built CSS
+    const cssFiles = walkFiles(outDir).filter((f) => /\.css$/i.test(f));
+    expect(cssFiles.length).toBeGreaterThan(0);
+    const allCss = cssFiles.map((f) => fs.readFileSync(f, 'utf-8')).join('\n');
+    expect(allCss).toMatch(/max-width:\s*1240px/);
+    expect(allCss).toMatch(/max-width:\s*960px/);
+    expect(allCss).toContain('is-drawer-open');
+    expect(allCss).toContain('vb-mobile-sections');
 
     // Strictly scan ALL HTML/CSS/JS build artifacts for zero forbidden external domains
     const assetFiles = walkFiles(outDir).filter((f) => /\.(html|css|js|mjs)$/i.test(f));

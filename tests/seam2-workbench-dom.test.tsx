@@ -31,6 +31,7 @@ describe('Seam 2b: Variant B Workbench DOM interactions', () => {
 
   afterEach(() => {
     cleanup();
+    vi.unstubAllGlobals();
     vi.restoreAllMocks();
   });
 
@@ -433,5 +434,341 @@ describe('Seam 2b: Variant B Workbench DOM interactions', () => {
     const inspector = screen.getByLabelText('双语详情检视台');
     expect(within(inspector).getByText('机翻标题')).toBeTruthy();
     expect(within(inspector).getByText(/An extremely detailed technical abstract/)).toBeTruthy();
+  });
+
+  it('opens global command search via topbar trigger and Cmd/Ctrl+K, filters title_zh/title_en/summary_zh/sources/tags, and syncs right bilingual inspector via Arrow keys + Enter', () => {
+    render(
+      <Workbench
+        initialIndex={SAMPLE_INDEX}
+        initialEdition={SAMPLE_MONTHLY}
+        basePath="/jomo-ai"
+      />,
+    );
+
+    // Search modal is closed initially
+    expect(screen.queryByRole('dialog', { name: '全局检索' })).toBeNull();
+
+    // 1. Open via topbar search button
+    const searchBtn = screen.getByRole('button', { name: /全局检索|检索/ });
+    fireEvent.click(searchBtn);
+    const dialog = screen.getByRole('dialog', { name: '全局检索' });
+    expect(dialog).toBeTruthy();
+
+    // Close via Escape
+    fireEvent.keyDown(document.body, { key: 'Escape' });
+    expect(screen.queryByRole('dialog', { name: '全局检索' })).toBeNull();
+
+    // 2. Toggle open via Meta+K (⌘K) and close via Ctrl+K
+    fireEvent.keyDown(document.body, { key: 'k', metaKey: true });
+    expect(screen.getByRole('dialog', { name: '全局检索' })).toBeTruthy();
+    fireEvent.keyDown(document.body, { key: 'k', ctrlKey: true });
+    expect(screen.queryByRole('dialog', { name: '全局检索' })).toBeNull();
+
+    // 3. Re-open with Ctrl+K and test matching across all 5 fields
+    // First narrow to papers section so we also verify search jumps across sections
+    const rail = screen.getByLabelText('栏目与来源站点导航');
+    fireEvent.click(rail.querySelector('[data-section-id="papers"]') as HTMLElement);
+
+    fireEvent.keyDown(document.body, { key: 'k', ctrlKey: true });
+    const searchDialog = screen.getByRole('dialog', { name: '全局检索' });
+    const input = within(searchDialog).getByRole('searchbox') as HTMLInputElement;
+
+    // Match by source name ("AlphaXiv")
+    fireEvent.input(input, { target: { value: 'AlphaXiv' } });
+    expect(within(searchDialog).getByText(/面向百万上下文推理/)).toBeTruthy();
+
+    // Match by summary_zh ("宿主机越权风险")
+    fireEvent.input(input, { target: { value: '宿主机越权风险' } });
+    expect(within(searchDialog).getByText(/零配置轻量级 Coding Agent 微虚拟机沙盒/)).toBeTruthy();
+
+    // Match by Tag ("推理优化") -> multiple hits (flash-mla-v3, paper:2612.04192, llama.cpp, vllm)
+    fireEvent.input(input, { target: { value: '推理优化' } });
+    const hits = searchDialog.querySelectorAll('[data-search-hit-id]');
+    expect(hits.length).toBeGreaterThanOrEqual(4);
+
+    // Match by title_en ("Disaggregated prefill-decode")
+    fireEvent.input(input, { target: { value: 'Disaggregated prefill-decode' } });
+    expect(within(searchDialog).getByText(/vLLM v0\.9\.2 正式版/)).toBeTruthy();
+
+    // Match by title_zh ("多模态") -> multiple hits (DeepSeek-V4.1-Flash, llama.cpp), use ArrowDown + Enter to select second hit
+    fireEvent.input(input, { target: { value: '多模态' } });
+    const multiHits = [...searchDialog.querySelectorAll('[data-search-hit-id]')];
+    expect(multiHits.length).toBeGreaterThanOrEqual(2);
+    const secondHitId = multiHits[1]!.getAttribute('data-search-hit-id');
+
+    // Navigate with ArrowDown -> ArrowDown -> ArrowUp back to index 1, then Enter
+    fireEvent.keyDown(input, { key: 'ArrowDown' });
+    expect(multiHits[1]!.getAttribute('aria-selected')).toBe('true');
+    fireEvent.keyDown(input, { key: 'ArrowUp' });
+    expect(multiHits[0]!.getAttribute('aria-selected')).toBe('true');
+    fireEvent.keyDown(input, { key: 'ArrowDown' });
+    fireEvent.keyDown(input, { key: 'Enter' });
+
+    // Modal closes and right bilingual inspector syncs to the selected signal (even across sections)
+    expect(screen.queryByRole('dialog', { name: '全局检索' })).toBeNull();
+    const inspector = screen.getByLabelText('双语详情检视台');
+    const selectedSig = SAMPLE_MONTHLY.signals.find((s) => s.id === secondHitId)!;
+    expect(within(inspector).getByText(selectedSig.title_en)).toBeTruthy();
+    expect(
+      document.querySelector(`[data-signal-id="${secondHitId}"]`)?.classList.contains('is-selected'),
+    ).toBe(true);
+
+    // Empty match state + backdrop click close
+    fireEvent.keyDown(document.body, { key: 'k', metaKey: true });
+    const reopened = screen.getByRole('dialog', { name: '全局检索' });
+    fireEvent.input(within(reopened).getByRole('searchbox'), {
+      target: { value: 'nonexistent-xyz-token-999' },
+    });
+    expect(within(reopened).getByText(/未找到/)).toBeTruthy();
+    fireEvent.click(reopened);
+    expect(screen.queryByRole('dialog', { name: '全局检索' })).toBeNull();
+  });
+
+  it('reorders list in real time by JOMO 分 / 原生增量 / 最新发布 and renders flat clickable crawled-website capsules inside each specific Section', async () => {
+    const fetchMock = vi.fn(async (input: string | URL | Request) => {
+      const url = String(input);
+      if (url.endsWith('/jomo-ai/editions/daily/2026-12-17.json')) {
+        return new Response(JSON.stringify(SAMPLE_DAILY_17), { status: 200 });
+      }
+      return new Response('Not Found', { status: 404 });
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    render(
+      <Workbench
+        initialIndex={SAMPLE_INDEX}
+        initialEdition={SAMPLE_MONTHLY}
+        basePath="/jomo-ai"
+      />,
+    );
+
+    const getRowIds = () =>
+      [...document.querySelectorAll('.vb-list-row')].map((el) =>
+        el.getAttribute('data-signal-id'),
+      );
+
+    // 1. Default sort: JOMO 分
+    const sortGroup = screen.getByRole('group', { name: '排序方式' });
+    const scoreBtn = within(sortGroup).getByRole('button', { name: 'JOMO 分' });
+    const deltaBtn = within(sortGroup).getByRole('button', { name: '原生增量' });
+    const recentBtn = within(sortGroup).getByRole('button', { name: '最新发布' });
+
+    expect(scoreBtn.getAttribute('aria-pressed')).toBe('true');
+    expect(getRowIds().slice(0, 5)).toEqual([
+      'repo:anthropics/claude-agent-sandbox',
+      'repo:deepseek-ai/flash-mla-v3',
+      'paper:2612.04192',
+      'model:ms:deepseek-ai/DeepSeek-V4.1-Flash-1214',
+      'repo:ggml-org/llama.cpp',
+    ]);
+
+    // 2. Sort by 原生增量 (Monthly delta_month desc: 11420 > 8940 > 5740 > 3368 > 2840)
+    fireEvent.click(deltaBtn);
+    expect(deltaBtn.getAttribute('aria-pressed')).toBe('true');
+    expect(getRowIds().slice(0, 5)).toEqual([
+      'repo:anthropics/claude-agent-sandbox',
+      'repo:deepseek-ai/flash-mla-v3',
+      'repo:ggml-org/llama.cpp',
+      'model:ms:deepseek-ai/DeepSeek-V4.1-Flash-1214',
+      'skill:skillssh:anthropics/tdd-vertical-slice',
+    ]);
+
+    // 3. Sort by 最新发布 (published_at desc)
+    fireEvent.click(recentBtn);
+    expect(recentBtn.getAttribute('aria-pressed')).toBe('true');
+    expect(getRowIds().slice(0, 3)).toEqual([
+      'community:hn:492018',
+      'release:vllm-project/vllm@v0.9.2',
+      'release:anthropics/claude-code@v2.4.0',
+    ]);
+
+    // 4. Switch to Daily mode & sort by 原生增量 -> uses delta_24h desc
+    fireEvent.click(deltaBtn);
+    fireEvent.click(screen.getByRole('button', { name: '今日新增' }));
+    await waitFor(() => {
+      expect(screen.getByRole('status').textContent).toContain('今日新增');
+    });
+    const expectedDailyByDelta = [...SAMPLE_DAILY_17.signals]
+      .sort(
+        (a, b) =>
+          b.primary_metric.delta_24h - a.primary_metric.delta_24h || b.jomo_score - a.jomo_score,
+      )
+      .map((s) => s.id);
+    expect(getRowIds()).toEqual(expectedDailyByDelta);
+
+    // Switch back to Monthly
+    fireEvent.click(screen.getByRole('button', { name: '本月增长榜' }));
+    await waitFor(() => {
+      expect(screen.queryByRole('status')).toBeNull();
+    });
+
+    // 5. Flat crawled-website capsules: hidden on 'all', visible on specific Section (incl. models-benchmarks & package-pulse)
+    expect(document.querySelector('.vb-source-strip')).toBeNull();
+
+    const rail = screen.getByLabelText('栏目与来源站点导航');
+    fireEvent.click(rail.querySelector('[data-section-id="models-benchmarks"]') as HTMLElement);
+    const modelsStrip = document.querySelector('.vb-source-strip') as HTMLElement;
+    expect(modelsStrip).toBeTruthy();
+    const modelsSites = SECTIONS.find((s) => s.id === 'models-benchmarks')!.sites;
+    for (const site of modelsSites) {
+      const capsule = within(modelsStrip).getByRole('link', {
+        name: new RegExp(`^${site.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`),
+      }) as HTMLAnchorElement;
+      expect(capsule.href).toBe(site.url);
+      expect(capsule.target).toBe('_blank');
+      expect(capsule.rel).toContain('noopener');
+      expect(capsule.rel).toContain('noreferrer');
+    }
+
+    fireEvent.click(rail.querySelector('[data-section-id="package-pulse"]') as HTMLElement);
+    const pkgStrip = document.querySelector('.vb-source-strip') as HTMLElement;
+    expect(pkgStrip).toBeTruthy();
+    expect(within(pkgStrip).getByRole('link', { name: /PyPI/ })).toBeTruthy();
+    expect(within(pkgStrip).getByRole('link', { name: /npm/ })).toBeTruthy();
+  });
+
+  it('controls slide-over bilingual drawer open/close (row whitespace, backdrop, close button, Escape) and mobile horizontal-scroll Section pill strip + package-pulse wide mode', () => {
+    render(
+      <Workbench
+        initialIndex={SAMPLE_INDEX}
+        initialEdition={SAMPLE_MONTHLY}
+        basePath="/jomo-ai"
+      />,
+    );
+
+    const inspector = screen.getByLabelText('双语详情检视台');
+    const backdrop = document.querySelector('.vb-drawer-backdrop') as HTMLElement;
+    expect(backdrop).toBeTruthy();
+    expect(inspector.classList.contains('is-drawer-open')).toBe(false);
+    expect(backdrop.classList.contains('is-open')).toBe(false);
+
+    const rows = document.querySelectorAll('.vb-list-row');
+    // Clicking title external link selects row without forcing drawer open
+    const secondTitleLink = rows[1]!.querySelector('a.vb-row-title-link') as HTMLAnchorElement;
+    fireEvent.click(secondTitleLink);
+    expect(within(inspector).getByText(/FlashMLA v3/)).toBeTruthy();
+    expect(inspector.classList.contains('is-drawer-open')).toBe(false);
+
+    // 1. Clicking row whitespace opens right slide-over bilingual drawer
+    fireEvent.click(rows[2]!);
+    expect(inspector.classList.contains('is-drawer-open')).toBe(true);
+    expect(backdrop.classList.contains('is-open')).toBe(true);
+    expect(within(inspector).getByText(/Native Sparse Decoding/)).toBeTruthy();
+
+    // 2. Clicking backdrop closes drawer
+    fireEvent.click(backdrop);
+    expect(inspector.classList.contains('is-drawer-open')).toBe(false);
+    expect(backdrop.classList.contains('is-open')).toBe(false);
+
+    // 3. Re-open and close via drawer close button
+    fireEvent.click(rows[1]!);
+    expect(inspector.classList.contains('is-drawer-open')).toBe(true);
+    const closeBtn = within(inspector).getByRole('button', { name: /关闭/ });
+    fireEvent.click(closeBtn);
+    expect(inspector.classList.contains('is-drawer-open')).toBe(false);
+
+    // 4. Re-open, open search modal, Escape closes search modal first, second Escape closes drawer
+    fireEvent.click(rows[0]!);
+    expect(inspector.classList.contains('is-drawer-open')).toBe(true);
+    fireEvent.keyDown(document.body, { key: 'k', metaKey: true });
+    expect(screen.getByRole('dialog', { name: '全局检索' })).toBeTruthy();
+    fireEvent.keyDown(document.body, { key: 'Escape' });
+    expect(screen.queryByRole('dialog', { name: '全局检索' })).toBeNull();
+    expect(inspector.classList.contains('is-drawer-open')).toBe(true);
+    fireEvent.keyDown(document.body, { key: 'Escape' });
+    expect(inspector.classList.contains('is-drawer-open')).toBe(false);
+
+    // 5. Mobile horizontal-scroll Section pill strip (< 960px) lists 全部飙升总榜 + all 9 Sections
+    const mobileStrip = screen.getByRole('navigation', { name: '移动端栏目切换' });
+    expect(within(mobileStrip).getByRole('button', { name: /全部飙升总榜/ })).toBeTruthy();
+    for (const sec of SECTIONS) {
+      expect(
+        within(mobileStrip).getByRole('button', {
+          name: new RegExp(sec.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')),
+        }),
+      ).toBeTruthy();
+    }
+
+    // Re-open drawer then switch section via mobile pill -> filters list and closes drawer
+    fireEvent.click(rows[0]!);
+    expect(inspector.classList.contains('is-drawer-open')).toBe(true);
+    fireEvent.click(within(mobileStrip).getByRole('button', { name: /前沿论文/ }));
+    expect(inspector.classList.contains('is-drawer-open')).toBe(false);
+    expect(document.querySelectorAll('.vb-list-row')).toHaveLength(1);
+
+    // Switch to 生态风向标 via mobile pill -> hides right bilingual inspector & expands PyPI/npm dual table
+    fireEvent.click(within(mobileStrip).getByRole('button', { name: /生态风向标/ }));
+    expect(screen.queryByLabelText('双语详情检视台')).toBeNull();
+    expect(document.querySelector('.vb-shell--wide')).toBeTruthy();
+    expect(screen.getByText('PYPI CORE PACKAGES')).toBeTruthy();
+    expect(screen.getByText('NPM CORE PACKAGES')).toBeTruthy();
+  });
+
+  it('follows prefers-color-scheme on first visit (defaulting to light when unspecified), respects localStorage override, and renders restrained domestic footer + GitHub repo link', () => {
+    const stubMatchMedia = (prefersDark: boolean) => {
+      vi.stubGlobal(
+        'matchMedia',
+        vi.fn((query: string) => ({
+          matches: query === '(prefers-color-scheme: dark)' ? prefersDark : false,
+          media: query,
+          onchange: null,
+          addListener: vi.fn(),
+          removeListener: vi.fn(),
+          addEventListener: vi.fn(),
+          removeEventListener: vi.fn(),
+          dispatchEvent: vi.fn(),
+        })),
+      );
+    };
+
+    // 1. First visit with prefers-color-scheme: dark (even if SSR attribute started as light)
+    document.documentElement.setAttribute('data-theme', 'light');
+    stubMatchMedia(true);
+    const first = render(
+      <Workbench
+        initialIndex={SAMPLE_INDEX}
+        initialEdition={SAMPLE_MONTHLY}
+        basePath="/jomo-ai"
+      />,
+    );
+    expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
+    expect(window.localStorage.getItem('jomo-theme')).toBeNull();
+
+    // Footer contains domestic IPv6 direct-access hint and GitHub repository link
+    const footer = screen.getByRole('contentinfo');
+    expect(footer.textContent).toContain(
+      '高校校园网 IPv6 直连更佳；点击原文外链前往海外源站时按需使用网络工具',
+    );
+    const repoLink = within(footer).getByRole('link', { name: /GitHub/ }) as HTMLAnchorElement;
+    expect(repoLink.href).toBe('https://github.com/auulb/jomo-ai');
+    expect(repoLink.target).toBe('_blank');
+    expect(repoLink.rel).toContain('noopener');
+    expect(repoLink.rel).toContain('noreferrer');
+    first.unmount();
+
+    // 2. First visit when prefers-color-scheme is unspecified -> defaults to light
+    document.documentElement.removeAttribute('data-theme');
+    stubMatchMedia(false);
+    const second = render(
+      <Workbench
+        initialIndex={SAMPLE_INDEX}
+        initialEdition={SAMPLE_MONTHLY}
+        basePath="/jomo-ai"
+      />,
+    );
+    expect(document.documentElement.getAttribute('data-theme')).toBe('light');
+    second.unmount();
+
+    // 3. Saved localStorage preference ('light') overrides prefers-color-scheme: dark
+    window.localStorage.setItem('jomo-theme', 'light');
+    stubMatchMedia(true);
+    render(
+      <Workbench
+        initialIndex={SAMPLE_INDEX}
+        initialEdition={SAMPLE_MONTHLY}
+        basePath="/jomo-ai"
+      />,
+    );
+    expect(document.documentElement.getAttribute('data-theme')).toBe('light');
   });
 });
