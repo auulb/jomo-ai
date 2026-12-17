@@ -1,0 +1,37 @@
+{
+  "name": "jomo-ai",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "typecheck": "astro check && tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "pipeline": "tsx pipeline/cli.ts"
+  },
+  "dependencies": {
+    "@astrojs/preact": "^4.1.1",
+    "astro": "^5.7.13",
+    "cheerio": "^1.0.0",
+    "preact": "^10.26.5",
+    "yaml": "^2.7.1"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.4",
+    "@testing-library/preact": "^3.2.4",
+    "@types/node": "^22.15.3",
+    "happy-dom": "^17.4.4",
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.3",
+    "vitest": "^3.1.2"
+  },
+  "overrides": {
+    "rollup": "npm:@rollup/wasm-node@^4.71.1"
+  }
+}
