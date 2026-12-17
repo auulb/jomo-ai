@@ -93,8 +93,8 @@ export interface PipelineOptions {
   httpClient?: HttpClient;
   clock?: Clock;
   env?: Record<string, string | undefined>;
-  sleep?: SleepFn;
   adapters?: readonly SourceAdapter[];
+  sleep?: SleepFn;
 }
 
 export interface PipelineResult {

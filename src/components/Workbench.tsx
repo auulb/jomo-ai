@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import {
+  CONTROLLED_TAGS,
   REPO_URL,
   SECTIONS,
   SECTION_MAP,
   validateEdition,
+  type ControlledTag,
   type Edition,
   type EditionIndex,
   type EditionType,
@@ -61,6 +63,16 @@ function detectInitialTheme(): ThemeMode {
   return 'light';
 }
 
+function truncateEnglishSnippet(text: string | undefined, maxLen = 140): string {
+  if (!text) return '';
+  const cleaned = text.replace(/\s+/g, ' ').trim();
+  if (cleaned.length <= maxLen) return cleaned;
+  const cut = cleaned.slice(0, maxLen - 1);
+  const lastSpace = cut.lastIndexOf(' ');
+  const boundary = lastSpace >= Math.floor(maxLen * 0.65) ? cut.slice(0, lastSpace) : cut;
+  return `${boundary.trimEnd()}…`;
+}
+
 function buildEditionUrl(basePath: string, relPath: string): string {
   const cleanBase = basePath.replace(/\/+$/, '');
   const cleanRel = relPath.replace(/^\/+/, '');
@@ -96,6 +108,8 @@ export function Workbench({ initialIndex, initialEdition, basePath }: WorkbenchP
   const [loadingEdition, setLoadingEdition] = useState<boolean>(false);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [activeSection, setActiveSection] = useState<'all' | SectionId>('all');
+  const [activeTag, setActiveTag] = useState<ControlledTag | null>(null);
+  const [showAllTags, setShowAllTags] = useState<boolean>(false);
   const [selectedId, setSelectedId] = useState<string>(initialEdition.signals[0]?.id ?? '');
 
   const cacheRef = useRef<Map<string, Edition>>(
@@ -193,14 +207,32 @@ export function Workbench({ initialIndex, initialEdition, basePath }: WorkbenchP
 
   const isPackagePulse = activeSection === 'package-pulse';
 
+  const rankedTags = useMemo(() => {
+    const freq = new Map<ControlledTag, number>();
+    for (const sig of edition.signals) {
+      for (const tag of sig.tags) {
+        freq.set(tag, (freq.get(tag) ?? 0) + 1);
+      }
+    }
+    return [...CONTROLLED_TAGS].sort((a, b) => (freq.get(b) ?? 0) - (freq.get(a) ?? 0));
+  }, [edition.signals]);
+
+  const displayedTags = useMemo(() => {
+    if (showAllTags) return [...CONTROLLED_TAGS];
+    return rankedTags.slice(0, 8);
+  }, [showAllTags, rankedTags]);
+
   const visibleSignals = useMemo(() => {
     if (isPackagePulse) return [];
-    const list =
+    const bySection =
       activeSection === 'all'
         ? edition.signals
         : edition.signals.filter((s) => s.section === activeSection);
-    return [...list].sort((a, b) => b.jomo_score - a.jomo_score);
-  }, [edition.signals, activeSection, isPackagePulse]);
+    const byTag = activeTag
+      ? bySection.filter((s) => s.tags.includes(activeTag))
+      : bySection;
+    return [...byTag].sort((a, b) => b.jomo_score - a.jomo_score);
+  }, [edition.signals, activeSection, activeTag, isPackagePulse]);
 
   const selectedSignal = useMemo(() => {
     if (isPackagePulse) return null;
@@ -631,9 +663,51 @@ export function Workbench({ initialIndex, initialEdition, basePath }: WorkbenchP
                 </div>
               )}
 
+              <div class="vb-tag-strip" aria-label="受控主题标签筛选">
+                <span class="mono vb-tag-label">TAG:</span>
+                <button
+                  type="button"
+                  class={`tag-chip ${activeTag === null ? 'is-active' : ''}`}
+                  onClick={() => setActiveTag(null)}
+                >
+                  全部
+                </button>
+                {displayedTags.map((tag) => (
+                  <button
+                    key={tag}
+                    type="button"
+                    data-tag-value={tag}
+                    class={`tag-chip ${activeTag === tag ? 'is-active' : ''}`}
+                    onClick={() => setActiveTag((prev) => (prev === tag ? null : tag))}
+                  >
+                    {tag}
+                  </button>
+                ))}
+                {CONTROLLED_TAGS.length > 8 && (
+                  <button
+                    type="button"
+                    class="tag-chip tag-chip--toggle"
+                    onClick={() => setShowAllTags((prev) => !prev)}
+                  >
+                    {showAllTags ? '收起标签 ↑' : `全部 ${CONTROLLED_TAGS.length} 个 Tag ▾`}
+                  </button>
+                )}
+              </div>
+
               <div>
                 {visibleSignals.length === 0 ? (
-                  <div class="empty-state">当前栏目暂未收录信号条目</div>
+                  <div class="empty-state">
+                    <span>当前筛选条件下暂未收录信号条目</span>
+                    {activeTag && (
+                      <button
+                        type="button"
+                        class="chip chip--link"
+                        onClick={() => setActiveTag(null)}
+                      >
+                        清除 Tag 筛选
+                      </button>
+                    )}
+                  </div>
                 ) : (
                   visibleSignals.map((sig, idx) => {
                     const delta = formatPrimaryDelta(sig, edition.type);
@@ -665,8 +739,10 @@ export function Workbench({ initialIndex, initialEdition, basePath }: WorkbenchP
                           >
                             {sig.title_zh}
                           </a>
-                          <div class="vb-row-summary">
-                            {sig.summary_zh ?? sig.raw_summary_en ?? ''}
+                          <div
+                            class={`vb-row-summary ${sig.summary_zh === null ? 'vb-row-summary--en' : ''}`}
+                          >
+                            {sig.summary_zh ?? truncateEnglishSnippet(sig.raw_summary_en, 140)}
                           </div>
                           <div class="vb-row-meta">
                             <a
@@ -689,10 +765,17 @@ export function Workbench({ initialIndex, initialEdition, basePath }: WorkbenchP
                               <span class="chip chip--new">本月新发</span>
                             )}
                             {sig.translation_status === 'mt_fallback' && (
-                              <span class="chip chip--warn">机翻标题</span>
+                              <span
+                                class="chip chip--warn"
+                                title="LLM 通道降级，仅机翻标题，不编造中文看点"
+                              >
+                                机翻标题
+                              </span>
                             )}
                             {sig.translation_status === 'pending' && (
-                              <span class="chip chip--warn">待译 · 原文</span>
+                              <span class="chip chip--warn" title="保留英文原文，待次日自动补译">
+                                待译
+                              </span>
                             )}
                             {sig.papers_cool_url && (
                               <a
@@ -751,6 +834,16 @@ export function Workbench({ initialIndex, initialEdition, basePath }: WorkbenchP
                 {selectedSignal.is_newborn_month && <span class="chip chip--new">本月新发</span>}
                 {edition.type === 'daily' && selectedSignal.cooldown_break && (
                   <span class="chip chip--break">⚡ 1.5x 破冷却</span>
+                )}
+                {selectedSignal.translation_status === 'mt_fallback' && (
+                  <span class="chip chip--warn" title="LLM 通道降级，仅机翻标题，不编造中文看点">
+                    机翻标题
+                  </span>
+                )}
+                {selectedSignal.translation_status === 'pending' && (
+                  <span class="chip chip--warn" title="保留英文原文，待次日自动补译">
+                    待译
+                  </span>
                 )}
               </div>
               <span class="mono delta-sub">{selectedSignal.published_at.slice(0, 10)}</span>
