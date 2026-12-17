@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xmlns:arxiv="http://arxiv.org/schemas/atom">
+  <title type="html">ArXiv Query: id_list=2612.28888</title>
+  <id>http://arxiv.org/api/query</id>
+  <updated>2026-12-17T05:45:00Z</updated>
+  <entry>
+    <id>http://arxiv.org/abs/2612.28888v1</id>
+    <updated>2026-12-17T05:00:00Z</updated>
+    <published>2026-12-16T18:20:00Z</published>
+    <title>Block-Sparse KV-Cache Compression for 1M-Context Reasoning Agents</title>
+    <summary>Tsinghua and DeepSeek researchers present hardware-aware FP8 sparse attention and KV-cache compression for long-context reasoning agents.</summary>
+    <author><name>Wei Zhang</name></author>
+    <author><name>Li Liu</name></author>
+    <arxiv:comment>Accepted to ICLR 2027. Official code: https://github.com/tsinghua-ai/sparse-kv-agent</arxiv:comment>
+    <arxiv:primary_category term="cs.CL" scheme="http://arxiv.org/schemas/atom"/>
+    <link href="http://arxiv.org/abs/2612.28888v1" rel="alternate" type="text/html"/>
+    <link title="pdf" href="http://arxiv.org/pdf/2612.28888v1" rel="related" type="application/pdf"/>
+  </entry>
+</feed>

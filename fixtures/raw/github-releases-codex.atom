@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xmlns:media="http://search.yahoo.com/mrss/" xml:lang="en-US">
+  <id>tag:github.com,2008:https://github.com/openai/codex/releases</id>
+  <link type="text/html" rel="alternate" href="https://github.com/openai/codex/releases"/>
+  <link type="application/atom+xml" rel="self" href="https://github.com/openai/codex/releases.atom"/>
+  <title>Release notes from codex</title>
+  <updated>2026-12-17T03:00:00Z</updated>
+  <entry>
+    <id>tag:github.com,2008:Repository/954001234/rust-v0.179.0-alpha.5.1</id>
+    <updated>2026-12-17T02:30:00Z</updated>
+    <link rel="alternate" type="text/html" href="https://github.com/openai/codex/releases/tag/rust-v0.179.0-alpha.5.1"/>
+    <title>rust-v0.179.0-alpha.5.1</title>
+    <content type="html">&lt;p&gt;Experimental alpha build for Rust CLI testing.&lt;/p&gt;</content>
+    <author><name>openai-bot</name></author>
+  </entry>
+  <entry>
+    <id>tag:github.com,2008:Repository/954001234/rust-v0.178.0-rc.2</id>
+    <updated>2026-12-16T21:00:00Z</updated>
+    <link rel="alternate" type="text/html" href="https://github.com/openai/codex/releases/tag/rust-v0.178.0-rc.2"/>
+    <title>rust-v0.178.0-rc.2</title>
+    <content type="html">&lt;p&gt;Release candidate 2.&lt;/p&gt;</content>
+    <author><name>openai-bot</name></author>
+  </entry>
+  <entry>
+    <id>tag:github.com,2008:Repository/954001234/rust-v0.178.0</id>
+    <updated>2026-12-16T18:10:00Z</updated>
+    <link rel="alternate" type="text/html" href="https://github.com/openai/codex/releases/tag/rust-v0.178.0"/>
+    <title>rust-v0.178.0</title>
+    <content type="html">&lt;p&gt;Formal Codex Rust CLI minor release with improved MCP stdio transport and sandboxed patch apply.&lt;/p&gt;</content>
+    <author><name>openai-bot</name></author>
+  </entry>
+</feed>

@@ -22,9 +22,9 @@ import {
   skillsShAdapter,
 } from './adapters/agent-ecosystem';
 import { benchmarksAdapter } from './adapters/benchmarks';
+import { CODE_RELEASES_PAPERS_ADAPTERS } from './adapters/code-releases-papers';
 import { hackerNewsAdapter, lobstersAdapter } from './adapters/community';
 import { creatorsLabsAdapter } from './adapters/creators-labs';
-import { githubTrendingAdapter } from './adapters/github-trending';
 import { huggingFaceModelsAdapter } from './adapters/huggingface-models';
 import { huggingFaceSpacesDatasetsAdapter } from './adapters/huggingface-spaces-datasets';
 import { modelScopeModelsAdapter } from './adapters/modelscope-models';
@@ -69,7 +69,7 @@ import type {
 } from './types';
 
 export const REGISTERED_ADAPTERS: readonly SourceAdapter[] = [
-  githubTrendingAdapter,
+  ...CODE_RELEASES_PAPERS_ADAPTERS,
   huggingFaceModelsAdapter,
   modelScopeModelsAdapter,
   ollamaLibraryAdapter,
@@ -430,6 +430,11 @@ export async function runPipeline(options: PipelineOptions): Promise<PipelineRes
         (adapter) => sourcesConfig.sources[adapter.id]?.enabled === true,
       );
 
+  const sleep = options.sleep ?? ((ms: number) => new Promise((resolve) => setTimeout(resolve, ms)));
+
+  const collectedItems: RawSourceItem[] = [];
+  const sourceHealth: SourceHealth[] = [];
+
   const adapterCtx: AdapterContext = {
     httpClient,
     clock,
@@ -437,10 +442,9 @@ export async function runPipeline(options: PipelineOptions): Promise<PipelineRes
     creatorsConfig,
     env,
     dataDir: options.dataDir,
+    sleep,
+    collectedItems,
   };
-
-  const collectedItems: RawSourceItem[] = [];
-  const sourceHealth: SourceHealth[] = [];
 
   for (const adapter of enabledAdapters) {
     const startMs = Date.now();
