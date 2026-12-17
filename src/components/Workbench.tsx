@@ -1,10 +1,13 @@
-import { useEffect, useMemo, useState } from 'preact/hooks';
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import {
   REPO_URL,
   SECTIONS,
   SECTION_MAP,
+  validateEdition,
   type Edition,
   type EditionIndex,
+  type EditionType,
+  type MonthIndexEntry,
   type SectionId,
   type Signal,
 } from '@shared/index';
@@ -24,23 +27,22 @@ function formatNum(value: number): string {
   return value.toLocaleString('en-US');
 }
 
-function formatPrimaryDelta(sig: Signal, mode: 'monthly' | 'daily') {
+function formatPrimaryDelta(sig: Signal, mode: EditionType) {
   const m = sig.primary_metric;
-  if (m.kind === 'release' || m.kind === 'benchmark' || m.kind === 'post') {
+  if (m.kind === 'release' || m.kind === 'benchmark' || m.kind === 'post' || m.kind === 'event') {
     return {
       main: m.badge || m.source,
       sub: m.source,
+      interval: m.badge || m.source,
       isEvent: true,
     };
   }
   const deltaVal = mode === 'daily' ? m.delta_24h : m.delta_month;
   const prefix = deltaVal > 0 ? '+' : '';
   const main = `${prefix}${formatNum(deltaVal)}${m.unit_label}`;
-  const sub =
-    mode === 'monthly'
-      ? `${formatNum(m.baseline)} → ${formatNum(m.current)}${m.unit_label}`
-      : `累计 ${formatNum(m.current)}${m.unit_label}`;
-  return { main, sub, isEvent: false };
+  const interval = `${formatNum(m.baseline)} → ${formatNum(m.current)}${m.unit_label}`;
+  const sub = mode === 'monthly' ? interval : `累计 ${formatNum(m.current)}${m.unit_label}`;
+  return { main, sub, interval, isEvent: false };
 }
 
 function detectInitialTheme(): ThemeMode {
@@ -59,15 +61,135 @@ function detectInitialTheme(): ThemeMode {
   return 'light';
 }
 
+function buildEditionUrl(basePath: string, relPath: string): string {
+  const cleanBase = basePath.replace(/\/+$/, '');
+  const cleanRel = relPath.replace(/^\/+/, '');
+  return `${cleanBase}/${cleanRel}`;
+}
+
+function groupMonthsByYear(
+  months: readonly MonthIndexEntry[],
+): Array<{ year: string; items: MonthIndexEntry[] }> {
+  const grouped = new Map<string, MonthIndexEntry[]>();
+  for (const entry of months) {
+    const year = entry.period.slice(0, 4);
+    const bucket = grouped.get(year);
+    if (bucket) {
+      bucket.push(entry);
+    } else {
+      grouped.set(year, [entry]);
+    }
+  }
+  return [...grouped.entries()]
+    .sort(([a], [b]) => b.localeCompare(a))
+    .map(([year, items]) => ({ year, items }));
+}
+
 export function Workbench({ initialIndex, initialEdition, basePath }: WorkbenchProps) {
   const [theme, setTheme] = useState<ThemeMode>(detectInitialTheme);
-  const [edition] = useState<Edition>(initialEdition);
+  const [mode, setMode] = useState<EditionType>(initialEdition.type);
+  const [selectedMonth, setSelectedMonth] = useState<string>(
+    initialEdition.type === 'monthly' ? initialEdition.period : initialIndex.latest_month,
+  );
+  const [selectedDate, setSelectedDate] = useState<string>(initialIndex.latest_daily);
+  const [edition, setEdition] = useState<Edition>(initialEdition);
+  const [loadingEdition, setLoadingEdition] = useState<boolean>(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [activeSection, setActiveSection] = useState<'all' | SectionId>('all');
   const [selectedId, setSelectedId] = useState<string>(initialEdition.signals[0]?.id ?? '');
+
+  const cacheRef = useRef<Map<string, Edition>>(
+    new Map([[`${initialEdition.type}:${initialEdition.period}`, initialEdition]]),
+  );
+  const requestSeqRef = useRef<number>(0);
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
   }, [theme]);
+
+  const monthsByYear = useMemo(
+    () => groupMonthsByYear(initialIndex.months),
+    [initialIndex.months],
+  );
+  const useYearGroupedSelect = initialIndex.months.length > 12;
+  const recentDailyDates = useMemo(
+    () => initialIndex.daily_dates.slice(0, 7),
+    [initialIndex.daily_dates],
+  );
+
+  const loadEdition = async (targetMode: EditionType, key: string, relPath: string) => {
+    const cacheKey = `${targetMode}:${key}`;
+    const cached = cacheRef.current.get(cacheKey);
+    setMode(targetMode);
+    if (targetMode === 'monthly') {
+      setSelectedMonth(key);
+    } else {
+      setSelectedDate(key);
+    }
+    setLoadError(null);
+
+    if (cached) {
+      setEdition(cached);
+      setSelectedId((prev) =>
+        cached.signals.some((s) => s.id === prev) ? prev : (cached.signals[0]?.id ?? ''),
+      );
+      return;
+    }
+
+    const seq = requestSeqRef.current + 1;
+    requestSeqRef.current = seq;
+    setLoadingEdition(true);
+
+    try {
+      const response = await fetch(buildEditionUrl(basePath, relPath));
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
+      }
+      const raw = await response.json();
+      const validated = validateEdition(raw);
+      if (!validated.ok || !validated.value) {
+        throw new Error(validated.errors.join('; ') || 'Invalid edition payload');
+      }
+
+      cacheRef.current.set(cacheKey, validated.value);
+      if (requestSeqRef.current === seq) {
+        setEdition(validated.value);
+        setSelectedId((prev) =>
+          validated.value!.signals.some((s) => s.id === prev)
+            ? prev
+            : (validated.value!.signals[0]?.id ?? ''),
+        );
+      }
+    } catch (err) {
+      if (requestSeqRef.current === seq) {
+        setLoadError(`加载 ${key} 榜单失败：${err instanceof Error ? err.message : String(err)}`);
+      }
+    } finally {
+      if (requestSeqRef.current === seq) {
+        setLoadingEdition(false);
+      }
+    }
+  };
+
+  const handleSelectMonth = (period: string) => {
+    const entry = initialIndex.months.find((m) => m.period === period);
+    const relPath = entry?.path ?? `editions/monthly/${period}.json`;
+    void loadEdition('monthly', period, relPath);
+  };
+
+  const handleSelectDailyDate = (date: string) => {
+    const entry = initialIndex.daily_dates.find((d) => d.date === date);
+    const relPath = entry?.path ?? `editions/daily/${date}.json`;
+    void loadEdition('daily', date, relPath);
+  };
+
+  const handleSwitchMode = (nextMode: EditionType) => {
+    if (nextMode === 'monthly') {
+      handleSelectMonth(selectedMonth || initialIndex.latest_month);
+    } else {
+      handleSelectDailyDate(selectedDate || initialIndex.latest_daily);
+    }
+  };
 
   const isPackagePulse = activeSection === 'package-pulse';
 
@@ -91,7 +213,10 @@ export function Workbench({ initialIndex, initialEdition, basePath }: WorkbenchP
       const target = event.target as HTMLElement | null;
       if (
         target &&
-        (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
+          target.isContentEditable)
       ) {
         return;
       }
@@ -134,7 +259,10 @@ export function Workbench({ initialIndex, initialEdition, basePath }: WorkbenchP
     {
       label: '当期收录去重',
       value: `${edition.meta.stats.total_signals}`,
-      sub: `本月增长榜 · ${edition.period}`,
+      sub:
+        edition.type === 'daily'
+          ? `今日新增 · ${edition.period}`
+          : `本月增长榜 · ${edition.period}${edition.frozen ? ' · 已冻结' : ''}`,
       tone: 'accent',
     },
     {
@@ -151,7 +279,7 @@ export function Workbench({ initialIndex, initialEdition, basePath }: WorkbenchP
     },
     {
       label: '最近更新时间',
-      value: edition.generated_at.slice(5, 16).replace('T', ' '),
+      value: loadingEdition ? '加载中…' : edition.generated_at.slice(5, 16).replace('T', ' '),
       sub: `北京时间 · 同源路径 ${basePath}/editions/`,
       tone: 'amber',
     },
@@ -164,6 +292,8 @@ export function Workbench({ initialIndex, initialEdition, basePath }: WorkbenchP
       .filter((s): s is Signal => Boolean(s));
   }, [selectedSignal, edition.signals]);
 
+  const selectedDelta = selectedSignal ? formatPrimaryDelta(selectedSignal, edition.type) : null;
+
   return (
     <div class="jomo-app">
       <header class="topbar">
@@ -175,12 +305,70 @@ export function Workbench({ initialIndex, initialEdition, basePath }: WorkbenchP
           </a>
 
           <nav class="edition-tabs" aria-label="榜单视图">
-            <span class="edition-tab is-active">本月增长榜</span>
+            <button
+              type="button"
+              class={`edition-tab ${mode === 'monthly' ? 'is-active' : ''}`}
+              onClick={() => handleSwitchMode('monthly')}
+            >
+              本月增长榜
+            </button>
+            <button
+              type="button"
+              class={`edition-tab ${mode === 'daily' ? 'is-active' : ''}`}
+              onClick={() => handleSwitchMode('daily')}
+            >
+              今日新增
+            </button>
           </nav>
 
-          <span class="period-pill" aria-label="当前周期">
-            {edition.period}
-          </span>
+          <div class="period-picker" aria-label="周期切换">
+            {mode === 'monthly' ? (
+              useYearGroupedSelect ? (
+                <select
+                  class="period-select"
+                  aria-label="选择历史自然月"
+                  value={selectedMonth}
+                  onChange={(e) => handleSelectMonth((e.target as HTMLSelectElement).value)}
+                >
+                  {monthsByYear.map((group) => (
+                    <optgroup key={group.year} label={`${group.year} 年`}>
+                      {group.items.map((m) => (
+                        <option key={m.period} value={m.period}>
+                          {m.label}
+                          {m.frozen ? ' · 已冻结' : ''}
+                        </option>
+                      ))}
+                    </optgroup>
+                  ))}
+                </select>
+              ) : (
+                initialIndex.months.map((m) => (
+                  <button
+                    key={m.period}
+                    type="button"
+                    class={`period-pill ${selectedMonth === m.period ? 'is-active' : ''}`}
+                    onClick={() => handleSelectMonth(m.period)}
+                    title={m.frozen ? `${m.label}（已冻结只读归档）` : `${m.label}（当月实时累计）`}
+                  >
+                    {m.period}
+                    {m.frozen ? ' · 归档' : ''}
+                  </button>
+                ))
+              )
+            ) : (
+              recentDailyDates.map((d) => (
+                <button
+                  key={d.date}
+                  type="button"
+                  class={`period-pill ${selectedDate === d.date ? 'is-active' : ''}`}
+                  onClick={() => handleSelectDailyDate(d.date)}
+                  title={`${d.date} 日刊`}
+                >
+                  {d.date.slice(5)}
+                </button>
+              ))
+            )}
+          </div>
 
           <div class="topbar-spacer" />
 
@@ -291,8 +479,47 @@ export function Workbench({ initialIndex, initialEdition, basePath }: WorkbenchP
           </div>
         </aside>
 
-        {/* Center Column: 4-Col Corner-Bracket ┌ KPIs + Dense Signal Table */}
+        {/* Center Column: Context Banner + 4-Col Corner-Bracket ┌ KPIs + Dense Signal Table */}
         <section class="vb-center" aria-label="当期指标与信号列表">
+          {loadError && (
+            <div class="notice-strip notice-strip--frozen" role="alert">
+              <span>{loadError}</span>
+            </div>
+          )}
+
+          {!loadError && mode === 'daily' && (
+            <div class="notice-strip" role="status">
+              <span>
+                <strong>今日新增（{edition.period}）</strong>：已折叠{' '}
+                <strong class="mono">{edition.meta.stats.cooldown_hidden_count}</strong>{' '}
+                条冷却期持续热门项（3 天冷却，仅 ≥ 1.5× 二次爆发破冷却），可在月榜查看。
+              </span>
+              <button
+                type="button"
+                class="chip chip--link"
+                onClick={() => handleSwitchMode('monthly')}
+              >
+                切回本月增长榜 →
+              </button>
+            </div>
+          )}
+
+          {!loadError && mode === 'monthly' && edition.frozen && (
+            <div class="notice-strip notice-strip--frozen" role="status">
+              <span>
+                <strong>已冻结只读归档（{edition.period}）</strong>
+                ：该自然月快照已跨月永久冻结并内嵌中文译介，忠实记录当月真实净增量。
+              </span>
+              <button
+                type="button"
+                class="chip chip--link"
+                onClick={() => handleSelectMonth(initialIndex.latest_month)}
+              >
+                返回 {initialIndex.latest_month} 当月榜单 →
+              </button>
+            </div>
+          )}
+
           <div class="kpi-grid">
             {kpis.map((kpi) => (
               <div key={kpi.label} class="kpi-card">
@@ -335,7 +562,10 @@ export function Workbench({ initialIndex, initialEdition, basePath }: WorkbenchP
                           <span class="pkg-desc">{pkg.desc_zh}</span>
                         </span>
                         <span class="mono">{formatNum(pkg.daily_avg)}/d</span>
-                        <span class="pkg-growth">+{pkg.growth_pct.toFixed(1)}%</span>
+                        <span class="pkg-growth">
+                          {pkg.growth_pct >= 0 ? '+' : ''}
+                          {pkg.growth_pct.toFixed(1)}%
+                        </span>
                       </a>
                     ))
                   )}
@@ -361,7 +591,10 @@ export function Workbench({ initialIndex, initialEdition, basePath }: WorkbenchP
                           <span class="pkg-desc">{pkg.desc_zh}</span>
                         </span>
                         <span class="mono">{formatNum(pkg.daily_avg)}/d</span>
-                        <span class="pkg-growth">+{pkg.growth_pct.toFixed(1)}%</span>
+                        <span class="pkg-growth">
+                          {pkg.growth_pct >= 0 ? '+' : ''}
+                          {pkg.growth_pct.toFixed(1)}%
+                        </span>
                       </a>
                     ))
                   )}
@@ -449,6 +682,9 @@ export function Workbench({ initialIndex, initialEdition, basePath }: WorkbenchP
                               {sig.primary_metric.source} ↗
                             </a>
                             {activeSection === 'all' && <span class="chip">{secMeta.name}</span>}
+                            {edition.type === 'daily' && sig.cooldown_break && (
+                              <span class="chip chip--break">⚡ 1.5x 破冷却爆发</span>
+                            )}
                             {sig.is_newborn_month && (
                               <span class="chip chip--new">本月新发</span>
                             )}
@@ -503,12 +739,16 @@ export function Workbench({ initialIndex, initialEdition, basePath }: WorkbenchP
         </section>
 
         {/* Right Column: Permanent Bilingual Inspector */}
-        {!isPackagePulse && selectedSignal && (
+        {!isPackagePulse && selectedSignal && selectedDelta && (
           <aside class="vb-inspector bracket-box" aria-label="双语详情检视台">
             <div class="vb-insp-head">
               <div class="vb-insp-badges">
                 <span class="chip chip--co">{SECTION_MAP[selectedSignal.section].name}</span>
                 <span class="chip mono">{selectedSignal.primary_metric.source}</span>
+                {selectedSignal.is_newborn_month && <span class="chip chip--new">本月新发</span>}
+                {edition.type === 'daily' && selectedSignal.cooldown_break && (
+                  <span class="chip chip--break">⚡ 1.5x 破冷却</span>
+                )}
               </div>
               <span class="mono delta-sub">{selectedSignal.published_at.slice(0, 10)}</span>
             </div>
@@ -553,7 +793,7 @@ export function Workbench({ initialIndex, initialEdition, basePath }: WorkbenchP
                   {selectedSignal.score_breakdown.co_occurrence}
                 </span>
               </div>
-              <div class="vb-score-bar-track">
+              <div class="vb-score-bar-track" aria-label="JOMO 分数构成条">
                 <div
                   class="vb-score-bar-base"
                   style={{ width: `${selectedSignal.score_breakdown.base}%` }}
@@ -566,12 +806,10 @@ export function Workbench({ initialIndex, initialEdition, basePath }: WorkbenchP
               <div class="vb-score-head">
                 <span>
                   主增量：
-                  <strong class="mono">
-                    {formatPrimaryDelta(selectedSignal, edition.type).main}
-                  </strong>
+                  <strong class="mono">{selectedDelta.main}</strong>
                 </span>
                 <span class="mono delta-sub">
-                  {formatPrimaryDelta(selectedSignal, edition.type).sub}
+                  {selectedDelta.isEvent ? selectedDelta.sub : selectedDelta.interval}
                 </span>
               </div>
             </div>
@@ -608,7 +846,7 @@ export function Workbench({ initialIndex, initialEdition, basePath }: WorkbenchP
                     <button
                       key={rel.id}
                       type="button"
-                      class="vb-source-item"
+                      class="vb-source-item vb-source-item--btn"
                       onClick={() => {
                         setActiveSection('all');
                         setSelectedId(rel.id);

@@ -169,6 +169,7 @@ export const githubTrendingAdapter: SourceAdapter = {
         rawSummaryEn: repo.description || `Trending GitHub repository ${repo.fullName}`,
         url: repo.url,
         publishedAt: nowIso,
+        publishedAtIsEstimated: true,
         metricKind: 'stars',
         metricValue: repo.stars,
         nativeDelta24h: repo.starsInPeriod,

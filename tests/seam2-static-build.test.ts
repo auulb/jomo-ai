@@ -63,6 +63,8 @@ describe('Seam 2a: Real Astro SSG build & zero-external-assets guardrail', () =>
 
     // Prerendered readable Monthly Edition content without executing JS
     expect(html).toContain('JOMO 错过AI不焦虑');
+    expect(html).toContain('本月增长榜');
+    expect(html).toContain('今日新增');
     expect(html).toContain('claude-agent-sandbox：零配置轻量级 Coding Agent 微虚拟机沙盒');
     expect(html).toContain('提供 120ms 冷启动的本地隔离运行环境');
     expect(html).toContain('当期收录去重');
@@ -73,16 +75,25 @@ describe('Seam 2a: Real Astro SSG build & zero-external-assets guardrail', () =>
     // Respects /jomo-ai base path
     expect(html).toContain('/jomo-ai/');
 
-    // Same-origin static editions JSON assets copied into output
+    // Same-origin static editions JSON assets copied into output (current + frozen history + dailies)
     const editionsIndexPath = path.join(outDir, 'editions/index.json');
     const monthlyEditionPath = path.join(outDir, 'editions/monthly/2026-12.json');
+    const frozenMonthlyPath = path.join(outDir, 'editions/monthly/2026-11.json');
+    const daily17Path = path.join(outDir, 'editions/daily/2026-12-17.json');
+    const daily16Path = path.join(outDir, 'editions/daily/2026-12-16.json');
     expect(fs.existsSync(editionsIndexPath)).toBe(true);
     expect(fs.existsSync(monthlyEditionPath)).toBe(true);
+    expect(fs.existsSync(frozenMonthlyPath)).toBe(true);
+    expect(fs.existsSync(daily17Path)).toBe(true);
+    expect(fs.existsSync(daily16Path)).toBe(true);
 
     expect(validateEditionIndex(JSON.parse(fs.readFileSync(editionsIndexPath, 'utf-8'))).ok).toBe(
       true,
     );
     expect(validateEdition(JSON.parse(fs.readFileSync(monthlyEditionPath, 'utf-8'))).ok).toBe(true);
+    expect(validateEdition(JSON.parse(fs.readFileSync(frozenMonthlyPath, 'utf-8'))).ok).toBe(true);
+    expect(validateEdition(JSON.parse(fs.readFileSync(daily17Path, 'utf-8'))).ok).toBe(true);
+    expect(validateEdition(JSON.parse(fs.readFileSync(daily16Path, 'utf-8'))).ok).toBe(true);
 
     // Strictly scan ALL HTML/CSS/JS build artifacts for zero forbidden external domains
     const assetFiles = walkFiles(outDir).filter((f) => /\.(html|css|js|mjs)$/i.test(f));

@@ -10,13 +10,25 @@
       "frozen": false,
       "total_signals": 12,
       "path": "editions/monthly/2026-12.json"
+    },
+    {
+      "period": "2026-11",
+      "label": "2026 年 11 月",
+      "frozen": true,
+      "total_signals": 342,
+      "path": "editions/monthly/2026-11.json"
     }
   ],
   "daily_dates": [
     {
       "date": "2026-12-17",
-      "total_signals": 6,
+      "total_signals": 2,
       "path": "editions/daily/2026-12-17.json"
+    },
+    {
+      "date": "2026-12-16",
+      "total_signals": 2,
+      "path": "editions/daily/2026-12-16.json"
     }
   ],
   "source_health": [

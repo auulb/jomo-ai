@@ -30,6 +30,15 @@ export interface Clock {
   now(): Date;
 }
 
+export type EventPriorTier = 'tier1' | 'tier2' | 'tier3';
+
+export interface PackagePulseObservation {
+  registry: 'pypi' | 'npm';
+  name: string;
+  descZh?: string;
+  dailyDownloads: number;
+}
+
 export interface RawSourceItem {
   canonicalId: string;
   section: SectionId;
@@ -38,8 +47,10 @@ export interface RawSourceItem {
   titleEn: string;
   rawSummaryEn: string;
   url: string;
+  targetUrl?: string;
   papersCoolUrl?: string;
   publishedAt: string;
+  publishedAtIsEstimated?: boolean;
   metricKind: string;
   metricValue: number;
   nativeDelta24h: number;
@@ -49,6 +60,10 @@ export interface RawSourceItem {
   sourceEntry: SourceMetricEntry;
   relatedIds?: string[];
   aiFilterRequired?: boolean;
+  isEventSource?: boolean;
+  eventPriorTier?: EventPriorTier;
+  eventPriorScore?: number;
+  packagePulse?: PackagePulseObservation;
 }
 
 export interface AdapterContext {
@@ -73,6 +88,7 @@ export interface PipelineOptions {
   httpClient?: HttpClient;
   clock?: Clock;
   env?: Record<string, string | undefined>;
+  adapters?: readonly SourceAdapter[];
 }
 
 export interface PipelineResult {

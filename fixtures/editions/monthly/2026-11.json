@@ -1,0 +1,116 @@
+{
+  "schema_version": 1,
+  "type": "monthly",
+  "period": "2026-11",
+  "generated_at": "2026-12-01T06:20:00+08:00",
+  "frozen": true,
+  "meta": {
+    "stats": {
+      "total_signals": 342,
+      "published_signals": 2,
+      "top_jomo_score": 93,
+      "top_signal_title": "MCP Registry v1：官方模型上下文协议服务端注册中心上线",
+      "healthy_sources": 4,
+      "total_sources": 4,
+      "cooldown_hidden_count": 0,
+      "section_counts": {
+        "open-source": 120,
+        "releases": 28,
+        "models-benchmarks": 46,
+        "papers": 64,
+        "agent-ecosystem": 38,
+        "spaces-datasets": 18,
+        "creators-labs": 16,
+        "community": 12,
+        "package-pulse": 16
+      }
+    }
+  },
+  "signals": [
+    {
+      "id": "mcp:modelcontextprotocol/registry-v1",
+      "section": "agent-ecosystem",
+      "title_en": "Official MCP Registry v1 — Centralized discovery for verified Model Context Protocol servers",
+      "title_zh": "MCP Registry v1：官方模型上下文协议服务端注册中心上线",
+      "summary_zh": "提供可审计的 MCP Server 命名空间与版本增量订阅接口，降低开发者排查社区工具链安全风险的成本。",
+      "tags": ["MCP / Skill", "Agent", "生态与工具链"],
+      "translation_status": "llm_ok",
+      "url": "https://registry.modelcontextprotocol.io/",
+      "published_at": "2026-11-18T14:00:00Z",
+      "first_seen_at": "2026-11-19",
+      "last_seen_at": "2026-11-30",
+      "jomo_score": 93,
+      "score_breakdown": { "base": 70, "co_occurrence": 23 },
+      "primary_metric": {
+        "source": "MCP Registry",
+        "kind": "event",
+        "baseline": 0,
+        "current": 1,
+        "delta_24h": 1,
+        "delta_month": 1,
+        "unit_label": "发布",
+        "badge": "官方里程碑"
+      },
+      "sources": {
+        "mcp_registry": {
+          "label": "Official MCP Registry",
+          "value": "v1 正式发布",
+          "url": "https://registry.modelcontextprotocol.io/"
+        },
+        "hacker_news": {
+          "label": "Hacker News",
+          "value": "540 pts",
+          "url": "https://news.ycombinator.com/item?id=481001"
+        }
+      },
+      "co_sources": ["HN +540", "Lobste.rs +38"],
+      "related_ids": ["repo:modelcontextprotocol/typescript-sdk"],
+      "is_newborn_month": true,
+      "cooldown_break": false
+    },
+    {
+      "id": "repo:modelcontextprotocol/typescript-sdk",
+      "section": "open-source",
+      "title_en": "modelcontextprotocol/typescript-sdk — Official TypeScript SDK for MCP servers and clients",
+      "title_zh": "MCP TypeScript SDK：新增 Streamable HTTP 传输层与 OAuth 鉴权",
+      "summary_zh": "11 月完成远端流式传输协议定稿，成为多数全栈 Coding Agent 与 IDE 插件的首选接入库。",
+      "tags": ["MCP / Skill", "生态与工具链"],
+      "translation_status": "llm_ok",
+      "url": "https://github.com/modelcontextprotocol/typescript-sdk",
+      "published_at": "2024-11-25T00:00:00Z",
+      "first_seen_at": "2026-11-01",
+      "last_seen_at": "2026-11-30",
+      "jomo_score": 86,
+      "score_breakdown": { "base": 69, "co_occurrence": 17 },
+      "primary_metric": {
+        "source": "GitHub Trending",
+        "kind": "stars",
+        "baseline": 12400,
+        "current": 18250,
+        "delta_24h": 260,
+        "delta_month": 5850,
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_trending": {
+          "label": "GitHub Trending",
+          "value": "18,250★",
+          "delta": "+5,850★",
+          "url": "https://github.com/modelcontextprotocol/typescript-sdk"
+        }
+      },
+      "co_sources": ["HN +280"],
+      "related_ids": ["mcp:modelcontextprotocol/registry-v1"],
+      "is_newborn_month": false,
+      "cooldown_break": false
+    }
+  ],
+  "packages": {
+    "pypi": [
+      { "name": "mcp", "registry": "pypi", "desc_zh": "Model Context Protocol 官方 Python SDK", "daily_avg": 380000, "growth_pct": 39.2, "url": "https://pypi.org/project/mcp/" }
+    ],
+    "npm": [
+      { "name": "@modelcontextprotocol/sdk", "registry": "npm", "desc_zh": "Model Context Protocol 官方 TypeScript SDK", "daily_avg": 290000, "growth_pct": 44.5, "url": "https://www.npmjs.com/package/@modelcontextprotocol/sdk" }
+    ]
+  }
+}
