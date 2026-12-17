@@ -121,7 +121,7 @@ sources:
       query_batch_size: 10
 
   skills_sh:
-    enabled: false
+    enabled: true
     name: skills.sh
     section: agent-ecosystem
     ai_filter: false
@@ -134,7 +134,7 @@ sources:
       max_per_repo: 2
 
   clawhub:
-    enabled: false
+    enabled: true
     name: ClawHub
     section: agent-ecosystem
     ai_filter: false
@@ -146,14 +146,14 @@ sources:
       min_stars: 10
 
   mcp_registry:
-    enabled: false
+    enabled: true
     name: Official MCP Registry
     section: agent-ecosystem
     ai_filter: false
     daily_quota: 20
 
   awesome_mcp:
-    enabled: false
+    enabled: true
     name: Awesome MCP Servers Diff
     section: agent-ecosystem
     ai_filter: false
@@ -180,14 +180,14 @@ sources:
       monthly: 800
 
   package_pulse:
-    enabled: false
+    enabled: true
     name: PyPI & npm Package Pulse
     section: package-pulse
     ai_filter: false
     daily_quota: 16
 
   creators_labs:
-    enabled: false
+    enabled: true
     name: 博主与官方工程（YouTube / 博客 / 播客 / Bluesky）
     section: creators-labs
     ai_filter: false
@@ -197,7 +197,7 @@ sources:
       monthly: 500000
 
   hacker_news:
-    enabled: false
+    enabled: true
     name: Hacker News
     section: community
     ai_filter: true
@@ -209,16 +209,21 @@ sources:
       min_points: 50
 
   lobsters:
-    enabled: false
+    enabled: true
     name: Lobste.rs (t/ai, t/vibecoding, t/building-ai-tooling)
     section: community
     ai_filter: false
     daily_quota: 15
+    tags:
+      - ai
+      - vibecoding
+      - building-ai-tooling
     anchors:
       daily: 40
       monthly: 80
     thresholds:
       min_score: 5
+      max_flag_ratio: 0.3
 
 # 18 个核心 AI 工具链发版追踪仓（自动跳过 alpha/beta/rc/canary 仅留正式版）
 github_releases_repos:

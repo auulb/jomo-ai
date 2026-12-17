@@ -15,14 +15,23 @@ import {
   type SourceHealth,
   type SourcesConfig,
 } from '@shared/index';
+import {
+  awesomeMcpAdapter,
+  clawhubAdapter,
+  mcpRegistryAdapter,
+  skillsShAdapter,
+} from './adapters/agent-ecosystem';
 import { benchmarksAdapter } from './adapters/benchmarks';
 import { CODE_RELEASES_PAPERS_ADAPTERS } from './adapters/code-releases-papers';
+import { hackerNewsAdapter, lobstersAdapter } from './adapters/community';
+import { creatorsLabsAdapter } from './adapters/creators-labs';
 import { huggingFaceModelsAdapter } from './adapters/huggingface-models';
 import { huggingFaceSpacesDatasetsAdapter } from './adapters/huggingface-spaces-datasets';
 import { modelScopeModelsAdapter } from './adapters/modelscope-models';
 import { modelScopeStudiosDatasetsAdapter } from './adapters/modelscope-studios-datasets';
 import { ollamaLibraryAdapter } from './adapters/ollama-library';
 import { openRouterModelsAdapter } from './adapters/openrouter-models';
+import { packagePulseAdapter } from './adapters/package-pulse';
 import {
   mergeCanonicalObservations,
 } from './canonical';
@@ -59,7 +68,7 @@ import type {
   SourceAdapter,
 } from './types';
 
-const REGISTERED_ADAPTERS: readonly SourceAdapter[] = [
+export const REGISTERED_ADAPTERS: readonly SourceAdapter[] = [
   ...CODE_RELEASES_PAPERS_ADAPTERS,
   huggingFaceModelsAdapter,
   modelScopeModelsAdapter,
@@ -68,6 +77,14 @@ const REGISTERED_ADAPTERS: readonly SourceAdapter[] = [
   benchmarksAdapter,
   huggingFaceSpacesDatasetsAdapter,
   modelScopeStudiosDatasetsAdapter,
+  skillsShAdapter,
+  clawhubAdapter,
+  mcpRegistryAdapter,
+  awesomeMcpAdapter,
+  packagePulseAdapter,
+  creatorsLabsAdapter,
+  hackerNewsAdapter,
+  lobstersAdapter,
 ];
 
 function formatDateInShanghai(date: Date): { dateStr: string; monthStr: string; isoStr: string } {

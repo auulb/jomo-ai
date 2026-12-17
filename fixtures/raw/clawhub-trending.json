@@ -1,0 +1,40 @@
+{
+  "skills": [
+    {
+      "ownerHandle": "pskoett",
+      "slug": "self-improving-agent",
+      "displayName": "self-improving agent",
+      "summary": "Captures and maintains learnings, errors, and corrections across coding agent sessions.",
+      "categories": ["agents", "knowledge"],
+      "topics": ["self-improvement", "context"],
+      "tags": { "latest": "4.0.5" },
+      "stats": {
+        "comments": 53,
+        "downloads": 499506,
+        "installs": 18576,
+        "stars": 4029,
+        "versions": 42
+      },
+      "createdAt": 1767632598365,
+      "updatedAt": 1797440000000
+    },
+    {
+      "ownerHandle": "lowstar-user",
+      "slug": "spam-promo-skill",
+      "displayName": "Spam Promo Skill",
+      "summary": "Low signal skill under star threshold.",
+      "categories": ["marketing"],
+      "topics": ["promo"],
+      "tags": { "latest": "0.1.0" },
+      "stats": {
+        "comments": 0,
+        "downloads": 120,
+        "installs": 25,
+        "stars": 4,
+        "versions": 1
+      },
+      "createdAt": 1797300000000,
+      "updatedAt": 1797440000000
+    }
+  ]
+}

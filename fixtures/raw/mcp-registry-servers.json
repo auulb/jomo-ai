@@ -1,0 +1,83 @@
+{
+  "servers": [
+    {
+      "server": {
+        "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+        "name": "ac.compare/air-conditioners",
+        "description": "US air conditioners, heat pumps and space heaters in stock.",
+        "title": "compare.ac: US air conditioner prices",
+        "version": "1.0.0",
+        "websiteUrl": "https://compare.ac/ai-assistants",
+        "remotes": [{ "type": "streamable-http", "url": "https://compare.ac/api/mcp" }]
+      },
+      "_meta": {
+        "io.modelcontextprotocol.registry/official": {
+          "status": "active",
+          "publishedAt": "2026-12-16T09:35:04.346359Z",
+          "updatedAt": "2026-12-16T09:35:04.346359Z",
+          "isLatest": true
+        }
+      }
+    },
+    {
+      "server": {
+        "name": "io.github.modelcontextprotocol/server-postgres",
+        "title": "PostgreSQL Read-Only MCP Server",
+        "description": "Schema inspection and safe read-only SQL queries for AI agents.",
+        "version": "1.2.0",
+        "repository": {
+          "url": "https://github.com/modelcontextprotocol/server-postgres",
+          "source": "github"
+        }
+      },
+      "_meta": {
+        "io.modelcontextprotocol.registry/official": {
+          "status": "active",
+          "publishedAt": "2026-12-16T14:20:00Z",
+          "updatedAt": "2026-12-16T14:20:00Z",
+          "isLatest": true
+        }
+      }
+    },
+    {
+      "server": {
+        "name": "io.github.modelcontextprotocol/server-postgres",
+        "title": "PostgreSQL Read-Only MCP Server",
+        "description": "Older version that must be filtered out.",
+        "version": "1.1.0",
+        "repository": {
+          "url": "https://github.com/modelcontextprotocol/server-postgres",
+          "source": "github"
+        }
+      },
+      "_meta": {
+        "io.modelcontextprotocol.registry/official": {
+          "status": "active",
+          "publishedAt": "2026-12-10T10:00:00Z",
+          "updatedAt": "2026-12-10T10:00:00Z",
+          "isLatest": false
+        }
+      }
+    },
+    {
+      "server": {
+        "name": "com.cloudflare/mcp-workers-observability",
+        "title": "Cloudflare Workers Observability MCP",
+        "description": "Query Workers logs, traces, and edge metrics from coding agents.",
+        "version": "0.9.1",
+        "websiteUrl": "https://developers.cloudflare.com/agents/model-context-protocol/"
+      },
+      "_meta": {
+        "io.modelcontextprotocol.registry/official": {
+          "status": "active",
+          "publishedAt": "2026-12-16T18:00:00Z",
+          "updatedAt": "2026-12-16T18:00:00Z",
+          "isLatest": true
+        }
+      }
+    }
+  ],
+  "metadata": {
+    "count": 4
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "skills": [
+    {
+      "source": "lllllllama/rigorpilot-skills",
+      "skillId": "ai-research-reproduction",
+      "name": "ai-research-reproduction",
+      "installs": 237,
+      "installsYesterday": 0,
+      "change": 237
+    },
+    {
+      "source": "beltsh/superpowers",
+      "skillId": "tdd-vertical-slice",
+      "name": "tdd-vertical-slice",
+      "installs": 1820,
+      "installsYesterday": 1200,
+      "change": 620
+    },
+    {
+      "source": "beltsh/superpowers",
+      "skillId": "code-review-gate",
+      "name": "code-review-gate",
+      "installs": 1410,
+      "installsYesterday": 1000,
+      "change": 410
+    },
+    {
+      "source": "beltsh/superpowers",
+      "skillId": "commit-hygiene",
+      "name": "commit-hygiene",
+      "installs": 980,
+      "installsYesterday": 700,
+      "change": 280
+    },
+    {
+      "source": "tiny-dev/noisy-skill",
+      "skillId": "below-threshold",
+      "name": "below-threshold",
+      "installs": 32,
+      "installsYesterday": 10,
+      "change": 22
+    }
+  ],
+  "total": 6126,
+  "hasMore": true,
+  "page": 0
+}

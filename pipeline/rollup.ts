@@ -65,6 +65,7 @@ export interface RollupPackageRecord {
   desc_zh: string;
   url: string;
   daily_history: Record<string, number>;
+  fallback_growth_pct?: number;
 }
 
 export interface MonthlyRollup {
@@ -449,6 +450,11 @@ export function updateMonthlyRollup(
           ? `https://pypi.org/project/${pkg.name}/`
           : `https://www.npmjs.com/package/${pkg.name}`),
       daily_history: nextHistory,
+      ...(pkg.fallbackGrowthPct !== undefined
+        ? { fallback_growth_pct: pkg.fallbackGrowthPct }
+        : existingPkg?.fallback_growth_pct !== undefined
+          ? { fallback_growth_pct: existingPkg.fallback_growth_pct }
+          : {}),
     };
   }
 
@@ -471,7 +477,7 @@ export function buildPackagePulseFromRollup(rollup: MonthlyRollup): {
       const values = entries.map(([, v]) => v);
       const dailyAvg = Math.round(values.reduce((acc, v) => acc + v, 0) / values.length);
 
-      let growthPct = 0;
+      let growthPct = rec.fallback_growth_pct ?? 0;
       if (values.length >= 2) {
         const half = Math.max(1, Math.floor(values.length / 2));
         const earlier = values.slice(0, half);

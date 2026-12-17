@@ -39,6 +39,7 @@ export interface PackagePulseObservation {
   name: string;
   descZh?: string;
   dailyDownloads: number;
+  fallbackGrowthPct?: number;
 }
 
 export interface RawSourceItem {

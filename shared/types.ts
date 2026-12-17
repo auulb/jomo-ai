@@ -165,6 +165,7 @@ export interface SourceEntryConfig {
   daily_quota?: number;
   anchors?: SourceAnchorConfig;
   thresholds?: Record<string, number>;
+  tags?: string[];
 }
 
 export interface PackageConfigItem {
@@ -184,6 +185,13 @@ export interface SourcesConfig {
   };
 }
 
+export type CreatorBlogConfig =
+  | string
+  | {
+      url: string;
+      ai_filter?: boolean;
+    };
+
 export interface CreatorEntryConfig {
   id: string;
   name: string;
@@ -192,7 +200,7 @@ export interface CreatorEntryConfig {
   ai_filter: boolean;
   youtube_handle?: string;
   youtube_channel_id?: string;
-  blogs?: string[];
+  blogs?: CreatorBlogConfig[];
   podcast_rss?: string;
   bluesky_handle?: string;
 }
