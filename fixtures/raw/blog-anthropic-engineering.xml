@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>Anthropic Engineering</title>
+    <link>https://www.anthropic.com/engineering</link>
+    <description>Mirror feed for Anthropic Engineering articles.</description>
+    <item>
+      <title>Effective Context Engineering for Long-Running AI Agents</title>
+      <link>https://www.anthropic.com/engineering/effective-context-engineering</link>
+      <guid>https://www.anthropic.com/engineering/effective-context-engineering</guid>
+      <pubDate>Tue, 15 Dec 2026 16:00:00 GMT</pubDate>
+      <description><![CDATA[<p>Context compaction, structured note-taking, and progressive tool disclosure for autonomous agents.</p>]]></description>
+    </item>
+  </channel>
+</rss>

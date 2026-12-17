@@ -15,7 +15,16 @@ import {
   type SourceHealth,
   type SourcesConfig,
 } from '@shared/index';
+import {
+  awesomeMcpAdapter,
+  clawhubAdapter,
+  mcpRegistryAdapter,
+  skillsShAdapter,
+} from './adapters/agent-ecosystem';
+import { hackerNewsAdapter, lobstersAdapter } from './adapters/community';
+import { creatorsLabsAdapter } from './adapters/creators-labs';
 import { githubTrendingAdapter } from './adapters/github-trending';
+import { packagePulseAdapter } from './adapters/package-pulse';
 import {
   mergeCanonicalObservations,
 } from './canonical';
@@ -51,7 +60,17 @@ import type {
   SourceAdapter,
 } from './types';
 
-const REGISTERED_ADAPTERS: readonly SourceAdapter[] = [githubTrendingAdapter];
+export const REGISTERED_ADAPTERS: readonly SourceAdapter[] = [
+  githubTrendingAdapter,
+  skillsShAdapter,
+  clawhubAdapter,
+  mcpRegistryAdapter,
+  awesomeMcpAdapter,
+  packagePulseAdapter,
+  creatorsLabsAdapter,
+  hackerNewsAdapter,
+  lobstersAdapter,
+];
 
 function formatDateInShanghai(date: Date): { dateStr: string; monthStr: string; isoStr: string } {
   const formatter = new Intl.DateTimeFormat('en-CA', {
@@ -295,6 +314,7 @@ export async function runPipeline(options: PipelineOptions): Promise<PipelineRes
     sourcesConfig,
     creatorsConfig,
     env,
+    dataDir: options.dataDir,
   };
 
   const collectedItems: RawSourceItem[] = [];

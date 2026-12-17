@@ -313,4 +313,59 @@ describe('Seam 2b: Variant B Workbench DOM interactions', () => {
     ).toBeTruthy();
     expect(within(inspector).getByText(/Base 71 \+ 共现 \+23/)).toBeTruthy();
   });
+
+  it('auto-collapses right inspector and expands full-width PyPI + npm dual-column table when clicking 生态风向标, with every row opening package page in a new tab', () => {
+    render(
+      <Workbench
+        initialIndex={SAMPLE_INDEX}
+        initialEdition={SAMPLE_MONTHLY}
+        basePath="/jomo-ai"
+      />,
+    );
+
+    const mainShell = document.querySelector('main.vb-shell') as HTMLElement;
+    expect(mainShell.classList.contains('vb-shell--wide')).toBe(false);
+    expect(screen.getByLabelText('双语详情检视台')).toBeTruthy();
+
+    // Click left-rail 生态风向标 (package-pulse)
+    const rail = screen.getByLabelText('栏目与来源站点导航');
+    const pkgCard = rail.querySelector('[data-section-id="package-pulse"]') as HTMLElement;
+    expect(pkgCard).toBeTruthy();
+    fireEvent.click(pkgCard);
+
+    // Right inspector automatically hides & center shell switches to wide mode
+    expect(mainShell.classList.contains('vb-shell--wide')).toBe(true);
+    expect(screen.queryByLabelText('双语详情检视台')).toBeNull();
+
+    // Dual-column PyPI (10) + npm (6) table rendered with growth percentages and new-tab links
+    const pkgDual = document.querySelector('.pkg-dual') as HTMLElement;
+    expect(pkgDual).toBeTruthy();
+    const cols = pkgDual.querySelectorAll('.pkg-col');
+    expect(cols).toHaveLength(2);
+
+    const pypiRows = cols[0]!.querySelectorAll('a.pkg-row');
+    const npmRows = cols[1]!.querySelectorAll('a.pkg-row');
+    expect(pypiRows).toHaveLength(10);
+    expect(npmRows).toHaveLength(6);
+
+    const firstPyPiLink = pypiRows[0] as HTMLAnchorElement;
+    expect(firstPyPiLink.href).toBe('https://pypi.org/project/openai/');
+    expect(firstPyPiLink.target).toBe('_blank');
+    expect(firstPyPiLink.rel).toContain('noopener');
+    expect(firstPyPiLink.textContent).toContain('+12.4%');
+
+    const npmMcpLink = Array.from(npmRows).find((el) =>
+      el.textContent?.includes('@modelcontextprotocol/sdk'),
+    ) as HTMLAnchorElement;
+    expect(npmMcpLink).toBeTruthy();
+    expect(npmMcpLink.href).toBe('https://www.npmjs.com/package/@modelcontextprotocol/sdk');
+    expect(npmMcpLink.target).toBe('_blank');
+    expect(npmMcpLink.rel).toContain('noopener');
+    expect(npmMcpLink.textContent).toContain('+52.1%');
+
+    // Switching back to 全部飙升总榜 restores the permanent right inspector
+    fireEvent.click(rail.querySelector('[data-section-id="all"]') as HTMLElement);
+    expect(mainShell.classList.contains('vb-shell--wide')).toBe(false);
+    expect(screen.getByLabelText('双语详情检视台')).toBeTruthy();
+  });
 });

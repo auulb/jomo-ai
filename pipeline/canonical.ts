@@ -596,11 +596,14 @@ export function mergeCanonicalObservations(
       papersCoolUrl = `https://papers.cool/arxiv/${bareId}`;
     }
 
-    // Normalize ModelScope URLs to modelscope.cn for domestic accessibility
+    // Normalize primary URL: promoted community posts link to carrier targetUrl; ModelScope uses modelscope.cn
     let primaryUrl = primary.url;
-    if (canonicalId.startsWith('paper:') && primaryUrl.includes('news.ycombinator.com')) {
+    if (isCommunitySourceId(primary.sourceId) && section !== 'community' && primary.targetUrl) {
+      primaryUrl = primary.targetUrl;
+    } else if (canonicalId.startsWith('paper:') && primaryUrl.includes('news.ycombinator.com')) {
       primaryUrl = `https://arxiv.org/abs/${canonicalId.slice('paper:'.length)}`;
-    } else if (primaryUrl.includes('modelscope.ai/')) {
+    }
+    if (primaryUrl.includes('modelscope.ai/')) {
       primaryUrl = primaryUrl.replace('modelscope.ai/', 'modelscope.cn/');
     }
 

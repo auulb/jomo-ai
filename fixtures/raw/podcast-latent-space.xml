@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd">
+  <channel>
+    <title>Latent Space: The AI Engineer Podcast</title>
+    <link>https://www.latent.space/podcast</link>
+    <item>
+      <title>Inside Context Engineering and Agent Harnesses</title>
+      <link>https://www.latent.space/p/context-engineering-harnesses</link>
+      <guid isPermaLink="false">substack:post:1849201</guid>
+      <pubDate>Wed, 16 Dec 2026 10:00:00 GMT</pubDate>
+      <description>Deep technical discussion on agent harnesses, evals, and long-horizon memory.</description>
+      <itunes:duration>1:14:20</itunes:duration>
+      <enclosure url="https://media.latent.space/audio/ep192.mp3" length="98420100" type="audio/mpeg"/>
+    </item>
+  </channel>
+</rss>

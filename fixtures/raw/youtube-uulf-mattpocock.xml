@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns:yt="http://www.youtube.com/xml/schemas/2015" xmlns:media="http://search.yahoo.com/mrss/" xmlns="http://www.w3.org/2005/Atom">
+  <title>Matt Pocock</title>
+  <entry>
+    <id>yt:video:jVBlkOF8sHk</id>
+    <yt:videoId>jVBlkOF8sHk</yt:videoId>
+    <yt:channelId>UCswG6FSbgZjbWtdf_hMLaow</yt:channelId>
+    <title>Watch me ship a 21,000-line feature with mattpocock/skills</title>
+    <link rel="alternate" href="https://www.youtube.com/watch?v=jVBlkOF8sHk"/>
+    <author>
+      <name>Matt Pocock</name>
+      <uri>https://www.youtube.com/channel/UCswG6FSbgZjbWtdf_hMLaow</uri>
+    </author>
+    <published>2026-12-15T17:01:17+00:00</published>
+    <updated>2026-12-16T00:16:07+00:00</updated>
+    <media:group>
+      <media:title>Watch me ship a 21,000-line feature with mattpocock/skills</media:title>
+      <media:thumbnail url="https://i3.ytimg.com/vi/jVBlkOF8sHk/hqdefault.jpg" width="480" height="360"/>
+      <media:description>Walking through my complete Claude Code Agent Skills workflow with vertical-slice TDD.</media:description>
+      <media:community>
+        <media:starRating count="6775" average="5.00" min="1" max="5"/>
+        <media:statistics views="509185"/>
+      </media:community>
+    </media:group>
+  </entry>
+  <entry>
+    <id>yt:video:shortClip99</id>
+    <yt:videoId>shortClip99</yt:videoId>
+    <yt:channelId>UCswG6FSbgZjbWtdf_hMLaow</yt:channelId>
+    <title>Quick 30-second AI Tip #shorts</title>
+    <link rel="alternate" href="https://www.youtube.com/shorts/shortClip99"/>
+    <author>
+      <name>Matt Pocock</name>
+    </author>
+    <published>2026-12-16T12:00:00+00:00</published>
+    <media:group>
+      <media:title>Quick 30-second AI Tip #shorts</media:title>
+      <media:thumbnail url="https://i.ytimg.com/vi/shortClip99/hqdefault.jpg" width="480" height="360"/>
+      <media:description>Short clip that must be filtered out.</media:description>
+      <media:community>
+        <media:statistics views="90000"/>
+      </media:community>
+    </media:group>
+  </entry>
+</feed>

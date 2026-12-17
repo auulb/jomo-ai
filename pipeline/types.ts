@@ -37,6 +37,7 @@ export interface PackagePulseObservation {
   name: string;
   descZh?: string;
   dailyDownloads: number;
+  fallbackGrowthPct?: number;
 }
 
 export interface RawSourceItem {
@@ -72,6 +73,7 @@ export interface AdapterContext {
   sourcesConfig: SourcesConfig;
   creatorsConfig: CreatorsConfig;
   env: Record<string, string | undefined>;
+  dataDir?: string;
 }
 
 export interface SourceAdapter {

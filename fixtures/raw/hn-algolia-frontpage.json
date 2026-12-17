@@ -1,0 +1,64 @@
+{
+  "hits": [
+    {
+      "objectID": "50924202",
+      "story_id": 50924202,
+      "title": "The end of Anna's Archive",
+      "url": "https://annas-archive.gl/",
+      "author": "jarboot",
+      "points": 2892,
+      "num_comments": 713,
+      "created_at": "2026-12-16T18:58:40Z",
+      "created_at_i": 1797447520,
+      "_tags": ["story", "front_page"]
+    },
+    {
+      "objectID": "50925001",
+      "story_id": 50925001,
+      "title": "Show HN: Claude Agent Sandbox — Zero-config microVM isolation for coding agents",
+      "url": "https://github.com/anthropics/claude-agent-sandbox",
+      "author": "devbuilder",
+      "points": 412,
+      "num_comments": 148,
+      "created_at": "2026-12-16T15:00:00Z",
+      "created_at_i": 1797433200,
+      "_tags": ["story", "show_hn", "front_page"]
+    },
+    {
+      "objectID": "50925002",
+      "story_id": 50925002,
+      "title": "Effective Context Engineering for Long-Running AI Agents",
+      "url": "https://www.anthropic.com/engineering/effective-context-engineering?utm_source=hn",
+      "author": "contexteng",
+      "points": 325,
+      "num_comments": 112,
+      "created_at": "2026-12-16T14:00:00Z",
+      "created_at_i": 1797429600,
+      "_tags": ["story", "front_page"]
+    },
+    {
+      "objectID": "50925003",
+      "story_id": 50925003,
+      "title": "Ask HN: Deterministic LLM eval pipelines that actually catch regressions?",
+      "url": "",
+      "author": "evalops",
+      "points": 185,
+      "num_comments": 94,
+      "created_at": "2026-12-16T12:30:00Z",
+      "created_at_i": 1797424200,
+      "_tags": ["story", "ask_hn", "front_page"]
+    },
+    {
+      "objectID": "50925004",
+      "story_id": 50925004,
+      "title": "Minor LLM wrapper announcement under threshold",
+      "url": "https://example.com/tiny-llm-wrapper",
+      "author": "lowpts",
+      "points": 28,
+      "num_comments": 4,
+      "created_at": "2026-12-16T11:00:00Z",
+      "created_at_i": 1797418800,
+      "_tags": ["story"]
+    }
+  ]
+}

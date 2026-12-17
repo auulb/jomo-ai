@@ -1,0 +1,85 @@
+{
+  "feed": [
+    {
+      "post": {
+        "uri": "at://did:plc:simonwillison123/app.bsky.feed.post/3lxyz789",
+        "cid": "bafyreihighsignal",
+        "author": {
+          "did": "did:plc:simonwillison123",
+          "handle": "simonwillison.net",
+          "displayName": "Simon Willison"
+        },
+        "record": {
+          "$type": "app.bsky.feed.post",
+          "createdAt": "2026-12-16T14:30:00.000Z",
+          "text": "New release of llm-tools-sqlite with sandboxed read-only MCP queries and deterministic tool call logging."
+        },
+        "likeCount": 145,
+        "repostCount": 42,
+        "replyCount": 18
+      }
+    },
+    {
+      "post": {
+        "uri": "at://did:plc:simonwillison123/app.bsky.feed.post/3llowengage",
+        "cid": "bafyreilow",
+        "author": {
+          "did": "did:plc:simonwillison123",
+          "handle": "simonwillison.net"
+        },
+        "record": {
+          "$type": "app.bsky.feed.post",
+          "createdAt": "2026-12-16T12:00:00.000Z",
+          "text": "Small typo fix in docs."
+        },
+        "likeCount": 11,
+        "repostCount": 3
+      }
+    },
+    {
+      "post": {
+        "uri": "at://did:plc:otheruser999/app.bsky.feed.post/3lrepost01",
+        "cid": "bafyreirepost",
+        "author": {
+          "did": "did:plc:otheruser999",
+          "handle": "someone.bsky.social"
+        },
+        "record": {
+          "$type": "app.bsky.feed.post",
+          "createdAt": "2026-12-16T11:00:00.000Z",
+          "text": "Reposted viral LLM thread that must be excluded."
+        },
+        "likeCount": 300,
+        "repostCount": 80
+      },
+      "reason": {
+        "$type": "app.bsky.feed.defs#reasonRepost",
+        "by": {
+          "did": "did:plc:simonwillison123",
+          "handle": "simonwillison.net"
+        }
+      }
+    },
+    {
+      "post": {
+        "uri": "at://did:plc:simonwillison123/app.bsky.feed.post/3lreply01",
+        "cid": "bafyreireply",
+        "author": {
+          "did": "did:plc:simonwillison123",
+          "handle": "simonwillison.net"
+        },
+        "record": {
+          "$type": "app.bsky.feed.post",
+          "createdAt": "2026-12-16T10:00:00.000Z",
+          "text": "Reply to another user that must be excluded.",
+          "reply": {
+            "root": { "uri": "at://did:plc:someone/app.bsky.feed.post/abc" },
+            "parent": { "uri": "at://did:plc:someone/app.bsky.feed.post/abc" }
+          }
+        },
+        "likeCount": 90,
+        "repostCount": 15
+      }
+    }
+  ]
+}

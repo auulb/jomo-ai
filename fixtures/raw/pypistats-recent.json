@@ -1,0 +1,9 @@
+{
+  "data": {
+    "last_day": 2520000,
+    "last_month": 66000000,
+    "last_week": 17500000
+  },
+  "package": "openai",
+  "type": "recent_downloads"
+}

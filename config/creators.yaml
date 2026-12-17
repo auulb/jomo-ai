@@ -10,9 +10,11 @@ creators:
     kind: creator
     ai_filter: false
     youtube_handle: "@mattpocockuk"
+    youtube_channel_id: "UCswG6FSbgZjbWtdf_hMLaow"
     blogs:
-      - https://www.aihero.dev/rss.xml
-      - https://www.totaltypescript.com/rss.xml
+      - url: https://www.aihero.dev/rss.xml
+      - url: https://www.totaltypescript.com/rss.xml
+        ai_filter: true
     bluesky_handle: mattpocock.com
 
   - id: andrej-karpathy
@@ -21,8 +23,9 @@ creators:
     kind: creator
     ai_filter: false
     youtube_handle: "@AndrejKarpathy"
+    youtube_channel_id: "UCXUPKJO5MZQN11PqgIvyuvQ"
     blogs:
-      - https://karpathy.github.io/feed.xml
+      - https://karpathy.bearblog.dev/feed/
 
   - id: simon-willison
     name: Simon Willison
@@ -47,6 +50,7 @@ creators:
     kind: creator
     ai_filter: false
     youtube_handle: "@LatentSpaceTV"
+    youtube_channel_id: "UCvi5jNRoRVm436TVAXet1kQ"
     blogs:
       - https://www.latent.space/feed
     podcast_rss: https://api.substack.com/feed/podcast/1084089.rss
@@ -66,6 +70,7 @@ creators:
     kind: creator
     ai_filter: false
     youtube_handle: "@indydevdan"
+    youtube_channel_id: "UC_x36zCEGilGpB1m-V4gmjg"
 
   - id: cole-medin
     name: Cole Medin
@@ -73,6 +78,7 @@ creators:
     kind: creator
     ai_filter: false
     youtube_handle: "@ColeMedin"
+    youtube_channel_id: "UCMwVTLZIRRUyyVrkjDpn4pA"
 
   - id: ai-engineer
     name: AI Engineer
@@ -80,6 +86,7 @@ creators:
     kind: creator
     ai_filter: false
     youtube_handle: "@aiDotEngineer"
+    youtube_channel_id: "UCLKPca3kwwd-B59HNr-_lvA"
 
   - id: hamel-husain
     name: Hamel Husain
@@ -139,6 +146,7 @@ creators:
     kind: creator
     ai_filter: true
     youtube_handle: "@Fireship"
+    youtube_channel_id: "UCsBjURrPoezykLs9EqgamOA"
 
   - id: theo-t3gg
     name: Theo (t3.gg)
@@ -146,6 +154,7 @@ creators:
     kind: creator
     ai_filter: true
     youtube_handle: "@t3dotgg"
+    youtube_channel_id: "UCIftlCAyhF8R1WnsgPPjI6Q"
 
   # --- 9 组官方工程源 ---
   - id: anthropic-engineering
@@ -153,14 +162,19 @@ creators:
     tier: core
     kind: lab
     ai_filter: false
+    youtube_handle: "@anthropic-ai"
+    youtube_channel_id: "UCrDwWp7EBBv4NwvScIpBDOA"
     blogs:
       - https://raw.githubusercontent.com/Olshansk/rss-feeds/main/feeds/feed_anthropic_engineering.xml
+      - https://raw.githubusercontent.com/Olshansk/rss-feeds/main/feeds/feed_anthropic_news.xml
 
   - id: openai-news
     name: OpenAI
     tier: core
     kind: lab
     ai_filter: false
+    youtube_handle: "@OpenAI"
+    youtube_channel_id: "UCXZCJLdBC09xxGZ6gcdrc6A"
     blogs:
       - https://openai.com/news/rss.xml
 
@@ -178,7 +192,7 @@ creators:
     kind: lab
     ai_filter: false
     blogs:
-      - https://blog.google/technology/ai/rss/
+      - https://blog.google/innovation-and-ai/technology/ai/rss/
 
   - id: huggingface-blog
     name: HuggingFace Blog
@@ -202,7 +216,7 @@ creators:
     kind: lab
     ai_filter: false
     blogs:
-      - https://cursor.com/changelog
+      - https://cursor.com/changelog/rss.xml
 
   - id: cloudflare-ai
     name: Cloudflare AI Blog

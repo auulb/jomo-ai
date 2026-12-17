@@ -1,0 +1,15 @@
+[
+  {
+    "short_id": "vibe01",
+    "created_at": "2026-12-16T10:30:00.000-06:00",
+    "title": "Lessons learned shipping production code with Claude Code worktrees",
+    "url": "https://notes.example.dev/claude-code-worktrees",
+    "short_id_url": "https://lobste.rs/s/vibe01",
+    "comments_url": "https://lobste.rs/s/vibe01/claude_code_worktrees",
+    "score": 22,
+    "flags": 1,
+    "comment_count": 17,
+    "submitter_user": "coder",
+    "tags": ["vibecoding"]
+  }
+]
