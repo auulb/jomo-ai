@@ -95,11 +95,13 @@
 ## 五、本地开发与验证命令
 
 ```bash
-npm ci                              # 安装依赖（要求 Node.js >= 24）
-npm run dev                         # 本地启动（无 data/ 时自动使用 fixtures/editions/）
-npm run typecheck                   # Astro + TypeScript 严格类型检查
-npm test                            # 运行全量 Vitest 测试（Seam 1 + Seam 2）
-npm run build                       # 执行 Astro SSG 静态构建（支持 JOMO_SITE_BASE=/ 根路径镜像构建）
-npm run verify:zero-external-assets # 扫描 dist/ 确认零被禁外部阻塞域名
-npm run resolve:youtube-channels    # 匿名解析 config/creators.yaml 中缺失的 youtube_channel_id 并自动回填
+npm ci                                                     # 安装依赖（要求 Node.js >= 24）
+npm run dev                                                # 本地启动（无 data/ 时自动使用 fixtures/editions/）
+npm run lint                                               # 运行静态不变量门禁（配置唯一性/超时预算/禁止测试分支）
+npm run typecheck                                          # Astro + TypeScript 严格类型检查
+npm test                                                   # 运行全量 Vitest 测试（Seam 1 + Seam 2）
+npm run build                                              # 执行 Astro SSG 静态构建（支持 JOMO_SITE_BASE=/ 根路径镜像构建）
+npm run verify:zero-external-assets                        # 扫描 dist/ 确认零被禁外部阻塞域名
+npm run pipeline -- --source=github_trending --dry-run     # 单源只读诊断试跑（不写 data/、不调 LLM）
+npm run resolve:youtube-channels                           # 匿名解析 config/creators.yaml 中缺失的 youtube_channel_id 并自动回填
 ```

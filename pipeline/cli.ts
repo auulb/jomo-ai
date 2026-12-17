@@ -1,12 +1,20 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import type { PipelineMode } from '@shared/index';
-import { runPipeline } from './run-pipeline';
+import { runPipeline, runSingleSourceDryRun } from './run-pipeline';
 
-function parseArgs(argv: string[]): { mode: PipelineMode; dataDir: string; configDir: string } {
+function parseArgs(argv: string[]): {
+  mode: PipelineMode;
+  dataDir: string;
+  configDir: string;
+  sourceId?: string;
+  dryRun: boolean;
+} {
   let mode: PipelineMode = 'full';
   let dataDir = path.resolve(process.cwd(), 'data');
   let configDir = path.resolve(process.cwd(), 'config');
+  let sourceId: string | undefined;
+  let dryRun = false;
 
   for (const arg of argv) {
     if (arg.startsWith('--mode=')) {
@@ -18,10 +26,14 @@ function parseArgs(argv: string[]): { mode: PipelineMode; dataDir: string; confi
       dataDir = path.resolve(arg.slice('--data-dir='.length));
     } else if (arg.startsWith('--config-dir=')) {
       configDir = path.resolve(arg.slice('--config-dir='.length));
+    } else if (arg.startsWith('--source=')) {
+      sourceId = arg.slice('--source='.length).trim() || undefined;
+    } else if (arg === '--dry-run') {
+      dryRun = true;
     }
   }
 
-  return { mode, dataDir, configDir };
+  return { mode, dataDir, configDir, sourceId, dryRun };
 }
 
 function appendGitHubOutputs(outputs: Record<string, string>): void {
@@ -34,7 +46,20 @@ function appendGitHubOutputs(outputs: Record<string, string>): void {
 }
 
 async function main(): Promise<void> {
-  const { mode, dataDir, configDir } = parseArgs(process.argv.slice(2));
+  const { mode, dataDir, configDir, sourceId, dryRun } = parseArgs(process.argv.slice(2));
+
+  if (sourceId || dryRun) {
+    if (!sourceId) {
+      throw new Error('--dry-run requires --source=<source_id> (e.g. --source=github_trending --dry-run)');
+    }
+    const diag = await runSingleSourceDryRun({ sourceId, configDir });
+    console.log(JSON.stringify(diag, null, 2));
+    if (!diag.ok) {
+      process.exitCode = 1;
+    }
+    return;
+  }
+
   const result = await runPipeline({ mode, dataDir, configDir });
 
   appendGitHubOutputs({

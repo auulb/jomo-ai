@@ -32,14 +32,25 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Run static invariants lint
+        run: npm run lint
+
       - name: Typecheck (Astro + TypeScript)
         run: npm run typecheck
 
       - name: Run full Vitest suite
         run: npm test
 
-      - name: Build static site from sample fixtures
+      - name: Build static site from sample fixtures (/jomo-ai)
         run: npm run build
 
-      - name: Verify Zero-External-Assets guardrail
+      - name: Verify Zero-External-Assets guardrail (/jomo-ai)
+        run: npm run verify:zero-external-assets
+
+      - name: Build root-base mirror site (/)
+        env:
+          JOMO_SITE_BASE: /
+        run: npm run build
+
+      - name: Verify Zero-External-Assets guardrail (/)
         run: npm run verify:zero-external-assets

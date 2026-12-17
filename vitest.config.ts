@@ -16,6 +16,9 @@ export default defineConfig({
   test: {
     include: ['tests/**/*.test.ts', 'tests/**/*.test.tsx'],
     environment: 'node',
+    env: {
+      DEBUG_PRINT_LIMIT: '1500',
+    },
     testTimeout: 60000,
     hookTimeout: 30000,
   },

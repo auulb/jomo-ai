@@ -814,3 +814,103 @@ export async function runPipeline(options: PipelineOptions): Promise<PipelineRes
     alertResult,
   };
 }
+
+export interface SingleSourceDryRunOptions {
+  sourceId: string;
+  configDir?: string;
+  httpClient?: PipelineOptions['httpClient'];
+  clock?: Clock;
+  env?: Record<string, string | undefined>;
+  sleep?: PipelineOptions['sleep'];
+  sourceTimeoutMs?: number;
+  sourceMaxRetries?: number;
+  sourceRetryBaseDelayMs?: number;
+  adapters?: readonly SourceAdapter[];
+}
+
+export interface SingleSourceDryRunResult {
+  source_id: string;
+  section: SectionId;
+  dry_run: true;
+  ok: boolean;
+  status: 'ok' | 'degraded' | 'failed';
+  duration_ms: number;
+  raw_count: number;
+  normalized_count: number;
+  error?: string;
+  samples: Array<{
+    id: string;
+    section: SectionId;
+    title_en: string;
+    url: string;
+    metric_kind: string;
+    metric_value: number;
+  }>;
+}
+
+/**
+ * Runs a single named SourceAdapter in read-only diagnostic mode:
+ * zero writes to `data/`, zero LLM localization, zero GitHub Issue alerts.
+ */
+export async function runSingleSourceDryRun(
+  options: SingleSourceDryRunOptions,
+): Promise<SingleSourceDryRunResult> {
+  const configDir = options.configDir ?? path.resolve(process.cwd(), 'config');
+  const sourcesConfig = loadSourcesConfig(configDir);
+  const creatorsConfig = loadCreatorsConfig(configDir);
+  const adapters = options.adapters ?? REGISTERED_ADAPTERS;
+  const adapter = adapters.find((a) => a.id === options.sourceId);
+
+  if (!adapter) {
+    const available = adapters.map((a) => a.id).join(', ');
+    throw new Error(`Unknown source "${options.sourceId}". Available sources: ${available}`);
+  }
+
+  const clock: Clock = options.clock ?? { now: () => new Date() };
+  const httpClient = options.httpClient ?? createFetchHttpClient();
+  const env = options.env ?? (process.env as Record<string, string | undefined>);
+
+  const sleepFn =
+    options.sleep ?? ((ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms)));
+
+  // Intentionally omit `dataDir` so stateful diff adapters never mutate `data/state/`.
+  const adapterCtx: AdapterContext = {
+    httpClient,
+    clock,
+    sourcesConfig,
+    creatorsConfig,
+    env,
+    sleep: sleepFn,
+  };
+
+  const outcome = await runAdapterWithFaultTolerance(adapter, adapterCtx, {
+    timeoutMs: options.sourceTimeoutMs ?? adapter.timeoutMs ?? DEFAULT_SOURCE_TIMEOUT_MS,
+    maxRetries: options.sourceMaxRetries ?? DEFAULT_SOURCE_MAX_RETRIES,
+    retryBaseDelayMs: options.sourceRetryBaseDelayMs ?? DEFAULT_SOURCE_RETRY_BASE_DELAY_MS,
+    sleep: sleepFn,
+    prevConsecutiveFailures: 0,
+    checkedAtIso: clock.now().toISOString(),
+  });
+
+  const { observations, packageObservations } = mergeCanonicalObservations(outcome.items);
+
+  return {
+    source_id: adapter.id,
+    section: adapter.section,
+    dry_run: true,
+    ok: outcome.health.ok,
+    status: outcome.health.status ?? (outcome.health.ok ? 'ok' : 'failed'),
+    duration_ms: outcome.health.duration_ms ?? outcome.health.latency_ms,
+    raw_count: outcome.items.length,
+    normalized_count: observations.length + packageObservations.length,
+    ...(outcome.health.error ? { error: outcome.health.error } : {}),
+    samples: observations.slice(0, 3).map((s) => ({
+      id: s.canonicalId,
+      section: s.section,
+      title_en: s.titleEn,
+      url: s.url,
+      metric_kind: s.metricKind,
+      metric_value: s.metricValue,
+    })),
+  };
+}

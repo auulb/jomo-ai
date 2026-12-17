@@ -15,7 +15,8 @@ import { loadCreatorsConfig } from '@pipeline/config-loader';
 import { cursorChangelogAdapter } from '@pipeline/adapters/cursor-changelog';
 import { createFetchHttpClient } from '@pipeline/http';
 import { backfillYouTubeChannelIds } from '../scripts/resolve-youtube-channels';
-import { runPipeline } from '@pipeline/run-pipeline';
+import { runPipeline, runSingleSourceDryRun } from '@pipeline/run-pipeline';
+import { createFixedClock as createSeamClock, noopSleep } from './helpers/pipeline-seam';
 import type { Clock, HttpClient, HttpRequest, HttpResponse, SourceAdapter } from '@pipeline/types';
 
 const ROOT_DIR = path.resolve(import.meta.dirname, '..');
@@ -1075,5 +1076,41 @@ describe('Seam 1 (Review Fixes): YouTube @handle -> channel_id backfill CLI scri
     // package.json exposes resolve:youtube-channels script
     const pkg = JSON.parse(fs.readFileSync(path.join(ROOT_DIR, 'package.json'), 'utf-8'));
     expect(pkg.scripts['resolve:youtube-channels']).toContain('resolve-youtube-channels');
+  });
+
+  it('supports read-only single-source dry-run diagnostics without mutating data/ or calling LLMs', async () => {
+    const trendingHtml = fs.readFileSync(
+      path.join(ROOT_DIR, 'fixtures/raw/github-trending-daily.html'),
+      'utf-8',
+    );
+    const requestedUrls: string[] = [];
+    const httpClient: HttpClient = {
+      async request(req) {
+        requestedUrls.push(req.url);
+        if (req.url.includes('github.com/trending')) {
+          return { status: 200, ok: true, headers: {}, text: trendingHtml };
+        }
+        return { status: 404, ok: false, headers: {}, text: 'Not Found' };
+      },
+    };
+
+    const diag = await runSingleSourceDryRun({
+      sourceId: 'github_trending',
+      configDir: CONFIG_DIR,
+      httpClient,
+      clock: createSeamClock('2026-12-17T06:17:00+08:00'),
+      sleep: noopSleep,
+      env: {},
+    });
+
+    expect(diag.dry_run).toBe(true);
+    expect(diag.ok).toBe(true);
+    expect(diag.source_id).toBe('github_trending');
+    expect(diag.section).toBe('open-source');
+    expect(diag.raw_count).toBeGreaterThan(0);
+    expect(diag.normalized_count).toBeGreaterThan(0);
+    expect(diag.samples.length).toBeGreaterThan(0);
+    expect(diag.samples.length).toBeLessThanOrEqual(3);
+    expect(requestedUrls.every((u) => u.includes('github.com/trending'))).toBe(true);
   });
 });
