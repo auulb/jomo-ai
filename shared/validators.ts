@@ -316,24 +316,6 @@ export function validateSnapshot(input: unknown): ValidationResult<Snapshot> {
       }
     });
   }
-  if (input.health_summary !== undefined) {
-    if (!isObject(input.health_summary)) {
-      errors.push('health_summary must be an object when provided');
-    } else {
-      const hs = input.health_summary;
-      if (
-        typeof hs.ok_count !== 'number' ||
-        typeof hs.degraded_count !== 'number' ||
-        typeof hs.failed_count !== 'number' ||
-        typeof hs.total_count !== 'number'
-      ) {
-        errors.push('health_summary requires numeric ok_count, degraded_count, failed_count, total_count');
-      }
-      if (!isObject(hs.statuses)) {
-        errors.push('health_summary.statuses must be an object map');
-      }
-    }
-  }
   if (!Array.isArray(input.signals)) {
     errors.push('signals must be an array');
   }

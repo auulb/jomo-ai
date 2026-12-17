@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import YAML from 'yaml';
 import type { ControlledTag } from '@shared/index';
+import { formatDateInShanghai } from '../date-utils';
 import { writeJsonAtomic } from '../storage';
 import type { AdapterContext, RawSourceItem, SourceAdapter } from '../types';
 
@@ -367,20 +368,6 @@ function toTop5(entries: ReadonlyArray<{ name: string; score: number }>): Ranked
   }));
 }
 
-function formatDateInShanghai(date: Date): string {
-  const parts = Object.fromEntries(
-    new Intl.DateTimeFormat('en-CA', {
-      timeZone: 'Asia/Shanghai',
-      year: 'numeric',
-      month: '2-digit',
-      day: '2-digit',
-    })
-      .formatToParts(date)
-      .map((p) => [p.type, p.value]),
-  );
-  return `${parts.year}-${parts.month}-${parts.day}`;
-}
-
 function loadBaseline(statePath: string): BenchmarksBaselineState | null {
   if (!fs.existsSync(statePath)) return null;
   try {
@@ -485,10 +472,21 @@ function buildTop5DiffSignals(opts: Top5DiffOptions): RawSourceItem[] {
       deltaText = `新晋 #${cur.rank}`;
     } else {
       const prevRank = prev!.rank;
+      const prevScoreStr =
+        opts.metricUnitSymbol === '%'
+          ? `${prev!.score}%`
+          : `${prev!.score} ${opts.metricUnitSymbol}`;
       const scoreDiff = Math.round((cur.score - prev!.score) * 100) / 100;
-      titleZh = `${opts.boardLabelZh} Top 5 刷新：${cur.name} 升至第 ${cur.rank} 名（${scoreStr}）`;
-      summaryZh = `在 ${opts.boardLabelZh} 中，${cur.name} 排名由第 ${prevRank} 名升至第 ${cur.rank} 名，最新成绩 ${scoreStr}${scoreDiff > 0 ? `（提升 ${scoreDiff}${opts.metricUnitZh}）` : ''}${detail ? `，${detail}` : ''}。`;
-      deltaText = `#${prevRank}→#${cur.rank}`;
+      if (prevRank === cur.rank) {
+        titleZh = `${opts.boardLabelZh} Top 5 刷新：${cur.name} 蝉联第 ${cur.rank} 名（${scoreStr}）`;
+        summaryZh = `在 ${opts.boardLabelZh} 中，${cur.name} 蝉联第 ${cur.rank} 名（得分由 ${prevScoreStr} 升至 ${scoreStr}${scoreDiff > 0 ? `，提升 ${scoreDiff}${opts.metricUnitZh}` : ''}）${detail ? `，${detail}` : ''}。`;
+        deltaText =
+          scoreDiff > 0 ? `+${scoreDiff}${opts.metricUnitSymbol}` : `蝉联 #${cur.rank}`;
+      } else {
+        titleZh = `${opts.boardLabelZh} Top 5 刷新：${cur.name} 升至第 ${cur.rank} 名（${scoreStr}）`;
+        summaryZh = `在 ${opts.boardLabelZh} 中，${cur.name} 排名由第 ${prevRank} 名升至第 ${cur.rank} 名，最新成绩 ${scoreStr}${scoreDiff > 0 ? `（提升 ${scoreDiff}${opts.metricUnitZh}）` : ''}${detail ? `，${detail}` : ''}。`;
+        deltaText = `#${prevRank}→#${cur.rank}`;
+      }
     }
 
     signals.push({
@@ -585,13 +583,14 @@ export const benchmarksAdapter: SourceAdapter = {
   id: 'benchmarks',
   name: '权威评测榜（SWE-bench / Aider / LMArena / Epoch AI）',
   section: 'models-benchmarks',
+  timeoutMs: 40_000,
 
   async fetch(ctx: AdapterContext): Promise<RawSourceItem[]> {
     const sourceCfg = ctx.sourcesConfig.sources.benchmarks;
     const quota = sourceCfg?.daily_quota ?? 15;
     const now = ctx.clock.now();
     const nowIso = now.toISOString();
-    const todayDate = formatDateInShanghai(now);
+    const todayDate = formatDateInShanghai(now).dateStr;
 
     const statePath = ctx.dataDir
       ? path.join(ctx.dataDir, 'state/benchmarks-baseline.json')

@@ -155,6 +155,7 @@ describe('Seam 2a: Real Astro SSG build & zero-external-assets guardrail', () =>
       },
       clock: { now: () => new Date('2026-12-17T06:17:00+08:00') },
       adapters: [githubTrendingAdapter],
+      env: {},
     });
     expect(pipelineResult.aborted).toBe(false);
 
@@ -176,5 +177,39 @@ describe('Seam 2a: Real Astro SSG build & zero-external-assets guardrail', () =>
       fs.readFileSync(path.join(outDir, 'editions/monthly/2026-12.json'), 'utf-8'),
     );
     expect(builtMonthly.signals).toHaveLength(5);
+  });
+
+  it('supports JOMO_SITE_BASE=/ and JOMO_SITE_URL for root-domain Cloudflare Pages / EdgeOne Pages mirrors with zero double slashes and zero /jomo-ai/ asset paths', () => {
+    const outDir = makeTempDir('jomo-dist-root-base-');
+
+    execFileSync(ASTRO_BIN, ['build', '--outDir', outDir], {
+      cwd: ROOT_DIR,
+      env: {
+        ...process.env,
+        JOMO_DATA_DIR: path.join(outDir, 'nonexistent-data-dir'),
+        JOMO_SITE_BASE: '/',
+        JOMO_SITE_URL: 'https://jomo-mirror.example.com',
+      },
+      stdio: 'pipe',
+    });
+
+    const html = fs.readFileSync(path.join(outDir, 'index.html'), 'utf-8');
+    // Must not hardcode /jomo-ai/ in brand href, CSS/JS asset links, or同源路径
+    expect(html).not.toContain('href="/jomo-ai/');
+    expect(html).not.toContain('src="/jomo-ai/');
+    expect(html).not.toContain('/jomo-ai/editions/');
+    // Must not produce double slashes
+    expect(html).not.toContain('//editions/');
+    expect(html).not.toContain('href="//"');
+    expect(html).toContain('同源路径 /editions/');
+    expect(html).toContain('class="brand" href="/"');
+    expect(fs.existsSync(path.join(outDir, 'editions/index.json'))).toBe(true);
+
+    // deploy-pages.yml rebuilds with JOMO_SITE_BASE=/ before mirror deploys
+    const deployYml = fs.readFileSync(
+      path.join(ROOT_DIR, '.github/workflows/deploy-pages.yml'),
+      'utf-8',
+    );
+    expect(deployYml).toContain('JOMO_SITE_BASE=/');
   });
 });

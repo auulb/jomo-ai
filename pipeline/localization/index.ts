@@ -3,7 +3,6 @@ import path from 'node:path';
 import type { Edition, SourcesConfig } from '@shared/index';
 import {
   loadMonthlyRollup,
-  type DailyComputedSignal,
   type MonthlyRollup,
   type RollupSignalRecord,
 } from '../rollup';
@@ -98,7 +97,6 @@ function recordCacheEntry(
 export interface LocalizeRollupOptions {
   dataDir: string;
   rollup: MonthlyRollup;
-  dailyComputed?: DailyComputedSignal[];
   todayObservedIds: ReadonlySet<string>;
   dateStr: string;
   monthStr: string;

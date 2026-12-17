@@ -5,7 +5,8 @@ import { loadInitialEditions } from '../lib/editions-loader';
 import { SITE_BASE_PATH } from '@shared/index';
 
 const { index, monthlyEdition } = loadInitialEditions();
-const basePath = (import.meta.env.BASE_URL || SITE_BASE_PATH).replace(/\/$/, '');
+const rawBase = import.meta.env.BASE_URL ?? SITE_BASE_PATH;
+const basePath = rawBase === '/' ? '' : rawBase.replace(/\/+$/, '');
 ---
 
 <BaseLayout>

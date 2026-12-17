@@ -174,6 +174,7 @@ export const githubReleasesAdapter: SourceAdapter = {
   id: 'github_releases',
   name: 'GitHub Releases',
   section: 'releases',
+  timeoutMs: 60_000,
 
   async fetch(ctx: AdapterContext): Promise<RawSourceItem[]> {
     const sourceCfg = ctx.sourcesConfig.sources.github_releases;
@@ -301,13 +302,16 @@ export const githubReleasesAdapter: SourceAdapter = {
             respondedRepos += 1;
             const parsed = parseGitHubReleaseLatestJson(res.text, repoSlug);
             const newEtag = res.headers.etag;
-            if (newEtag) {
+            if (newEtag || parsed) {
               etagStore.entries[cacheKey] = {
-                etag: newEtag,
+                etag: newEtag ?? cached?.etag ?? '',
                 ...(parsed ? { lastTag: parsed.tagName } : {}),
                 updatedAt: nowIso,
               };
               etagDirty = true;
+            }
+            if (parsed && cached?.lastTag && cached.lastTag === parsed.tagName) {
+              continue;
             }
             if (
               parsed &&

@@ -132,6 +132,7 @@ export const githubSearchAdapter: SourceAdapter = {
   id: 'github_search',
   name: 'GitHub AI Search',
   section: 'open-source',
+  timeoutMs: 40_000,
 
   async fetch(ctx: AdapterContext): Promise<RawSourceItem[]> {
     const sourceCfg = ctx.sourcesConfig.sources.github_search;

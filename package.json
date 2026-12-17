@@ -14,6 +14,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "pipeline": "tsx pipeline/cli.ts",
+    "resolve:youtube-channels": "tsx scripts/resolve-youtube-channels.ts",
     "verify:zero-external-assets": "node scripts/verify-zero-external-assets.mjs dist"
   },
   "dependencies": {

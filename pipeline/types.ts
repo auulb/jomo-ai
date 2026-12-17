@@ -16,6 +16,7 @@ export interface HttpRequest {
   headers?: Record<string, string>;
   body?: string;
   timeoutMs?: number;
+  signal?: AbortSignal;
 }
 
 export interface HttpResponse {
@@ -84,6 +85,7 @@ export interface AdapterContext {
   env: Record<string, string | undefined>;
   dataDir?: string;
   sleep?: SleepFn;
+  signal?: AbortSignal;
   collectedItems?: readonly RawSourceItem[];
 }
 
@@ -91,6 +93,7 @@ export interface SourceAdapter {
   readonly id: string;
   readonly name: string;
   readonly section: SectionId;
+  readonly timeoutMs?: number;
   fetch(ctx: AdapterContext): Promise<RawSourceItem[]>;
 }
 

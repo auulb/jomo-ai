@@ -12,7 +12,7 @@
 
 ## 一、零 Secret Day-1 冷启动（3 分钟上线）
 
-本仓库在**不配置任何自定义 Secret** 的情况下即可完成端到端采集、L3/L4 兜底发布与静态站上线：
+本仓库在**不配置任何自定义 Secret** 的情况下即可完成端到端采集、L4 `pending` 兜底发布与静态站上线：
 
 1. 将仓库设为 **Public**（享有免费无限标准 GitHub Actions 分钟数与免费 GitHub Pages）。
 2. 进入仓库 **Settings → Pages → Build and deployment → Source**，选择 **GitHub Actions**。
@@ -40,7 +40,7 @@
 | **L2 热备** | `GROQ_API_KEY` | Groq Free（自动按 8 条/批 + 55s 限速适配 8K TPM） |
 | **L3 兜底** | `MYMEMORY_EMAIL` | MyMemory 匿名机翻联系邮箱（免费额度提升至 50,000 字符/天，仅翻标题绝不编造摘要） |
 
-> 即使上述 Secret 全部未配置，流水线仍会通过 L3 匿名机翻 / L4 原文 `pending` 正常发布，并在后续配置密钥或免费额度恢复后的次日自动补译升级。
+> 即使上述 Secret 全部未配置，流水线仍会通过 **L4 原文 `pending`** 正常发布（保留英文原文与本地受控标签，绝不阻断上线）；配置 `MYMEMORY_EMAIL` 后可解锁 **L3 免费 50,000 字符/天** 仅标题机翻兜底；并在后续配置任意 LLM 密钥或免费额度恢复后的次日自动补译升级。
 
 ### 2. 可选镜像部署 Secret（仅 `deploy-pages.yml` 读取）
 
@@ -99,6 +99,7 @@ npm ci                              # 安装依赖（要求 Node.js >= 24）
 npm run dev                         # 本地启动（无 data/ 时自动使用 fixtures/editions/）
 npm run typecheck                   # Astro + TypeScript 严格类型检查
 npm test                            # 运行全量 Vitest 测试（Seam 1 + Seam 2）
-npm run build                       # 执行 Astro SSG 静态构建
+npm run build                       # 执行 Astro SSG 静态构建（支持 JOMO_SITE_BASE=/ 根路径镜像构建）
 npm run verify:zero-external-assets # 扫描 dist/ 确认零被禁外部阻塞域名
+npm run resolve:youtube-channels    # 匿名解析 config/creators.yaml 中缺失的 youtube_channel_id 并自动回填
 ```

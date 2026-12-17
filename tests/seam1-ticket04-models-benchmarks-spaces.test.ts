@@ -400,6 +400,8 @@ describe('Seam 1 (Ticket 04): Models, Benchmarks, and Spaces/Datasets End-to-End
       configDir: CONFIG_DIR,
       httpClient: createFullTicket04HttpStub({ day: 'day1', requestedUrls }),
       clock: createFixedClock('2026-12-17T06:17:00+08:00'),
+      sleep: async () => {},
+      env: {},
     });
 
     expect(result.aborted).toBe(false);
@@ -458,8 +460,8 @@ describe('Seam 1 (Ticket 04): Models, Benchmarks, and Spaces/Datasets End-to-End
     const byId = new Map(monthly.signals.map((s) => [s.id, s]));
 
     // Verify models-benchmarks ownership
-    expect(byId.get('model:hf:deepseek-ai/DeepSeek-V4.1-Flash-1214')?.section).toBe('models-benchmarks');
-    expect(byId.get('model:ms:deepseek-ai/DeepSeek-V4.1-Flash-1214')).toMatchObject({
+    expect(byId.get('model:hf:deepseek-ai/deepseek-v4.1-flash-1214')?.section).toBe('models-benchmarks');
+    expect(byId.get('model:ms:deepseek-ai/deepseek-v4.1-flash-1214')).toMatchObject({
       section: 'models-benchmarks',
       url: 'https://modelscope.cn/models/deepseek-ai/DeepSeek-V4.1-Flash-1214',
     });
@@ -472,15 +474,15 @@ describe('Seam 1 (Ticket 04): Models, Benchmarks, and Spaces/Datasets End-to-End
     // Verify spaces-datasets ownership
     expect(byId.get('space:hf:harness-hub/harness-leaderboard')?.section).toBe('spaces-datasets');
     expect(byId.get('dataset:hf:open-r1/verifiable-code-tasks')?.section).toBe('spaces-datasets');
-    expect(byId.get('space:ms:baidu/Unlimited-SVG')).toMatchObject({
+    expect(byId.get('space:ms:baidu/unlimited-svg')).toMatchObject({
       section: 'spaces-datasets',
       url: 'https://modelscope.cn/studios/baidu/Unlimited-SVG',
     });
-    expect(byId.get('space:ms:deepseek-ai/DeepSeek-OCR-Studio')).toMatchObject({
+    expect(byId.get('space:ms:deepseek-ai/deepseek-ocr-studio')).toMatchObject({
       section: 'spaces-datasets',
       url: 'https://modelscope.cn/studios/deepseek-ai/DeepSeek-OCR-Studio',
     });
-    expect(byId.get('dataset:ms:open-r1/Chinese-Math-RLVR-50K')).toMatchObject({
+    expect(byId.get('dataset:ms:open-r1/chinese-math-rlvr-50k')).toMatchObject({
       section: 'spaces-datasets',
       url: 'https://modelscope.cn/datasets/open-r1/Chinese-Math-RLVR-50K',
     });

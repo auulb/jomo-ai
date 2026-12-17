@@ -156,7 +156,7 @@ creators:
     youtube_handle: "@t3dotgg"
     youtube_channel_id: "UCIftlCAyhF8R1WnsgPPjI6Q"
 
-  # --- 9 组官方工程源 ---
+  # --- 8 组官方工程源（Cursor Changelog 归属 releases 栏目独立采集） ---
   - id: anthropic-engineering
     name: Anthropic Engineering
     tier: core
@@ -209,14 +209,6 @@ creators:
     ai_filter: false
     blogs:
       - https://qwenlm.github.io/blog/index.xml
-
-  - id: cursor-changelog
-    name: Cursor Changelog
-    tier: core
-    kind: lab
-    ai_filter: false
-    blogs:
-      - https://cursor.com/changelog/rss.xml
 
   - id: cloudflare-ai
     name: Cloudflare AI Blog

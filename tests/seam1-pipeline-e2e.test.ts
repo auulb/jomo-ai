@@ -779,7 +779,7 @@ describe('Seam 1: Top-level daily pipeline end-to-end', () => {
 
     // 5. All remaining namespaces present in their exact primary sections
     expect(byId.get('changelog:cursor@2026-12-16')?.section).toBe('releases');
-    expect(byId.get('model:hf:deepseek-ai/DeepSeek-V4.1-Flash')?.section).toBe('models-benchmarks');
+    expect(byId.get('model:hf:deepseek-ai/deepseek-v4.1-flash')?.section).toBe('models-benchmarks');
     expect(byId.get('bench:swebench:verified-2026-12')?.section).toBe('models-benchmarks');
     expect(byId.get('skill:skillssh:anthropics/tdd-vertical-slice')?.section).toBe(
       'agent-ecosystem',

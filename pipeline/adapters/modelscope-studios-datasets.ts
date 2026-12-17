@@ -191,6 +191,7 @@ export const modelScopeStudiosDatasetsAdapter: SourceAdapter = {
   id: 'modelscope_studios_datasets',
   name: '魔搭创空间 & 数据集',
   section: 'spaces-datasets',
+  timeoutMs: 40_000,
 
   async fetch(ctx: AdapterContext): Promise<RawSourceItem[]> {
     const sourceCfg = ctx.sourcesConfig.sources.modelscope_studios_datasets;

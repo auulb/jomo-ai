@@ -2,18 +2,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-const FORBIDDEN_EXTERNAL_DOMAINS = [
-  'fonts.googleapis.com',
-  'fonts.gstatic.com',
-  'cdn.jsdelivr.net',
-  'unpkg.com',
-  'i.ytimg.com',
-  'img.youtube.com',
-  'avatars.githubusercontent.com',
-  'raw.githubusercontent.com',
-  'googletagmanager.com',
-  'img.shields.io',
-];
+const FORBIDDEN_EXTERNAL_DOMAINS = JSON.parse(
+  fs.readFileSync(new URL('../shared/forbidden-domains.json', import.meta.url), 'utf-8'),
+);
 
 const targetDir = path.resolve(process.cwd(), process.argv[2] || 'dist');
 

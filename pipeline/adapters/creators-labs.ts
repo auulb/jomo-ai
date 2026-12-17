@@ -451,6 +451,7 @@ export function createCreatorsLabsAdapter(options: CreatorsLabsAdapterOptions = 
     id: 'creators_labs',
     name: '博主与官方工程（YouTube / 博客 / 播客 / Bluesky）',
     section: 'creators-labs',
+    timeoutMs: 120_000,
 
     async fetch(ctx: AdapterContext): Promise<RawSourceItem[]> {
       const cfg = ctx.sourcesConfig.sources.creators_labs;
@@ -463,10 +464,8 @@ export function createCreatorsLabsAdapter(options: CreatorsLabsAdapterOptions = 
         options.youtubeDelayMs ??
         (envDelay !== undefined && envDelay !== '' && !Number.isNaN(Number(envDelay))
           ? Math.max(0, Number(envDelay))
-          : ctx.env.VITEST || process.env.VITEST
-            ? 0
-            : DEFAULT_YOUTUBE_DELAY_MS);
-      const delayFn = options.delayFn ?? defaultDelay;
+          : DEFAULT_YOUTUBE_DELAY_MS);
+      const delayFn = options.delayFn ?? ctx.sleep ?? defaultDelay;
 
       const items: RawSourceItem[] = [];
       let attempted = 0;
@@ -474,8 +473,10 @@ export function createCreatorsLabsAdapter(options: CreatorsLabsAdapterOptions = 
       let lastError: Error | null = null;
       let ytRequestsMade = 0;
 
+      if (ctx.signal?.aborted) throw ctx.signal.reason ?? new Error('creators_labs aborted');
       // 1. YouTube Creators & Labs (strictly serial with 2-3s delay + 3 retries + UULF Shorts filter)
       for (const creator of ctx.creatorsConfig.creators) {
+        if (ctx.signal?.aborted) throw ctx.signal.reason ?? new Error('creators_labs aborted');
         if (!creator.youtube_channel_id && !creator.youtube_handle) continue;
         attempted += 1;
 
@@ -564,12 +565,14 @@ export function createCreatorsLabsAdapter(options: CreatorsLabsAdapterOptions = 
             });
           }
         } catch (err) {
+          if (ctx.signal?.aborted) throw err;
           lastError = err instanceof Error ? err : new Error(String(err));
         }
       }
 
       // 2. Blogs & Official Engineering Lab RSS / Atom Feeds
       for (const creator of ctx.creatorsConfig.creators) {
+        if (ctx.signal?.aborted) throw ctx.signal.reason ?? new Error('creators_labs aborted');
         if (!Array.isArray(creator.blogs) || creator.blogs.length === 0) continue;
 
         for (const blogEntry of creator.blogs) {
@@ -628,6 +631,7 @@ export function createCreatorsLabsAdapter(options: CreatorsLabsAdapterOptions = 
               });
             }
           } catch (err) {
+            if (ctx.signal?.aborted) throw err;
             lastError = err instanceof Error ? err : new Error(String(err));
           }
         }
@@ -635,6 +639,7 @@ export function createCreatorsLabsAdapter(options: CreatorsLabsAdapterOptions = 
 
       // 3. 4 Deep-Dive Podcasts (RSS Metadata-Only — NEVER download audio files)
       for (const creator of ctx.creatorsConfig.creators) {
+        if (ctx.signal?.aborted) throw ctx.signal.reason ?? new Error('creators_labs aborted');
         if (!creator.podcast_rss) continue;
         attempted += 1;
         try {
@@ -680,12 +685,14 @@ export function createCreatorsLabsAdapter(options: CreatorsLabsAdapterOptions = 
             });
           }
         } catch (err) {
+          if (ctx.signal?.aborted) throw err;
           lastError = err instanceof Error ? err : new Error(String(err));
         }
       }
 
       // 4. 6 Verified Bluesky Public AppView Original Posts (likes + reposts >= 20)
       for (const creator of ctx.creatorsConfig.creators) {
+        if (ctx.signal?.aborted) throw ctx.signal.reason ?? new Error('creators_labs aborted');
         if (!creator.bluesky_handle) continue;
         attempted += 1;
         try {
@@ -714,8 +721,9 @@ export function createCreatorsLabsAdapter(options: CreatorsLabsAdapterOptions = 
             const relatedIds =
               carrier && carrier.section !== 'package-pulse' ? [carrier.id] : undefined;
 
+            const bskyActor = (post.handle || post.did).toLowerCase();
             items.push({
-              canonicalId: `bsky:${post.did}/${post.rkey}`,
+              canonicalId: `bsky:${bskyActor}/${post.rkey.toLowerCase()}`,
               section: 'creators-labs',
               sourceId: 'creators_labs',
               sourceLabel: `${creator.name} (Bluesky)`,
@@ -739,6 +747,7 @@ export function createCreatorsLabsAdapter(options: CreatorsLabsAdapterOptions = 
             });
           }
         } catch (err) {
+          if (ctx.signal?.aborted) throw err;
           lastError = err instanceof Error ? err : new Error(String(err));
         }
       }

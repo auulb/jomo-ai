@@ -11,7 +11,6 @@ export interface LlmProviderConfig {
   readonly models: readonly string[];
   readonly batchSize: number;
   readonly delayMs: number;
-  readonly serialOnly: boolean;
   readonly extraHeaders?: Record<string, string>;
 }
 
@@ -66,7 +65,6 @@ export function detectProviders(env: Record<string, string | undefined>): Detect
       models: ['@cf/qwen/qwen3-30b-a3b-fp8', '@cf/zai-org/glm-4.7-flash'],
       batchSize: DEFAULT_BATCH_SIZE,
       delayMs: 0,
-      serialOnly: false,
     });
   }
 
@@ -81,7 +79,6 @@ export function detectProviders(env: Record<string, string | undefined>): Detect
       models: ['gemini-3.8-flash', 'gemini-3.5-flash-lite', 'gemini-2.5-flash-lite'],
       batchSize: DEFAULT_BATCH_SIZE,
       delayMs: 0,
-      serialOnly: false,
     });
   }
 
@@ -96,7 +93,6 @@ export function detectProviders(env: Record<string, string | undefined>): Detect
       models: [env.OPENROUTER_MODEL?.trim() || 'openrouter/free'],
       batchSize: DEFAULT_BATCH_SIZE,
       delayMs: 0,
-      serialOnly: false,
       extraHeaders: {
         'HTTP-Referer': 'https://auulb.github.io/jomo-ai/',
         'X-Title': 'JOMO AI Tracker',
@@ -115,7 +111,6 @@ export function detectProviders(env: Record<string, string | undefined>): Detect
       models: ['glm-4.7-flash'],
       batchSize: DEFAULT_BATCH_SIZE,
       delayMs: 0,
-      serialOnly: true,
     });
   }
 
@@ -130,7 +125,6 @@ export function detectProviders(env: Record<string, string | undefined>): Detect
       models: ['qwen/qwen3.8-27b'],
       batchSize: GROQ_BATCH_SIZE,
       delayMs: GROQ_PACING_MS,
-      serialOnly: true,
     });
   }
 

@@ -7,7 +7,15 @@ import type {
   SourceHealthSummary,
 } from '@shared/index';
 import { writeJsonAtomic } from './storage';
-import type { AdapterContext, RawSourceItem, SleepFn, SourceAdapter } from './types';
+import type {
+  AdapterContext,
+  HttpClient,
+  HttpRequest,
+  HttpResponse,
+  RawSourceItem,
+  SleepFn,
+  SourceAdapter,
+} from './types';
 
 export const DEFAULT_SOURCE_TIMEOUT_MS = 15_000;
 export const DEFAULT_SOURCE_MAX_RETRIES = 2;
@@ -32,18 +40,68 @@ export interface FaultToleranceOptions {
   prevConsecutiveFailures: number;
 }
 
+function createScopedHttpClient(baseClient: HttpClient, signal: AbortSignal): HttpClient {
+  return {
+    async request(req: HttpRequest): Promise<HttpResponse> {
+      if (signal.aborted) {
+        throw signal.reason instanceof Error
+          ? signal.reason
+          : new Error(String(signal.reason ?? 'Adapter timed out'));
+      }
+      const combinedSignal = req.signal ? AbortSignal.any([req.signal, signal]) : signal;
+      return baseClient.request({ ...req, signal: combinedSignal });
+    },
+  };
+}
+
+function createScopedSleep(baseSleep: SleepFn | undefined, signal: AbortSignal): SleepFn {
+  return (ms: number): Promise<void> => {
+    if (signal.aborted) {
+      return Promise.reject(
+        signal.reason instanceof Error
+          ? signal.reason
+          : new Error(String(signal.reason ?? 'Adapter timed out')),
+      );
+    }
+    const inner = baseSleep ? baseSleep(ms) : new Promise<void>((resolve) => setTimeout(resolve, ms));
+    return new Promise<void>((resolve, reject) => {
+      const onAbort = () => {
+        reject(
+          signal.reason instanceof Error
+            ? signal.reason
+            : new Error(String(signal.reason ?? 'Adapter timed out')),
+        );
+      };
+      signal.addEventListener('abort', onAbort, { once: true });
+      inner.then(
+        () => {
+          signal.removeEventListener('abort', onAbort);
+          resolve();
+        },
+        (err) => {
+          signal.removeEventListener('abort', onAbort);
+          reject(err);
+        },
+      );
+    });
+  };
+}
+
 async function runWithTimeout<T>(
-  operation: () => Promise<T>,
+  operation: (signal: AbortSignal) => Promise<T>,
   timeoutMs: number,
   sourceId: string,
 ): Promise<T> {
+  const controller = new AbortController();
   let timer: ReturnType<typeof setTimeout> | undefined;
   try {
     return await Promise.race([
-      operation(),
+      operation(controller.signal),
       new Promise<never>((_, reject) => {
         timer = setTimeout(() => {
-          reject(new Error(`Source "${sourceId}" timed out after ${timeoutMs}ms`));
+          const timeoutErr = new Error(`Source "${sourceId}" timed out after ${timeoutMs}ms`);
+          controller.abort(timeoutErr);
+          reject(timeoutErr);
         }, timeoutMs);
       }),
     ]);
@@ -65,7 +123,15 @@ export async function runAdapterWithFaultTolerance(
   for (let attempt = 0; attempt <= options.maxRetries; attempt += 1) {
     try {
       const items = await runWithTimeout(
-        () => adapter.fetch(ctx),
+        (signal) => {
+          const attemptCtx: AdapterContext = {
+            ...ctx,
+            signal,
+            httpClient: createScopedHttpClient(ctx.httpClient, signal),
+            sleep: createScopedSleep(ctx.sleep, signal),
+          };
+          return adapter.fetch(attemptCtx);
+        },
         options.timeoutMs,
         adapter.id,
       );

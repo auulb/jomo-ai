@@ -895,6 +895,11 @@ button {
   background: var(--teal-bg);
   color: var(--teal);
   font-family: var(--font-mono);
+  text-decoration: none;
+}
+
+a.chip--co:hover {
+  border-color: var(--teal);
 }
 
 .chip--new {

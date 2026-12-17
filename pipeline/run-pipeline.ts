@@ -38,6 +38,7 @@ import {
 } from './canonical';
 import { loadCreatorsConfig, loadSourcesConfig } from './config-loader';
 import { applyDailyCooldown, loadCooldownState } from './cooldown';
+import { formatDateInShanghai } from './date-utils';
 import { createFetchHttpClient } from './http';
 import { localizeRollupAndBackfill } from './localization/index';
 import {
@@ -58,6 +59,7 @@ import {
   loadRecentSnapshotObservations,
   updateMonthlyRollup,
   type DailyComputedSignal,
+  type MonthlyRollup,
   type RollupSignalRecord,
 } from './rollup';
 import { scoreSignalForWindow } from './scoring';
@@ -99,29 +101,64 @@ export const REGISTERED_ADAPTERS: readonly SourceAdapter[] = [
   lobstersAdapter,
 ];
 
-function formatDateInShanghai(date: Date): { dateStr: string; monthStr: string; isoStr: string } {
-  const formatter = new Intl.DateTimeFormat('en-CA', {
-    timeZone: 'Asia/Shanghai',
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-    hour: '2-digit',
-    minute: '2-digit',
-    second: '2-digit',
-    hour12: false,
-  });
-  const parts = Object.fromEntries(
-    formatter.formatToParts(date).map((part) => [part.type, part.value]),
-  );
-  const dateStr = `${parts.year}-${parts.month}-${parts.day}`;
-  const monthStr = `${parts.year}-${parts.month}`;
-  const isoStr = `${dateStr}T${parts.hour}:${parts.minute}:${parts.second}+08:00`;
-  return { dateStr, monthStr, isoStr };
-}
-
 function formatMonthLabel(monthStr: string): string {
   const [year, month] = monthStr.split('-');
   return `${year} 年 ${Number(month)} 月`;
+}
+
+function buildValidatedMonthlyEditionFromRollup(
+  rollup: MonthlyRollup,
+  monthStr: string,
+  dateStr: string,
+  isoStr: string,
+  sourceHealth: SourceHealth[],
+  sourcesConfig: SourcesConfig,
+  label: string,
+): { edition: Edition; packages: { pypi: PackagePulseItem[]; npm: PackagePulseItem[] } } {
+  const packages = buildPackagePulseFromRollup(rollup);
+  const monthlySignals = Object.values(rollup.signals).map((rec) =>
+    rollupRecordToMonthlySignal(rec, dateStr, sourcesConfig),
+  );
+  const edition = buildEdition(
+    'monthly',
+    monthStr,
+    isoStr,
+    monthlySignals,
+    sourceHealth,
+    packages,
+    { cooldownHiddenCount: 0, frozen: false },
+  );
+  const validation = validateEdition(edition);
+  if (!validation.ok) {
+    throw new Error(`${label} failed validation: ${validation.errors.join('; ')}`);
+  }
+  return { edition, packages };
+}
+
+function buildMergedMonthsIndex(
+  previousIndex: EditionIndex | null,
+  monthStr: string,
+  totalSignals: number,
+): EditionIndex['months'] {
+  const existingMonths = (previousIndex?.months ?? [])
+    .filter((m) => m.period !== monthStr)
+    .map((m) => (m.period < monthStr ? { ...m, frozen: true } : m));
+  return [
+    {
+      period: monthStr,
+      label: formatMonthLabel(monthStr),
+      frozen: false,
+      total_signals: totalSignals,
+      path: `editions/monthly/${monthStr}.json`,
+    },
+    ...existingMonths,
+  ].sort((a, b) => b.period.localeCompare(a.period));
+}
+
+function pruneDataRetention(dataDir: string, dateStr: string, monthStr: string): void {
+  pruneOldSnapshots(dataDir, dateStr);
+  pruneOldDailyEditions(dataDir, DAILY_EDITION_RETENTION_COUNT);
+  pruneExpiredMonthlyRollups(dataDir, monthStr);
 }
 
 function readExistingIndex(dataDir: string): EditionIndex | null {
@@ -364,25 +401,15 @@ export async function runPipeline(options: PipelineOptions): Promise<PipelineRes
       existingRollup.updated_at = isoStr;
       writeJsonAtomic(rollupPath, existingRollup);
 
-      const packages = buildPackagePulseFromRollup(existingRollup);
-      const monthlySignals = Object.values(existingRollup.signals).map((rec) =>
-        rollupRecordToMonthlySignal(rec, dateStr, sourcesConfig),
-      );
-      const monthlyEdition = buildEdition(
-        'monthly',
+      const { edition: monthlyEdition } = buildValidatedMonthlyEditionFromRollup(
+        existingRollup,
         monthStr,
+        dateStr,
         isoStr,
-        monthlySignals,
         sourceHealth,
-        packages,
-        { cooldownHiddenCount: 0, frozen: false },
+        sourcesConfig,
+        'Backfilled Monthly Edition',
       );
-      const monthlyValidation = validateEdition(monthlyEdition);
-      if (!monthlyValidation.ok) {
-        throw new Error(
-          `Backfilled Monthly Edition failed validation: ${monthlyValidation.errors.join('; ')}`,
-        );
-      }
       writeJsonAtomic(monthlyEditionPath, monthlyEdition);
       totalPublished = monthlyEdition.signals.length;
 
@@ -446,40 +473,22 @@ export async function runPipeline(options: PipelineOptions): Promise<PipelineRes
       loadMonthlyRollup(options.dataDir, monthStr) ?? createEmptyRollup(monthStr, isoStr);
     const sourceHealth = previousIndex?.source_health ?? [];
     const healthSummary = summarizeSourceHealth(sourceHealth);
-    const packages = buildPackagePulseFromRollup(existingRollup);
-    const monthlySignals = Object.values(existingRollup.signals).map((rec) =>
-      rollupRecordToMonthlySignal(rec, dateStr, sourcesConfig),
-    );
-    const monthlyEdition = buildEdition(
-      'monthly',
+    const { edition: monthlyEdition } = buildValidatedMonthlyEditionFromRollup(
+      existingRollup,
       monthStr,
+      dateStr,
       isoStr,
-      monthlySignals,
       sourceHealth,
-      packages,
-      { cooldownHiddenCount: 0, frozen: false },
+      sourcesConfig,
+      'Rebuilt Monthly Edition',
     );
-    const monthlyValidation = validateEdition(monthlyEdition);
-    if (!monthlyValidation.ok) {
-      throw new Error(
-        `Rebuilt Monthly Edition failed validation: ${monthlyValidation.errors.join('; ')}`,
-      );
-    }
     writeJsonAtomic(monthlyEditionPath, monthlyEdition);
 
-    const existingMonths = (previousIndex?.months ?? [])
-      .filter((m) => m.period !== monthStr)
-      .map((m) => (m.period < monthStr ? { ...m, frozen: true } : m));
-    const months = [
-      {
-        period: monthStr,
-        label: formatMonthLabel(monthStr),
-        frozen: false,
-        total_signals: monthlyEdition.meta.stats.total_signals,
-        path: `editions/monthly/${monthStr}.json`,
-      },
-      ...existingMonths,
-    ].sort((a, b) => b.period.localeCompare(a.period));
+    const months = buildMergedMonthsIndex(
+      previousIndex,
+      monthStr,
+      monthlyEdition.meta.stats.total_signals,
+    );
 
     const editionIndex: EditionIndex = {
       schema_version: 1,
@@ -499,9 +508,7 @@ export async function runPipeline(options: PipelineOptions): Promise<PipelineRes
     }
     writeJsonAtomic(indexPath, editionIndex);
 
-    pruneOldSnapshots(options.dataDir, dateStr);
-    pruneOldDailyEditions(options.dataDir, DAILY_EDITION_RETENTION_COUNT);
-    pruneExpiredMonthlyRollups(options.dataDir, monthStr);
+    pruneDataRetention(options.dataDir, dateStr, monthStr);
 
     return {
       date: dateStr,
@@ -527,7 +534,6 @@ export async function runPipeline(options: PipelineOptions): Promise<PipelineRes
       );
 
   const sleep = options.sleep ?? ((ms: number) => new Promise((resolve) => setTimeout(resolve, ms)));
-  const sourceTimeoutMs = options.sourceTimeoutMs ?? DEFAULT_SOURCE_TIMEOUT_MS;
   const sourceMaxRetries = options.sourceMaxRetries ?? DEFAULT_SOURCE_MAX_RETRIES;
   const sourceRetryBaseDelayMs =
     options.sourceRetryBaseDelayMs ?? DEFAULT_SOURCE_RETRY_BASE_DELAY_MS;
@@ -548,8 +554,10 @@ export async function runPipeline(options: PipelineOptions): Promise<PipelineRes
 
   for (const adapter of enabledAdapters) {
     const prevFailures = prevFailureMap.get(adapter.id) ?? 0;
+    const adapterTimeoutMs =
+      options.sourceTimeoutMs ?? adapter.timeoutMs ?? DEFAULT_SOURCE_TIMEOUT_MS;
     const outcome = await runAdapterWithFaultTolerance(adapter, adapterCtx, {
-      timeoutMs: sourceTimeoutMs,
+      timeoutMs: adapterTimeoutMs,
       maxRetries: sourceMaxRetries,
       retryBaseDelayMs: sourceRetryBaseDelayMs,
       sleep,
@@ -638,7 +646,6 @@ export async function runPipeline(options: PipelineOptions): Promise<PipelineRes
   const locOutcome = await localizeRollupAndBackfill({
     dataDir: options.dataDir,
     rollup,
-    dailyComputed: rawDailyComputed,
     todayObservedIds,
     dateStr,
     monthStr,
@@ -697,11 +704,15 @@ export async function runPipeline(options: PipelineOptions): Promise<PipelineRes
   const rollupPath = path.join(options.dataDir, 'state/monthly-rollup', `${monthStr}.json`);
   writeJsonAtomic(rollupPath, rollup);
 
-  const packages = buildPackagePulseFromRollup(rollup);
-
   // Build Monthly & Daily Editions (apply 3-day cooldown ONLY to Daily Edition)
-  const monthlySignals = Object.values(rollup.signals).map((rec) =>
-    rollupRecordToMonthlySignal(rec, dateStr, sourcesConfig),
+  const { edition: monthlyEdition, packages } = buildValidatedMonthlyEditionFromRollup(
+    rollup,
+    monthStr,
+    dateStr,
+    isoStr,
+    sourceHealth,
+    sourcesConfig,
+    'Generated Monthly Edition',
   );
   const rawDailySignals = dailyComputed.map((item) =>
     dailyComputedToSignal(item, dateStr, sourcesConfig),
@@ -713,15 +724,6 @@ export async function runPipeline(options: PipelineOptions): Promise<PipelineRes
   const cooldownsPath = path.join(options.dataDir, 'state/cooldowns.json');
   writeJsonAtomic(cooldownsPath, nextCooldownState);
 
-  const monthlyEdition = buildEdition(
-    'monthly',
-    monthStr,
-    isoStr,
-    monthlySignals,
-    sourceHealth,
-    packages,
-    { cooldownHiddenCount: 0, frozen: false },
-  );
   const dailyEdition = buildEdition(
     'daily',
     dateStr,
@@ -731,13 +733,6 @@ export async function runPipeline(options: PipelineOptions): Promise<PipelineRes
     packages,
     { cooldownHiddenCount, frozen: false },
   );
-
-  const monthlyValidation = validateEdition(monthlyEdition);
-  if (!monthlyValidation.ok) {
-    throw new Error(
-      `Generated Monthly Edition failed validation: ${monthlyValidation.errors.join('; ')}`,
-    );
-  }
   const dailyValidation = validateEdition(dailyEdition);
   if (!dailyValidation.ok) {
     throw new Error(
@@ -751,24 +746,14 @@ export async function runPipeline(options: PipelineOptions): Promise<PipelineRes
 
   // Enforce ADR 0002 month rollover freezing & tiered storage retention pruning
   freezePriorMonths(options.dataDir, monthStr);
-  pruneOldSnapshots(options.dataDir, dateStr);
-  pruneOldDailyEditions(options.dataDir, DAILY_EDITION_RETENTION_COUNT);
-  pruneExpiredMonthlyRollups(options.dataDir, monthStr);
+  pruneDataRetention(options.dataDir, dateStr, monthStr);
 
   // Merge and persist global EditionIndex
-  const existingMonths = (previousIndex?.months ?? [])
-    .filter((m) => m.period !== monthStr)
-    .map((m) => (m.period < monthStr ? { ...m, frozen: true } : m));
-  const months = [
-    {
-      period: monthStr,
-      label: formatMonthLabel(monthStr),
-      frozen: false,
-      total_signals: monthlyEdition.meta.stats.total_signals,
-      path: `editions/monthly/${monthStr}.json`,
-    },
-    ...existingMonths,
-  ].sort((a, b) => b.period.localeCompare(a.period));
+  const months = buildMergedMonthsIndex(
+    previousIndex,
+    monthStr,
+    monthlyEdition.meta.stats.total_signals,
+  );
 
   const existingDailies = (previousIndex?.daily_dates ?? []).filter((d) => d.date !== dateStr);
   const dailyDates = [

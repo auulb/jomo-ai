@@ -82,6 +82,7 @@ export const packagePulseAdapter: SourceAdapter = {
   id: 'package_pulse',
   name: 'PyPI & npm Package Pulse',
   section: 'package-pulse',
+  timeoutMs: 60_000,
 
   async fetch(ctx: AdapterContext): Promise<RawSourceItem[]> {
     const pypiList = ctx.sourcesConfig.package_pulse.pypi;

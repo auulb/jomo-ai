@@ -1,3 +1,5 @@
+import forbiddenDomainsJson from './forbidden-domains.json';
+
 export const SECTION_IDS = [
   'open-source',
   'releases',
@@ -171,17 +173,7 @@ export const SECTION_MAP: Readonly<Record<SectionId, SectionMetadata>> = Object.
   SECTIONS.map((s) => [s.id, s]),
 ) as Record<SectionId, SectionMetadata>;
 
-export const FORBIDDEN_EXTERNAL_DOMAINS = [
-  'fonts.googleapis.com',
-  'fonts.gstatic.com',
-  'cdn.jsdelivr.net',
-  'unpkg.com',
-  'i.ytimg.com',
-  'avatars.githubusercontent.com',
-  'raw.githubusercontent.com',
-  'googletagmanager.com',
-  'google-analytics.com',
-] as const;
+export const FORBIDDEN_EXTERNAL_DOMAINS: readonly string[] = forbiddenDomainsJson;
 
 export const SITE_BASE_PATH = '/jomo-ai';
 export const SITE_ORIGIN = 'https://auulb.github.io';

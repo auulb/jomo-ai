@@ -151,6 +151,18 @@ export function normalizeCanonicalId(rawId: string): string {
   if (trimmed.startsWith('changelog:')) {
     return `changelog:${trimmed.slice('changelog:'.length).trim().toLowerCase()}`;
   }
+  if (trimmed.startsWith('model:')) {
+    return `model:${trimmed.slice('model:'.length).trim().toLowerCase()}`;
+  }
+  if (trimmed.startsWith('space:')) {
+    return `space:${trimmed.slice('space:'.length).trim().toLowerCase()}`;
+  }
+  if (trimmed.startsWith('dataset:')) {
+    return `dataset:${trimmed.slice('dataset:'.length).trim().toLowerCase()}`;
+  }
+  if (trimmed.startsWith('bsky:')) {
+    return `bsky:${trimmed.slice('bsky:'.length).trim().toLowerCase()}`;
+  }
   if (trimmed.startsWith('post:')) {
     return `post:${normalizeUrl(trimmed.slice('post:'.length))}`;
   }
@@ -212,7 +224,13 @@ export function resolveCarrierFromUrl(
     }
   }
 
-  // 2. GitHub Releases & Repositories
+  // 2. GitHub Releases & Repositories + Cursor Changelog
+  if (host === 'cursor.com' && (pathname === '/changelog' || pathname.startsWith('/changelog/'))) {
+    const pathSuffix = pathname.slice('/changelog'.length).replace(/^\/+|\/+$/g, '');
+    const hashSuffix = u.hash.replace(/^#/, '').trim();
+    const suffix = (pathSuffix || hashSuffix || 'latest').toLowerCase();
+    return { id: `changelog:cursor@${suffix}`, section: 'releases' };
+  }
   if (host === 'github.com') {
     const relMatch = pathname.match(/^\/([^/]+)\/([^/]+)\/releases\/tag\/([^/]+)$/i);
     if (relMatch) {
@@ -241,11 +259,11 @@ export function resolveCarrierFromUrl(
   if (host === 'huggingface.co') {
     const spaceMatch = pathname.match(/^\/spaces\/([^/]+\/[^/]+)$/i);
     if (spaceMatch?.[1]) {
-      return { id: `space:hf:${spaceMatch[1]}`, section: 'spaces-datasets' };
+      return { id: `space:hf:${spaceMatch[1].toLowerCase()}`, section: 'spaces-datasets' };
     }
     const dsMatch = pathname.match(/^\/datasets\/([^/]+\/[^/]+)$/i);
     if (dsMatch?.[1]) {
-      return { id: `dataset:hf:${dsMatch[1]}`, section: 'spaces-datasets' };
+      return { id: `dataset:hf:${dsMatch[1].toLowerCase()}`, section: 'spaces-datasets' };
     }
     const modelMatch = pathname.match(/^\/([^/]+\/[^/]+)$/);
     if (
@@ -254,7 +272,7 @@ export function resolveCarrierFromUrl(
         modelMatch[1].split('/')[0]!.toLowerCase(),
       )
     ) {
-      return { id: `model:hf:${modelMatch[1]}`, section: 'models-benchmarks' };
+      return { id: `model:hf:${modelMatch[1].toLowerCase()}`, section: 'models-benchmarks' };
     }
   }
 
@@ -262,15 +280,15 @@ export function resolveCarrierFromUrl(
   if (host === 'modelscope.cn' || host === 'modelscope.ai') {
     const msModel = pathname.match(/^\/models\/([^/]+\/[^/]+)$/i);
     if (msModel?.[1]) {
-      return { id: `model:ms:${msModel[1]}`, section: 'models-benchmarks' };
+      return { id: `model:ms:${msModel[1].toLowerCase()}`, section: 'models-benchmarks' };
     }
     const msStudio = pathname.match(/^\/studios\/([^/]+\/[^/]+)$/i);
     if (msStudio?.[1]) {
-      return { id: `space:ms:${msStudio[1]}`, section: 'spaces-datasets' };
+      return { id: `space:ms:${msStudio[1].toLowerCase()}`, section: 'spaces-datasets' };
     }
     const msDs = pathname.match(/^\/datasets\/([^/]+\/[^/]+)$/i);
     if (msDs?.[1]) {
-      return { id: `dataset:ms:${msDs[1]}`, section: 'spaces-datasets' };
+      return { id: `dataset:ms:${msDs[1].toLowerCase()}`, section: 'spaces-datasets' };
     }
   }
 
@@ -284,7 +302,7 @@ export function resolveCarrierFromUrl(
   if (host === 'openrouter.ai') {
     const m = pathname.match(/^\/models\/([^/]+\/[^/]+)$/i);
     if (m?.[1]) {
-      return { id: `model:or:${m[1]}`, section: 'models-benchmarks' };
+      return { id: `model:or:${m[1].toLowerCase()}`, section: 'models-benchmarks' };
     }
   }
 
@@ -332,7 +350,7 @@ export function resolveCarrierFromUrl(
   if (host === 'bsky.app') {
     const m = pathname.match(/^\/profile\/([^/]+)\/post\/([^/]+)$/i);
     if (m?.[1] && m?.[2]) {
-      return { id: `bsky:${m[1]}/${m[2]}`, section: 'creators-labs' };
+      return { id: `bsky:${m[1].toLowerCase()}/${m[2].toLowerCase()}`, section: 'creators-labs' };
     }
   }
 
@@ -362,7 +380,7 @@ export function getSourcePlatformGroup(sourceId: string): string {
  * Returns source priority weight when selecting the primary observation among merged sources.
  * Higher number wins as the primary carrier source.
  */
-function getSourcePriority(sourceId: string, section: SectionId): number {
+export function getSourcePriority(sourceId: string, section: SectionId): number {
   const lower = sourceId.toLowerCase();
   const isCommunitySource = lower === 'hacker_news' || lower === 'hn' || lower === 'lobsters';
   if (isCommunitySource && section !== 'community') {
@@ -477,12 +495,25 @@ export function mergeCanonicalObservations(
     nonPackageItems.push(item);
   }
 
-  // Pass 1: Collect all known tracked post:<normalized_url> IDs from this batch + rollup
+  // Pass 1: Collect all known tracked post:<normalized_url> IDs & changelog URLs from this batch + rollup
   const trackedPosts = new Set<string>(knownPostIds);
+  const trackedChangelogsByUrl = new Map<string, string>();
+  const normalizeUrlWithHash = (rawUrl: string): string => {
+    try {
+      const parsed = new URL(rawUrl.trim());
+      const base = normalizeUrl(rawUrl);
+      const hash = parsed.hash ? parsed.hash.toLowerCase() : '';
+      return `${base}${hash}`;
+    } catch {
+      return normalizeUrl(rawUrl);
+    }
+  };
   for (const item of nonPackageItems) {
     const normId = normalizeCanonicalId(item.canonicalId);
     if (normId.startsWith('post:')) {
       trackedPosts.add(normId);
+    } else if (normId.startsWith('changelog:') && item.url) {
+      trackedChangelogsByUrl.set(normalizeUrlWithHash(item.url), normId);
     }
   }
 
@@ -500,15 +531,23 @@ export function mergeCanonicalObservations(
 
     if (isCommunityItem) {
       const candidateUrl = item.targetUrl || item.url;
-      const carrier = candidateUrl ? resolveCarrierFromUrl(candidateUrl) : null;
-      if (carrier && carrier.section !== 'package-pulse') {
-        resolvedId = carrier.id;
-        resolvedSection = carrier.section;
-      } else if (candidateUrl) {
-        const postKey = `post:${normalizeUrl(candidateUrl)}`;
-        if (trackedPosts.has(postKey)) {
-          resolvedId = postKey;
-          resolvedSection = 'creators-labs';
+      const matchedChangelogId = candidateUrl
+        ? trackedChangelogsByUrl.get(normalizeUrlWithHash(candidateUrl))
+        : undefined;
+      if (matchedChangelogId) {
+        resolvedId = matchedChangelogId;
+        resolvedSection = 'releases';
+      } else {
+        const carrier = candidateUrl ? resolveCarrierFromUrl(candidateUrl) : null;
+        if (carrier && carrier.section !== 'package-pulse') {
+          resolvedId = normalizeCanonicalId(carrier.id);
+          resolvedSection = carrier.section;
+        } else if (candidateUrl) {
+          const postKey = `post:${normalizeUrl(candidateUrl)}`;
+          if (trackedPosts.has(postKey)) {
+            resolvedId = postKey;
+            resolvedSection = 'creators-labs';
+          }
         }
       }
     }

@@ -13,6 +13,7 @@ import {
 import {
   formatCoSourceBadge,
   getSourcePlatformGroup,
+  getSourcePriority,
   linkBidirectionalRelations,
   type MergedObservation,
 } from './canonical';
@@ -22,6 +23,7 @@ import type { EventPriorTier, PackagePulseObservation } from './types';
 export interface ValidMetricObservation {
   date: string;
   value: number;
+  metric_kind?: string;
 }
 
 export interface RollupSignalRecord {
@@ -161,7 +163,11 @@ export function loadRecentSnapshotObservations(
       const snap = JSON.parse(fs.readFileSync(path.join(snapsDir, file), 'utf-8')) as Snapshot;
       for (const sig of snap.signals) {
         if (sig.metric_value > 0) {
-          latestValidById.set(sig.id, { date: snapDate, value: sig.metric_value });
+          latestValidById.set(sig.id, {
+            date: snapDate,
+            value: sig.metric_value,
+            metric_kind: sig.metric_kind,
+          });
         }
       }
     } catch {
@@ -177,18 +183,21 @@ function findLatestValidWithinWindow(
   externalValid: ValidMetricObservation | undefined,
   todayDate: string,
   windowDays = 3,
+  expectedMetricKind?: string,
 ): ValidMetricObservation | undefined {
   const candidates: ValidMetricObservation[] = [];
+  const matchesKind = (obs: ValidMetricObservation): boolean =>
+    !expectedMetricKind || !obs.metric_kind || obs.metric_kind === expectedMetricKind;
 
   for (const obs of recentValid) {
     const diff = daysBetweenDates(obs.date, todayDate);
-    if (diff >= 1 && diff <= windowDays && obs.value > 0) {
+    if (diff >= 1 && diff <= windowDays && obs.value > 0 && matchesKind(obs)) {
       candidates.push(obs);
     }
   }
   if (externalValid) {
     const diff = daysBetweenDates(externalValid.date, todayDate);
-    if (diff >= 1 && diff <= windowDays && externalValid.value > 0) {
+    if (diff >= 1 && diff <= windowDays && externalValid.value > 0 && matchesKind(externalValid)) {
       candidates.push(externalValid);
     }
   }
@@ -258,11 +267,69 @@ export function updateMonthlyRollup(
       ? existing.is_newborn_month
       : !obs.publishedAtIsEstimated && isPublishedInMonth(obs.publishedAt, monthStr);
 
+    const existingPriority = existing
+      ? getSourcePriority(existing.primary_source_id, obs.section)
+      : -1;
+    const incomingPriority = getSourcePriority(obs.primarySourceId, obs.section);
+    const upgradePrimary = existing !== undefined && incomingPriority > existingPriority;
+    const isSecondaryIncompatible =
+      existing !== undefined &&
+      incomingPriority < existingPriority &&
+      (obs.metricKind !== existing.metric_kind || obs.isEventSource !== existing.is_event_source);
+
+    const mergedSources = existing
+      ? mergeSourceMaps(existing.sources, obs.sources)
+      : { ...obs.sources };
+    const relatedSet = new Set<string>([
+      ...(existing?.related_ids ?? []),
+      ...obs.relatedIds,
+    ]);
+    relatedSet.delete(obs.canonicalId);
+
+    // Lower-priority secondary source arriving on a later day (e.g. HN points after GitHub Trending stars):
+    // preserve primary carrier source, metric_kind, baseline, peak, and title; only merge co-occurrence & relations.
+    if (isSecondaryIncompatible && existing) {
+      const mergedCoSources = rebuildCoSources(existing.primary_source_id, mergedSources);
+      const record: RollupSignalRecord = {
+        ...existing,
+        last_seen_at: dateStr,
+        last_delta_24h: 0,
+        sources: mergedSources,
+        co_sources: mergedCoSources,
+        related_ids: [...relatedSet],
+      };
+      rollup.signals[obs.canonicalId] = record;
+      dailyComputed.push({
+        record,
+        delta24h: 0,
+        effectiveCurrent: existing.current,
+        todaySources: obs.sources,
+        todayCoSources: obs.coSources,
+      });
+      continue;
+    }
+
+    const metricKindChanged =
+      existing !== undefined &&
+      (obs.metricKind !== existing.metric_kind || obs.isEventSource !== existing.is_event_source);
+    const reanchorMetric = metricKindChanged || upgradePrimary;
+    const resolvedPrimarySourceId =
+      !existing || upgradePrimary ? obs.primarySourceId : existing.primary_source_id;
+    const resolvedPrimarySourceLabel =
+      !existing || upgradePrimary ? obs.primarySourceLabel : existing.primary_source_label;
+
+    const compatibleRecentValid =
+      existing && !metricKindChanged
+        ? existing.recent_valid.filter(
+            (v) => !v.metric_kind || v.metric_kind === obs.metricKind,
+          )
+        : [];
     const lastValid = findLatestValidWithinWindow(
-      existing?.recent_valid ?? [],
+      compatibleRecentValid,
       recentSnapshotValid.get(obs.canonicalId),
       dateStr,
       3,
+      obs.metricKind,
     );
 
     // Single-day 0-value anomaly guard: carry forward last valid positive observation within 3 days
@@ -284,13 +351,13 @@ export function updateMonthlyRollup(
             ? obs.nativeDelta24h
             : Math.max(0, effectiveValue - lastValid.value);
       }
-    } else if (existing && existing.last_seen_at !== dateStr) {
+    } else if (existing && !reanchorMetric && existing.last_seen_at !== dateStr) {
       delta24h =
         obs.nativeDelta24h > 0
           ? obs.nativeDelta24h
           : Math.max(0, effectiveValue - existing.current);
     } else {
-      // First observation ever
+      // First observation ever (or cleanly re-anchored after primary-source / metric-kind switch)
       if (obs.nativeDelta24h > 0) {
         delta24h = obs.nativeDelta24h;
       } else if (isNewborn) {
@@ -302,7 +369,7 @@ export function updateMonthlyRollup(
 
     // Monthly baseline calculation (ADR 0002)
     let baseline: number;
-    if (existing) {
+    if (existing && !reanchorMetric) {
       baseline = existing.baseline;
     } else if (obs.isEventSource || isNewborn) {
       baseline = 0;
@@ -314,36 +381,29 @@ export function updateMonthlyRollup(
       baseline = Math.max(0, effectiveValue - Math.max(0, obs.nativeDelta24h));
     }
 
-    const maxSeenValue = existing
-      ? Math.max(existing.max_seen_value, effectiveValue)
-      : effectiveValue;
+    const maxSeenValue =
+      existing && !reanchorMetric
+        ? Math.max(existing.max_seen_value, effectiveValue)
+        : effectiveValue;
     const currentMonthDelta = obs.isEventSource
       ? Math.max(1, effectiveValue)
       : Math.max(0, maxSeenValue - baseline);
-    const maxDeltaMonth = existing
-      ? Math.max(existing.max_delta_month, currentMonthDelta)
-      : currentMonthDelta;
+    const maxDeltaMonth =
+      existing && !reanchorMetric
+        ? Math.max(existing.max_delta_month, currentMonthDelta)
+        : currentMonthDelta;
 
-    // Update rolling last-3 valid positive observations
+    // Update rolling last-3 valid positive observations (strictly matching metric_kind)
     const nextRecentValid: ValidMetricObservation[] = [
-      ...(existing?.recent_valid ?? []).filter((v) => v.date !== dateStr),
+      ...compatibleRecentValid.filter((v) => v.date !== dateStr),
     ];
     if (!isZeroGlitch && effectiveValue > 0) {
-      nextRecentValid.push({ date: dateStr, value: effectiveValue });
+      nextRecentValid.push({ date: dateStr, value: effectiveValue, metric_kind: obs.metricKind });
     }
     nextRecentValid.sort((a, b) => a.date.localeCompare(b.date));
     const trimmedRecentValid = nextRecentValid.slice(-3);
 
-    const mergedSources = existing
-      ? mergeSourceMaps(existing.sources, obs.sources)
-      : { ...obs.sources };
-    const mergedCoSources = rebuildCoSources(obs.primarySourceId, mergedSources);
-
-    const relatedSet = new Set<string>([
-      ...(existing?.related_ids ?? []),
-      ...obs.relatedIds,
-    ]);
-    relatedSet.delete(obs.canonicalId);
+    const mergedCoSources = rebuildCoSources(resolvedPrimarySourceId, mergedSources);
 
     const keepExistingLocalization = existing?.translation_status === 'llm_ok';
     const resolvedTitleZh = keepExistingLocalization
@@ -367,15 +427,15 @@ export function updateMonthlyRollup(
     const record: RollupSignalRecord = {
       id: obs.canonicalId,
       section: obs.section,
-      primary_source_id: existing?.primary_source_id ?? obs.primarySourceId,
-      primary_source_label: existing?.primary_source_label ?? obs.primarySourceLabel,
+      primary_source_id: resolvedPrimarySourceId,
+      primary_source_label: resolvedPrimarySourceLabel,
       title_en: obs.titleEn || existing?.title_en || obs.canonicalId,
       title_zh: resolvedTitleZh,
       summary_zh: resolvedSummaryZh,
       raw_summary_en: obs.rawSummaryEn || existing?.raw_summary_en || '',
       tags: resolvedTags,
       translation_status: resolvedTranslationStatus,
-      url: existing?.url || obs.url,
+      url: upgradePrimary ? obs.url : existing?.url || obs.url,
       ...(obs.papersCoolUrl || existing?.papers_cool_url
         ? { papers_cool_url: obs.papersCoolUrl ?? existing?.papers_cool_url }
         : {}),
