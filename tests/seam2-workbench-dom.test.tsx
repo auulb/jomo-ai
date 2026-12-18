@@ -1868,4 +1868,400 @@ describe('Seam 2b: Variant B Workbench DOM interactions', () => {
       janTabs.querySelector('button[data-date-tab="previous"]')?.textContent?.trim(),
     ).toBe('上月 (2025-12)');
   });
+
+  it('ranks a recalled 3-vote AlphaXiv cross-source paper (primary hf_daily_papers, raw_delta omitted) ABOVE a 1-vote primary AlphaXiv paper on both 发现 AlphaXiv card and 前沿论文 AlphaXiv pill', () => {
+    const recalled3Votes: Edition['signals'][number] = {
+      id: 'paper:2612.88003',
+      section: 'papers',
+      title_en: 'Recalled 3-Vote Paper on AlphaXiv',
+      title_zh: '高票跨源召回论文（AlphaXiv 3 votes）',
+      summary_zh: '主源为 HF Daily Papers，但在 AlphaXiv 获 3 票。',
+      raw_summary_en: 'Primary HF paper with 3 AlphaXiv votes.',
+      tags: ['架构与算法'],
+      translation_status: 'llm_ok',
+      url: 'https://arxiv.org/abs/2612.88003',
+      papers_cool_url: 'https://papers.cool/arxiv/2612.88003',
+      published_at: '2026-12-10T00:00:00Z',
+      first_seen_at: '2026-12-10',
+      last_seen_at: '2026-12-15',
+      primary_metric: {
+        source: 'HF Daily Papers',
+        source_id: 'hf_daily_papers',
+        kind: 'upvotes',
+        baseline: 0,
+        current: 95,
+        delta_24h: 20,
+        delta_month: 95,
+        delta_kind: 'monthly',
+        unit_label: '▲',
+      },
+      sources: {
+        hf_daily_papers: {
+          label: 'HF Daily Papers',
+          value: '95▲',
+          delta: '+95▲',
+          url: 'https://huggingface.co/papers/2612.88003',
+          raw_value: 95,
+          raw_delta: 95,
+        },
+        alphaxiv: {
+          label: 'AlphaXiv',
+          value: '3 votes',
+          url: 'https://www.alphaxiv.org/abs/2612.88003',
+          raw_value: 3,
+          // Deliberately omit raw_delta to reproduce legacy/recalled cross-source payload
+        },
+      },
+      co_sources: ['AlphaXiv +3'],
+      related_ids: [],
+      is_newborn_month: true,
+    };
+
+    const primary1Vote: Edition['signals'][number] = {
+      id: 'paper:2612.88001',
+      section: 'papers',
+      title_en: 'Primary 1-Vote AlphaXiv Paper',
+      title_zh: '主源 AlphaXiv 单票论文（1 votes）',
+      summary_zh: '主源 AlphaXiv 仅 1 票。',
+      raw_summary_en: 'Primary AlphaXiv paper with 1 vote.',
+      tags: ['架构与算法'],
+      translation_status: 'llm_ok',
+      url: 'https://arxiv.org/abs/2612.88001',
+      papers_cool_url: 'https://papers.cool/arxiv/2612.88001',
+      published_at: '2026-12-12T00:00:00Z',
+      first_seen_at: '2026-12-12',
+      last_seen_at: '2026-12-15',
+      primary_metric: {
+        source: 'AlphaXiv',
+        source_id: 'alphaxiv',
+        kind: 'votes',
+        baseline: 0,
+        current: 1,
+        delta_24h: 1,
+        delta_month: 1,
+        delta_kind: 'monthly',
+        unit_label: '▲',
+      },
+      sources: {
+        alphaxiv: {
+          label: 'AlphaXiv',
+          value: '1 votes',
+          delta: '+1▲',
+          url: 'https://www.alphaxiv.org/abs/2612.88001',
+          raw_value: 1,
+          raw_delta: 1,
+        },
+      },
+      co_sources: [],
+      related_ids: [],
+      is_newborn_month: true,
+    };
+
+    const customEdition: Edition = {
+      ...SAMPLE_MONTHLY,
+      signals: [primary1Vote, recalled3Votes],
+      meta: {
+        stats: {
+          ...SAMPLE_MONTHLY.meta.stats,
+          total_signals: 2,
+          published_signals: 2,
+          section_counts: { papers: 2 },
+        },
+      },
+    };
+    const customIndex: EditionIndex = {
+      ...SAMPLE_INDEX,
+      months: [
+        {
+          ...SAMPLE_INDEX.months[0]!,
+          total_signals: 2,
+          section_counts: { papers: 2 },
+        },
+      ],
+    };
+
+    render(
+      <Workbench
+        initialIndex={customIndex}
+        initialEdition={customEdition}
+        basePath="/jomo-ai"
+      />,
+    );
+
+    // 1. On 发现 AlphaXiv card: 3-vote recalled paper MUST rank #1 above 1-vote primary paper
+    const alphaCard = document.querySelector(
+      '.discover-card[data-discover-section="papers"][data-discover-source="alphaxiv"]',
+    ) as HTMLElement;
+    expect(alphaCard).toBeTruthy();
+    const discoverOrder = [...alphaCard.querySelectorAll('.discover-item')].map((el) =>
+      el.getAttribute('data-signal-id'),
+    );
+    expect(discoverOrder).toEqual(['paper:2612.88003', 'paper:2612.88001']);
+
+    // 2. On 前沿论文 -> AlphaXiv pill: 3-vote recalled paper MUST rank #1 above 1-vote primary paper
+    const topNav = screen.getByRole('navigation', { name: '主栏目导航' });
+    fireEvent.click(topNav.querySelector('[data-section-id="papers"]') as HTMLElement);
+    const alphaPill = document.querySelector(
+      '.vb-source-pills button[data-source-id="alphaxiv"]',
+    ) as HTMLButtonElement;
+    expect(alphaPill).toBeTruthy();
+    fireEvent.click(alphaPill);
+
+    const rowOrder = [...document.querySelectorAll('.vb-list-row')].map((el) =>
+      el.getAttribute('data-signal-id'),
+    );
+    expect(rowOrder).toEqual(['paper:2612.88003', 'paper:2612.88001']);
+  });
+
+  it('preserves 2026-11 period on related_ids jump from 上月, switches off empty 上月 on ⌘K hit in same Section, falls back Discover subtitle to title_en when raw_summary_en is empty, and avoids duplicate src.delta when src.url is absent', async () => {
+    const novPaperOnly: Edition['signals'][number] = {
+      id: 'paper:2611.99001',
+      section: 'papers',
+      title_en: 'November Only Sparse Paper',
+      title_zh: '仅 11 月存在的稀疏注意力论文',
+      summary_zh: '该论文仅收录于 2026-11 冻结月刊，不出现在 2026-12。',
+      raw_summary_en: 'Exists only in 2026-11.',
+      tags: ['架构与算法'],
+      translation_status: 'llm_ok',
+      url: 'https://arxiv.org/abs/2611.99001',
+      papers_cool_url: 'https://papers.cool/arxiv/2611.99001',
+      published_at: '2026-11-18T00:00:00Z',
+      first_seen_at: '2026-11-18',
+      last_seen_at: '2026-11-28',
+      primary_metric: {
+        source: 'HF Daily Papers',
+        source_id: 'hf_daily_papers',
+        kind: 'upvotes',
+        baseline: 0,
+        current: 140,
+        delta_24h: 15,
+        delta_month: 140,
+        delta_kind: 'monthly',
+        unit_label: '▲',
+      },
+      sources: {
+        hf_daily_papers: {
+          label: 'HF Daily Papers',
+          value: '140▲',
+          delta: '+140▲',
+          // Deliberately omit url to test no duplicate src.delta in inspector
+          raw_value: 140,
+          raw_delta: 140,
+        },
+      },
+      co_sources: [],
+      related_ids: ['repo:org/nov-linked-repo'],
+      is_newborn_month: true,
+    };
+
+    const novRepo: Edition['signals'][number] = {
+      id: 'repo:org/nov-linked-repo',
+      section: 'open-source',
+      title_en: 'org/nov-linked-repo — Linked November repo',
+      title_zh: 'org/nov-linked-repo：11 月关联仓库',
+      summary_zh: '与 11 月论文双向关联。',
+      raw_summary_en: 'Linked with November paper.',
+      tags: ['推理优化'],
+      translation_status: 'llm_ok',
+      url: 'https://github.com/org/nov-linked-repo',
+      published_at: '2026-11-18T00:00:00Z',
+      first_seen_at: '2026-11-18',
+      last_seen_at: '2026-11-28',
+      primary_metric: {
+        source: 'GitHub Trending',
+        source_id: 'github_trending',
+        kind: 'stars',
+        baseline: 1000,
+        current: 4500,
+        delta_24h: 200,
+        delta_month: 3500,
+        delta_kind: 'monthly',
+        unit_label: '★',
+      },
+      sources: {
+        github_trending: {
+          label: 'GitHub Trending',
+          value: '4,500★',
+          delta: '+3,500★',
+          url: 'https://github.com/org/nov-linked-repo',
+          raw_value: 4500,
+          raw_delta: 3500,
+        },
+      },
+      co_sources: [],
+      related_ids: ['paper:2611.99001'],
+      is_newborn_month: false,
+    };
+
+    const novEdition: Edition = {
+      ...SAMPLE_FROZEN_MONTHLY,
+      period: '2026-11',
+      frozen: true,
+      signals: [novRepo, novPaperOnly],
+      meta: {
+        stats: {
+          ...SAMPLE_FROZEN_MONTHLY.meta.stats,
+          total_signals: 2,
+          published_signals: 2,
+          section_counts: { 'open-source': 1, papers: 1, community: 0 },
+        },
+      },
+    };
+
+    const decEmptyRawSummarySignal: Edition['signals'][number] = {
+      id: 'community:hn:77001',
+      section: 'community',
+      title_en: 'Fallback English Title For Discover Card',
+      title_zh: '缺少英文摘要时的发现页标题',
+      summary_zh: null,
+      raw_summary_en: '',
+      tags: ['工程实践'],
+      translation_status: 'pending',
+      url: 'https://news.ycombinator.com/item?id=77001',
+      published_at: '2026-12-14T00:00:00Z',
+      first_seen_at: '2026-12-14',
+      last_seen_at: '2026-12-15',
+      primary_metric: {
+        source: 'Hacker News',
+        source_id: 'hacker_news',
+        kind: 'points',
+        baseline: 0,
+        current: 520,
+        delta_24h: 520,
+        delta_month: 520,
+        delta_kind: 'monthly',
+        unit_label: 'pts',
+      },
+      sources: {
+        hacker_news: {
+          label: 'Hacker News',
+          value: '520 pts',
+          delta: '+520 pts',
+          // Omit url to verify inspector doesn't duplicate src.delta
+          raw_value: 520,
+          raw_delta: 520,
+        },
+      },
+      co_sources: [],
+      related_ids: [],
+      is_newborn_month: true,
+    };
+
+    const decEdition: Edition = {
+      ...SAMPLE_MONTHLY,
+      signals: [...SAMPLE_MONTHLY.signals, decEmptyRawSummarySignal],
+    };
+
+    const customIndex: EditionIndex = {
+      ...SAMPLE_INDEX,
+      months: [
+        {
+          ...SAMPLE_INDEX.months[0]!,
+          section_counts: {
+            ...SAMPLE_INDEX.months[0]!.section_counts,
+            community: (SAMPLE_INDEX.months[0]!.section_counts?.community ?? 0) + 1,
+          },
+        },
+        {
+          ...SAMPLE_INDEX.months[1]!,
+          period: '2026-11',
+          section_counts: {
+            'open-source': 1,
+            papers: 1,
+            community: 0,
+          },
+        },
+      ],
+    };
+
+    const fetchMock = vi.fn(async (input: string | URL | Request) => {
+      const url = String(input);
+      if (url.endsWith('/jomo-ai/editions/monthly/2026-11.json')) {
+        return new Response(JSON.stringify(novEdition), { status: 200 });
+      }
+      return new Response('Not Found', { status: 404 });
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    render(
+      <Workbench
+        initialIndex={customIndex}
+        initialEdition={decEdition}
+        basePath="/jomo-ai"
+      />,
+    );
+
+    // 1. Discover card subtitle fallback: empty raw_summary_en MUST fall back to title_en
+    const hnDiscoverItem = document.querySelector(
+      '.discover-item[data-signal-id="community:hn:77001"]',
+    ) as HTMLElement;
+    expect(hnDiscoverItem).toBeTruthy();
+    expect(hnDiscoverItem.querySelector('.discover-item-sub')?.textContent?.trim()).toBe(
+      'Fallback English Title For Discover Card',
+    );
+
+    // 2. Navigate to 开源飙升 -> 上月 (2026-11), apply tag filter, then click related_ids paper:2611.99001
+    const topNav = screen.getByRole('navigation', { name: '主栏目导航' });
+    fireEvent.click(topNav.querySelector('[data-section-id="open-source"]') as HTMLElement);
+    fireEvent.click(
+      screen.getByLabelText('栏目日期切换').querySelector('button[data-date-tab="previous"]')!,
+    );
+
+    await waitFor(() => {
+      expect(document.querySelector('[data-signal-id="repo:org/nov-linked-repo"]')).toBeTruthy();
+    });
+
+    // Apply incompatible Tag filter ('推理优化') before jumping
+    const tagBtn = document.querySelector('button[data-tag-value="推理优化"]') as HTMLButtonElement;
+    if (tagBtn) fireEvent.click(tagBtn);
+
+    const inspector = screen.getByLabelText('双语详情检视台');
+    const relBtn = within(inspector).getByRole('button', { name: /仅 11 月存在的稀疏注意力论文/ });
+    fireEvent.click(relBtn);
+
+    // MUST stay on 2026-11 (上月), switch to 前沿论文, show paper:2611.99001, and NOT duplicate src.delta
+    expect(
+      screen
+        .getByLabelText('栏目日期切换')
+        .querySelector('button[data-date-tab="previous"]')
+        ?.classList.contains('is-active'),
+    ).toBe(true);
+    expect(
+      document.querySelector('.vb-list-row[data-signal-id="paper:2611.99001"]'),
+    ).toBeTruthy();
+    expect(within(inspector).getByText('November Only Sparse Paper')).toBeTruthy();
+    const sourceItem = inspector.querySelector('.vb-source-item') as HTMLElement;
+    expect(sourceItem).toBeTruthy();
+    const deltaMatches = sourceItem.textContent?.match(/\+140▲/g) ?? [];
+    expect(deltaMatches).toHaveLength(1);
+
+    // 3. Switch to 硬核社区热议 -> empty 上月 (2026-11, section_counts.community === 0),
+    // then open ⌘K and select a 2026-12 硬核社区热议 hit -> MUST switch off empty 上月 to 本月 (2026-12)!
+    fireEvent.click(topNav.querySelector('[data-section-id="community"]') as HTMLElement);
+    fireEvent.click(
+      screen.getByLabelText('栏目日期切换').querySelector('button[data-date-tab="previous"]')!,
+    );
+    expect(screen.getByText(/2026-11 暂无历史记录/)).toBeTruthy();
+
+    fireEvent.keyDown(document.body, { key: 'k', metaKey: true });
+    const searchInput = screen.getByLabelText('搜索当前榜单信号条目') as HTMLInputElement;
+    fireEvent.input(searchInput, { target: { value: 'Fallback English Title' } });
+    const hitBtn = document.querySelector(
+      'button[data-search-hit-id="community:hn:77001"]',
+    ) as HTMLButtonElement;
+    expect(hitBtn).toBeTruthy();
+    fireEvent.click(hitBtn);
+
+    // MUST now be on 本月 (2026-12) showing community:hn:77001 instead of empty 上月!
+    expect(
+      screen
+        .getByLabelText('栏目日期切换')
+        .querySelector('button[data-date-tab="current"]')
+        ?.classList.contains('is-active'),
+    ).toBe(true);
+    expect(
+      document.querySelector('.vb-list-row[data-signal-id="community:hn:77001"]'),
+    ).toBeTruthy();
+    expect(within(inspector).getByText('Fallback English Title For Discover Card')).toBeTruthy();
+  });
 });

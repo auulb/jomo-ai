@@ -1,8 +1,5 @@
 import {
-  WEBSITE_SOURCE_SECTION,
-  getWebsiteSourceLabel,
-  getWebsiteSourceOrder,
-  resolveWebsiteSourceId,
+  getPreviousMonthPeriod,
   type ControlledTag,
   type Edition,
   type EditionIndex,
@@ -11,10 +8,9 @@ import {
   type Signal,
 } from '@shared/index';
 import {
-  getPrimarySourceId,
+  collectWebsiteSourcesForItems,
   getSignalsForSource,
   groupSignalsByPrimarySource,
-  isEventForSource,
   type SortMode,
   type SourceSignalGroup,
   type WebsiteSourceOption,
@@ -44,14 +40,7 @@ export function makeSignalSelectionKey(period: string, signalId: string): string
 }
 
 export function getPreviousCalendarMonth(period: string): string {
-  const match = period.trim().match(/^(\d{4})-(\d{2})$/);
-  if (!match) return period;
-  const year = Number(match[1]);
-  const month = Number(match[2]);
-  if (month <= 1) {
-    return `${year - 1}-12`;
-  }
-  return `${year}-${String(month - 1).padStart(2, '0')}`;
+  return getPreviousMonthPeriod(period);
 }
 
 /**
@@ -121,56 +110,12 @@ export function getArchiveWebsiteSources(
   archiveItems: readonly SignalSelectionItem[],
   section: SectionId,
 ): WebsiteSourceOption[] {
-  const sourceItemKeys = new Map<string, Set<string>>();
-  const sourceSignals = new Map<string, Signal[]>();
-  const fallbackLabels = new Map<string, string>();
-
-  const register = (sourceId: string, item: SignalSelectionItem, label?: string) => {
-    let set = sourceItemKeys.get(sourceId);
-    if (!set) {
-      set = new Set<string>();
-      sourceItemKeys.set(sourceId, set);
-      sourceSignals.set(sourceId, []);
-    }
-    if (!set.has(item.key)) {
-      set.add(item.key);
-      sourceSignals.get(sourceId)!.push(item.signal);
-    }
-    if (label && !fallbackLabels.has(sourceId)) {
-      fallbackLabels.set(sourceId, label);
-    }
-  };
-
-  for (const item of archiveItems) {
-    const sig = item.signal;
-    const primaryId = getPrimarySourceId(sig);
-    register(primaryId, item, sig.primary_metric.source);
-
-    for (const [rawKey, entry] of Object.entries(sig.sources)) {
-      const resolvedId = resolveWebsiteSourceId(rawKey, sig.id);
-      const ownerSection = WEBSITE_SOURCE_SECTION[resolvedId];
-      if (ownerSection === undefined || ownerSection === section) {
-        register(resolvedId, item, entry.label);
-      }
-    }
-  }
-
-  return [...sourceItemKeys.entries()]
-    .sort(([a], [b]) => {
-      const oa = getWebsiteSourceOrder(a);
-      const ob = getWebsiteSourceOrder(b);
-      return oa !== ob ? oa - ob : a.localeCompare(b);
-    })
-    .map(([sourceId, keys]) => {
-      const matched = sourceSignals.get(sourceId) ?? [];
-      return {
-        sourceId,
-        label: getWebsiteSourceLabel(sourceId, fallbackLabels.get(sourceId)),
-        count: keys.size,
-        isEventSource:
-          matched.length > 0 && matched.every((sig) => isEventForSource(sig, sourceId)),
-      };
-    });
+  return collectWebsiteSourcesForItems(
+    archiveItems,
+    (item) => item.key,
+    (item) => item.signal,
+    section,
+  );
 }
 
 /**

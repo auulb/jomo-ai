@@ -187,7 +187,9 @@ export function parseJwj330GhArchiveGrowthJson(
     const description = typeof obj.description === 'string' ? obj.description.trim() : '';
 
     if (growth <= 0) continue;
-    if (isSuspiciousFakeDelta({ stars, growth, month })) continue;
+    if (stars > 0 && growth > stars) continue;
+    // Defer the `growth >= stars * 0.95` fake-delta check until AFTER Step 2 GitHub metadata
+    // enrichment populates `created_at`, so genuine newborn viral AI repos are not dropped here.
 
     results.push({
       origin: 'jwj330',

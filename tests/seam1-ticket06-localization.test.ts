@@ -797,7 +797,6 @@ describe('Seam 1 (Ticket 06): Four-tier zero-cost localization, 20 controlled ta
           unitLabel: '%',
           badge: 'Top 5 刷新',
           isEventSource: true,
-          eventPriorTier: 'tier1',
           sourceEntry: { label: 'SWE-bench', value: '74.2%' },
         },
       ]),

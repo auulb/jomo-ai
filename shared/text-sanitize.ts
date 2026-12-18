@@ -16,19 +16,24 @@ const FORBIDDEN_URL_REGEX = new RegExp(
 const FORBIDDEN_BARE_DOMAIN_REGEX = new RegExp(`(?:${FORBIDDEN_DOMAIN_ALTERNATION})`, 'gi');
 
 /**
- * Strips raw HTML tags/comments (e.g. RSS-leaked GTM tracking iframes) and removes
- * forbidden external asset URLs/domains so serialized static HTML and published JSON
+ * Strips raw HTML tags/comments (e.g. RSS-leaked GTM tracking iframes), Markdown image badges,
+ * and forbidden external asset URLs/domains so serialized static HTML and published JSON
  * always respect the Zero-External-Assets guardrail (`shared/forbidden-domains.json`).
  */
 export function sanitizeSignalText(raw: string): string {
   if (!raw) return '';
   let text = raw;
-  // Strip HTML comments (standard and malformed "--" endings seen in release notes)
-  text = text.replace(/<!--[\s\S]*?(?:-->|--)/g, ' ');
+  // Strip complete HTML comments properly without stopping at interior "--"
+  text = text.replace(/<!--[\s\S]*?-->/g, ' ');
+  // Strip unclosed trailing HTML comments
+  text = text.replace(/<!--[\s\S]*$/g, ' ');
   // Strip embedded tracking/media tags along with their inner bodies
   text = text.replace(/<(iframe|script|style)\b[^>]*>[\s\S]*?<\/\1>/gi, ' ');
   // Strip any remaining raw HTML tags
   text = text.replace(/<\/?[a-z][a-z0-9-]*(?:\s+[^<>]*)?\/?>/gi, ' ');
+  // Strip nested linked Markdown image badges and standalone Markdown images BEFORE link/URL cleanup
+  text = text.replace(/\[\s*!\[[^\]]*\]\([^)]*\)\s*\]\([^)]*\)/g, ' ');
+  text = text.replace(/!\[[^\]]*\]\([^)]*\)/g, ' ');
   // Preserve link label when a Markdown link points to a forbidden external domain
   text = text.replace(FORBIDDEN_MD_LINK_REGEX, '$1');
   // Strip bare forbidden external URLs and domain mentions

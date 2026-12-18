@@ -1,6 +1,12 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { resolveWebsiteSourceId, type Edition, type SourcesConfig } from '@shared/index';
+import {
+  getPreviousMonthPeriod,
+  resolveWebsiteSourceId,
+  type Edition,
+  type SourcesConfig,
+} from '@shared/index';
+import { sanitizeSignalText } from '@shared/text-sanitize';
 import {
   loadMonthlyRollup,
   type MonthlyRollup,
@@ -26,13 +32,7 @@ import {
 export const MAX_DAILY_BACKFILL = 50;
 export const CROSS_MONTH_GRACE_DAYS = 3;
 
-export function getPreviousMonthPeriod(monthStr: string): string {
-  const [year, month] = monthStr.split('-').map(Number);
-  if (month === 1) {
-    return `${year! - 1}-12`;
-  }
-  return `${year}-${String(month! - 1).padStart(2, '0')}`;
-}
+export { getPreviousMonthPeriod };
 
 export function isWithinCrossMonthGraceWindow(dateStr: string): boolean {
   const day = Number(dateStr.slice(8, 10));
@@ -84,8 +84,8 @@ function orderCandidatesByPerSourceNativePriority(
 }
 
 function applyResultToRollupRecord(rec: RollupSignalRecord, res: LocalizedItemResult): void {
-  rec.title_zh = res.title_zh;
-  rec.summary_zh = res.summary_zh;
+  rec.title_zh = sanitizeSignalText(res.title_zh);
+  rec.summary_zh = res.summary_zh !== null ? sanitizeSignalText(res.summary_zh) : null;
   rec.tags = res.tags;
   rec.translation_status = res.translation_status;
 }
@@ -173,8 +173,8 @@ export async function localizeRollupAndBackfill(
     const contentHash = computeContentHash(rec.title_en, rec.raw_summary_en, rec.section);
     const cached = lookupReusableCacheEntry(cache, rec.id, contentHash, dateStr);
     if (cached) {
-      rec.title_zh = cached.title_zh;
-      rec.summary_zh = cached.summary_zh;
+      rec.title_zh = sanitizeSignalText(cached.title_zh);
+      rec.summary_zh = cached.summary_zh !== null ? sanitizeSignalText(cached.summary_zh) : null;
       rec.tags = cached.tags;
       rec.translation_status = 'llm_ok';
       cacheHits += 1;
@@ -274,14 +274,17 @@ export async function localizeRollupAndBackfill(
 
         const cached = lookupReusableCacheEntry(cache, sig.id, contentHash, dateStr);
         if (cached) {
-          sig.title_zh = cached.title_zh;
-          sig.summary_zh = cached.summary_zh;
+          const cleanTitleZh = sanitizeSignalText(cached.title_zh);
+          const cleanSummaryZh =
+            cached.summary_zh !== null ? sanitizeSignalText(cached.summary_zh) : null;
+          sig.title_zh = cleanTitleZh;
+          sig.summary_zh = cleanSummaryZh;
           sig.tags = cached.tags;
           sig.translation_status = 'llm_ok';
           if (prevRollup?.signals[sig.id]) {
             const pRec = prevRollup.signals[sig.id]!;
-            pRec.title_zh = cached.title_zh;
-            pRec.summary_zh = cached.summary_zh;
+            pRec.title_zh = cleanTitleZh;
+            pRec.summary_zh = cleanSummaryZh;
             pRec.tags = cached.tags;
             pRec.translation_status = 'llm_ok';
           }
@@ -387,8 +390,10 @@ export async function localizeRollupAndBackfill(
       if (sig.translation_status === 'llm_ok') continue;
       const res = results.get(sig.id);
       if (res && res.translation_status === 'llm_ok' && !res.droppedByAiFilter) {
-        sig.title_zh = res.title_zh;
-        sig.summary_zh = res.summary_zh;
+        const cleanTitleZh = sanitizeSignalText(res.title_zh);
+        const cleanSummaryZh = res.summary_zh !== null ? sanitizeSignalText(res.summary_zh) : null;
+        sig.title_zh = cleanTitleZh;
+        sig.summary_zh = cleanSummaryZh;
         sig.tags = res.tags;
         sig.translation_status = 'llm_ok';
         prevMonthDirtyFromLlm = true;
@@ -396,8 +401,8 @@ export async function localizeRollupAndBackfill(
 
         if (prevRollup?.signals[sig.id]) {
           const pRec = prevRollup.signals[sig.id]!;
-          pRec.title_zh = res.title_zh;
-          pRec.summary_zh = res.summary_zh;
+          pRec.title_zh = cleanTitleZh;
+          pRec.summary_zh = cleanSummaryZh;
           pRec.tags = res.tags;
           pRec.translation_status = 'llm_ok';
         }

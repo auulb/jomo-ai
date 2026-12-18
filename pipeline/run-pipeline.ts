@@ -1,7 +1,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {
-  SECTION_IDS,
+  buildSectionCounts,
+  formatMonthLabel,
+  isSingleWindowVoteSource,
   resolveWebsiteSourceId,
   validateEdition,
   validateEditionIndex,
@@ -42,7 +44,7 @@ import { loadCreatorsConfig, loadSourcesConfig } from './config-loader';
 import { formatDateInShanghai } from './date-utils';
 import { createFetchHttpClient } from './http';
 import { localizeRollupAndBackfill } from './localization/index';
-import { countCoveredSources } from './ranking';
+import { countCoveredSources, rankAndCapMonthlySignals } from './ranking';
 import {
   DEFAULT_SOURCE_MAX_RETRIES,
   DEFAULT_SOURCE_RETRY_BASE_DELAY_MS,
@@ -64,7 +66,6 @@ import {
   type RollupSignalRecord,
 } from './rollup';
 import {
-  capSignalsPerSection,
   freezePriorMonths,
   MONTHLY_SECTION_CAP,
   pruneExpiredMonthlyRollups,
@@ -98,11 +99,6 @@ export const REGISTERED_ADAPTERS: readonly SourceAdapter[] = [
   hackerNewsAdapter,
   lobstersAdapter,
 ];
-
-function formatMonthLabel(monthStr: string): string {
-  const [year, month] = monthStr.split('-');
-  return `${year} 年 ${Number(month)} 月`;
-}
 
 function buildValidatedMonthlyEditionFromRollup(
   rollup: MonthlyRollup,
@@ -186,17 +182,6 @@ function readExistingIndex(dataDir: string): EditionIndex | null {
   }
 }
 
-function buildSectionCounts(signals: readonly Signal[]): Partial<Record<SectionId, number>> {
-  const counts: Partial<Record<SectionId, number>> = {};
-  for (const sec of SECTION_IDS) {
-    counts[sec] = 0;
-  }
-  for (const sig of signals) {
-    counts[sig.section] = (counts[sig.section] ?? 0) + 1;
-  }
-  return counts;
-}
-
 function buildEdition(
   period: string,
   generatedAt: string,
@@ -207,11 +192,10 @@ function buildEdition(
     frozen?: boolean;
   } = {},
 ): Edition {
-  const publishedSignals = capSignalsPerSection(signals, MONTHLY_SECTION_CAP);
+  const publishedSignals = rankAndCapMonthlySignals(signals, MONTHLY_SECTION_CAP);
   const healthySources = sourceHealth.filter((h) => h.ok).length;
   const coveredSources = countCoveredSources(publishedSignals, packages);
-  const sectionCounts = buildSectionCounts(signals);
-  sectionCounts['package-pulse'] = packages.pypi.length + packages.npm.length;
+  const sectionCounts = buildSectionCounts(publishedSignals, packages);
 
   return {
     schema_version: 1,
@@ -255,6 +239,21 @@ function rollupRecordToMonthlySignal(rec: RollupSignalRecord): Signal {
     };
   }
 
+  for (const [sourceKey, entry] of Object.entries(normalizedSources)) {
+    if (sourceKey === primaryWebsiteId) continue;
+    if (
+      entry.raw_delta === undefined &&
+      entry.raw_value !== undefined &&
+      entry.raw_value > 0 &&
+      (rec.is_newborn_month || isSingleWindowVoteSource(sourceKey))
+    ) {
+      normalizedSources[sourceKey] = {
+        ...entry,
+        raw_delta: entry.raw_value,
+      };
+    }
+  }
+
   return {
     id: rec.id,
     section: rec.section,
@@ -277,7 +276,10 @@ function rollupRecordToMonthlySignal(rec: RollupSignalRecord): Signal {
       current: rec.max_seen_value,
       delta_24h: rec.last_delta_24h,
       delta_month: rec.max_delta_month,
-      delta_kind: rec.is_event_source ? 'event' : 'monthly',
+      delta_kind: rec.delta_kind ?? (rec.is_event_source ? 'event' : 'monthly'),
+      ...(rec.appearances !== undefined && rec.appearances >= 1
+        ? { appearances: rec.appearances }
+        : {}),
       unit_label: rec.unit_label,
       ...(rec.badge ? { badge: rec.badge } : {}),
     },

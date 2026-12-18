@@ -3,6 +3,7 @@ import preact from '@astrojs/preact';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { resolveEditionsDir } from './shared/editions-dir.mjs';
 
 const ROOT_DIR = path.dirname(fileURLToPath(import.meta.url));
 const SITE_URL = (process.env.JOMO_SITE_URL || 'https://auulb.github.io').trim();
@@ -14,24 +15,8 @@ function escapeRegex(value) {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
-function resolveEditionsSourceDir() {
-  const candidates = [];
-  if (process.env.JOMO_DATA_DIR) {
-    candidates.push(path.resolve(process.env.JOMO_DATA_DIR, 'editions'));
-  } else {
-    candidates.push(path.resolve(ROOT_DIR, 'data', 'editions'));
-  }
-  candidates.push(path.resolve(ROOT_DIR, 'fixtures', 'editions'));
-
-  for (const dir of candidates) {
-    if (fs.existsSync(path.join(dir, 'index.json'))) {
-      return dir;
-    }
-  }
-  return path.resolve(ROOT_DIR, 'fixtures', 'editions');
-}
-
 function copyEditionsIntegration() {
+  const getSourceDir = () => resolveEditionsDir(ROOT_DIR, { allowFallbackWithoutIndex: true });
   return {
     name: 'jomo-copy-editions',
     hooks: {
@@ -46,7 +31,7 @@ function copyEditionsIntegration() {
             return;
           }
           const relPath = decodeURIComponent(match[1]);
-          const sourceDir = resolveEditionsSourceDir();
+          const sourceDir = getSourceDir();
           const fullPath = path.resolve(sourceDir, relPath);
           if (!fullPath.startsWith(sourceDir) || !fs.existsSync(fullPath)) {
             res.statusCode = 404;
@@ -58,7 +43,7 @@ function copyEditionsIntegration() {
         });
       },
       'astro:build:done': ({ dir }) => {
-        const sourceDir = resolveEditionsSourceDir();
+        const sourceDir = getSourceDir();
         const outDir = fileURLToPath(dir);
         const destDir = path.join(outDir, 'editions');
         if (fs.existsSync(sourceDir)) {

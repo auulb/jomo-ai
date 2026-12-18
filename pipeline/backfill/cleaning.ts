@@ -25,8 +25,23 @@ const RESERVED_GITHUB_OWNERS = new Set([
 const NSFW_OR_SPAM_REGEX =
   /(?:\b(?:porn|pornhub|xvideos|xnxx|hentai|nsfw|onlyfans|sex(?:cam|toy|video|chat)?|nude|nudity|erotic|jav|adult[-_\s]?(?:video|site|content|chat)|escort|gambl(?:e|ing)|casino|slot[-_\s]?machine|crack(?:ed)?[-_\s]?(?:key|serial|keygen)|warez|cheat[-_\s]?(?:engine|hack|aimbot)|aimbot|wallhack|ddos[-_\s]?attack|carding|phishing[-_\s]?kit|free[-_\s]?v2ray|v2ray[-_\s]?free[-_\s]?node|free[-_\s]?ssr|clash[-_\s]?free[-_\s]?node)\b|色情|成人视频|涩图|黄片|博彩|赌博|外挂|破解版|免费节点|白嫖节点|翻墙节点|机场订阅)/i;
 
-const AI_TOPIC_WHITELIST = new Set([
-  'ai',
+const NON_AI_AGENT_TOPICS = new Set([
+  'user-agent',
+  'build-agent',
+  'monitoring-agent',
+  'travel-agent',
+  'ssh-agent',
+  'snmp-agent',
+  'metrics-agent',
+  'log-agent',
+  'telemetry-agent',
+  'backup-agent',
+]);
+
+// Unambiguous core AI/ML/LLM/Agent/MCP/RAG/Inference GitHub topics.
+// Deliberately excludes overly generic buzzwords ("ai", "agent", "skills", "benchmark", "claude-code", "generative-ai")
+// that non-AI repos frequently attach as secondary or vibe-coding tags.
+const CORE_AI_TOPICS = new Set([
   'artificial-intelligence',
   'llm',
   'llms',
@@ -36,10 +51,6 @@ const AI_TOPIC_WHITELIST = new Set([
   'deep-learning',
   'neural-network',
   'neural-networks',
-  'generative-ai',
-  'genai',
-  'agent',
-  'agents',
   'ai-agent',
   'ai-agents',
   'agentic',
@@ -92,21 +103,6 @@ const AI_TOPIC_WHITELIST = new Set([
   'tensorflow',
   'jax',
   'huggingface',
-  'openai',
-  'anthropic',
-  'claude',
-  'claude-code',
-  'chatgpt',
-  'gpt',
-  'gpt-4',
-  'gemini',
-  'deepseek',
-  'qwen',
-  'llama',
-  'mistral',
-  'copilot',
-  'codex',
-  'cursor',
   'prompt-engineering',
   'context-engineering',
   'embeddings',
@@ -114,27 +110,30 @@ const AI_TOPIC_WHITELIST = new Set([
   'vector-search',
   'evals',
   'llm-evaluation',
-  'benchmark',
-  'benchmarks',
-  'robotics',
   'embodied-ai',
   'comfyui',
-  'cuda',
-  'triton',
   'tensorrt',
   'onnx',
   'ai-coding',
-  'ai-assistant',
-  'chatbot',
   'synthetic-data',
-  'reasoning',
   'agent-skills',
-  'skills',
 ]);
 
-// High-precision AI technical keywords (deliberately avoids ambiguous bare words like "model" or "vision" or "skill")
+// High-precision AI technical keywords (deliberately avoids ambiguous bare words like "model", "vision", "skill", or "superpowers")
 const AI_HIGH_PRECISION_REGEX =
-  /(?:\b(?:ai|a\.i\.|llm|llms|large language model\w*|foundation model\w*|reasoning model\w*|language model\w*|world model\w*|vision[- ]language|diffusion model\w*|multimodal|vlm|vla|gpt(?:-\d[\w.-]*)?|chatgpt|claude(?:[- ]code)?|anthropic|openai|gemini|deepseek|qwen|llama(?:\.cpp|index)?|mistral|gemma|grok|kimi|minimax|moonshot|glm(?:-\d)?|autogpt|langchain|langgraph|langflow|dify|ragflow|crewai|autogen|pydantic[- ]ai|litellm|openclaw|clawhub|browser[- ]use|manus|codex|cursor|aider|cline|openhands|opencode|copilot|mcp|model context protocol|agentic|ai[- ]agent\w*|coding[- ]agent\w*|multi[- ]agent|autonomous[- ]agent\w*|agent[- ]framework|agent[- ]platform|agent[- ]browser|agent[- ]skills?|claude[- ]skills?|rag\b|retrieval[- ]augmented|vector[- ]database|vector[- ]search|embedding\w*|machine learning|deep learning|neural network\w*|transformer\w*|stable[- ]diffusion|comfyui|controlnet|whisper|speech[- ]to[- ]text|text[- ]to[- ]speech|text[- ]to[- ]image|text[- ]to[- ]video|image[- ]generation|video[- ]generation|voice[- ]clon\w*|vibevoice|ocr\b|vllm|sglang|ollama|gguf|mlx\b|onnx|tensorrt|safetensors|cuda[- ]kernel\w*|flash[- ]?attention|kv[- ]?cache|fp8|speculative decoding|quantiz\w*|fine[- ]?tun\w*|lora\b|qlora\b|rlhf\b|rlvr\b|grpo\b|dpo\b|sft\b|reinforcement learning|prompt[- ]engineering|context[- ]engineering|swe[- ]?bench|llm[- ]eval\w*|huggingface|modelscope|pytorch|tensorflow|jax\b|keras|scikit[- ]learn|xgboost|lightgbm|embodied[- ]ai|robotics|humanoid|chatbot|generative[- ]ai|genai|autoresearch|superpowers|hermes[- ]agent|agency[- ]agents|deer[- ]flow|mirofish|tradingagents)\b|大模型|人工智能|机器学习|深度学习|智能体|多模态|推理引擎|推理优化|模型微调|向量数据库|知识库检索|提示词|上下文工程|具身智能|语音合成|文生图|文生视频)/i;
+  /(?:\b(?:ai|a\.i\.|llm|llms|large language model\w*|foundation model\w*|reasoning model\w*|language model\w*|world model\w*|vision[- ]language|diffusion model\w*|multimodal|vlm|vla|gpt(?:-\d[\w.-]*)?|chatgpt|claude(?:[- ]code)?|anthropic|openai|gemini|deepseek|qwen|llama(?:\.cpp|index)?|mistral|gemma|grok|kimi|minimax|moonshot|glm(?:-\d)?|autogpt|langchain|langgraph|langflow|dify|ragflow|crewai|autogen|pydantic[- ]ai|litellm|openclaw|clawhub|browser[- ]use|manus|codex|cursor|aider|cline|openhands|opencode|copilot|mcp|model context protocol|agentic|ai[- ]agent\w*|coding[- ]agent\w*|multi[- ]agent|autonomous[- ]agent\w*|agent[- ]framework|agent[- ]platform|agent[- ]browser|agent[- ]skills?|claude[- ]skills?|rag\b|retrieval[- ]augmented|vector[- ]database|vector[- ]search|embedding\w*|machine learning|deep learning|neural network\w*|transformer\w*|stable[- ]diffusion|comfyui|controlnet|whisper|speech[- ]to[- ]text|text[- ]to[- ]speech|text[- ]to[- ]image|text[- ]to[- ]video|image[- ]generation|video[- ]generation|voice[- ]clon\w*|vibevoice|ocr\b|vllm|sglang|ollama|gguf|mlx\b|onnx|tensorrt|safetensors|cuda[- ]kernel\w*|flash[- ]?attention|kv[- ]?cache|fp8|speculative decoding|quantiz\w*|fine[- ]?tun\w*|lora\b|qlora\b|rlhf\b|rlvr\b|grpo\b|dpo\b|sft\b|reinforcement learning|prompt[- ]engineering|context[- ]engineering|swe[- ]?bench|llm[- ]eval\w*|huggingface|modelscope|pytorch|tensorflow|jax\b|keras|scikit[- ]learn|xgboost|lightgbm|embodied[- ]ai|robotics|humanoid|chatbot|generative[- ]ai|genai|autoresearch|hermes[- ]agent|agency[- ]agents|deer[- ]flow|mirofish|tradingagents)\b|大模型|人工智能|机器学习|深度学习|智能体|多模态|推理引擎|推理优化|模型微调|向量数据库|知识库检索|提示词|上下文工程|具身智能|语音合成|文生图|文生视频)/i;
+
+// Deep technical AI terms (excluding bare "ai" / "a.i.") used to distinguish true AI repos
+// from general life/interview guides that merely list "AI" as one passing bullet point.
+const DEEP_AI_TECHNICAL_REGEX =
+  /(?:\b(?:llm|llms|large language model\w*|foundation model\w*|reasoning model\w*|language model\w*|world model\w*|vision[- ]language|diffusion model\w*|multimodal|vlm|vla|gpt(?:-\d[\w.-]*)?|chatgpt|claude(?:[- ]code)?|anthropic|openai|gemini|deepseek|qwen|llama(?:\.cpp|index)?|mistral|gemma|grok|kimi|minimax|moonshot|glm(?:-\d)?|autogpt|langchain|langgraph|langflow|dify|ragflow|crewai|autogen|pydantic[- ]ai|litellm|openclaw|clawhub|browser[- ]use|codex|aider|cline|openhands|opencode|mcp|model context protocol|agentic|ai[- ]agent\w*|coding[- ]agent\w*|multi[- ]agent|autonomous[- ]agent\w*|agent[- ]framework|agent[- ]platform|agent[- ]skills?|rag\b|retrieval[- ]augmented|vector[- ]database|vector[- ]search|embedding\w*|machine learning|deep learning|neural network\w*|transformer\w*|stable[- ]diffusion|comfyui|whisper|speech[- ]to[- ]text|text[- ]to[- ]speech|vllm|sglang|ollama|gguf|mlx\b|onnx|tensorrt|flash[- ]?attention|quantiz\w*|fine[- ]?tun\w*|lora\b|qlora\b|rlhf\b|rlvr\b|grpo\b|dpo\b|reinforcement learning|prompt[- ]engineering|context[- ]engineering|swe[- ]?bench|llm[- ]eval\w*|huggingface|modelscope|pytorch|tensorflow|jax\b|embodied[- ]ai|autoresearch)\b|大模型|机器学习|深度学习|智能体|多模态|推理引擎|推理优化|模型微调|向量数据库|知识库检索|上下文工程|具身智能)/i;
+
+// General non-AI guides/utilities that occasionally include bare "AI" or noisy AI topics
+const GENERAL_NON_AI_GUIDE_REGEX =
+  /(?:人生指南|人生进阶指南|终身学习指南|面试指南|八股文|Java\s*面试|前端面试|后端(?:通用)?面试)/i;
+
+const CLEARLY_NON_AI_DESC_REGEX =
+  /(?:\b(?:mac and pc cleaner|system cleaner|debloat any|android or google tv|component library|accessible components|transferring data with url syntax|http client|css utility|web framework|database engine|file manager)\b|开源技术教程|人生指南|面试指南)/i;
 
 // Secondary AI signals that count when paired with known AI repo/org context
 const KNOWN_AI_ORGS = new Set([
@@ -250,6 +249,17 @@ export function isSuspiciousFakeDelta(params: {
   return false;
 }
 
+function isCoreAiTopic(rawTopic: string): boolean {
+  const norm = rawTopic.trim().toLowerCase();
+  if (!norm || NON_AI_AGENT_TOPICS.has(norm)) return false;
+  if (CORE_AI_TOPICS.has(norm)) return true;
+  if (/^(?:llm|mcp|rag|vlm|ai-agent|coding-agent)-/.test(norm)) return true;
+  if (/-(?:llm|llms|ai-agent|ai-agents|mcp|rag|inference|diffusion|embeddings)$/.test(norm)) {
+    return true;
+  }
+  return false;
+}
+
 export function isAiRelevantRepo(params: {
   fullName: string;
   description?: string;
@@ -262,38 +272,55 @@ export function isAiRelevantRepo(params: {
     return false;
   }
 
-  // 1. Check curated GitHub topics first (strongest structured signal)
-  for (const topic of topics) {
-    const norm = topic.trim().toLowerCase();
-    if (AI_TOPIC_WHITELIST.has(norm)) {
-      return true;
-    }
-    if (/^(?:ai|llm|agent|mcp|rag|ml|nlp|vlm|cuda|gpt|claude|gemini|deepseek|qwen|llama)-/.test(norm)) {
-      return true;
-    }
-    if (/-(?:ai|llm|llms|agent|agents|mcp|rag|inference|diffusion|chatbot)$/.test(norm)) {
-      return true;
-    }
-  }
-
-  // 2. Check high-precision AI regex on fullName + description (neutralizing explicit "non-ai" / "anti-ai" phrases)
   const sanitizeNegatedAi = (text: string): string =>
     text.replace(/\b(?:non|anti|no)[-_\s]+ai\b/gi, ' ');
-  const combined = sanitizeNegatedAi(`${fullName} ${description}`);
-  if (AI_HIGH_PRECISION_REGEX.test(combined)) {
-    return true;
-  }
-
-  // 3. Check explicit AI repo name tokens
-  if (AI_REPO_NAME_REGEX.test(sanitizeNegatedAi(fullName))) {
-    return true;
-  }
-
-  // 4. Known dedicated AI organization (unless it's clearly a non-AI boilerplate repo)
+  const cleanName = sanitizeNegatedAi(fullName);
+  const cleanDesc = sanitizeNegatedAi(description).trim();
   const ownerLower = fullName.split('/')[0]?.toLowerCase() ?? '';
+  const hasAiName = AI_REPO_NAME_REGEX.test(cleanName);
+
+  // Reject general non-AI life/career/interview guides that only mention bare "AI" in passing
+  if (
+    !hasAiName &&
+    !KNOWN_AI_ORGS.has(ownerLower) &&
+    GENERAL_NON_AI_GUIDE_REGEX.test(cleanDesc) &&
+    !DEEP_AI_TECHNICAL_REGEX.test(cleanDesc)
+  ) {
+    return false;
+  }
+
+  // 1. Strong AI signal in name or description
+  if (hasAiName || AI_HIGH_PRECISION_REGEX.test(`${cleanName} ${cleanDesc}`)) {
+    return true;
+  }
+
+  // 2. Known dedicated AI organization
   if (KNOWN_AI_ORGS.has(ownerLower)) {
     return true;
   }
 
-  return false;
+  // 3. Topic-based fallback (when name + description had zero AI/ML/LLM signal):
+  //    Never pass clearly non-AI descriptions; require >= 2 distinct core AI topics for
+  //    non-empty descriptions, or >= 1 core AI topic when description is missing.
+  const distinctCoreTopics = new Set<string>();
+  for (const topic of topics) {
+    const norm = topic.trim().toLowerCase();
+    if (isCoreAiTopic(norm)) {
+      distinctCoreTopics.add(norm);
+    }
+  }
+
+  if (distinctCoreTopics.size === 0) {
+    return false;
+  }
+
+  if (cleanDesc.length === 0) {
+    return true;
+  }
+
+  if (CLEARLY_NON_AI_DESC_REGEX.test(cleanDesc)) {
+    return false;
+  }
+
+  return distinctCoreTopics.size >= 2;
 }

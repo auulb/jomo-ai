@@ -1,5 +1,9 @@
 import {
   SECTION_IDS,
+  compareIsoDesc,
+  getPrimaryMetricTier,
+  getPrimaryWebsiteSourceId,
+  isEventSignal,
   resolveWebsiteSourceId,
   type PackagePulseItem,
   type SectionId,
@@ -7,33 +11,7 @@ import {
 } from '@shared/index';
 import { getSourcePriority } from './canonical';
 
-const EVENT_METRIC_KINDS: ReadonlySet<string> = new Set([
-  'release',
-  'benchmark',
-  'post',
-  'event',
-]);
-
-export function isEventSignal(signal: Signal): boolean {
-  if (signal.primary_metric.delta_kind === 'event') return true;
-  return EVENT_METRIC_KINDS.has(signal.primary_metric.kind.toLowerCase());
-}
-
-function getMetricTier(signal: Signal): number {
-  const { delta_kind, delta_month } = signal.primary_metric;
-  if (delta_kind === 'total_only' || delta_month <= 0) return 1;
-  if (delta_kind === 'observed_diff') return 2;
-  return 3; // 'monthly' or default real monthly delta > 0
-}
-
-function comparePublishedDesc(aIso: string, bIso: string): number {
-  const ta = Date.parse(aIso);
-  const tb = Date.parse(bIso);
-  if (!Number.isNaN(ta) && !Number.isNaN(tb) && tb !== ta) {
-    return tb - ta;
-  }
-  return bIso.localeCompare(aIso);
-}
+export { isEventSignal };
 
 /**
  * Ranks two Signals from the same Source strictly by real Native Metric / Heat Delta
@@ -45,7 +23,7 @@ export function compareSignalsWithinSource(a: Signal, b: Signal): number {
 
   if (aEvent && bEvent) {
     return (
-      comparePublishedDesc(a.published_at, b.published_at) ||
+      compareIsoDesc(a.published_at, b.published_at) ||
       b.primary_metric.current - a.primary_metric.current ||
       a.id.localeCompare(b.id)
     );
@@ -56,11 +34,12 @@ export function compareSignalsWithinSource(a: Signal, b: Signal): number {
     return aEvent ? 1 : -1;
   }
 
-  const tierDiff = getMetricTier(b) - getMetricTier(a);
+  const aTier = getPrimaryMetricTier(a.primary_metric);
+  const bTier = getPrimaryMetricTier(b.primary_metric);
+  const tierDiff = bTier - aTier;
   if (tierDiff !== 0) return tierDiff;
 
-  const tier = getMetricTier(a);
-  if (tier >= 2) {
+  if (aTier >= 2) {
     const deltaDiff = b.primary_metric.delta_month - a.primary_metric.delta_month;
     if (deltaDiff !== 0) return deltaDiff;
     const curDiff = b.primary_metric.current - a.primary_metric.current;
@@ -72,12 +51,11 @@ export function compareSignalsWithinSource(a: Signal, b: Signal): number {
     if (curDiff !== 0) return curDiff;
   }
 
-  return comparePublishedDesc(a.published_at, b.published_at) || a.id.localeCompare(b.id);
+  return compareIsoDesc(a.published_at, b.published_at) || a.id.localeCompare(b.id);
 }
 
 export function getPrimaryWebsiteSourceKey(signal: Signal): string {
-  const raw = signal.primary_metric.source_id || signal.primary_metric.source;
-  return resolveWebsiteSourceId(raw, signal.id);
+  return getPrimaryWebsiteSourceId(signal);
 }
 
 /**

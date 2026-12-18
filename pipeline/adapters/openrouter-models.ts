@@ -292,8 +292,6 @@ export const openRouterModelsAdapter: SourceAdapter = {
         unitLabel: '新模型',
         badge: '新上线',
         isEventSource: true,
-        eventPriorTier: 'tier1',
-        eventPriorScore: 70,
         sourceEntry: {
           label: 'OpenRouter',
           value: model.contextLength > 0 ? `${ctxLabel} ctx` : '新上线',

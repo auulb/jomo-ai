@@ -180,7 +180,6 @@ export const ollamaLibraryAdapter: SourceAdapter = {
         unitLabel: '拉取',
         badge: 'Ollama',
         isEventSource: true,
-        eventPriorTier: 'tier2',
         sourceEntry: {
           label: 'Ollama',
           value: model.sizes.length > 0 ? model.sizes.slice(0, 2).join('/') : '本地运行',

@@ -10,6 +10,7 @@ import {
 } from '@shared/index';
 import type { HttpClient, HttpRequest, HttpResponse } from '@pipeline/types';
 import { runLegacyBackfill } from '@pipeline/backfill';
+import { runPipeline } from '@pipeline/run-pipeline';
 import { createFixedClock, noopSleep } from './helpers/pipeline-seam';
 
 const CONFIG_DIR = path.resolve(import.meta.dirname, '../config');
@@ -1919,5 +1920,822 @@ describe('Seam 3: Legacy GitHub backfill cleaning, metadata cache, dedup-before-
     expect(post?.raw_summary_en).toContain('Practical benchmark guidance for LLMs.');
     const rel = dec.signals.find((s) => s.id === 'release:openclaw/openclaw@v2026.12.14');
     expect(rel?.raw_summary_en).toContain('Changelog');
+  });
+
+  it('strips nested linked Markdown image badges (normal & forbidden-domain), standalone image badges, and HTML comments with interior -- or unclosed tails', async () => {
+    const jwj330Dir = makeTempDir('jomo-jwj330-badges-');
+    const todayJobDir = makeTempDir('jomo-todayjob-badges-');
+    const dataDir = makeTempDir('jomo-data-badges-');
+    const metadataCachePath = path.join(dataDir, 'state/github-metadata-cache.json');
+
+    writeJson(path.join(dataDir, 'editions/monthly/2026-12.json'), {
+      schema_version: 1,
+      type: 'monthly',
+      period: '2026-12',
+      generated_at: '2026-12-18T00:00:00Z',
+      frozen: false,
+      meta: {
+        stats: {
+          total_signals: 1,
+          published_signals: 1,
+          covered_sources: 1,
+          healthy_sources: 1,
+          total_sources: 1,
+          section_counts: { 'agent-ecosystem': 1 },
+        },
+      },
+      signals: [
+        {
+          id: 'mcp:awesome/402signalhq/402signal',
+          section: 'agent-ecosystem',
+          title_en:
+            '402signalhq/402signal — [![402Signal MCP server](https://glama.ai/mcp/servers/402signalhq/402signal/badges/score.svg)](https://glama.ai/mcp/servers/402signalhq/402signal) [![Build](https://img.shields.io/badge/build-passing-green)](https://github.com/402signalhq/402signal) Checks x402 routes',
+          title_zh:
+            '402signalhq/402signal — ![Logo](https://img.shields.io/badge/logo.svg) Checks x402 routes',
+          summary_zh: null,
+          raw_summary_en:
+            '<!-- note -- keep hidden --> [![402Signal MCP server](https://glama.ai/mcp/servers/402signalhq/402signal/badges/score.svg)](https://glama.ai/mcp/servers/402signalhq/402signal) Checks x402 payment routes <!-- unclosed trailing comment',
+          tags: ['MCP / Skill'],
+          translation_status: 'pending',
+          url: 'https://github.com/402signalhq/402signal',
+          published_at: '2026-12-18T01:00:00Z',
+          first_seen_at: '2026-12-18',
+          last_seen_at: '2026-12-18',
+          primary_metric: {
+            source: 'Awesome MCP',
+            source_id: 'awesome_mcp',
+            kind: 'event',
+            baseline: 0,
+            current: 1,
+            delta_24h: 1,
+            delta_month: 1,
+            unit_label: '收录',
+            badge: 'Awesome MCP 新增',
+          },
+          sources: {
+            awesome_mcp: {
+              label: 'Awesome MCP',
+              value: 'README 新增',
+              url: 'https://github.com/402signalhq/402signal',
+            },
+          },
+          co_sources: [],
+          related_ids: [],
+          is_newborn_month: true,
+        },
+      ],
+      packages: { pypi: [], npm: [] },
+    });
+
+    writeText(
+      path.join(todayJobDir, 'content/post/github-trending-2026-12-10/index.md'),
+      [
+        '## 日榜',
+        '| 仓库名 | Stars | 标签 | 时间 |',
+        '| --- | ---: | --- | --- |',
+        '| [openclaw/openclaw](https://github.com/openclaw/openclaw) | 396,000 | TypeScript | 2026-12-10 23:44 |',
+      ].join('\n'),
+    );
+
+    const httpClient = createStubHttpClient(() => ({
+      status: 200,
+      ok: true,
+      headers: {},
+      text: JSON.stringify({
+        full_name: 'openclaw/openclaw',
+        description: 'Open-source personal AI assistant and autonomous agent platform',
+        topics: ['ai', 'agent'],
+        language: 'TypeScript',
+        stargazers_count: 396000,
+        created_at: '2025-11-24T00:00:00Z',
+        archived: false,
+      }),
+    }));
+
+    await runLegacyBackfill({
+      jwj330Dir,
+      todayJobDir,
+      dataDir,
+      metadataCachePath,
+      configDir: CONFIG_DIR,
+      httpClient,
+      clock: createFixedClock('2026-12-18T10:00:00+08:00'),
+      env: {},
+      sleep: noopSleep,
+    });
+
+    const dec = JSON.parse(
+      fs.readFileSync(path.join(dataDir, 'editions/monthly/2026-12.json'), 'utf-8'),
+    ) as Edition;
+    const sig = dec.signals.find((s) => s.id === 'mcp:awesome/402signalhq/402signal');
+    expect(sig).toBeDefined();
+    expect(sig!.title_en).toBe('402signalhq/402signal — Checks x402 routes');
+    expect(sig!.title_zh).toBe('402signalhq/402signal — Checks x402 routes');
+    expect(sig!.raw_summary_en).toBe('Checks x402 payment routes');
+    expect(sig!.primary_metric.delta_kind).toBe('event');
+    expect(JSON.stringify(sig)).not.toContain('glama.ai');
+    expect(JSON.stringify(sig)).not.toContain('img.shields.io');
+    expect(JSON.stringify(sig)).not.toContain('[!');
+    expect(JSON.stringify(sig)).not.toContain('!Logo');
+    expect(JSON.stringify(sig)).not.toContain('keep hidden');
+    expect(JSON.stringify(sig)).not.toContain('unclosed trailing');
+  });
+
+  it('preserves non-open-source sections and packages on already-frozen monthly editions when re-running backfill', async () => {
+    const jwj330Dir = makeTempDir('jomo-jwj330-frozen-preserve-');
+    const todayJobDir = makeTempDir('jomo-todayjob-frozen-preserve-');
+    const dataDir = makeTempDir('jomo-data-frozen-preserve-');
+    const metadataCachePath = path.join(dataDir, 'state/github-metadata-cache.json');
+
+    writeJson(path.join(dataDir, 'editions/monthly/2026-11.json'), {
+      schema_version: 1,
+      type: 'monthly',
+      period: '2026-11',
+      generated_at: '2026-12-01T00:00:00Z',
+      frozen: true,
+      meta: {
+        stats: {
+          total_signals: 2,
+          published_signals: 2,
+          covered_sources: 2,
+          healthy_sources: 10,
+          total_sources: 10,
+          section_counts: { papers: 1, releases: 1, 'package-pulse': 1 },
+        },
+      },
+      signals: [
+        {
+          id: 'paper:2611.12345',
+          section: 'papers',
+          title_en: 'Frozen Frontier Paper',
+          title_zh: '已冻结前沿论文',
+          summary_zh: '保留在冻结月刊中的论文。',
+          raw_summary_en: 'Paper preserved on frozen month.',
+          tags: ['架构与算法'],
+          translation_status: 'llm_ok',
+          url: 'https://arxiv.org/abs/2611.12345',
+          papers_cool_url: 'https://papers.cool/arxiv/2611.12345',
+          published_at: '2026-11-15T00:00:00Z',
+          first_seen_at: '2026-11-15',
+          last_seen_at: '2026-11-30',
+          primary_metric: {
+            source: 'HF Daily Papers',
+            source_id: 'hf_daily_papers',
+            kind: 'upvotes',
+            baseline: 0,
+            current: 120,
+            delta_24h: 10,
+            delta_month: 120,
+            delta_kind: 'monthly',
+            unit_label: '▲',
+          },
+          sources: {
+            hf_daily_papers: {
+              label: 'HF Daily Papers',
+              value: '120▲',
+              delta: '+120▲',
+              url: 'https://huggingface.co/papers/2611.12345',
+              raw_value: 120,
+              raw_delta: 120,
+            },
+          },
+          co_sources: [],
+          related_ids: [],
+          is_newborn_month: true,
+        },
+        {
+          id: 'release:vllm-project/vllm@v0.11.0',
+          section: 'releases',
+          title_en: 'vllm-project/vllm v0.11.0',
+          title_zh: 'vLLM v0.11.0 正式版',
+          summary_zh: '保留在冻结月刊中的工具链发版。',
+          raw_summary_en: 'vLLM v0.11.0 release.',
+          tags: ['推理优化'],
+          translation_status: 'llm_ok',
+          url: 'https://github.com/vllm-project/vllm/releases/tag/v0.11.0',
+          published_at: '2026-11-20T00:00:00Z',
+          first_seen_at: '2026-11-20',
+          last_seen_at: '2026-11-30',
+          primary_metric: {
+            source: 'GitHub Releases',
+            source_id: 'github_releases',
+            kind: 'release',
+            baseline: 0,
+            current: 1,
+            delta_24h: 1,
+            delta_month: 1,
+            delta_kind: 'event',
+            unit_label: '版本',
+            badge: 'v0.11.0',
+          },
+          sources: {
+            github_releases: {
+              label: 'GitHub Releases',
+              value: 'v0.11.0',
+              url: 'https://github.com/vllm-project/vllm/releases/tag/v0.11.0',
+            },
+          },
+          co_sources: [],
+          related_ids: [],
+          is_newborn_month: true,
+        },
+      ],
+      packages: {
+        pypi: [
+          {
+            name: 'openai',
+            registry: 'pypi',
+            desc_zh: 'OpenAI 官方 Python SDK',
+            daily_avg: 1_500_000,
+            growth_pct: 12.5,
+            url: 'https://pypi.org/project/openai/',
+          },
+        ],
+        npm: [],
+      },
+    });
+
+    writeText(
+      path.join(todayJobDir, 'content/post/github-trending-2026-11-10/index.md'),
+      [
+        '## 日榜',
+        '| 仓库名 | Stars | 标签 | 时间 |',
+        '| --- | ---: | --- | --- |',
+        '| [vllm-project/vllm](https://github.com/vllm-project/vllm) | 55,000 | Python | 2026-11-10 23:44 |',
+      ].join('\n'),
+    );
+
+    const httpClient = createStubHttpClient(() => ({
+      status: 200,
+      ok: true,
+      headers: {},
+      text: JSON.stringify({
+        full_name: 'vllm-project/vllm',
+        description: 'High-throughput LLM inference and serving engine',
+        topics: ['llm', 'inference'],
+        language: 'Python',
+        stargazers_count: 55000,
+        created_at: '2023-02-09T00:00:00Z',
+        archived: false,
+      }),
+    }));
+
+    await runLegacyBackfill({
+      jwj330Dir,
+      todayJobDir,
+      dataDir,
+      metadataCachePath,
+      configDir: CONFIG_DIR,
+      httpClient,
+      clock: createFixedClock('2026-12-18T10:00:00+08:00'),
+      env: {},
+      sleep: noopSleep,
+    });
+
+    const nov = JSON.parse(
+      fs.readFileSync(path.join(dataDir, 'editions/monthly/2026-11.json'), 'utf-8'),
+    ) as Edition;
+    expect(validateEdition(nov)).toMatchObject({ ok: true, errors: [] });
+    expect(nov.frozen).toBe(true);
+    expect(nov.signals.some((s) => s.id === 'paper:2611.12345')).toBe(true);
+    expect(nov.signals.some((s) => s.id === 'release:vllm-project/vllm@v0.11.0')).toBe(true);
+    expect(nov.signals.some((s) => s.id === 'repo:vllm-project/vllm')).toBe(true);
+    expect(nov.packages.pypi).toHaveLength(1);
+    expect(nov.packages.pypi[0]!.name).toBe('openai');
+    expect(nov.meta.stats.section_counts).toMatchObject({
+      'open-source': 1,
+      papers: 1,
+      releases: 1,
+      'package-pulse': 1,
+    });
+  });
+
+  it('persists merged todayJob 2026-12 repos into state/monthly-rollup/2026-12.json, re-ranks before Top-60 cap, aligns index total_signals vs section_counts, removes stale cooldowns.json, and survives subsequent rebuild-editions', async () => {
+    const jwj330Dir = makeTempDir('jomo-jwj330-rollup-');
+    const todayJobDir = makeTempDir('jomo-todayjob-rollup-');
+    const dataDir = makeTempDir('jomo-data-rollup-');
+    const metadataCachePath = path.join(dataDir, 'state/github-metadata-cache.json');
+
+    // Seed stale legacy cooldowns.json (MUST be cleaned up)
+    writeJson(path.join(dataDir, 'state/cooldowns.json'), { schema_version: 1, entries: {} });
+
+    // Seed 60 existing live open-source signals in BOTH 2026-12.json and state/monthly-rollup/2026-12.json
+    const liveSignals: Edition['signals'] = [];
+    const rollupSignals: Record<string, unknown> = {};
+    for (let i = 1; i <= 60; i += 1) {
+      const slug = `org/live-ai-repo-${String(i).padStart(2, '0')}`;
+      const id = `repo:${slug}`;
+      const delta = i <= 58 ? 500 + i * 10 : 0; // last 2 are flat incumbents (delta_month = 0, tier 1)
+      const current = 2000 + delta;
+      liveSignals.push({
+        id,
+        section: 'open-source',
+        title_en: `${slug} — Live AI repo ${i}`,
+        title_zh: `${slug}：实时 AI 仓库 ${i}`,
+        summary_zh: '实时追踪 AI 仓库。',
+        raw_summary_en: 'Live tracked AI repo.',
+        tags: ['Agent'],
+        translation_status: 'llm_ok',
+        url: `https://github.com/${slug}`,
+        published_at: '2026-12-01T00:00:00Z',
+        first_seen_at: '2026-12-10',
+        last_seen_at: '2026-12-17',
+        primary_metric: {
+          source: 'GitHub Trending',
+          source_id: 'github_trending',
+          kind: 'stars',
+          baseline: 2000,
+          current,
+          delta_24h: delta,
+          delta_month: delta,
+          delta_kind: 'monthly',
+          unit_label: '★',
+        },
+        sources: {
+          github_trending: {
+            label: 'GitHub Trending',
+            value: `${current.toLocaleString('en-US')}★`,
+            delta: `+${delta.toLocaleString('en-US')}★`,
+            url: `https://github.com/${slug}`,
+            raw_value: current,
+            raw_delta: delta,
+          },
+        },
+        co_sources: [],
+        related_ids: [],
+        is_newborn_month: false,
+      });
+      rollupSignals[id] = {
+        id,
+        section: 'open-source',
+        primary_source_id: 'github_trending',
+        primary_source_label: 'GitHub Trending',
+        title_en: `${slug} — Live AI repo ${i}`,
+        title_zh: `${slug}：实时 AI 仓库 ${i}`,
+        summary_zh: '实时追踪 AI 仓库。',
+        raw_summary_en: 'Live tracked AI repo.',
+        tags: ['Agent'],
+        translation_status: 'llm_ok',
+        url: `https://github.com/${slug}`,
+        published_at: '2026-12-01T00:00:00Z',
+        first_seen_at: '2026-12-10',
+        last_seen_at: '2026-12-17',
+        metric_kind: 'stars',
+        unit_label: '★',
+        baseline: 2000,
+        current,
+        max_seen_value: current,
+        max_delta_month: delta,
+        last_delta_24h: delta,
+        is_newborn_month: false,
+        is_event_source: false,
+        sources: {
+          github_trending: {
+            label: 'GitHub Trending',
+            value: `${current.toLocaleString('en-US')}★`,
+            delta: `+${delta.toLocaleString('en-US')}★`,
+            url: `https://github.com/${slug}`,
+            raw_value: current,
+            raw_delta: delta,
+          },
+        },
+        co_sources: [],
+        related_ids: [],
+        recent_valid: [{ date: '2026-12-17', value: current, metric_kind: 'stars' }],
+      };
+    }
+
+    writeJson(path.join(dataDir, 'editions/monthly/2026-12.json'), {
+      schema_version: 1,
+      type: 'monthly',
+      period: '2026-12',
+      generated_at: '2026-12-17T06:17:00+08:00',
+      frozen: false,
+      meta: {
+        stats: {
+          total_signals: 72,
+          published_signals: 60,
+          covered_sources: 1,
+          healthy_sources: 5,
+          total_sources: 5,
+          section_counts: { 'open-source': 60 },
+        },
+      },
+      signals: liveSignals,
+      packages: { pypi: [], npm: [] },
+    });
+
+    writeJson(path.join(dataDir, 'state/monthly-rollup/2026-12.json'), {
+      schema_version: 1,
+      month: '2026-12',
+      updated_at: '2026-12-17T06:17:00+08:00',
+      frozen: false,
+      signals: rollupSignals,
+      packages: { pypi: {}, npm: {} },
+    });
+
+    // todayJob has 2 brand-new AI repos in 2026-12:
+    // - one observed across 2 days (+2,400★ observed_diff, higher than weak live repos!)
+    // - one observed 1 day (total_only, 42,000★)
+    writeText(
+      path.join(todayJobDir, 'content/post/github-trending-2026-12-03/index.md'),
+      [
+        '## 日榜',
+        '| 仓库名 | Stars | 标签 | 时间 |',
+        '| --- | ---: | --- | --- |',
+        '| [ai-lab/fast-agent-diff](https://github.com/ai-lab/fast-agent-diff) | 10,000 | Python | 2026-12-03 23:44 |',
+        '| [ai-lab/single-day-llm](https://github.com/ai-lab/single-day-llm) | 42,000 | Python | 2026-12-03 23:44 |',
+      ].join('\n'),
+    );
+    writeText(
+      path.join(todayJobDir, 'content/post/github-trending-2026-12-08/index.md'),
+      [
+        '## 日榜',
+        '| 仓库名 | Stars | 标签 | 时间 |',
+        '| --- | ---: | --- | --- |',
+        '| [ai-lab/fast-agent-diff](https://github.com/ai-lab/fast-agent-diff) | 12,400 | Python | 2026-12-08 23:44 |',
+      ].join('\n'),
+    );
+
+    const httpClient = createStubHttpClient((req) => {
+      if (req.url.includes('ai-lab/fast-agent-diff')) {
+        return {
+          status: 200,
+          ok: true,
+          headers: {},
+          text: JSON.stringify({
+            full_name: 'ai-lab/fast-agent-diff',
+            description: 'Autonomous coding agent runtime for LLMs',
+            topics: ['llm', 'coding-agent'],
+            language: 'Python',
+            stargazers_count: 12400,
+            created_at: '2026-06-01T00:00:00Z',
+            archived: false,
+          }),
+        };
+      }
+      if (req.url.includes('ai-lab/single-day-llm')) {
+        return {
+          status: 200,
+          ok: true,
+          headers: {},
+          text: JSON.stringify({
+            full_name: 'ai-lab/single-day-llm',
+            description: 'Open-source LLM serving framework',
+            topics: ['llm', 'inference'],
+            language: 'Python',
+            stargazers_count: 42000,
+            created_at: '2025-04-01T00:00:00Z',
+            archived: false,
+          }),
+        };
+      }
+      return { status: 404, ok: false, headers: {}, text: 'Not Found' };
+    });
+
+    await runLegacyBackfill({
+      jwj330Dir,
+      todayJobDir,
+      dataDir,
+      metadataCachePath,
+      configDir: CONFIG_DIR,
+      httpClient,
+      clock: createFixedClock('2026-12-18T10:00:00+08:00'),
+      env: {},
+      sleep: noopSleep,
+    });
+
+    // 1. Stale cooldowns.json MUST be removed
+    expect(fs.existsSync(path.join(dataDir, 'state/cooldowns.json'))).toBe(false);
+
+    // 2. state/monthly-rollup/2026-12.json MUST persist both merged todayJob repos with honest delta_kind & appearances
+    const rollup = JSON.parse(
+      fs.readFileSync(path.join(dataDir, 'state/monthly-rollup/2026-12.json'), 'utf-8'),
+    );
+    expect(rollup.signals['repo:ai-lab/fast-agent-diff']).toMatchObject({
+      delta_kind: 'observed_diff',
+      appearances: 2,
+      max_delta_month: 2400,
+    });
+    expect(rollup.signals['repo:ai-lab/single-day-llm']).toMatchObject({
+      delta_kind: 'total_only',
+      appearances: 1,
+      max_delta_month: 0,
+      max_seen_value: 42000,
+    });
+    expect(Object.keys(rollup.signals)).toHaveLength(62);
+
+    // 3. editions/index.json total_signals MUST equal ed.meta.stats.total_signals (uncapped: 72 + 2 = 74),
+    // while section_counts['open-source'] equals published count (60)
+    const dec = JSON.parse(
+      fs.readFileSync(path.join(dataDir, 'editions/monthly/2026-12.json'), 'utf-8'),
+    ) as Edition;
+    const idx = JSON.parse(
+      fs.readFileSync(path.join(dataDir, 'editions/index.json'), 'utf-8'),
+    ) as EditionIndex;
+    expect(dec.signals).toHaveLength(60);
+    expect(dec.signals.some((s) => s.id === 'repo:ai-lab/fast-agent-diff')).toBe(true);
+    expect(dec.meta.stats.section_counts['open-source']).toBe(60);
+    expect(dec.meta.stats.total_signals).toBe(74);
+    expect(idx.months[0]!.total_signals).toBe(74);
+    expect(idx.months[0]!.section_counts['open-source']).toBe(60);
+
+    // 4. Subsequent pipeline rebuild-editions MUST NOT wipe out todayJob repos persisted in rollup!
+    // Add one extra repo with lower delta via rebuild-editions check:
+    await runPipeline({
+      dataDir,
+      configDir: CONFIG_DIR,
+      mode: 'rebuild-editions',
+      clock: createFixedClock('2026-12-18T11:00:00+08:00'),
+      sleep: noopSleep,
+      env: {},
+    });
+    const rebuiltRollup = JSON.parse(
+      fs.readFileSync(path.join(dataDir, 'state/monthly-rollup/2026-12.json'), 'utf-8'),
+    );
+    expect(rebuiltRollup.signals['repo:ai-lab/fast-agent-diff']).toBeDefined();
+    expect(rebuiltRollup.signals['repo:ai-lab/single-day-llm']).toBeDefined();
+
+    // Also test a sub-cap live month so both todayJob repos are published AND survive rebuild-editions
+    const smallDataDir = makeTempDir('jomo-data-rollup-small-');
+    writeJson(path.join(smallDataDir, 'editions/monthly/2026-12.json'), {
+      schema_version: 1,
+      type: 'monthly',
+      period: '2026-12',
+      generated_at: '2026-12-17T06:17:00+08:00',
+      frozen: false,
+      meta: {
+        stats: {
+          total_signals: 1,
+          published_signals: 1,
+          covered_sources: 1,
+          healthy_sources: 1,
+          total_sources: 1,
+          section_counts: { 'open-source': 1 },
+        },
+      },
+      signals: [liveSignals[0]!],
+      packages: { pypi: [], npm: [] },
+    });
+    writeJson(path.join(smallDataDir, 'state/monthly-rollup/2026-12.json'), {
+      schema_version: 1,
+      month: '2026-12',
+      updated_at: '2026-12-17T06:17:00+08:00',
+      frozen: false,
+      signals: { 'repo:org/live-ai-repo-01': rollupSignals['repo:org/live-ai-repo-01'] },
+      packages: { pypi: {}, npm: {} },
+    });
+    await runLegacyBackfill({
+      jwj330Dir,
+      todayJobDir,
+      dataDir: smallDataDir,
+      metadataCachePath: path.join(smallDataDir, 'state/cache.json'),
+      configDir: CONFIG_DIR,
+      httpClient,
+      clock: createFixedClock('2026-12-18T10:00:00+08:00'),
+      env: {},
+      sleep: noopSleep,
+    });
+    await runPipeline({
+      dataDir: smallDataDir,
+      configDir: CONFIG_DIR,
+      mode: 'rebuild-editions',
+      clock: createFixedClock('2026-12-18T11:00:00+08:00'),
+      sleep: noopSleep,
+      env: {},
+    });
+    const rebuiltSmall = JSON.parse(
+      fs.readFileSync(path.join(smallDataDir, 'editions/monthly/2026-12.json'), 'utf-8'),
+    ) as Edition;
+    const rebuiltDiff = rebuiltSmall.signals.find((s) => s.id === 'repo:ai-lab/fast-agent-diff');
+    const rebuiltSingle = rebuiltSmall.signals.find((s) => s.id === 'repo:ai-lab/single-day-llm');
+    expect(rebuiltDiff?.primary_metric.delta_kind).toBe('observed_diff');
+    expect(rebuiltDiff?.primary_metric.appearances).toBe(2);
+    expect(rebuiltSingle?.primary_metric.delta_kind).toBe('total_only');
+    expect(rebuiltSingle?.primary_metric.appearances).toBe(1);
+    expect(rebuiltSingle?.primary_metric.delta_month).toBe(0);
+  });
+
+  it('rejects non-AI noise (curl/curl user-agent, noisy single-topic cleaners/guides/UI libs, bare superpowers) while preserving newborn viral gharchive_growth AI repos and rejecting old fake-delta dumps', async () => {
+    const jwj330Dir = makeTempDir('jomo-jwj330-filter-');
+    const todayJobDir = makeTempDir('jomo-todayjob-filter-');
+    const dataDir = makeTempDir('jomo-data-filter-');
+    const metadataCachePath = path.join(dataDir, 'state/github-metadata-cache.json');
+
+    writeJson(path.join(jwj330Dir, 'scriptData/gharchive_growth_past_month_20260331.json'), [
+      // Genuine newborn viral AI repo gaining >= 2,000 stars in its debut month (growth >= stars * 0.95) -> MUST SURVIVE!
+      {
+        full_name: 'viral-ai/newborn-agent',
+        growth: 18400,
+        stars: 18500,
+        description: 'Open-source autonomous AI coding agent released this month',
+        html_url: 'https://github.com/viral-ai/newborn-agent',
+      },
+      // Old established AI repo with bogus full-star dump (growth >= stars * 0.95, created 2022) -> MUST BE REJECTED!
+      {
+        full_name: 'old-ai/fake-spike-agent',
+        growth: 24900,
+        stars: 25000,
+        description: 'Established AI agent framework from 2022',
+        html_url: 'https://github.com/old-ai/fake-spike-agent',
+      },
+      // Genuine AI repo obra/superpowers (matches via agentic context) -> MUST SURVIVE!
+      {
+        full_name: 'obra/superpowers',
+        growth: 12000,
+        stars: 45000,
+        description: 'An agentic skills framework & software development methodology that works.',
+        html_url: 'https://github.com/obra/superpowers',
+      },
+      // Non-AI noise repos that previously slipped through -> ALL MUST BE REJECTED!
+      {
+        full_name: 'curl/curl',
+        growth: 1200,
+        stars: 43848,
+        description: 'A command line tool and library for transferring data with URL syntax.',
+        html_url: 'https://github.com/curl/curl',
+      },
+      {
+        full_name: 'tw93/Mole',
+        growth: 8000,
+        stars: 78373,
+        description: 'Open-source Mac and PC cleaner. Keep your machine clean, light, and running like new.',
+        html_url: 'https://github.com/tw93/Mole',
+      },
+      {
+        full_name: 'Gathin23/cleanyourtv',
+        growth: 9000,
+        stars: 65275,
+        description: 'Debloat any Android or Google TV over Wi-Fi and get an Apple TV-style home.',
+        html_url: 'https://github.com/Gathin23/cleanyourtv',
+      },
+      {
+        full_name: 'shadcn-ui/ui',
+        growth: 5000,
+        stars: 130913,
+        description: 'Composable, accessible components with thoughtful defaults. Build your own component library.',
+        html_url: 'https://github.com/shadcn-ui/ui',
+      },
+      {
+        full_name: 'byoungd/up',
+        growth: 4500,
+        stars: 71532,
+        description: '人生指南 人生进阶指南 韩先凯的人生进阶指南 中英双语终身学习指南：AI、真实项目与成长证据。',
+        html_url: 'https://github.com/byoungd/up',
+      },
+      {
+        full_name: 'Snailclimb/JavaGuide',
+        growth: 3200,
+        stars: 159910,
+        description: 'Java 面试 & 后端通用面试指南，覆盖计算机基础、数据库、分布式、高并发、系统设计与 AI 应用开发',
+        html_url: 'https://github.com/Snailclimb/JavaGuide',
+      },
+      {
+        full_name: 'GitHubDaily/GitHubDaily',
+        growth: 2100,
+        stars: 48710,
+        description: '坚持分享 GitHub 上高质量、有趣实用的开源技术教程、开发者工具、编程网站、技术资讯。',
+        html_url: 'https://github.com/GitHubDaily/GitHubDaily',
+      },
+      {
+        full_name: 'acme/css-superpowers',
+        growth: 3000,
+        stars: 9000,
+        description: 'CSS utility superpowers for responsive layouts and buttons.',
+        html_url: 'https://github.com/acme/css-superpowers',
+      },
+    ]);
+
+    const mockMeta: Record<string, Record<string, unknown>> = {
+      'viral-ai/newborn-agent': {
+        full_name: 'viral-ai/newborn-agent',
+        description: 'Open-source autonomous AI coding agent released this month',
+        topics: ['ai-agent', 'coding-agent', 'llm'],
+        language: 'Python',
+        stargazers_count: 18500,
+        created_at: '2026-03-04T00:00:00Z',
+        archived: false,
+      },
+      'old-ai/fake-spike-agent': {
+        full_name: 'old-ai/fake-spike-agent',
+        description: 'Established AI agent framework from 2022',
+        topics: ['ai-agent', 'llm'],
+        language: 'Python',
+        stargazers_count: 25000,
+        created_at: '2022-05-01T00:00:00Z',
+        archived: false,
+      },
+      'obra/superpowers': {
+        full_name: 'obra/superpowers',
+        description: 'An agentic skills framework & software development methodology that works.',
+        topics: ['ai', 'coding', 'skills', 'superpowers'],
+        language: 'Shell',
+        stargazers_count: 45000,
+        created_at: '2025-10-09T19:45:18Z',
+        archived: false,
+      },
+      'curl/curl': {
+        full_name: 'curl/curl',
+        description: 'A command line tool and library for transferring data with URL syntax.',
+        topics: ['c', 'http', 'https', 'user-agent'],
+        language: 'C',
+        stargazers_count: 43848,
+        created_at: '2010-03-18T22:32:22Z',
+        archived: false,
+      },
+      'tw93/mole': {
+        full_name: 'tw93/Mole',
+        description: 'Open-source Mac and PC cleaner. Keep your machine clean, light, and running like new.',
+        topics: ['macos', 'cleaner', 'deepseek-harness', 'gemini-cli-extension'],
+        language: 'Shell',
+        stargazers_count: 78373,
+        created_at: '2025-09-23T06:38:40Z',
+        archived: false,
+      },
+      'gathin23/cleanyourtv': {
+        full_name: 'Gathin23/cleanyourtv',
+        description: 'Debloat any Android or Google TV over Wi-Fi and get an Apple TV-style home.',
+        topics: ['android-tv', 'debloat', 'claude-code', 'vibe-coding'],
+        language: 'Python',
+        stargazers_count: 65275,
+        created_at: '2026-01-17T08:12:35Z',
+        archived: false,
+      },
+      'shadcn-ui/ui': {
+        full_name: 'shadcn-ui/ui',
+        description: 'Composable, accessible components with thoughtful defaults. Build your own component library.',
+        topics: ['ai', 'generative-ai', 'react', 'tailwindcss', 'ui'],
+        language: 'TypeScript',
+        stargazers_count: 130913,
+        created_at: '2023-01-04T12:43:27Z',
+        archived: false,
+      },
+      'byoungd/up': {
+        full_name: 'byoungd/up',
+        description: '人生指南 人生进阶指南 韩先凯的人生进阶指南 中英双语终身学习指南：AI、真实项目与成长证据。',
+        topics: ['ai-literacy', 'lifelong-learning', 'tutorial'],
+        language: 'JavaScript',
+        stargazers_count: 71532,
+        created_at: '2017-05-30T07:18:52Z',
+        archived: false,
+      },
+      'snailclimb/javaguide': {
+        full_name: 'Snailclimb/JavaGuide',
+        description: 'Java 面试 & 后端通用面试指南，覆盖计算机基础、数据库、分布式、高并发、系统设计与 AI 应用开发',
+        topics: ['agent', 'ai', 'context-engineering', 'deepseek', 'interview', 'java', 'mcp', 'skills'],
+        language: 'JavaScript',
+        stargazers_count: 159910,
+        created_at: '2018-05-07T13:27:00Z',
+        archived: false,
+      },
+      'githubdaily/githubdaily': {
+        full_name: 'GitHubDaily/GitHubDaily',
+        description: '坚持分享 GitHub 上高质量、有趣实用的开源技术教程、开发者工具、编程网站、技术资讯。',
+        topics: ['ai', 'developer-tools', 'tutorials'],
+        language: null,
+        stargazers_count: 48710,
+        created_at: '2018-12-30T13:56:58Z',
+        archived: false,
+      },
+      'acme/css-superpowers': {
+        full_name: 'acme/css-superpowers',
+        description: 'CSS utility superpowers for responsive layouts and buttons.',
+        topics: ['css', 'frontend'],
+        language: 'CSS',
+        stargazers_count: 9000,
+        created_at: '2024-01-01T00:00:00Z',
+        archived: false,
+      },
+    };
+
+    const httpClient = createStubHttpClient((req) => {
+      const m = req.url.match(/api\.github\.com\/repos\/(.+)$/);
+      const slug = m?.[1]?.toLowerCase() ?? '';
+      const entry = mockMeta[slug];
+      if (entry) {
+        return { status: 200, ok: true, headers: {}, text: JSON.stringify(entry) };
+      }
+      return { status: 404, ok: false, headers: {}, text: 'Not Found' };
+    });
+
+    await runLegacyBackfill({
+      jwj330Dir,
+      todayJobDir,
+      dataDir,
+      metadataCachePath,
+      configDir: CONFIG_DIR,
+      httpClient,
+      clock: createFixedClock('2026-12-18T10:00:00+08:00'),
+      env: {},
+      sleep: noopSleep,
+    });
+
+    const mar = JSON.parse(
+      fs.readFileSync(path.join(dataDir, 'editions/monthly/2026-03.json'), 'utf-8'),
+    ) as Edition;
+    const ids = mar.signals.map((s) => s.id);
+    expect(ids).toEqual(['repo:viral-ai/newborn-agent', 'repo:obra/superpowers']);
+    expect(mar.signals[0]!.is_newborn_month).toBe(true);
+    expect(mar.signals[0]!.primary_metric.delta_month).toBe(18400);
   });
 });

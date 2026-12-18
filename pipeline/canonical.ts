@@ -1,11 +1,13 @@
 import {
+  isEventMetricKind,
+  isSingleWindowVoteSource,
   resolveWebsiteSourceId,
   type ControlledTag,
   type SectionId,
   type SourceMetricEntry,
   type TranslationStatus,
 } from '@shared/index';
-import type { EventPriorTier, PackagePulseObservation, RawSourceItem } from './types';
+import type { PackagePulseObservation, RawSourceItem } from './types';
 
 export interface MergedObservation {
   canonicalId: string;
@@ -33,8 +35,6 @@ export interface MergedObservation {
   relatedIds: string[];
   aiFilterApplied?: boolean;
   isEventSource: boolean;
-  eventPriorTier?: EventPriorTier;
-  eventPriorScore?: number;
 }
 
 export interface CanonicalMergeResult {
@@ -626,12 +626,15 @@ export function mergeCanonicalObservations(
     for (const { item } of sortedEntries) {
       // Preserve highest-value source entry keyed by canonical website source_id
       const websiteSourceKey = resolveWebsiteSourceId(item.sourceId, canonicalId);
-      const itemIsEvent =
-        item.isEventSource ??
-        (item.metricKind === 'release' ||
-          item.metricKind === 'benchmark' ||
-          item.metricKind === 'post' ||
-          item.metricKind === 'event');
+      const itemIsEvent = item.isEventSource ?? isEventMetricKind(item.metricKind);
+      const inferredRawDelta =
+        item.sourceEntry.raw_delta !== undefined
+          ? item.sourceEntry.raw_delta
+          : !itemIsEvent && item.nativeDelta24h > 0
+            ? item.nativeDelta24h
+            : !itemIsEvent && item.metricValue > 0 && isSingleWindowVoteSource(websiteSourceKey)
+              ? item.metricValue
+              : undefined;
       const normalizedSourceEntry: SourceMetricEntry = {
         ...item.sourceEntry,
         ...(item.sourceEntry.url
@@ -645,9 +648,7 @@ export function mergeCanonicalObservations(
         ...(item.sourceEntry.raw_value === undefined && !itemIsEvent && item.metricValue > 0
           ? { raw_value: item.metricValue }
           : {}),
-        ...(item.sourceEntry.raw_delta === undefined && !itemIsEvent && item.nativeDelta24h > 0
-          ? { raw_delta: item.nativeDelta24h }
-          : {}),
+        ...(inferredRawDelta !== undefined ? { raw_delta: inferredRawDelta } : {}),
       };
       const existingEntry = sources[websiteSourceKey];
       if (
@@ -724,12 +725,7 @@ export function mergeCanonicalObservations(
       );
     }
 
-    const isEventSource =
-      primary.isEventSource ??
-      (primary.metricKind === 'release' ||
-        primary.metricKind === 'benchmark' ||
-        primary.metricKind === 'post' ||
-        primary.metricKind === 'event');
+    const isEventSource = primary.isEventSource ?? isEventMetricKind(primary.metricKind);
 
     mergedMap.set(canonicalId, {
       canonicalId,
@@ -757,10 +753,6 @@ export function mergeCanonicalObservations(
       relatedIds: [...relatedSet],
       ...(aiFilterApplied !== undefined ? { aiFilterApplied } : {}),
       isEventSource,
-      ...(primary.eventPriorTier ? { eventPriorTier: primary.eventPriorTier } : {}),
-      ...(primary.eventPriorScore !== undefined
-        ? { eventPriorScore: primary.eventPriorScore }
-        : {}),
     });
   }
 

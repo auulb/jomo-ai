@@ -7,6 +7,7 @@ import {
   type SourcesConfig,
   type TranslationStatus,
 } from '@shared/index';
+import { sanitizeSignalText } from '@shared/text-sanitize';
 import type { HttpClient } from '../types';
 import { matchesStrictLocalAiFilter } from './ai-filter';
 import {
@@ -291,14 +292,15 @@ function finalizeLlmItem(
 
   const isContentSection = CONTENT_SECTIONS.has(candidate.section);
   const titleMaxLen = isContentSection ? CONTENT_TITLE_MAX_LEN : ENTITY_TITLE_MAX_LEN;
-  const rawTitle = preserveTitleZh
-    ? normalizeTitleForHash(candidate.titleEn)
-    : parsed.title_zh || normalizeTitleForHash(candidate.titleEn);
-  const titleZh = gracefulTruncate(rawTitle, titleMaxLen);
+  const rawTitle = sanitizeSignalText(
+    preserveTitleZh
+      ? normalizeTitleForHash(candidate.titleEn)
+      : parsed.title_zh || normalizeTitleForHash(candidate.titleEn),
+  );
+  const titleZh = gracefulTruncate(rawTitle || normalizeTitleForHash(candidate.titleEn), titleMaxLen);
 
-  const summaryZh = parsed.summary_zh
-    ? gracefulTruncate(parsed.summary_zh, SUMMARY_MAX_LEN)
-    : null;
+  const cleanSummary = parsed.summary_zh ? sanitizeSignalText(parsed.summary_zh) : '';
+  const summaryZh = cleanSummary ? gracefulTruncate(cleanSummary, SUMMARY_MAX_LEN) : null;
 
   const tags = sanitizeTags(parsed.tags_zh, candidate.section);
 
