@@ -1,4 +1,5 @@
 import { isValidEmail, normalizeEmail, type RedeemResponse } from '@shared/index';
+import { redeemCodeOrder } from '@src/server/vip/payment';
 import type { VipApiDeps } from '@src/server/vip/runtime';
 import {
   buildSessionCookieHeader,
@@ -36,11 +37,10 @@ export async function handleVipRedeem(request: Request, deps: VipApiDeps): Promi
   const nowDate = deps.clock.now();
   const nowIso = nowDate.toISOString();
 
-  const claimed = await deps.store.claimRedeemCode({
-    email,
-    code: rawCode,
-    nowIso,
-  });
+  const claimed = await redeemCodeOrder(
+    { email, code: rawCode },
+    { store: deps.store, clock: deps.clock },
+  );
 
   if (!claimed.ok) {
     if (claimed.reason === 'already_redeemed') {

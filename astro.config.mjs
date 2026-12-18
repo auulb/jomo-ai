@@ -27,6 +27,10 @@ const SITE_BASE = normalizedBase === '/' ? '/' : normalizedBase.replace(/\/+$/, 
 const SERVER_API_ROUTES = [
   { pattern: '/api/vip/me', entrypoint: './src/server/routes/vip-me.ts' },
   { pattern: '/api/vip/redeem', entrypoint: './src/server/routes/vip-redeem.ts' },
+  { pattern: '/api/vip/auth/request-otp', entrypoint: './src/server/routes/vip-auth-request-otp.ts' },
+  { pattern: '/api/vip/auth/verify-otp', entrypoint: './src/server/routes/vip-auth-verify-otp.ts' },
+  { pattern: '/api/vip/logout', entrypoint: './src/server/routes/vip-logout.ts' },
+  { pattern: '/api/vip/webhooks/afdian', entrypoint: './src/server/routes/vip-webhooks-afdian.ts' },
   { pattern: '/api/archive/[period]', entrypoint: './src/server/routes/archive-period.ts' },
 ];
 
