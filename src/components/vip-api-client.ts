@@ -266,7 +266,11 @@ export async function deleteVipAccount(
     const response = await fetch(buildApiUrl(basePath, '/api/vip/account/delete'), {
       method: 'POST',
       credentials: 'same-origin',
-      headers: { Accept: 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+      },
+      body: JSON.stringify({ confirm: true }),
     });
     const payload = await safeParseJson<unknown>(response);
     if (!response.ok) {

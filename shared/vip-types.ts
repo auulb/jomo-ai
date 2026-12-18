@@ -42,6 +42,7 @@ export interface VipAccount {
   activatedAt: string | null;
   expiresAt: string | null;
   apiTokenHash: string | null;
+  createdAt?: string | null;
   annualUpgradedFromAt?: string | null;
   upgradeCreditCny?: number | null;
 }

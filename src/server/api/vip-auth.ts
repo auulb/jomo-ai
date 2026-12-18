@@ -42,25 +42,22 @@ function hashOtpCode(email: string, code: string): string {
   return hashSecretToken(`jomo-otp:${normalizeEmail(email)}:${code}`);
 }
 
+function extractFirstForwardedIp(headerValue: string | null): string | null {
+  if (!headerValue) return null;
+  const firstHop = headerValue
+    .split(',')
+    .map((part) => part.trim())
+    .find((part) => part.length > 0);
+  return firstHop ? firstHop.slice(0, 128) : null;
+}
+
 function extractClientIp(request: Request): string {
-  const forwarded = request.headers.get('x-forwarded-for');
-  if (forwarded) {
-    const firstHop = forwarded
-      .split(',')
-      .map((part) => part.trim())
-      .find((part) => part.length > 0);
-    if (firstHop) return firstHop.slice(0, 128);
-  }
+  const vercelForwarded = extractFirstForwardedIp(request.headers.get('x-vercel-forwarded-for'));
+  if (vercelForwarded) return vercelForwarded;
   const realIp = request.headers.get('x-real-ip')?.trim();
   if (realIp) return realIp.slice(0, 128);
-  const vercelForwarded = request.headers.get('x-vercel-forwarded-for');
-  if (vercelForwarded) {
-    const first = vercelForwarded
-      .split(',')
-      .map((part) => part.trim())
-      .find((part) => part.length > 0);
-    if (first) return first.slice(0, 128);
-  }
+  const forwarded = extractFirstForwardedIp(request.headers.get('x-forwarded-for'));
+  if (forwarded) return forwarded;
   return 'unknown';
 }
 
@@ -159,9 +156,8 @@ export async function handleVipRequestOtp(
   }
 
   if (!sendResult.ok) {
-    // Roll back persisted OTP and rate-limit record so failed sends never trigger cooldown or consume quota
+    // Delete unusable OTP, but keep the rate-limit record so upstream email errors cannot bypass throttling
     await deps.store.deleteOtpCode(email);
-    await deps.store.deleteOtpRateLimitRecord(rateLimit.recordId);
     return errorResponse(
       502,
       '验证码邮件发送失败，请稍后重试',
@@ -226,7 +222,7 @@ export async function handleVipVerifyOtp(
     return errorResponse(400, '验证码错误，请重试', 'INVALID_OTP');
   }
 
-  const account = await deps.store.ensureAccountExists(email);
+  const account = await deps.store.ensureAccountExists(email, nowIso);
 
   const alert = await deps.store.getAlertSubscription(account.email);
   const sessionToken = signSessionToken(

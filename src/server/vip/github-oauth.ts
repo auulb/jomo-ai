@@ -128,7 +128,11 @@ export function sanitizeReturnTo(raw: string | null | undefined, fallback = '/')
   }
   try {
     const parsed = new URL(trimmed, DUMMY_ORIGIN);
-    if (parsed.origin !== DUMMY_ORIGIN || !parsed.pathname.startsWith('/')) {
+    if (
+      parsed.origin !== DUMMY_ORIGIN ||
+      !parsed.pathname.startsWith('/') ||
+      parsed.pathname.startsWith('//')
+    ) {
       return fallback;
     }
     parsed.searchParams.delete('vip_auth_error');
@@ -301,6 +305,7 @@ export async function exchangeGithubCodeForToken(
         code,
         redirect_uri: config.redirectUri,
       }),
+      signal: AbortSignal.timeout(8000),
     });
     if (!response.ok) {
       return null;
@@ -328,6 +333,7 @@ export async function fetchGithubUserEmails(
         Accept: 'application/vnd.github+json',
         'User-Agent': 'jomo-ai',
       },
+      signal: AbortSignal.timeout(8000),
     });
     if (!response.ok) {
       return null;

@@ -179,35 +179,66 @@ describe('Seam 4: VIP GitHub OAuth one-click login', () => {
     expect(stateCookieHeader).toContain('Max-Age=600');
     expect(stateCookieHeader).toContain('Secure');
 
-    // Open-redirect attempts must be sanitized to '/' (verified when callback completes or fails)
+    // Open-redirect attempts (including dot-segment paths that normalize to //evil.com) must be sanitized to '/'
+    const hOpenRedirect = createHarness({
+      isProduction: true,
+      siteUrl: 'https://jomo.ai',
+      env: {
+        GITHUB_OAUTH_CLIENT_ID: 'gh_client_prod',
+        GITHUB_OAUTH_CLIENT_SECRET: 'gh_secret_prod',
+      },
+      oauthFetch: async (url) => {
+        if (url === 'https://github.com/login/oauth/access_token') {
+          return new Response(JSON.stringify({ access_token: 'gho_or_tok' }), { status: 200 });
+        }
+        return new Response(
+          JSON.stringify([{ email: 'or-check@example.com', primary: true, verified: true }]),
+          { status: 200 },
+        );
+      },
+    });
     for (const malicious of [
       '//evil.com/phish',
       'https://evil.com/phish',
       'http://evil.com',
       '/\\evil.com',
       'javascript:alert(1)',
+      '/.//evil.com',
+      '/a/..//evil.com',
+      '/foo/%2e%2e//evil.com',
     ]) {
       const evilStart = await handleVipApiRequest(
         new Request(
           `https://jomo.ai/api/vip/auth/github/start?returnTo=${encodeURIComponent(malicious)}`,
         ),
-        hProd.deps,
+        hOpenRedirect.deps,
       );
       expect(evilStart.status).toBe(302);
+      const evilState = new URL(evilStart.headers.get('location')!).searchParams.get('state')!;
       const evilCookie = extractCookiePair(getSetCookies(evilStart), 'jomo_github_oauth_state');
       expect(evilCookie).toBeTruthy();
 
-      // Trigger callback with error=access_denied -> redirect Location MUST be same-origin '/', never evil.com
-      const cbRes = await handleVipApiRequest(
-        new Request('https://jomo.ai/api/vip/auth/github/callback?error=access_denied', {
-          headers: { cookie: evilCookie! },
-        }),
-        hProd.deps,
+      // Single-pass sanitization inside /start must NEVER store protocol-relative '//evil.com' in state cookie
+      const rawCookieVal = decodeURIComponent(evilCookie!.slice('jomo_github_oauth_state='.length));
+      const statePayload = JSON.parse(
+        Buffer.from(rawCookieVal.split('.')[0]!, 'base64url').toString('utf-8'),
+      ) as { returnTo: string };
+      expect(statePayload.returnTo, `malicious returnTo: ${malicious}`).toBe('/');
+
+      // Successful callback MUST redirect to '/', NEVER to //evil.com
+      const okCbRes = await handleVipApiRequest(
+        new Request(
+          `https://jomo.ai/api/vip/auth/github/callback?code=ok_code&state=${encodeURIComponent(evilState)}`,
+          {
+            headers: { cookie: evilCookie! },
+          },
+        ),
+        hOpenRedirect.deps,
       );
-      expect(cbRes.status).toBe(302);
-      const cbLoc = cbRes.headers.get('location') ?? '';
-      expect(cbLoc).toBe('/?vip_auth_error=github_access_denied');
-      expect(cbLoc).not.toContain('evil.com');
+      expect(okCbRes.status, `malicious returnTo: ${malicious}`).toBe(302);
+      const okCbLoc = okCbRes.headers.get('location') ?? '';
+      expect(okCbLoc, `malicious returnTo: ${malicious}`).toBe('/');
+      expect(okCbLoc).not.toContain('evil.com');
     }
   });
 
@@ -291,7 +322,47 @@ describe('Seam 4: VIP GitHub OAuth one-click login', () => {
       '/?sec=papers&vip_auth_error=github_missing_code',
     );
 
-    // 5. Expired state cookie (> 10 min TTL) -> rejected even with exact matching state
+    // 5. Forged ?error=access_denied WITHOUT valid state (cross-site error spoofing) MUST be rejected as github_invalid_state
+    //    (state validated BEFORE ?error=...) and must NOT spoof github_access_denied
+    const forgedErrNoState = await handleVipApiRequest(
+      new Request('https://jomo.ai/api/vip/auth/github/callback?error=access_denied', {
+        headers: { cookie: validCookie },
+      }),
+      deps,
+    );
+    assertRejectedAndCleared(forgedErrNoState, '/?sec=papers&vip_auth_error=github_invalid_state');
+
+    const forgedErrWrongState = await handleVipApiRequest(
+      new Request(
+        'https://jomo.ai/api/vip/auth/github/callback?error=access_denied&state=attacker-state',
+        {
+          headers: { cookie: validCookie },
+        },
+      ),
+      deps,
+    );
+    assertRejectedAndCleared(
+      forgedErrWrongState,
+      '/?sec=papers&vip_auth_error=github_invalid_state',
+    );
+
+    const forgedErrNoCookie = await handleVipApiRequest(
+      new Request('https://jomo.ai/api/vip/auth/github/callback?error=access_denied'),
+      deps,
+    );
+    assertRejectedAndCleared(forgedErrNoCookie, '/?vip_auth_error=github_invalid_state');
+
+    // Legitimate GitHub cancel WITH matching valid state still produces github_access_denied
+    const validCancelRes = await handleVipApiRequest(
+      new Request(
+        `https://jomo.ai/api/vip/auth/github/callback?error=access_denied&state=${validState}`,
+        { headers: { cookie: validCookie } },
+      ),
+      deps,
+    );
+    assertRejectedAndCleared(validCancelRes, '/?sec=papers&vip_auth_error=github_access_denied');
+
+    // 6. Expired state cookie (> 10 min TTL) -> rejected even with exact matching state
     advanceMinutes(11);
     const expiredRes = await handleVipApiRequest(
       new Request(`https://jomo.ai/api/vip/auth/github/callback?code=abc&state=${validState}`, {
@@ -384,7 +455,13 @@ describe('Seam 4: VIP GitHub OAuth one-click login', () => {
 
   it('merges losslessly into an existing pro_lifetime account (preserving founderNo, apiTokenHash, and alert subscription) and creates a Free account for a brand-new verified primary email', async () => {
     let returnedEmails: Array<{ email: string; primary: boolean; verified: boolean }> = [];
-    const oauthCalls: Array<{ url: string; method?: string; headers: Headers; body?: string }> = [];
+    const oauthCalls: Array<{
+      url: string;
+      method?: string;
+      headers: Headers;
+      body?: string;
+      signal?: AbortSignal | null;
+    }> = [];
 
     const { deps, store } = createHarness({
       isProduction: false,
@@ -399,6 +476,7 @@ describe('Seam 4: VIP GitHub OAuth one-click login', () => {
           method: init?.method,
           headers: new Headers(init?.headers),
           body: typeof init?.body === 'string' ? init.body : undefined,
+          signal: init?.signal,
         });
         if (url === 'https://github.com/login/oauth/access_token') {
           return new Response(
@@ -473,6 +551,7 @@ describe('Seam 4: VIP GitHub OAuth one-click login', () => {
     // Verify upstream GitHub OAuth API call headers & payload
     expect(oauthCalls).toHaveLength(2);
     expect(oauthCalls[0]!.url).toBe('https://github.com/login/oauth/access_token');
+    expect(oauthCalls[0]!.signal).toBeInstanceOf(AbortSignal);
     expect(oauthCalls[0]!.headers.get('accept')).toBe('application/json');
     expect(JSON.parse(oauthCalls[0]!.body!)).toEqual({
       client_id: 'gh_client_merge',
@@ -481,6 +560,7 @@ describe('Seam 4: VIP GitHub OAuth one-click login', () => {
       redirect_uri: 'https://jomo.ai/api/vip/auth/github/callback',
     });
     expect(oauthCalls[1]!.url).toBe('https://api.github.com/user/emails');
+    expect(oauthCalls[1]!.signal).toBeInstanceOf(AbortSignal);
     expect(oauthCalls[1]!.headers.get('authorization')).toBe('Bearer gho_real_token_999');
     expect(oauthCalls[1]!.headers.get('accept')).toBe('application/vnd.github+json');
     expect(oauthCalls[1]!.headers.get('user-agent')).toBe('jomo-ai');

@@ -39,7 +39,7 @@ export const LEGAL_PAGES: readonly LegalPageLink[] = [
 ] as const;
 
 export function getLegalContactEmail(
-  env: Record<string, string | undefined> = process.env,
+  env: Record<string, string | undefined> = typeof process !== 'undefined' ? process.env : {},
 ): string {
   const configured = env.JOMO_CONTACT_EMAIL?.trim();
   return configured && configured.length > 0 ? configured : DEFAULT_CONTACT_EMAIL;
@@ -47,7 +47,7 @@ export function getLegalContactEmail(
 
 export function resolveBuildBasePath(
   importMetaBase?: string,
-  env: Record<string, string | undefined> = process.env,
+  env: Record<string, string | undefined> = typeof process !== 'undefined' ? process.env : {},
 ): string {
   const explicit = env.JOMO_SITE_BASE?.trim();
   const isVercel = env.JOMO_DEPLOY_TARGET === 'vercel' || env.VERCEL === '1';

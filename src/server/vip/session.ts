@@ -287,6 +287,19 @@ export async function resolveAuthenticatedAccount(
     };
   }
 
+  if (account.createdAt) {
+    const createdAtMs = Date.parse(account.createdAt);
+    if (Number.isFinite(createdAtMs) && verified.iat < Math.floor(createdAtMs / 1000)) {
+      return {
+        authenticated: false,
+        authMethod: null,
+        account: null,
+        effectiveTier: 'free',
+        isPro: false,
+      };
+    }
+  }
+
   const effectiveTier = computeEffectiveTier(account, nowIso);
   return {
     authenticated: true,

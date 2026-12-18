@@ -102,13 +102,6 @@ export async function handleVipGithubCallback(
   const failRedirect = (code: GithubAuthErrorCode): Response =>
     redirectResponse(appendAuthErrorToReturnTo(safeReturnTo, code), [clearStateCookie]);
 
-  const githubError = reqUrl.searchParams.get('error');
-  if (githubError) {
-    return failRedirect(
-      githubError === 'access_denied' ? 'github_access_denied' : 'github_auth_failed',
-    );
-  }
-
   const queryState = reqUrl.searchParams.get('state') ?? '';
   if (
     !verifiedStateCookie ||
@@ -116,6 +109,13 @@ export async function handleVipGithubCallback(
     !constantTimeEqualStrings(queryState, verifiedStateCookie.state)
   ) {
     return failRedirect('github_invalid_state');
+  }
+
+  const githubError = reqUrl.searchParams.get('error');
+  if (githubError) {
+    return failRedirect(
+      githubError === 'access_denied' ? 'github_access_denied' : 'github_auth_failed',
+    );
   }
 
   const code = (reqUrl.searchParams.get('code') ?? '').trim();
@@ -139,7 +139,7 @@ export async function handleVipGithubCallback(
     return failRedirect('github_unverified_email');
   }
 
-  const account = await deps.store.ensureAccountExists(verifiedPrimaryEmail);
+  const account = await deps.store.ensureAccountExists(verifiedPrimaryEmail, nowDate.toISOString());
   const sessionToken = signSessionToken(account.email, deps.sessionSecret, nowMs);
   const sessionCookie = buildSessionCookieHeader(sessionToken, { secure });
 

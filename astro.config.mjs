@@ -67,6 +67,36 @@ function prepareVercelExcludeFiles() {
   ];
 }
 
+function buildVercelSecurityHeaderRoute() {
+  const headersMap = {};
+  const vercelJsonPath = path.join(ROOT_DIR, 'vercel.json');
+  if (fs.existsSync(vercelJsonPath)) {
+    const parsed = JSON.parse(fs.readFileSync(vercelJsonPath, 'utf-8'));
+    const catchAll = Array.isArray(parsed?.headers)
+      ? parsed.headers.find((rule) => rule?.source === '/(.*)')
+      : null;
+    if (Array.isArray(catchAll?.headers)) {
+      for (const item of catchAll.headers) {
+        if (item && typeof item.key === 'string' && typeof item.value === 'string') {
+          headersMap[item.key] = item.value;
+        }
+      }
+    }
+  }
+  const isPreview = (process.env.VERCEL_ENV ?? '').trim().toLowerCase() === 'preview';
+  if (isPreview) {
+    headersMap['X-Robots-Tag'] = 'noindex, nofollow';
+  }
+  if (Object.keys(headersMap).length === 0) {
+    return null;
+  }
+  return {
+    src: '^/(.*)$',
+    headers: headersMap,
+    continue: true,
+  };
+}
+
 function jomoEditionsAndApiIntegration() {
   return {
     name: 'jomo-editions-and-api',
@@ -144,6 +174,21 @@ function jomoEditionsAndApiIntegration() {
           const vercelStaticDir = path.resolve(ROOT_DIR, '.vercel/output/static');
           if (fs.existsSync(vercelStaticDir)) {
             copyPublicEditions(sourceDir, path.join(vercelStaticDir, 'editions'));
+          }
+
+          const vercelConfigPath = path.resolve(ROOT_DIR, '.vercel/output/config.json');
+          if (fs.existsSync(vercelConfigPath)) {
+            const headerRoute = buildVercelSecurityHeaderRoute();
+            if (headerRoute) {
+              const configObj = JSON.parse(fs.readFileSync(vercelConfigPath, 'utf-8'));
+              const existingRoutes = Array.isArray(configObj.routes) ? configObj.routes : [];
+              configObj.routes = [headerRoute, ...existingRoutes];
+              fs.writeFileSync(
+                vercelConfigPath,
+                `${JSON.stringify(configObj, null, 2)}\n`,
+                'utf-8',
+              );
+            }
           }
         }
       },
