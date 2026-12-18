@@ -34,5 +34,5 @@
     "astro.config.mjs",
     "vitest.config.ts"
   ],
-  "exclude": ["dist", "node_modules"]
+  "exclude": ["dist", "node_modules", ".vercel", ".jomo-private-archives"]
 }

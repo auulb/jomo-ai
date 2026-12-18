@@ -6,3 +6,4 @@ export * from './sources';
 export * from './tags';
 export * from './types';
 export * from './validators';
+export * from './vip-types';
