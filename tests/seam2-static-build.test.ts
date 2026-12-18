@@ -528,6 +528,7 @@ describe('Seam 2a: Real Astro SSG build & zero-external-assets guardrail', () =>
           JOMO_DEPLOY_TARGET: 'vercel',
           JOMO_SITE_BASE: '/',
           JOMO_DATA_DIR: multiMonthDataDir,
+          VERCEL_ENV: 'production',
         },
         stdio: 'pipe',
       });
@@ -554,13 +555,26 @@ describe('Seam 2a: Real Astro SSG build & zero-external-assets guardrail', () =>
         '2026-12.json',
       ]);
 
-      // Vercel config routes /api/* endpoints to _render function
+      // Vercel config routes /api/* endpoints to _render function AND injects top-level security headers route
       const vercelConfig = fs.readFileSync(path.join(vercelDir, 'output/config.json'), 'utf-8');
       expect(vercelConfig).toContain('/api/vip/me');
       expect(vercelConfig).toContain('/api/vip/redeem');
       expect(vercelConfig).toContain('/api/vip/auth/github/start');
       expect(vercelConfig).toContain('/api/vip/auth/github/callback');
       expect(vercelConfig).toContain('/api/archive/');
+
+      const parsedVercelConfig = JSON.parse(vercelConfig) as {
+        routes?: Array<{ src?: string; headers?: Record<string, string>; continue?: boolean }>;
+      };
+      const topRoute = parsedVercelConfig.routes?.[0];
+      expect(topRoute?.continue).toBe(true);
+      expect(topRoute?.headers?.['Content-Security-Policy']).toContain("default-src 'self'");
+      expect(topRoute?.headers?.['Content-Security-Policy']).toContain("frame-ancestors 'none'");
+      expect(topRoute?.headers?.['Referrer-Policy']).toBe('strict-origin-when-cross-origin');
+      expect(topRoute?.headers?.['X-Content-Type-Options']).toBe('nosniff');
+      expect(topRoute?.headers?.['X-Frame-Options']).toBe('DENY');
+      // VERCEL_ENV=production MUST NOT emit X-Robots-Tag
+      expect(topRoute?.headers?.['X-Robots-Tag']).toBeUndefined();
 
       // Zero forbidden external domains in Vercel static output
       const staticAssets = walkFiles(vercelStaticDir).filter((f) =>
@@ -703,6 +717,7 @@ describe('Seam 2a: Real Astro SSG build & zero-external-assets guardrail', () =>
 
     const mainIndexHtml = fs.readFileSync(path.join(defaultOutDir, 'index.html'), 'utf-8');
     expect(mainIndexHtml).not.toContain('name="robots"');
+    expect(mainIndexHtml).toContain('<meta name="referrer" content="strict-origin-when-cross-origin"');
     expect(mainIndexHtml).not.toContain('<footer');
 
     const legalSlugs = ['terms', 'privacy', 'vip', 'disclaimer'] as const;
@@ -795,5 +810,38 @@ describe('Seam 2a: Real Astro SSG build & zero-external-assets guardrail', () =>
     expect(previewTerms).toContain('ops@custom-jomo.dev');
     expect(previewTerms).not.toContain('hello@jomo-ai.dev');
     expect(previewTerms).toContain('<meta name="robots" content="noindex, nofollow"');
+    expect(previewTerms).toContain('<meta name="referrer" content="strict-origin-when-cross-origin"');
+
+    // 4. Vercel Preview build emits all 4 security headers AND X-Robots-Tag: noindex, nofollow in .vercel/output/config.json
+    const vercelDir = path.join(ROOT_DIR, '.vercel');
+    const privateArchiveDir = path.join(ROOT_DIR, '.jomo-private-archives');
+    try {
+      execFileSync(ASTRO_BIN, ['build'], {
+        cwd: ROOT_DIR,
+        env: {
+          ...defaultEnv,
+          JOMO_DEPLOY_TARGET: 'vercel',
+          JOMO_SITE_BASE: '/',
+          JOMO_DATA_DIR: path.join(previewOutDir, 'nonexistent'),
+          VERCEL_ENV: 'preview',
+        },
+        stdio: 'pipe',
+      });
+      const previewConfig = JSON.parse(
+        fs.readFileSync(path.join(vercelDir, 'output/config.json'), 'utf-8'),
+      ) as {
+        routes?: Array<{ src?: string; headers?: Record<string, string>; continue?: boolean }>;
+      };
+      const topRoute = previewConfig.routes?.[0];
+      expect(topRoute?.continue).toBe(true);
+      expect(topRoute?.headers?.['Content-Security-Policy']).toContain("default-src 'self'");
+      expect(topRoute?.headers?.['Referrer-Policy']).toBe('strict-origin-when-cross-origin');
+      expect(topRoute?.headers?.['X-Content-Type-Options']).toBe('nosniff');
+      expect(topRoute?.headers?.['X-Frame-Options']).toBe('DENY');
+      expect(topRoute?.headers?.['X-Robots-Tag']).toBe('noindex, nofollow');
+    } finally {
+      fs.rmSync(vercelDir, { recursive: true, force: true });
+      fs.rmSync(privateArchiveDir, { recursive: true, force: true });
+    }
   });
 });

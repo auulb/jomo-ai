@@ -3454,11 +3454,21 @@ describe('Seam 2b: Variant B Workbench DOM interactions', () => {
     const ghLink = (await waitFor(() =>
       within(oauthDialog).getByRole('link', { name: /使用 GitHub 一键登录/ }),
     )) as HTMLAnchorElement;
+    // Before consent is checked, href MUST be omitted so middle-click / "Open in new tab" cannot bypass consent
+    expect(ghLink.hasAttribute('href')).toBe(false);
+    expect(ghLink.getAttribute('href')).toBeNull();
+    expect(ghLink.querySelector('svg')).toBeTruthy();
+    expect(ghLink.querySelector('img')).toBeNull();
+
+    // Once legal consent is checked, href is populated with same-origin start URL + returnTo
+    const oauthConsent = oauthDialog.querySelector(
+      '.vip-legal-consent input[type="checkbox"]',
+    ) as HTMLInputElement;
+    expect(oauthConsent.checked).toBe(false);
+    fireEvent.click(oauthConsent);
     expect(ghLink.getAttribute('href')).toBe(
       '/api/vip/auth/github/start?returnTo=%2F%3Ffoo%3Dbar%23sec',
     );
-    expect(ghLink.querySelector('svg')).toBeTruthy();
-    expect(ghLink.querySelector('img')).toBeNull();
 
     viewEnabled.unmount();
     window.history.replaceState({}, '', '/');
@@ -3468,6 +3478,7 @@ describe('Seam 2b: Variant B Workbench DOM interactions', () => {
     let isDeleted = false;
     let isLoggedIn = false;
     const calledEndpoints: string[] = [];
+    let deleteRequestInit: RequestInit | undefined;
 
     const fetchMock = vi.fn(async (input: string | URL | Request, init?: RequestInit) => {
       const url = String(input);
@@ -3553,6 +3564,7 @@ describe('Seam 2b: Variant B Workbench DOM interactions', () => {
         return new Response(JSON.stringify({ ok: true, message: '验证码已发送' }), { status: 200 });
       }
       if (url.endsWith('/api/vip/account/delete') && init?.method === 'POST') {
+        deleteRequestInit = init;
         isDeleted = true;
         isLoggedIn = false;
         return new Response(JSON.stringify({ ok: true, deleted: true }), { status: 200 });
@@ -3610,8 +3622,13 @@ describe('Seam 2b: Variant B Workbench DOM interactions', () => {
     const gate = document.querySelector('[data-vip-gate="A"]') as HTMLElement;
     const quickForm = gate.querySelector('form.vip-quick-redeem') as HTMLFormElement;
     const quickConsent = quickForm.querySelector('input[type="checkbox"]') as HTMLInputElement;
+    const quickSubmitBtn = within(quickForm).getByRole('button', { name: '激活' });
     expect(quickConsent).toBeTruthy();
     expect(quickConsent.checked).toBe(false);
+    // Consent checkbox MUST precede 激活 submit button in DOM order
+    expect(
+      Boolean(quickConsent.compareDocumentPosition(quickSubmitBtn) & Node.DOCUMENT_POSITION_FOLLOWING),
+    ).toBe(true);
     fireEvent.input(quickForm.querySelector('input[type="email"]')!, {
       target: { value: 'member@edu.cn' },
     });
@@ -3638,13 +3655,23 @@ describe('Seam 2b: Variant B Workbench DOM interactions', () => {
     expect(dialog.querySelector('a[href="/jomo-ai/legal/vip"]')).toBeTruthy();
     expect(dialog.querySelector('a[href="/jomo-ai/legal/disclaimer"]')).toBeTruthy();
 
-    fireEvent.click(within(dialog).getByRole('button', { name: /凭兑换码激活年付/ }));
+    const annualBtn = within(dialog).getByRole('button', { name: /凭兑换码激活年付/ });
+    const lifetimeBtn = within(dialog).getByRole('button', { name: /凭兑换码激活终身早鸟/ });
+    // Consent checkbox MUST precede BOTH Pro Annual and Lifetime CTA buttons in DOM order
+    expect(
+      Boolean(upgradeConsent.compareDocumentPosition(annualBtn) & Node.DOCUMENT_POSITION_FOLLOWING),
+    ).toBe(true);
+    expect(
+      Boolean(upgradeConsent.compareDocumentPosition(lifetimeBtn) & Node.DOCUMENT_POSITION_FOLLOWING),
+    ).toBe(true);
+
+    fireEvent.click(annualBtn);
     expect(within(dialog).getByRole('tab', { name: /开通 Pro/ }).getAttribute('aria-selected')).toBe(
       'true',
     );
     expect(dialog.textContent).toContain('请先阅读并勾选同意');
 
-    // Login tab -> GitHub OAuth click while unchecked MUST be defaultPrevented; OTP submit MUST make 0 fetch
+    // Login tab -> consent checkbox precedes GitHub OAuth & OTP submit; GitHub OAuth has NO href while unchecked
     fireEvent.click(within(dialog).getByRole('tab', { name: '邮箱登录' }));
     const loginConsent = dialog.querySelector(
       '.vip-legal-consent input[type="checkbox"]',
@@ -3654,6 +3681,16 @@ describe('Seam 2b: Variant B Workbench DOM interactions', () => {
     const ghLink = (await waitFor(() =>
       within(dialog).getByRole('link', { name: /使用 GitHub 一键登录/ }),
     )) as HTMLAnchorElement;
+    const otpSubmitBtn = within(dialog).getByRole('button', { name: '发送邮箱登录验证码' });
+    expect(
+      Boolean(loginConsent.compareDocumentPosition(ghLink) & Node.DOCUMENT_POSITION_FOLLOWING),
+    ).toBe(true);
+    expect(
+      Boolean(loginConsent.compareDocumentPosition(otpSubmitBtn) & Node.DOCUMENT_POSITION_FOLLOWING),
+    ).toBe(true);
+    // While unchecked, NO href attribute on GitHub OAuth trigger (immune to middle-click / Open in new tab bypass)
+    expect(ghLink.hasAttribute('href')).toBe(false);
+    expect(ghLink.getAttribute('href')).toBeNull();
     const blockedGhEvent = new MouseEvent('click', { bubbles: true, cancelable: true });
     fireEvent(ghLink, blockedGhEvent);
     expect(blockedGhEvent.defaultPrevented).toBe(true);
@@ -3664,19 +3701,26 @@ describe('Seam 2b: Variant B Workbench DOM interactions', () => {
     fireEvent.submit(loginEmailInput.closest('form')!);
     expect(calledEndpoints.some((e) => e.includes('/api/vip/auth/request-otp'))).toBe(false);
 
-    // Once checked, GitHub OAuth click is NOT blocked (defaultPrevented === false)
+    // Once checked, GitHub OAuth href is populated and click is NOT blocked
     fireEvent.click(loginConsent);
     expect(loginConsent.checked).toBe(true);
+    expect(ghLink.getAttribute('href')).toContain('/jomo-ai/api/vip/auth/github/start?returnTo=');
     const allowedGhEvent = new MouseEvent('click', { bubbles: true, cancelable: true });
     fireEvent(ghLink, allowedGhEvent);
     expect(allowedGhEvent.defaultPrevented).toBe(false);
 
-    // Switch to Redeem tab -> unchecked blocks fetch; checking enables submit & logs in!
+    // Switch to Redeem tab -> consent checkbox precedes submit button; unchecked blocks fetch; checking enables submit & logs in!
     fireEvent.click(within(dialog).getByRole('tab', { name: '兑换码激活' }));
     const redeemConsent = dialog.querySelector(
       '.vip-legal-consent input[type="checkbox"]',
     ) as HTMLInputElement;
+    const redeemSubmitBtn = within(dialog).getByRole('button', { name: '立即验证并激活 Pro' });
     expect(redeemConsent.checked).toBe(false);
+    expect(
+      Boolean(
+        redeemConsent.compareDocumentPosition(redeemSubmitBtn) & Node.DOCUMENT_POSITION_FOLLOWING,
+      ),
+    ).toBe(true);
     fireEvent.input(within(dialog).getByLabelText('绑定邮箱'), {
       target: { value: 'member@edu.cn' },
     });
@@ -3725,6 +3769,8 @@ describe('Seam 2b: Variant B Workbench DOM interactions', () => {
       expect(within(header).getByRole('button', { name: '获取 Pro' })).toBeTruthy();
     });
     expect(calledEndpoints).toContain('POST /jomo-ai/api/vip/account/delete');
+    expect(new Headers(deleteRequestInit?.headers).get('content-type')).toBe('application/json');
+    expect(JSON.parse(String(deleteRequestInit?.body ?? '{}'))).toEqual({ confirm: true });
     expect(document.body.textContent).toContain('账号已注销');
   });
 });

@@ -113,9 +113,6 @@ export function VipArchiveGate({
             value={quickCode}
             onInput={(e) => setQuickCode((e.target as HTMLInputElement).value)}
           />
-          <button type="submit" class="vip-inline-submit" disabled={submitting}>
-            {submitting ? '激活中…' : '激活'}
-          </button>
           <LegalConsentCheckbox
             basePath={basePath}
             compact
@@ -126,6 +123,9 @@ export function VipArchiveGate({
               if (next) setConsentError(null);
             }}
           />
+          <button type="submit" class="vip-inline-submit" disabled={submitting}>
+            {submitting ? '激活中…' : '激活'}
+          </button>
           {!apiAvailable && !quickMsg && (
             <span class="vip-quick-msg">当前为纯静态免费镜像，请前往主站激活 Pro</span>
           )}

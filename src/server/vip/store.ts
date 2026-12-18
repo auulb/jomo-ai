@@ -106,7 +106,7 @@ export interface DeleteAccountResult {
 export interface VipStore {
   getAccountByEmail(email: string): Promise<VipAccount | null>;
   getAccountByApiTokenHash(tokenHash: string): Promise<VipAccount | null>;
-  ensureAccountExists(email: string): Promise<VipAccount>;
+  ensureAccountExists(email: string, nowIso?: string): Promise<VipAccount>;
   upsertAccount(account: VipAccount): Promise<VipAccount>;
   grantPlanToAccount(input: GrantPlanInput): Promise<GrantPlanResult>;
   setApiTokenHash(email: string, tokenHash: string | null): Promise<VipAccount | null>;
@@ -145,9 +145,8 @@ export interface VipStore {
 const DAY_MS = 24 * 60 * 60 * 1000;
 const DEFAULT_OTP_MAX_ATTEMPTS = 5;
 
-function buildDeletedAnonymizedId(email: string): string {
-  const digest = createHash('sha256').update(`deleted:${normalizeEmail(email)}`).digest('hex');
-  return `deleted:${digest.slice(0, 16)}`;
+function buildDeletedAnonymizedId(): string {
+  return `deleted:${randomUUID().replace(/-/g, '').slice(0, 16)}`;
 }
 
 function hashRateLimitKey(scope: 'email' | 'ip', value: string): string {
@@ -197,6 +196,7 @@ function computeUpgradedAccount(
       activatedAt: existing?.tier === 'pro_lifetime' ? (existing.activatedAt ?? nowIso) : nowIso,
       expiresAt: null,
       apiTokenHash: existing?.apiTokenHash ?? null,
+      createdAt: existing?.createdAt ?? nowIso,
       annualUpgradedFromAt: eligibleForCredit
         ? (existing?.activatedAt ?? null)
         : (existing?.annualUpgradedFromAt ?? null),
@@ -232,6 +232,7 @@ function computeUpgradedAccount(
     activatedAt: isActiveAnnual && existing!.activatedAt ? existing!.activatedAt : nowIso,
     expiresAt: addDaysIso(extendBaseIso, ANNUAL_DURATION_DAYS),
     apiTokenHash: existing?.apiTokenHash ?? null,
+    createdAt: existing?.createdAt ?? nowIso,
     annualUpgradedFromAt: existing?.annualUpgradedFromAt ?? null,
     upgradeCreditCny: existing?.upgradeCreditCny ?? null,
   };
@@ -292,7 +293,7 @@ export class InMemoryVipStore implements VipStore {
     return null;
   }
 
-  async ensureAccountExists(email: string): Promise<VipAccount> {
+  async ensureAccountExists(email: string, nowIso?: string): Promise<VipAccount> {
     const normalized = normalizeEmail(email);
     const existing = this.accounts.get(normalized);
     if (existing) {
@@ -305,15 +306,20 @@ export class InMemoryVipStore implements VipStore {
       activatedAt: null,
       expiresAt: null,
       apiTokenHash: null,
+      ...(nowIso ? { createdAt: nowIso } : {}),
     };
     this.accounts.set(normalized, cloneAccount(created));
     return cloneAccount(created);
   }
 
   async upsertAccount(account: VipAccount): Promise<VipAccount> {
+    const email = normalizeEmail(account.email);
+    const existing = this.accounts.get(email);
+    const createdAt = account.createdAt !== undefined ? account.createdAt : existing?.createdAt;
     const normalized: VipAccount = {
       ...account,
-      email: normalizeEmail(account.email),
+      email,
+      ...(createdAt !== undefined ? { createdAt } : {}),
     };
     if (normalized.founderNo !== null && normalized.founderNo > this.founderCounter) {
       this.founderCounter = normalized.founderNo;
@@ -351,7 +357,7 @@ export class InMemoryVipStore implements VipStore {
 
   async deleteAccountAndAnonymize(email: string, _nowIso: string): Promise<DeleteAccountResult> {
     const normalized = normalizeEmail(email);
-    const anonymizedId = buildDeletedAnonymizedId(normalized);
+    const anonymizedId = buildDeletedAnonymizedId();
     const deleted = this.accounts.delete(normalized);
     this.alerts.delete(normalized);
     this.otpCodes.delete(normalized);
@@ -655,6 +661,7 @@ interface SqlAccountRow {
   activated_at: string | null;
   expires_at: string | null;
   api_token_hash: string | null;
+  created_at: string | null;
   annual_upgraded_from_at: string | null;
   upgrade_credit_cny: number | null;
 }
@@ -712,6 +719,7 @@ function mapAccountRow(row: SqlAccountRow): VipAccount {
     activatedAt: row.activated_at ?? null,
     expiresAt: row.expires_at ?? null,
     apiTokenHash: row.api_token_hash ?? null,
+    createdAt: row.created_at ?? null,
     annualUpgradedFromAt: row.annual_upgraded_from_at ?? null,
     upgradeCreditCny: row.upgrade_credit_cny ?? null,
   };
@@ -797,9 +805,14 @@ export class NeonVipStore implements VipStore {
             activated_at TEXT,
             expires_at TEXT,
             api_token_hash TEXT UNIQUE,
+            created_at TEXT,
             annual_upgraded_from_at TEXT,
             upgrade_credit_cny INTEGER
           )
+        `;
+        await this.sql`
+          ALTER TABLE vip_accounts
+          ADD COLUMN IF NOT EXISTS created_at TEXT
         `;
         await this.sql`
           CREATE TABLE IF NOT EXISTS vip_redeem_codes (
@@ -887,7 +900,7 @@ export class NeonVipStore implements VipStore {
     await this.ensureSchema();
     const normalized = normalizeEmail(email);
     const rows = (await this.sql`
-      SELECT email, tier, founder_no, activated_at, expires_at, api_token_hash, annual_upgraded_from_at, upgrade_credit_cny
+      SELECT email, tier, founder_no, activated_at, expires_at, api_token_hash, created_at, annual_upgraded_from_at, upgrade_credit_cny
       FROM vip_accounts
       WHERE email = ${normalized}
       LIMIT 1
@@ -898,7 +911,7 @@ export class NeonVipStore implements VipStore {
   async getAccountByApiTokenHash(tokenHash: string): Promise<VipAccount | null> {
     await this.ensureSchema();
     const rows = (await this.sql`
-      SELECT email, tier, founder_no, activated_at, expires_at, api_token_hash, annual_upgraded_from_at, upgrade_credit_cny
+      SELECT email, tier, founder_no, activated_at, expires_at, api_token_hash, created_at, annual_upgraded_from_at, upgrade_credit_cny
       FROM vip_accounts
       WHERE api_token_hash = ${tokenHash}
       LIMIT 1
@@ -906,19 +919,20 @@ export class NeonVipStore implements VipStore {
     return rows[0] ? mapAccountRow(rows[0]) : null;
   }
 
-  async ensureAccountExists(email: string): Promise<VipAccount> {
+  async ensureAccountExists(email: string, nowIso?: string): Promise<VipAccount> {
     await this.ensureSchema();
     const normalized = normalizeEmail(email);
+    const createdAt = nowIso ?? new Date().toISOString();
     const [, selectRows] = await this.sql.transaction((txn) => [
       txn`
         INSERT INTO vip_accounts (
-          email, tier, founder_no, activated_at, expires_at, api_token_hash, annual_upgraded_from_at, upgrade_credit_cny
+          email, tier, founder_no, activated_at, expires_at, api_token_hash, created_at, annual_upgraded_from_at, upgrade_credit_cny
         )
-        VALUES (${normalized}, 'free', NULL, NULL, NULL, NULL, NULL, NULL)
+        VALUES (${normalized}, 'free', NULL, NULL, NULL, NULL, ${createdAt}, NULL, NULL)
         ON CONFLICT (email) DO NOTHING
       `,
       txn`
-        SELECT email, tier, founder_no, activated_at, expires_at, api_token_hash, annual_upgraded_from_at, upgrade_credit_cny
+        SELECT email, tier, founder_no, activated_at, expires_at, api_token_hash, created_at, annual_upgraded_from_at, upgrade_credit_cny
         FROM vip_accounts
         WHERE email = ${normalized}
         LIMIT 1
@@ -931,9 +945,10 @@ export class NeonVipStore implements VipStore {
   async upsertAccount(account: VipAccount): Promise<VipAccount> {
     await this.ensureSchema();
     const normalized = normalizeEmail(account.email);
+    const createdAt = account.createdAt ?? new Date().toISOString();
     const rows = (await this.sql`
       INSERT INTO vip_accounts (
-        email, tier, founder_no, activated_at, expires_at, api_token_hash, annual_upgraded_from_at, upgrade_credit_cny
+        email, tier, founder_no, activated_at, expires_at, api_token_hash, created_at, annual_upgraded_from_at, upgrade_credit_cny
       )
       VALUES (
         ${normalized},
@@ -942,6 +957,7 @@ export class NeonVipStore implements VipStore {
         ${account.activatedAt},
         ${account.expiresAt},
         ${account.apiTokenHash},
+        ${createdAt},
         ${account.annualUpgradedFromAt ?? null},
         ${account.upgradeCreditCny ?? null}
       )
@@ -951,9 +967,10 @@ export class NeonVipStore implements VipStore {
         activated_at = EXCLUDED.activated_at,
         expires_at = EXCLUDED.expires_at,
         api_token_hash = EXCLUDED.api_token_hash,
+        created_at = COALESCE(vip_accounts.created_at, EXCLUDED.created_at),
         annual_upgraded_from_at = EXCLUDED.annual_upgraded_from_at,
         upgrade_credit_cny = EXCLUDED.upgrade_credit_cny
-      RETURNING email, tier, founder_no, activated_at, expires_at, api_token_hash, annual_upgraded_from_at, upgrade_credit_cny
+      RETURNING email, tier, founder_no, activated_at, expires_at, api_token_hash, created_at, annual_upgraded_from_at, upgrade_credit_cny
     `) as SqlAccountRow[];
     return mapAccountRow(rows[0]!);
   }
@@ -969,7 +986,7 @@ export class NeonVipStore implements VipStore {
       txn`
         WITH existing AS (
           SELECT email, tier, founder_no, activated_at, expires_at, api_token_hash,
-                 annual_upgraded_from_at, upgrade_credit_cny
+                 created_at, annual_upgraded_from_at, upgrade_credit_cny
           FROM vip_accounts
           WHERE email = ${normalized}
           FOR UPDATE
@@ -981,6 +998,7 @@ export class NeonVipStore implements VipStore {
             e.activated_at AS ex_activated_at,
             e.expires_at AS ex_expires_at,
             e.api_token_hash AS ex_api_token_hash,
+            e.created_at AS ex_created_at,
             e.annual_upgraded_from_at AS ex_annual_upgraded_from_at,
             e.upgrade_credit_cny AS ex_upgrade_credit_cny,
             (
@@ -1041,6 +1059,7 @@ export class NeonVipStore implements VipStore {
               )
             END AS next_expires_at,
             f.ex_api_token_hash AS next_api_token_hash,
+            COALESCE(f.ex_created_at, ${nowIso}) AS next_created_at,
             CASE
               WHEN ${plan} = 'lifetime' AND f.eligible_credit THEN f.ex_activated_at
               ELSE f.ex_annual_upgraded_from_at
@@ -1054,11 +1073,11 @@ export class NeonVipStore implements VipStore {
         upserted AS (
           INSERT INTO vip_accounts (
             email, tier, founder_no, activated_at, expires_at, api_token_hash,
-            annual_upgraded_from_at, upgrade_credit_cny
+            created_at, annual_upgraded_from_at, upgrade_credit_cny
           )
           SELECT
             ${normalized}, next_tier, next_founder_no, next_activated_at, next_expires_at,
-            next_api_token_hash, next_annual_upgraded_from_at, next_upgrade_credit_cny
+            next_api_token_hash, next_created_at, next_annual_upgraded_from_at, next_upgrade_credit_cny
           FROM computed
           ON CONFLICT (email) DO UPDATE SET
             tier = EXCLUDED.tier,
@@ -1066,10 +1085,11 @@ export class NeonVipStore implements VipStore {
             activated_at = EXCLUDED.activated_at,
             expires_at = EXCLUDED.expires_at,
             api_token_hash = EXCLUDED.api_token_hash,
+            created_at = COALESCE(vip_accounts.created_at, EXCLUDED.created_at),
             annual_upgraded_from_at = EXCLUDED.annual_upgraded_from_at,
             upgrade_credit_cny = EXCLUDED.upgrade_credit_cny
           RETURNING email, tier, founder_no, activated_at, expires_at, api_token_hash,
-                    annual_upgraded_from_at, upgrade_credit_cny
+                    created_at, annual_upgraded_from_at, upgrade_credit_cny
         )
         SELECT u.*, c.granted_credit
         FROM upserted u
@@ -1093,7 +1113,7 @@ export class NeonVipStore implements VipStore {
       UPDATE vip_accounts
       SET api_token_hash = ${tokenHash}
       WHERE email = ${normalized}
-      RETURNING email, tier, founder_no, activated_at, expires_at, api_token_hash, annual_upgraded_from_at, upgrade_credit_cny
+      RETURNING email, tier, founder_no, activated_at, expires_at, api_token_hash, created_at, annual_upgraded_from_at, upgrade_credit_cny
     `) as SqlAccountRow[];
     return rows[0] ? mapAccountRow(rows[0]) : null;
   }
@@ -1140,7 +1160,7 @@ export class NeonVipStore implements VipStore {
         ),
         existing AS (
           SELECT email, tier, founder_no, activated_at, expires_at, api_token_hash,
-                 annual_upgraded_from_at, upgrade_credit_cny
+                 created_at, annual_upgraded_from_at, upgrade_credit_cny
           FROM vip_accounts
           WHERE email = ${email}
           FOR UPDATE
@@ -1154,6 +1174,7 @@ export class NeonVipStore implements VipStore {
             e.activated_at AS ex_activated_at,
             e.expires_at AS ex_expires_at,
             e.api_token_hash AS ex_api_token_hash,
+            e.created_at AS ex_created_at,
             e.annual_upgraded_from_at AS ex_annual_upgraded_from_at,
             e.upgrade_credit_cny AS ex_upgrade_credit_cny,
             (
@@ -1215,6 +1236,7 @@ export class NeonVipStore implements VipStore {
               )
             END AS next_expires_at,
             f.ex_api_token_hash AS next_api_token_hash,
+            COALESCE(f.ex_created_at, ${nowIso}) AS next_created_at,
             CASE
               WHEN f.plan = 'lifetime' AND f.eligible_credit THEN f.ex_activated_at
               ELSE f.ex_annual_upgraded_from_at
@@ -1228,11 +1250,11 @@ export class NeonVipStore implements VipStore {
         upserted AS (
           INSERT INTO vip_accounts (
             email, tier, founder_no, activated_at, expires_at, api_token_hash,
-            annual_upgraded_from_at, upgrade_credit_cny
+            created_at, annual_upgraded_from_at, upgrade_credit_cny
           )
           SELECT
             ${email}, next_tier, next_founder_no, next_activated_at, next_expires_at,
-            next_api_token_hash, next_annual_upgraded_from_at, next_upgrade_credit_cny
+            next_api_token_hash, next_created_at, next_annual_upgraded_from_at, next_upgrade_credit_cny
           FROM computed
           ON CONFLICT (email) DO UPDATE SET
             tier = EXCLUDED.tier,
@@ -1240,10 +1262,11 @@ export class NeonVipStore implements VipStore {
             activated_at = EXCLUDED.activated_at,
             expires_at = EXCLUDED.expires_at,
             api_token_hash = EXCLUDED.api_token_hash,
+            created_at = COALESCE(vip_accounts.created_at, EXCLUDED.created_at),
             annual_upgraded_from_at = EXCLUDED.annual_upgraded_from_at,
             upgrade_credit_cny = EXCLUDED.upgrade_credit_cny
           RETURNING email, tier, founder_no, activated_at, expires_at, api_token_hash,
-                    annual_upgraded_from_at, upgrade_credit_cny
+                    created_at, annual_upgraded_from_at, upgrade_credit_cny
         )
         SELECT u.*, c.plan AS claimed_plan, c.granted_credit
         FROM upserted u
@@ -1565,9 +1588,10 @@ export class NeonVipStore implements VipStore {
   async deleteAccountAndAnonymize(email: string, _nowIso: string): Promise<DeleteAccountResult> {
     await this.ensureSchema();
     const normalized = normalizeEmail(email);
-    const anonymizedId = buildDeletedAnonymizedId(normalized);
+    const anonymizedId = buildDeletedAnonymizedId();
 
-    const [, , , , deletedRows] = await this.sql.transaction((txn) => [
+    const [, , , , , deletedRows] = await this.sql.transaction((txn) => [
+      txn`SELECT pg_advisory_xact_lock(hashtext(${normalized}))`,
       txn`DELETE FROM vip_alert_subscriptions WHERE email = ${normalized}`,
       txn`DELETE FROM vip_otp_codes WHERE email = ${normalized}`,
       txn`UPDATE vip_redeem_codes SET redeemed_by = ${anonymizedId} WHERE redeemed_by = ${normalized}`,
@@ -1582,6 +1606,7 @@ export class NeonVipStore implements VipStore {
   async recordOtpRequestAndCheckRateLimit(input: OtpRateLimitInput): Promise<OtpRateLimitResult> {
     await this.ensureSchema();
     const nowMs = Date.parse(input.nowIso);
+    const canonicalNowIso = new Date(nowMs).toISOString();
     const emailHash = hashRateLimitKey('email', normalizeEmail(input.email));
     const ipHash = hashRateLimitKey('ip', input.clientIp.trim().toLowerCase() || 'unknown');
 
@@ -1591,59 +1616,107 @@ export class NeonVipStore implements VipStore {
     const maxWindowMs = Math.max(cooldownMs, emailWindowMs, ipWindowMs);
 
     const pruneBeforeIso = new Date(nowMs - maxWindowMs).toISOString();
+    const cooldownCutoffIso = new Date(nowMs - cooldownMs).toISOString();
     const emailCutoffIso = new Date(nowMs - emailWindowMs).toISOString();
     const ipCutoffIso = new Date(nowMs - ipWindowMs).toISOString();
 
-    await this.sql`
-      DELETE FROM vip_otp_rate_limits
-      WHERE created_at::timestamptz <= ${pruneBeforeIso}::timestamptz
-    `;
+    const lockKeyA = `otp-rl:email:${emailHash}`;
+    const lockKeyB = `otp-rl:ip:${ipHash}`;
+    const [firstLockKey, secondLockKey] =
+      lockKeyA <= lockKeyB ? [lockKeyA, lockKeyB] : [lockKeyB, lockKeyA];
 
-    const emailRows = (await this.sql`
-      SELECT created_at
-      FROM vip_otp_rate_limits
-      WHERE email_hash = ${emailHash}
-        AND created_at::timestamptz > ${emailCutoffIso}::timestamptz
-      ORDER BY created_at ASC
-    `) as Array<{ created_at: string }>;
+    const recordId = randomUUID();
+    const [, , , decisionRows] = await this.sql.transaction((txn) => [
+      txn`SELECT pg_advisory_xact_lock(hashtext(${firstLockKey}))`,
+      txn`SELECT pg_advisory_xact_lock(hashtext(${secondLockKey}))`,
+      txn`
+        DELETE FROM vip_otp_rate_limits
+        WHERE created_at <= ${pruneBeforeIso}
+      `,
+      txn`
+        WITH cooldown_recent AS (
+          SELECT MAX(created_at) AS latest_created_at
+          FROM vip_otp_rate_limits
+          WHERE email_hash = ${emailHash}
+            AND created_at > ${cooldownCutoffIso}
+        ),
+        email_recent AS (
+          SELECT COUNT(*)::int AS email_count, MIN(created_at) AS oldest_created_at
+          FROM vip_otp_rate_limits
+          WHERE email_hash = ${emailHash}
+            AND created_at > ${emailCutoffIso}
+        ),
+        ip_recent AS (
+          SELECT COUNT(*)::int AS ip_count, MIN(created_at) AS oldest_created_at
+          FROM vip_otp_rate_limits
+          WHERE ip_hash = ${ipHash}
+            AND created_at > ${ipCutoffIso}
+        ),
+        decision AS (
+          SELECT
+            CASE
+              WHEN c.latest_created_at IS NOT NULL THEN 'email_cooldown'
+              WHEN e.email_count >= ${input.emailWindowLimit} THEN 'email_hourly_limit'
+              WHEN i.ip_count >= ${input.ipWindowLimit} THEN 'ip_rate_limited'
+              ELSE NULL
+            END AS reason,
+            c.latest_created_at AS email_latest,
+            e.oldest_created_at AS email_oldest,
+            i.oldest_created_at AS ip_oldest
+          FROM cooldown_recent c
+          CROSS JOIN email_recent e
+          CROSS JOIN ip_recent i
+        ),
+        inserted AS (
+          INSERT INTO vip_otp_rate_limits (id, email_hash, ip_hash, created_at)
+          SELECT ${recordId}, ${emailHash}, ${ipHash}, ${canonicalNowIso}
+          FROM decision
+          WHERE reason IS NULL
+          RETURNING id
+        )
+        SELECT
+          d.reason,
+          d.email_latest,
+          d.email_oldest,
+          d.ip_oldest,
+          (SELECT id FROM inserted LIMIT 1) AS inserted_id
+        FROM decision d
+      `,
+    ]);
 
-    if (emailRows.length > 0) {
-      const latestMs = Date.parse(emailRows[emailRows.length - 1]!.created_at);
-      if (Number.isFinite(latestMs) && nowMs - latestMs < cooldownMs) {
-        const retryAfterSeconds = Math.max(1, Math.ceil((latestMs + cooldownMs - nowMs) / 1000));
-        return { ok: false, reason: 'email_cooldown', retryAfterSeconds };
-      }
-      if (emailRows.length >= input.emailWindowLimit) {
-        const oldestMs = Date.parse(emailRows[0]!.created_at);
-        const retryAfterSeconds = Number.isFinite(oldestMs)
-          ? Math.max(1, Math.ceil((oldestMs + emailWindowMs - nowMs) / 1000))
-          : input.emailWindowSeconds;
-        return { ok: false, reason: 'email_hourly_limit', retryAfterSeconds };
-      }
+    const row = (
+      decisionRows as Array<{
+        reason: 'email_cooldown' | 'email_hourly_limit' | 'ip_rate_limited' | null;
+        email_latest: string | null;
+        email_oldest: string | null;
+        ip_oldest: string | null;
+        inserted_id: string | null;
+      }>
+    )[0];
+
+    if (row?.reason === 'email_cooldown') {
+      const latestMs = row.email_latest ? Date.parse(row.email_latest) : Number.NaN;
+      const retryAfterSeconds = Number.isFinite(latestMs)
+        ? Math.max(1, Math.ceil((latestMs + cooldownMs - nowMs) / 1000))
+        : input.cooldownSeconds;
+      return { ok: false, reason: 'email_cooldown', retryAfterSeconds };
     }
-
-    const ipRows = (await this.sql`
-      SELECT created_at
-      FROM vip_otp_rate_limits
-      WHERE ip_hash = ${ipHash}
-        AND created_at::timestamptz > ${ipCutoffIso}::timestamptz
-      ORDER BY created_at ASC
-    `) as Array<{ created_at: string }>;
-
-    if (ipRows.length >= input.ipWindowLimit) {
-      const oldestMs = Date.parse(ipRows[0]!.created_at);
+    if (row?.reason === 'email_hourly_limit') {
+      const oldestMs = row.email_oldest ? Date.parse(row.email_oldest) : Number.NaN;
+      const retryAfterSeconds = Number.isFinite(oldestMs)
+        ? Math.max(1, Math.ceil((oldestMs + emailWindowMs - nowMs) / 1000))
+        : input.emailWindowSeconds;
+      return { ok: false, reason: 'email_hourly_limit', retryAfterSeconds };
+    }
+    if (row?.reason === 'ip_rate_limited') {
+      const oldestMs = row.ip_oldest ? Date.parse(row.ip_oldest) : Number.NaN;
       const retryAfterSeconds = Number.isFinite(oldestMs)
         ? Math.max(1, Math.ceil((oldestMs + ipWindowMs - nowMs) / 1000))
         : input.ipWindowSeconds;
       return { ok: false, reason: 'ip_rate_limited', retryAfterSeconds };
     }
 
-    const recordId = randomUUID();
-    await this.sql`
-      INSERT INTO vip_otp_rate_limits (id, email_hash, ip_hash, created_at)
-      VALUES (${recordId}, ${emailHash}, ${ipHash}, ${input.nowIso})
-    `;
-    return { ok: true, recordId };
+    return { ok: true, recordId: row?.inserted_id ?? recordId };
   }
 
   async deleteOtpRateLimitRecord(recordId: string): Promise<void> {

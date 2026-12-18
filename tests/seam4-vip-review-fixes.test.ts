@@ -518,7 +518,7 @@ describe('Seam 4 Review Fixes: Security, Auth, Concurrency, Freshness & MCP Spec
       },
     });
 
-    // 1. Failed send returns 502 and deletes OTP (no lingering OTP, no cooldown penalty)
+    // 1. Failed send returns 502 and deletes unusable OTP, while retaining the rate-limit record
     shouldFailSend = true;
     const failRes = await handleVipApiRequest(
       new Request('https://jomo.dev/api/vip/auth/request-otp', {
@@ -531,8 +531,20 @@ describe('Seam 4 Review Fixes: Security, Auth, Concurrency, Freshness & MCP Spec
     expect(failRes.status).toBe(502);
     expect(await store.getOtpCode('cool@example.com')).toBeNull();
 
-    // Immediate retry succeeds because failed send rolled back
+    // Immediate retry within 60s is throttled (failed sends still count toward rate limits)
     shouldFailSend = false;
+    const throttledAfterFail = await handleVipApiRequest(
+      new Request('https://jomo.dev/api/vip/auth/request-otp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: 'cool@example.com' }),
+      }),
+      deps,
+    );
+    expect(throttledAfterFail.status).toBe(429);
+
+    // After 60s cooldown elapses, retry succeeds
+    advanceSeconds(61);
     const firstOk = await handleVipApiRequest(
       new Request('https://jomo.dev/api/vip/auth/request-otp', {
         method: 'POST',

@@ -10,12 +10,12 @@ import {
   type RedeemResponse,
   type VipMeResponse,
 } from '@shared/index';
-import { buildPageUrl } from '@src/lib/legal';
 import { GitHubIcon } from './Icons';
 import {
   LEGAL_CONSENT_REQUIRED_MESSAGE,
   LegalConsentCheckbox,
 } from './LegalConsentCheckbox';
+import { VipAccountDeleteSection } from './VipAccountDeleteSection';
 import { CrownIcon } from './VipProButton';
 import { buildGithubOAuthStartUrl } from './vip-api-client';
 
@@ -75,9 +75,6 @@ export function VipPricingModal({
   const [redeemConsentError, setRedeemConsentError] = useState<string | null>(null);
   const [loginConsent, setLoginConsent] = useState(false);
   const [loginConsentError, setLoginConsentError] = useState<string | null>(null);
-  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
-  const [deleteAck, setDeleteAck] = useState(false);
-  const [deleteError, setDeleteError] = useState<string | null>(null);
   const [statusMsg, setStatusMsg] = useState<{ text: string; isError: boolean } | null>(() =>
     initialError ? { text: initialError, isError: true } : null,
   );
@@ -169,24 +166,18 @@ export function VipPricingModal({
     setLoginConsentError(null);
   };
 
+  const handleGithubLoginKeyDown = (e: KeyboardEvent) => {
+    if (!loginConsent && (e.key === 'Enter' || e.key === ' ')) {
+      e.preventDefault();
+      setLoginConsentError(LEGAL_CONSENT_REQUIRED_MESSAGE);
+    }
+  };
+
   const handleLogoutClick = async () => {
     if (submitting) return;
     setSubmitting(true);
     await onLogout();
     setSubmitting(false);
-    onClose();
-  };
-
-  const handleConfirmDeleteAccount = async () => {
-    if (submitting || !deleteAck) return;
-    setSubmitting(true);
-    setDeleteError(null);
-    const result = await onDeleteAccount();
-    setSubmitting(false);
-    if (!result.ok) {
-      setDeleteError(result.error);
-      return;
-    }
     onClose();
   };
 
@@ -258,97 +249,15 @@ export function VipPricingModal({
         {tab === 'upgrade' && (
           <div class="vip-modal-body">
             {vipSession.authenticated && (
-              <>
-                <div class="vip-member-status">
-                  <div>
-                    <strong>{vipSession.maskedEmail ?? vipSession.email}</strong>
-                    <span>{tierLabel}</span>
-                  </div>
-                  <div class="vip-member-actions">
-                    <button
-                      type="button"
-                      class="chip"
-                      disabled={submitting}
-                      onClick={() => void handleLogoutClick()}
-                    >
-                      退出登录
-                    </button>
-                    <button
-                      type="button"
-                      class="vip-delete-trigger"
-                      disabled={submitting}
-                      onClick={() => {
-                        setShowDeleteConfirm((prev) => !prev);
-                        setDeleteAck(false);
-                        setDeleteError(null);
-                      }}
-                    >
-                      注销账号
-                    </button>
-                  </div>
-                </div>
-
-                {showDeleteConfirm && (
-                  <div
-                    class="vip-delete-confirm"
-                    role="region"
-                    aria-label="注销账号二次确认"
-                  >
-                    <h3>确认永久注销账号？</h3>
-                    <p>
-                      注销操作<strong>不可逆</strong>，系统将一次性彻底删除您的账户记录、Webhook
-                      推送订阅、登录验证码与个人只读 API Token（仅保留哈希脱敏后的已核销兑换码状态以防重放）。
-                    </p>
-                    <p>
-                      <strong>未到期的 Pro 会员权益将同步作废且不予退费</strong>；如您符合 7
-                      天未导出全额退款条件，请先查阅
-                      <a
-                        href={buildPageUrl(basePath, '/legal/vip')}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        《Pro 会员与退款说明》
-                      </a>
-                      并联系退款后再执行注销。
-                    </p>
-                    <label class="vip-delete-confirm-check">
-                      <input
-                        type="checkbox"
-                        checked={deleteAck}
-                        onChange={(e) => setDeleteAck((e.target as HTMLInputElement).checked)}
-                      />
-                      <span>我已了解注销不可逆，且未到期 Pro 权益作废不退费</span>
-                    </label>
-                    {deleteError && (
-                      <div class="vip-form-msg is-error" role="alert">
-                        {deleteError}
-                      </div>
-                    )}
-                    <div class="vip-delete-confirm-actions">
-                      <button
-                        type="button"
-                        class="chip"
-                        disabled={submitting}
-                        onClick={() => {
-                          setShowDeleteConfirm(false);
-                          setDeleteAck(false);
-                          setDeleteError(null);
-                        }}
-                      >
-                        取消
-                      </button>
-                      <button
-                        type="button"
-                        class="vip-btn-danger"
-                        disabled={!deleteAck || submitting}
-                        onClick={() => void handleConfirmDeleteAccount()}
-                      >
-                        {submitting ? '正在注销…' : '确认永久注销'}
-                      </button>
-                    </div>
-                  </div>
-                )}
-              </>
+              <VipAccountDeleteSection
+                basePath={basePath}
+                vipSession={vipSession}
+                tierLabel={tierLabel}
+                submitting={submitting}
+                onLogout={handleLogoutClick}
+                onDeleteAccount={onDeleteAccount}
+                onDone={onClose}
+              />
             )}
 
             <div class="vip-modal-intro">
@@ -358,6 +267,16 @@ export function VipPricingModal({
                 {UPGRADE_CREDIT_WINDOW_DAYS} 天内年付升级终身全额抵扣 ¥{UPGRADE_CREDIT_CNY}。
               </p>
             </div>
+
+            <LegalConsentCheckbox
+              basePath={basePath}
+              checked={upgradeConsent}
+              error={upgradeConsentError}
+              onChange={(next) => {
+                setUpgradeConsent(next);
+                if (next) setUpgradeConsentError(null);
+              }}
+            />
 
             <div class="vip-tier-grid">
               <div class="vip-tier-card">
@@ -427,16 +346,6 @@ export function VipPricingModal({
                 </button>
               </div>
             </div>
-
-            <LegalConsentCheckbox
-              basePath={basePath}
-              checked={upgradeConsent}
-              error={upgradeConsentError}
-              onChange={(next) => {
-                setUpgradeConsent(next);
-                if (next) setUpgradeConsentError(null);
-              }}
-            />
 
             <div class="vip-modal-foot">
               <span>
@@ -510,13 +419,25 @@ export function VipPricingModal({
                 当前站点运行在纯静态只读镜像环境（无在线登录后端）；如需登录会员，请访问 Vercel 主站。
               </div>
             )}
+            <LegalConsentCheckbox
+              basePath={basePath}
+              checked={loginConsent}
+              error={loginConsentError}
+              onChange={(next) => {
+                setLoginConsent(next);
+                if (next) setLoginConsentError(null);
+              }}
+            />
             {apiAvailable && vipSession.github_oauth_enabled === true && (
               <div class="vip-oauth-box">
                 <a
                   class="vip-btn-github vip-btn-block"
-                  href={buildGithubOAuthStartUrl(basePath)}
+                  href={loginConsent ? buildGithubOAuthStartUrl(basePath) : undefined}
+                  role={loginConsent ? undefined : 'link'}
+                  tabIndex={loginConsent ? undefined : 0}
                   aria-disabled={!loginConsent ? 'true' : undefined}
                   onClick={handleGithubLoginClick}
+                  onKeyDown={handleGithubLoginKeyDown}
                 >
                   <GitHubIcon />
                   <span>使用 GitHub 一键登录</span>
@@ -551,15 +472,6 @@ export function VipPricingModal({
                 />
               </label>
             )}
-            <LegalConsentCheckbox
-              basePath={basePath}
-              checked={loginConsent}
-              error={loginConsentError}
-              onChange={(next) => {
-                setLoginConsent(next);
-                if (next) setLoginConsentError(null);
-              }}
-            />
             {statusMsg && (
               <div class={`vip-form-msg ${statusMsg.isError ? 'is-error' : ''}`} role="status">
                 {statusMsg.text}

@@ -55,9 +55,6 @@ export function jsonResponse(body: unknown, init: ResponseInit = {}): Response {
   if (!headers.has('Content-Type')) {
     headers.set('Content-Type', 'application/json; charset=utf-8');
   }
-  if (isPreviewEnvironment() && !headers.has('X-Robots-Tag')) {
-    headers.set('X-Robots-Tag', 'noindex, nofollow');
-  }
   return new Response(JSON.stringify(body), {
     ...init,
     headers,
