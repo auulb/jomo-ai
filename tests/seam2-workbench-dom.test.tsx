@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import fs from 'node:fs';
 import path from 'node:path';
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/preact';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/preact';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CONTROLLED_TAGS, SECTIONS, type Edition, type EditionIndex } from '@shared/index';
 import { Workbench } from '@src/components/Workbench';
@@ -21,6 +21,10 @@ describe('Seam 2b: Variant B Workbench DOM interactions', () => {
   beforeEach(() => {
     window.localStorage.clear();
     document.documentElement.removeAttribute('data-theme');
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response('Not Found', { status: 404 })),
+    );
   });
 
   afterEach(() => {
@@ -319,8 +323,10 @@ describe('Seam 2b: Variant B Workbench DOM interactions', () => {
     await waitFor(() => {
       expect(screen.getByText(/已冻结只读归档/)).toBeTruthy();
     });
-    expect(fetchMock).toHaveBeenCalledTimes(1);
-    expect(fetchMock).toHaveBeenCalledWith('/jomo-ai/editions/monthly/2026-11.json');
+    const editionFetches = fetchMock.mock.calls
+      .map((call) => String(call[0]))
+      .filter((url) => !url.includes('/api/vip/me'));
+    expect(editionFetches).toEqual(['/jomo-ai/editions/monthly/2026-11.json']);
     expect(screen.getAllByText(/MCP TypeScript SDK/).length).toBeGreaterThan(0);
 
     // 4. Switch from 开源飙升 (on 上月) to 前沿论文 -> date tab MUST reset back to 本月 (2026-12)
@@ -1505,18 +1511,35 @@ describe('Seam 2b: Variant B Workbench DOM interactions', () => {
       ],
     };
 
-    const fetchedUrls: string[] = [];
+    const fetchedArchiveUrls: string[] = [];
     const fetchMock = vi.fn(async (input: string | URL | Request) => {
       const url = String(input);
-      fetchedUrls.push(url);
+      if (url === '/jomo-ai/api/vip/me') {
+        return new Response(
+          JSON.stringify({
+            authenticated: true,
+            tier: 'pro_annual',
+            isPro: true,
+            email: 'pro@jomo.ai',
+            maskedEmail: 'pr***@jomo.ai',
+            founderNo: null,
+            activatedAt: '2026-12-01T00:00:00Z',
+            expiresAt: '2027-12-01T00:00:00Z',
+            hasApiToken: false,
+            alert: null,
+          }),
+          { status: 200 },
+        );
+      }
+      fetchedArchiveUrls.push(url);
       if (url.endsWith('/jomo-ai/editions/monthly/2026-11.json')) {
         return new Response(JSON.stringify(SAMPLE_FROZEN_MONTHLY), { status: 200 });
       }
-      if (url.endsWith('/jomo-ai/editions/monthly/2026-10.json')) {
-        return new Response(JSON.stringify(octEdition), { status: 200 });
+      if (url === '/jomo-ai/api/archive/2026-10?section=open-source') {
+        return new Response(JSON.stringify({ ...octEdition, locked: false }), { status: 200 });
       }
-      if (url.endsWith('/jomo-ai/editions/monthly/2026-08.json')) {
-        return new Response(JSON.stringify(augEdition), { status: 200 });
+      if (url === '/jomo-ai/api/archive/2026-08?section=open-source') {
+        return new Response(JSON.stringify({ ...augEdition, locked: false }), { status: 200 });
       }
       return new Response('Not Found', { status: 404 });
     });
@@ -1532,7 +1555,7 @@ describe('Seam 2b: Variant B Workbench DOM interactions', () => {
 
     const topNav = screen.getByRole('navigation', { name: '主栏目导航' });
 
-    // 1. Enter 开源飙升 -> click 归档 -> fetches ONLY uncached non-empty months (2026-11, 2026-10, 2026-08), NEVER 2026-12, 2026-09, or 2026-07
+    // 1. Enter 开源飙升 -> click 归档 -> fetches ONLY uncached non-empty months (2026-11 public + 2026-10 & 2026-08 via /api/archive), NEVER 2026-12, 2026-09, or 2026-07
     fireEvent.click(topNav.querySelector('[data-section-id="open-source"]') as HTMLElement);
     const archiveBtn = screen
       .getByLabelText('栏目日期切换')
@@ -1544,9 +1567,9 @@ describe('Seam 2b: Variant B Workbench DOM interactions', () => {
       expect(monthGroups).toHaveLength(4);
     });
 
-    expect(fetchedUrls.sort()).toEqual([
-      '/jomo-ai/editions/monthly/2026-08.json',
-      '/jomo-ai/editions/monthly/2026-10.json',
+    expect(fetchedArchiveUrls.sort()).toEqual([
+      '/jomo-ai/api/archive/2026-08?section=open-source',
+      '/jomo-ai/api/archive/2026-10?section=open-source',
       '/jomo-ai/editions/monthly/2026-11.json',
     ]);
 
@@ -1685,11 +1708,28 @@ describe('Seam 2b: Variant B Workbench DOM interactions', () => {
 
     const fetchMock = vi.fn(async (input: string | URL | Request) => {
       const url = String(input);
+      if (url === '/jomo-ai/api/vip/me') {
+        return new Response(
+          JSON.stringify({
+            authenticated: true,
+            tier: 'pro_annual',
+            isPro: true,
+            email: 'pro@jomo.ai',
+            maskedEmail: 'pr***@jomo.ai',
+            founderNo: null,
+            activatedAt: '2026-12-01T00:00:00Z',
+            expiresAt: '2027-12-01T00:00:00Z',
+            hasApiToken: false,
+            alert: null,
+          }),
+          { status: 200 },
+        );
+      }
       if (url.endsWith('/jomo-ai/editions/monthly/2026-11.json')) {
         return new Response(JSON.stringify(SAMPLE_FROZEN_MONTHLY), { status: 200 });
       }
-      if (url.endsWith('/jomo-ai/editions/monthly/2026-03.json')) {
-        return new Response(JSON.stringify(marEdition), { status: 200 });
+      if (url === '/jomo-ai/api/archive/2026-03?section=open-source') {
+        return new Response(JSON.stringify({ ...marEdition, locked: false }), { status: 200 });
       }
       return new Response('Not Found', { status: 404 });
     });
@@ -1819,15 +1859,18 @@ describe('Seam 2b: Variant B Workbench DOM interactions', () => {
     // 本月 shows PyPI & npm dual-column tables
     expect(document.querySelectorAll('.pkg-dual .pkg-row')).toHaveLength(16);
 
-    // 上月 (2026-11) -> ZERO fetch calls & clear starting-month empty state
+    const editionFetchesA = () =>
+      fetchMock.mock.calls.map((c) => String(c[0])).filter((u) => !u.includes('/api/vip/me'));
+
+    // 上月 (2026-11) -> ZERO edition fetch calls & clear starting-month empty state
     const tabsA = screen.getByLabelText('栏目日期切换');
     fireEvent.click(tabsA.querySelector('button[data-date-tab="previous"]') as HTMLButtonElement);
-    expect(fetchMock).toHaveBeenCalledTimes(0);
+    expect(editionFetchesA()).toHaveLength(0);
     expect(screen.getByText(/本栏自 2026-12 起开始收录，2026-11 暂无历史记录/)).toBeTruthy();
 
-    // 归档 -> ZERO fetch calls, clear starting-month notice & renders 2026-12 package-pulse block
+    // 归档 -> ZERO edition fetch calls, clear starting-month notice & renders 2026-12 package-pulse block
     fireEvent.click(tabsA.querySelector('button[data-date-tab="archive"]') as HTMLButtonElement);
-    expect(fetchMock).toHaveBeenCalledTimes(0);
+    expect(editionFetchesA()).toHaveLength(0);
     expect(screen.getByText(/本栏自 2026-12 起开始收录，暂未积累更早历史月份/)).toBeTruthy();
     const singlePkgGroups = [...document.querySelectorAll('.archive-month-group')];
     expect(singlePkgGroups.map((g) => g.getAttribute('data-archive-month'))).toEqual(['2026-12']);
@@ -1853,7 +1896,7 @@ describe('Seam 2b: Variant B Workbench DOM interactions', () => {
     await waitFor(() => {
       expect(document.querySelectorAll('.archive-month-group')).toHaveLength(2);
     });
-    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(editionFetchesA()).toEqual(['/jomo-ai/editions/monthly/2026-11.json']);
     const pkgArchiveGroups = [...document.querySelectorAll<HTMLElement>('.archive-month-group')];
     expect(pkgArchiveGroups.map((g) => g.getAttribute('data-archive-month'))).toEqual([
       '2026-12',
@@ -2367,5 +2410,695 @@ describe('Seam 2b: Variant B Workbench DOM interactions', () => {
     });
     expect(document.body.textContent).not.toContain('加载 2026-11 榜单失败');
     expect(document.body.textContent).not.toContain('vLLM v0.8.0 旧版发版条目');
+  });
+
+  it('renders G2 Liquid Gold 获取 Pro CTA (1s mount sweep, 10-min interval sweep, hover sweep, zero infinite noise), 登录 entry, Discover JOMO Pro promo strip, and degrades cleanly on 404 static mirrors', async () => {
+    vi.useFakeTimers();
+    try {
+      const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+      const fetchMock = vi.fn(async (input: string | URL | Request) => {
+        const url = String(input);
+        if (url.endsWith('/api/vip/me')) {
+          // Simulate GitHub Pages pure-static mirror with no backend API
+          return new Response('Not Found', { status: 404 });
+        }
+        if (url.endsWith('/jomo-ai/editions/monthly/2026-11.json')) {
+          return new Response(JSON.stringify(SAMPLE_FROZEN_MONTHLY), { status: 200 });
+        }
+        return new Response('Not Found', { status: 404 });
+      });
+      vi.stubGlobal('fetch', fetchMock);
+
+      const view = render(
+        <Workbench
+          initialIndex={SAMPLE_INDEX}
+          initialEdition={SAMPLE_MONTHLY}
+          basePath="/jomo-ai"
+        />,
+      );
+
+      // Zero prototype switcher or countdown promo banners anywhere
+      expect(document.querySelector('.proto-switcher')).toBeNull();
+      expect(document.body.textContent).not.toContain('倒计时');
+      expect(document.body.textContent).not.toContain('限时特惠倒计时');
+
+      // Topbar right actions: 登录 + G2 Liquid Gold 获取 Pro with dark-ink 3-peak crown SVG
+      const header = document.querySelector('header.topbar') as HTMLElement;
+      const loginBtn = within(header).getByRole('button', { name: '登录' });
+      expect(loginBtn).toBeTruthy();
+
+      const proBtn = header.querySelector('button.vip-cta-gold.vip-cta-gold--g2') as HTMLButtonElement;
+      expect(proBtn).toBeTruthy();
+      expect(proBtn.textContent?.trim()).toBe('获取 Pro');
+      expect(proBtn.querySelector('svg.vip-emblem')).toBeTruthy();
+      expect(proBtn.classList.contains('is-unlocked')).toBe(false);
+
+      // Resting state immediately after mount: NOT sweeping
+      expect(proBtn.classList.contains('is-sweeping')).toBe(false);
+
+      // 1s after mount -> triggers ~3s sweep once, then returns to resting still gold
+      act(() => {
+        vi.advanceTimersByTime(1000);
+      });
+      expect(proBtn.classList.contains('is-sweeping')).toBe(true);
+      act(() => {
+        vi.advanceTimersByTime(3100);
+      });
+      expect(proBtn.classList.contains('is-sweeping')).toBe(false);
+
+      // Stays completely still until right before 10 minutes (t = 599,100ms)
+      act(() => {
+        vi.advanceTimersByTime(595_000);
+      });
+      expect(proBtn.classList.contains('is-sweeping')).toBe(false);
+
+      // At 10 minutes (600,000ms) after mount -> triggers scheduled sweep again
+      act(() => {
+        vi.advanceTimersByTime(1000);
+      });
+      expect(proBtn.classList.contains('is-sweeping')).toBe(true);
+      act(() => {
+        vi.advanceTimersByTime(3100);
+      });
+      expect(proBtn.classList.contains('is-sweeping')).toBe(false);
+
+      // Mouse enter triggers immediate liquid-gold sweep
+      fireEvent.mouseEnter(proBtn);
+      expect(proBtn.classList.contains('is-sweeping')).toBe(true);
+      act(() => {
+        vi.advanceTimersByTime(3100);
+      });
+      expect(proBtn.classList.contains('is-sweeping')).toBe(false);
+
+      // Discover bottom renders restrained JOMO Pro promo strip for Free users (and still 0 KPIs on Discover)
+      const promo = document.querySelector('section.vip-discover-promo') as HTMLElement;
+      expect(promo).toBeTruthy();
+      expect(promo.textContent).toContain('JOMO PRO');
+      expect(promo.textContent).toContain('¥49');
+      expect(promo.textContent).toContain('¥129');
+      expect(document.querySelectorAll('.kpi-card')).toHaveLength(0);
+
+      // Static mirror 404 on /api/vip/me produced ZERO console errors and ZERO alert banners
+      await vi.advanceTimersByTimeAsync(10);
+      expect(fetchMock).toHaveBeenCalledWith(
+        '/jomo-ai/api/vip/me',
+        expect.objectContaining({ credentials: 'same-origin' }),
+      );
+      expect(document.querySelector('[role="alert"]')).toBeNull();
+      expect(consoleErrorSpy).not.toHaveBeenCalled();
+
+      // Unmount cleans up all timers without throwing
+      view.unmount();
+      vi.advanceTimersByTime(650_000);
+      expect(consoleErrorSpy).not.toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('opens in-page 3-tab Pricing / Redeem / Email OTP modal wired to /api/vip/redeem, /api/vip/auth/request-otp, /api/vip/auth/verify-otp, and /api/vip/logout', async () => {
+    const redeemedAccount = {
+      authenticated: true,
+      tier: 'pro_lifetime' as const,
+      isPro: true,
+      email: 'founder@qq.com',
+      maskedEmail: 'fo***@qq.com',
+      founderNo: 18,
+      activatedAt: '2026-12-17T08:00:00Z',
+      expiresAt: null,
+      hasApiToken: false,
+      alert: null,
+    };
+
+    const fetchMock = vi.fn(async (input: string | URL | Request, init?: RequestInit) => {
+      const url = String(input);
+      if (url === '/api/vip/me') {
+        return new Response(
+          JSON.stringify({
+            authenticated: false,
+            tier: 'free',
+            isPro: false,
+            email: null,
+            maskedEmail: null,
+            founderNo: null,
+            activatedAt: null,
+            expiresAt: null,
+            hasApiToken: false,
+            alert: null,
+          }),
+          { status: 200 },
+        );
+      }
+      if (url === '/api/vip/redeem' && init?.method === 'POST') {
+        const body = JSON.parse(String(init.body)) as { email: string; code: string };
+        if (body.code === 'BAD-CODE') {
+          return new Response(JSON.stringify({ error: '兑换码无效，请检查拼写后重试' }), {
+            status: 400,
+          });
+        }
+        if (body.code === 'JOMO-L-9999-ABCD') {
+          return new Response(
+            JSON.stringify({
+              ok: true,
+              account: redeemedAccount,
+              plan: 'lifetime',
+              founderNo: 18,
+              upgradeCreditCny: 0,
+            }),
+            { status: 200 },
+          );
+        }
+      }
+      if (url === '/api/vip/logout' && init?.method === 'POST') {
+        return new Response(JSON.stringify({ ok: true }), { status: 200 });
+      }
+      if (url === '/api/vip/auth/request-otp' && init?.method === 'POST') {
+        return new Response(
+          JSON.stringify({ ok: true, message: '验证码已发送至 founder@qq.com' }),
+          { status: 200 },
+        );
+      }
+      if (url === '/api/vip/auth/verify-otp' && init?.method === 'POST') {
+        const body = JSON.parse(String(init.body)) as { email: string; code: string };
+        if (body.code === '654321') {
+          return new Response(JSON.stringify({ ok: true, account: redeemedAccount }), {
+            status: 200,
+          });
+        }
+        return new Response(JSON.stringify({ error: '验证码错误或已过期' }), { status: 400 });
+      }
+      return new Response('Not Found', { status: 404 });
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    render(
+      <Workbench initialIndex={SAMPLE_INDEX} initialEdition={SAMPLE_MONTHLY} basePath="/" />,
+    );
+
+    // 1. Click topbar 获取 Pro -> opens 3-column Pricing Modal
+    const header = document.querySelector('header.topbar') as HTMLElement;
+    fireEvent.click(within(header).getByRole('button', { name: '获取 Pro' }));
+
+    const dialog = screen.getByRole('dialog', { name: 'JOMO Pro 会员与登录' });
+    expect(dialog.textContent).toContain('免费版');
+    expect(dialog.textContent).toContain('¥0');
+    expect(dialog.textContent).toContain('Pro 年付');
+    expect(dialog.textContent).toContain('¥49');
+    expect(dialog.querySelector('s')?.textContent).toBe('¥69');
+    expect(dialog.textContent).toContain('终身早鸟版');
+    expect(dialog.textContent).toContain('¥129');
+    expect(dialog.textContent).toContain('¥199');
+    expect(dialog.textContent).toContain('前 500 名');
+    expect(dialog.textContent).toContain('30 天内年付升级全额抵扣 ¥49');
+    expect(dialog.textContent).toContain('7 天未导出无理由退款');
+
+    // 2. Switch to 兑换码激活 tab -> invalid code shows server error, valid code activates Pro
+    fireEvent.click(within(dialog).getByRole('tab', { name: '兑换码激活' }));
+    const emailInput = within(dialog).getByLabelText('绑定邮箱') as HTMLInputElement;
+    const codeInput = within(dialog).getByLabelText('Pro 兑换码') as HTMLInputElement;
+    fireEvent.input(emailInput, { target: { value: 'founder@qq.com' } });
+    fireEvent.input(codeInput, { target: { value: 'BAD-CODE' } });
+    fireEvent.submit(emailInput.closest('form')!);
+
+    await waitFor(() => {
+      expect(within(dialog).getByText('兑换码无效，请检查拼写后重试')).toBeTruthy();
+    });
+
+    fireEvent.input(codeInput, { target: { value: 'JOMO-L-9999-ABCD' } });
+    fireEvent.submit(emailInput.closest('form')!);
+
+    // Modal closes, topbar upgrades to 会员 + Pro 会员 (emerald unlocked), Discover promo hides
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog', { name: 'JOMO Pro 会员与登录' })).toBeNull();
+    });
+    expect(within(header).getByRole('button', { name: '会员' })).toBeTruthy();
+    const unlockedBtn = header.querySelector('button.vip-cta-gold.is-unlocked') as HTMLButtonElement;
+    expect(unlockedBtn).toBeTruthy();
+    expect(unlockedBtn.textContent?.trim()).toBe('Pro 会员');
+    expect(document.querySelector('section.vip-discover-promo')).toBeNull();
+
+    // 3. Click 会员 -> shows founder badge #018 and logout -> reverts to Free
+    fireEvent.click(within(header).getByRole('button', { name: '会员' }));
+    const memberDialog = screen.getByRole('dialog', { name: 'JOMO Pro 会员与登录' });
+    expect(memberDialog.textContent).toContain('#018');
+    fireEvent.click(within(memberDialog).getByRole('button', { name: /退出登录/ }));
+
+    await waitFor(() => {
+      expect(within(header).getByRole('button', { name: '登录' })).toBeTruthy();
+      expect(within(header).getByRole('button', { name: '获取 Pro' })).toBeTruthy();
+      expect(document.querySelector('section.vip-discover-promo')).toBeTruthy();
+    });
+
+    // 4. Click 登录 -> opens directly on 邮箱登录 tab -> 2-step OTP restores Pro session
+    fireEvent.click(within(header).getByRole('button', { name: '登录' }));
+    const loginDialog = screen.getByRole('dialog', { name: 'JOMO Pro 会员与登录' });
+    const loginEmailInput = within(loginDialog).getByLabelText('会员邮箱') as HTMLInputElement;
+    fireEvent.input(loginEmailInput, { target: { value: 'founder@qq.com' } });
+    fireEvent.submit(loginEmailInput.closest('form')!);
+
+    await waitFor(() => {
+      expect(within(loginDialog).getByLabelText('6 位一次性验证码')).toBeTruthy();
+    });
+    const otpInput = within(loginDialog).getByLabelText('6 位一次性验证码') as HTMLInputElement;
+    fireEvent.input(otpInput, { target: { value: '654321' } });
+    fireEvent.submit(otpInput.closest('form')!);
+
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog', { name: 'JOMO Pro 会员与登录' })).toBeNull();
+      expect(header.querySelector('button.vip-cta-gold.is-unlocked')).toBeTruthy();
+    });
+  });
+
+  it('integrates 归档 mode with /api/archive/[period]: renders 3 server-truncated historical preview rows + golden fade PRO 归档 gate with inline quick-redeem, then auto-expands full archive upon Pro unlock (and degrades cleanly on static 404)', async () => {
+    const makeHistoricalSignal = (n: number, period: string) => ({
+      ...SAMPLE_FROZEN_MONTHLY.signals[1]!,
+      id: `repo:hist-${period}/proj-${n}`,
+      title_en: `hist-${period}/proj-${n} — Historical AI Project #${n}`,
+      title_zh: `历史归档项目 ${period} #${n}`,
+      summary_zh: `这是 ${period} 的第 ${n} 条历史开源项目。`,
+      primary_metric: {
+        ...SAMPLE_FROZEN_MONTHLY.signals[1]!.primary_metric,
+        source: 'GitHub 历史归档',
+        source_id: 'github_archive',
+        current: 5000 - n * 300,
+        delta_month: 2000 - n * 200,
+        delta_kind: 'monthly' as const,
+      },
+      sources: {
+        github_archive: {
+          label: 'GitHub 历史归档',
+          value: `${5000 - n * 300}★`,
+          delta: `+${2000 - n * 200}★`,
+          url: `https://github.com/hist-${period}/proj-${n}`,
+          raw_value: 5000 - n * 300,
+          raw_delta: 2000 - n * 200,
+        },
+      },
+    });
+
+    const octSignals = [1, 2, 3, 4, 5].map((n) => makeHistoricalSignal(n, '2026-10'));
+    const augSignals = [1].map((n) => makeHistoricalSignal(n, '2026-08'));
+
+    const octEdition: Edition = {
+      ...SAMPLE_FROZEN_MONTHLY,
+      period: '2026-10',
+      signals: octSignals,
+    };
+    const augEdition: Edition = {
+      ...SAMPLE_FROZEN_MONTHLY,
+      period: '2026-08',
+      signals: augSignals,
+    };
+
+    const tieredIndex: EditionIndex = {
+      ...SAMPLE_INDEX,
+      months: [
+        SAMPLE_INDEX.months[0]!,
+        {
+          ...SAMPLE_INDEX.months[1]!,
+          section_counts: { 'open-source': 1, papers: 0 },
+        },
+        {
+          period: '2026-10',
+          label: '2026 年 10 月',
+          frozen: true,
+          total_signals: 5,
+          path: 'editions/monthly/2026-10.json',
+          section_counts: { 'open-source': 5, papers: 0 },
+        },
+        {
+          period: '2026-08',
+          label: '2026 年 8 月',
+          frozen: true,
+          total_signals: 1,
+          path: 'editions/monthly/2026-08.json',
+          section_counts: { 'open-source': 1, papers: 0 },
+        },
+      ],
+    };
+
+    let unlocked = false;
+    const requestedUrls: string[] = [];
+    const fetchMock = vi.fn(async (input: string | URL | Request, init?: RequestInit) => {
+      const url = String(input);
+      requestedUrls.push(url);
+      if (url === '/api/vip/me') {
+        return new Response(
+          JSON.stringify({
+            authenticated: unlocked,
+            tier: unlocked ? 'pro_annual' : 'free',
+            isPro: unlocked,
+            email: unlocked ? 'student@edu.cn' : null,
+            maskedEmail: unlocked ? 'st***@edu.cn' : null,
+            founderNo: null,
+            activatedAt: unlocked ? '2026-12-17T09:00:00Z' : null,
+            expiresAt: unlocked ? '2027-12-17T09:00:00Z' : null,
+            hasApiToken: false,
+            alert: null,
+          }),
+          { status: 200 },
+        );
+      }
+      if (url === '/editions/monthly/2026-11.json') {
+        return new Response(JSON.stringify(SAMPLE_FROZEN_MONTHLY), { status: 200 });
+      }
+      if (url === '/api/archive/2026-10?section=open-source') {
+        if (!unlocked) {
+          return new Response(
+            JSON.stringify({
+              locked: true,
+              preview_limit: 3,
+              total_in_section: 5,
+              period: '2026-10',
+              label: '2026 年 10 月',
+              frozen: true,
+              section: 'open-source',
+              preview_signals: octSignals.slice(0, 3),
+            }),
+            { status: 200 },
+          );
+        }
+        return new Response(JSON.stringify({ ...octEdition, locked: false }), { status: 200 });
+      }
+      if (url === '/api/archive/2026-08?section=open-source') {
+        if (!unlocked) {
+          return new Response(
+            JSON.stringify({
+              locked: true,
+              preview_limit: 3,
+              total_in_section: 1,
+              period: '2026-08',
+              label: '2026 年 8 月',
+              frozen: true,
+              section: 'open-source',
+              preview_signals: augSignals.slice(0, 3),
+            }),
+            { status: 200 },
+          );
+        }
+        return new Response(JSON.stringify({ ...augEdition, locked: false }), { status: 200 });
+      }
+      if (url === '/api/vip/redeem' && init?.method === 'POST') {
+        unlocked = true;
+        return new Response(
+          JSON.stringify({
+            ok: true,
+            plan: 'annual',
+            founderNo: null,
+            upgradeCreditCny: 0,
+            account: {
+              authenticated: true,
+              tier: 'pro_annual',
+              isPro: true,
+              email: 'student@edu.cn',
+              maskedEmail: 'st***@edu.cn',
+              founderNo: null,
+              activatedAt: '2026-12-17T09:00:00Z',
+              expiresAt: '2027-12-17T09:00:00Z',
+              hasApiToken: false,
+              alert: null,
+            },
+          }),
+          { status: 200 },
+        );
+      }
+      return new Response('Not Found', { status: 404 });
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    const view = render(
+      <Workbench initialIndex={tieredIndex} initialEdition={SAMPLE_MONTHLY} basePath="/" />,
+    );
+
+    const topNav = screen.getByRole('navigation', { name: '主栏目导航' });
+    fireEvent.click(topNav.querySelector('[data-section-id="open-source"]') as HTMLElement);
+    fireEvent.click(
+      screen.getByLabelText('栏目日期切换').querySelector('button[data-date-tab="archive"]')!,
+    );
+
+    // 1. Free user sees ONLY the 3 server-truncated preview items + golden fade PRO 归档 card
+    await waitFor(() => {
+      expect(document.querySelector('[data-vip-gate="A"]')).toBeTruthy();
+      expect(document.querySelectorAll('.vip-archive-preview-wrap .vb-list-row')).toHaveLength(3);
+    });
+    expect(document.body.textContent).toContain('历史归档项目 2026-10 #1');
+    expect(document.body.textContent).toContain('历史归档项目 2026-10 #3');
+    expect(document.body.textContent).not.toContain('历史归档项目 2026-10 #4');
+    // Older private months must NEVER be requested from static /editions/monthly/
+    expect(requestedUrls).not.toContain('/editions/monthly/2026-10.json');
+    expect(requestedUrls).not.toContain('/editions/monthly/2026-08.json');
+
+    const gate = document.querySelector('[data-vip-gate="A"]') as HTMLElement;
+    expect(gate.querySelector('.vip-gate-a-fade')).toBeTruthy();
+    expect(gate.textContent).toContain('PRO 归档');
+    expect(gate.textContent).toContain('本月与上月榜单永久免费');
+    expect(gate.textContent).toContain('4 个月');
+
+    // Clicking a historical preview row opens its details in the right bilingual inspector
+    const secondPreviewRow = document.querySelector(
+      '.vip-archive-preview-wrap .vb-list-row[data-signal-id="repo:hist-2026-10/proj-2"]',
+    ) as HTMLElement;
+    expect(secondPreviewRow).toBeTruthy();
+    fireEvent.click(secondPreviewRow);
+    const inspector = screen.getByLabelText('双语详情检视台');
+    expect(inspector.textContent).toContain('Historical AI Project #2');
+
+    // 2. Redeem inline on the PRO 归档 quick-redeem form -> auto-reloads all 4 months!
+    const quickForm = gate.querySelector('form.vip-quick-redeem') as HTMLFormElement;
+    const quickEmail = quickForm.querySelector('input[type="email"]') as HTMLInputElement;
+    const quickCode = quickForm.querySelector('input[type="text"]') as HTMLInputElement;
+    fireEvent.input(quickEmail, { target: { value: 'student@edu.cn' } });
+    fireEvent.input(quickCode, { target: { value: 'JOMO-A-1111-2222' } });
+    fireEvent.submit(quickForm);
+
+    await waitFor(() => {
+      expect(document.querySelector('[data-vip-gate="A"]')).toBeNull();
+      const monthGroups = document.querySelectorAll('.archive-month-group');
+      expect(monthGroups).toHaveLength(4);
+    });
+    expect(document.body.textContent).toContain('历史归档项目 2026-10 #4');
+    expect(document.body.textContent).toContain('历史归档项目 2026-10 #5');
+    expect(document.body.textContent).toContain('历史归档项目 2026-08 #1');
+
+    view.unmount();
+
+    // 3. Static-mirror fallback: 404 on /api/vip/me and /api/archive/* shows ZERO red error alert
+    const staticFetch = vi.fn(async (input: string | URL | Request) => {
+      const url = String(input);
+      if (url.endsWith('/editions/monthly/2026-11.json')) {
+        return new Response(JSON.stringify(SAMPLE_FROZEN_MONTHLY), { status: 200 });
+      }
+      return new Response('Not Found', { status: 404 });
+    });
+    vi.stubGlobal('fetch', staticFetch);
+
+    render(
+      <Workbench initialIndex={tieredIndex} initialEdition={SAMPLE_MONTHLY} basePath="/jomo-ai" />,
+    );
+    const topNavStatic = screen.getByRole('navigation', { name: '主栏目导航' });
+    fireEvent.click(topNavStatic.querySelector('[data-section-id="open-source"]') as HTMLElement);
+    fireEvent.click(
+      screen.getByLabelText('栏目日期切换').querySelector('button[data-date-tab="archive"]')!,
+    );
+
+    await waitFor(() => {
+      expect(document.querySelector('[data-vip-gate="A"]')).toBeTruthy();
+    });
+    expect(document.querySelector('[role="alert"]')).toBeNull();
+  });
+
+  it('renders 导出 MD / llms.txt and 推送订阅 in non-package-pulse Section toolbars: Free opens Pricing Modal, Pro opens VipToolsDrawer wired to /api/export, /api/vip/token/rotate, /api/vip/alerts, and /api/vip/alerts/test', async () => {
+    // Part A: Free user sees PRO micro-badges -> clicking opens Pricing Modal; 风向标 omits Pro tools
+    const freeFetch = vi.fn(async (input: string | URL | Request) => {
+      const url = String(input);
+      if (url === '/api/vip/me') {
+        return new Response(
+          JSON.stringify({
+            authenticated: false,
+            tier: 'free',
+            isPro: false,
+            email: null,
+            maskedEmail: null,
+            founderNo: null,
+            activatedAt: null,
+            expiresAt: null,
+            hasApiToken: false,
+            alert: null,
+          }),
+          { status: 200 },
+        );
+      }
+      return new Response('Not Found', { status: 404 });
+    });
+    vi.stubGlobal('fetch', freeFetch);
+
+    const freeView = render(
+      <Workbench initialIndex={SAMPLE_INDEX} initialEdition={SAMPLE_MONTHLY} basePath="/" />,
+    );
+    const navFree = screen.getByRole('navigation', { name: '主栏目导航' });
+    fireEvent.click(navFree.querySelector('[data-section-id="open-source"]') as HTMLElement);
+
+    const toolsGroup = screen.getByRole('group', { name: 'Pro 工作流工具' });
+    const exportBtnFree = within(toolsGroup).getByRole('button', { name: /导出 MD \/ llms\.txt/ });
+    const alertsBtnFree = within(toolsGroup).getByRole('button', { name: /推送订阅/ });
+    expect(exportBtnFree.querySelector('.vip-mini-tag-gold')?.textContent).toBe('PRO');
+    expect(alertsBtnFree.querySelector('.vip-mini-tag-gold')?.textContent).toBe('PRO');
+
+    fireEvent.click(exportBtnFree);
+    expect(screen.getByRole('dialog', { name: 'JOMO Pro 会员与登录' })).toBeTruthy();
+
+    // 风向标 (package-pulse) must NOT render Pro tools bar
+    fireEvent.click(navFree.querySelector('[data-section-id="package-pulse"]') as HTMLElement);
+    expect(screen.queryByRole('group', { name: 'Pro 工作流工具' })).toBeNull();
+    freeView.unmount();
+
+    // Part B: Pro user opens VipToolsDrawer with real /api/export, token rotate, and alerts config + test
+    let savedAlertBody: Record<string, unknown> | null = null;
+    const writeTextMock = vi.fn(async () => {});
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText: writeTextMock },
+    });
+
+    const proFetch = vi.fn(async (input: string | URL | Request, init?: RequestInit) => {
+      const url = String(input);
+      if (url === '/api/vip/me') {
+        return new Response(
+          JSON.stringify({
+            authenticated: true,
+            tier: 'pro_lifetime',
+            isPro: true,
+            email: 'pro@jomo.ai',
+            maskedEmail: 'pr***@jomo.ai',
+            founderNo: 7,
+            activatedAt: '2026-12-01T00:00:00Z',
+            expiresAt: null,
+            hasApiToken: false,
+            alert: null,
+          }),
+          { status: 200 },
+        );
+      }
+      if (url.startsWith('/api/export?')) {
+        const parsed = new URL(url, 'http://localhost');
+        const fmt = parsed.searchParams.get('format');
+        const sec = parsed.searchParams.get('section');
+        if (fmt === 'llms') {
+          return new Response(`# JOMO llms.txt (${sec})\n- claude-agent-sandbox`, { status: 200 });
+        }
+        if (fmt === 'json') {
+          return new Response(JSON.stringify({ section: sec, count: 5 }), { status: 200 });
+        }
+        return new Response(`## Markdown Digest (${sec})\n1. claude-agent-sandbox`, { status: 200 });
+      }
+      if (url === '/api/vip/token/rotate' && init?.method === 'POST') {
+        return new Response(JSON.stringify({ ok: true, token: 'jomo_pat_secret_123456' }), {
+          status: 200,
+        });
+      }
+      if (url === '/api/vip/alerts' && (!init?.method || init.method === 'GET')) {
+        return new Response(
+          JSON.stringify({
+            alert: {
+              enabled: false,
+              channel: 'feishu',
+              target: '',
+              sections: [],
+              lastDispatchedAt: null,
+            },
+          }),
+          { status: 200 },
+        );
+      }
+      if (url === '/api/vip/alerts' && init?.method === 'PUT') {
+        savedAlertBody = JSON.parse(String(init.body)) as Record<string, unknown>;
+        return new Response(
+          JSON.stringify({
+            ok: true,
+            alert: { ...savedAlertBody, lastDispatchedAt: null },
+          }),
+          { status: 200 },
+        );
+      }
+      if (url === '/api/vip/alerts/test' && init?.method === 'POST') {
+        return new Response(
+          JSON.stringify({ ok: true, message: '飞书测试推送已送达（200 OK）' }),
+          { status: 200 },
+        );
+      }
+      return new Response('Not Found', { status: 404 });
+    });
+    vi.stubGlobal('fetch', proFetch);
+
+    render(
+      <Workbench initialIndex={SAMPLE_INDEX} initialEdition={SAMPLE_MONTHLY} basePath="/" />,
+    );
+
+    const navPro = screen.getByRole('navigation', { name: '主栏目导航' });
+    fireEvent.click(navPro.querySelector('[data-section-id="open-source"]') as HTMLElement);
+
+    await waitFor(() => {
+      const grp = screen.getByRole('group', { name: 'Pro 工作流工具' });
+      expect(grp.querySelector('.vip-mini-tag-gold')).toBeNull();
+    });
+
+    const toolsPro = screen.getByRole('group', { name: 'Pro 工作流工具' });
+    fireEvent.click(within(toolsPro).getByRole('button', { name: '导出 MD / llms.txt' }));
+
+    const drawer = screen.getByRole('dialog', { name: 'Pro 工作流控制台' });
+    await waitFor(() => {
+      expect(drawer.querySelector('.vip-code-preview')?.textContent).toContain('Markdown Digest');
+    });
+
+    // Switch format to llms.txt -> fetches real /api/export?format=llms
+    fireEvent.click(within(drawer).getByRole('button', { name: 'llms.txt' }));
+    await waitFor(() => {
+      expect(drawer.querySelector('.vip-code-preview')?.textContent).toContain('# JOMO llms.txt');
+    });
+
+    // Copy content uses navigator.clipboard.writeText
+    fireEvent.click(within(drawer).getByRole('button', { name: '复制内容' }));
+    await waitFor(() => {
+      expect(writeTextMock).toHaveBeenCalledWith(expect.stringContaining('# JOMO llms.txt'));
+    });
+
+    // Rotate personal read-only API Token -> displays plaintext token once + RSS & MCP snippets
+    fireEvent.click(within(drawer).getByRole('button', { name: /生成 \/ 重置 Token/ }));
+    await waitFor(() => {
+      expect(drawer.textContent).toContain('jomo_pat_secret_123456');
+      expect(drawer.textContent).toContain('/api/rss?token=jomo_pat_secret_123456');
+      expect(drawer.textContent).toContain('/api/mcp');
+    });
+
+    // Switch to 推送订阅 tab -> configure Feishu webhook, save, and send test alert
+    fireEvent.click(within(drawer).getByRole('tab', { name: '推送订阅' }));
+    await waitFor(() => {
+      expect(within(drawer).getByLabelText('推送目标地址')).toBeTruthy();
+    });
+    const enabledToggle = within(drawer).getByLabelText('启用每日爆款异动推送') as HTMLInputElement;
+    if (!enabledToggle.checked) {
+      fireEvent.click(enabledToggle);
+    }
+    const targetInput = within(drawer).getByLabelText('推送目标地址') as HTMLInputElement;
+    fireEvent.input(targetInput, {
+      target: { value: 'https://open.feishu.cn/open-apis/bot/v2/hook/abc-123' },
+    });
+    fireEvent.click(within(drawer).getByRole('button', { name: '保存推送配置' }));
+
+    await waitFor(() => {
+      expect(drawer.textContent).toContain('推送订阅配置已保存');
+      expect(savedAlertBody).toEqual(
+        expect.objectContaining({
+          enabled: true,
+          channel: 'feishu',
+          target: 'https://open.feishu.cn/open-apis/bot/v2/hook/abc-123',
+        }),
+      );
+    });
+
+    fireEvent.click(within(drawer).getByRole('button', { name: '发送测试推送' }));
+    await waitFor(() => {
+      expect(drawer.textContent).toContain('飞书测试推送已送达（200 OK）');
+    });
   });
 });

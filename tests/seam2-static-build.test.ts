@@ -97,6 +97,16 @@ describe('Seam 2a: Real Astro SSG build & zero-external-assets guardrail', () =>
     expect(html).not.toContain('kpi-grid');
     expect(html).not.toContain('当期收录去重');
     expect(html).not.toContain('proto-switcher');
+    // Variant A + G2 Liquid Gold VIP touchpoints prerendered cleanly without prototype switcher or countdown banners
+    expect(html).toContain('vip-cta-gold--g2');
+    expect(html).toContain('获取 Pro');
+    expect(html).toContain('vip-nav-login');
+    expect(html).toContain('登录');
+    expect(html).toContain('vip-discover-promo');
+    expect(html).toContain('JOMO PRO');
+    expect(html).not.toContain('vip-cta-gold--g1');
+    expect(html).not.toContain('vip-cta-gold--g3');
+    expect(html).not.toContain('倒计时');
     // Respects /jomo-ai base path
     expect(html).toContain('/jomo-ai/');
 
@@ -189,6 +199,18 @@ describe('Seam 2a: Real Astro SSG build & zero-external-assets guardrail', () =>
     expect(allCss).toContain('date-tabs');
     expect(allCss).toContain('archive-anchor-bar');
     expect(allCss).toContain('archive-month-group');
+    expect(allCss).toContain('vip-cta-gold--g2');
+    expect(allCss).toContain('is-sweeping');
+    expect(allCss).toContain('vip-discover-promo');
+    expect(allCss).toContain('vip-gate-a-card');
+    expect(allCss).toContain('vip-modal');
+    expect(allCss).toContain('vip-drawer-b');
+    // G2 Liquid Gold must NOT run distracting infinite animations at rest
+    expect(allCss).not.toMatch(/jomo-liquid-gold-flow[^;]*infinite/);
+    expect(allCss).not.toMatch(/jomo-liquid-sheen[^;]*infinite/);
+    expect(allCss).not.toContain('proto-switcher');
+    expect(allCss).not.toContain('vip-cta-gold--g1');
+    expect(allCss).not.toContain('vip-cta-gold--g3');
     expect(allCss).not.toContain('period-picker');
     expect(allCss).not.toContain('period-select');
     expect(allCss).not.toContain('vb-rail');

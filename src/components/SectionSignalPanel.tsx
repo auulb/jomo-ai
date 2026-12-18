@@ -1,7 +1,10 @@
 import {
+  ARCHIVE_PREVIEW_LIMIT,
   CONTROLLED_TAGS,
+  type ArchiveLockedResponse,
   type ControlledTag,
   type MonthIndexEntry,
+  type RedeemResponse,
   type Signal,
 } from '@shared/index';
 import {
@@ -12,6 +15,9 @@ import {
 import type { SortMode, SourceSignalGroup, WebsiteSourceOption } from '@src/lib/signals-view';
 import { ArchiveAnchorBar, EmptyPreviousState, SectionDateTabs } from './ArchiveControls';
 import { SignalRow, SourceGroupList } from './SignalRow';
+import { VipArchiveGate } from './VipArchiveGate';
+import type { VipModalTab } from './VipPricingModal';
+import type { VipToolsTab } from './VipToolsDrawer';
 
 export interface SectionSignalPanelProps {
   sectionName: string;
@@ -37,6 +43,11 @@ export interface SectionSignalPanelProps {
   singleSourceSignals: readonly Signal[];
   archiveMonthGroups: readonly ArchiveMonthGroup[];
   selectedKey: string | undefined;
+  isPro: boolean;
+  apiAvailable: boolean;
+  hasLockedArchive: boolean;
+  lockedPreview: ArchiveLockedResponse | null;
+  archiveIndexTotal: number;
   onSelectDateTab: (tab: SectionDateTab) => void;
   onSelectSort: (sort: SortMode) => void;
   onSelectSourcePill: (sourceId: string | null) => void;
@@ -44,6 +55,12 @@ export interface SectionSignalPanelProps {
   onToggleTag: (tag: ControlledTag) => void;
   onToggleShowAllTags: () => void;
   onSelectRow: (rowKey: string, openDrawer: boolean) => void;
+  onOpenVipModal: (tab: VipModalTab) => void;
+  onOpenTools: (tab: VipToolsTab) => void;
+  onRedeem: (
+    email: string,
+    code: string,
+  ) => Promise<{ ok: true; data: RedeemResponse } | { ok: false; error: string }>;
 }
 
 export function SectionSignalPanel({
@@ -70,6 +87,11 @@ export function SectionSignalPanel({
   singleSourceSignals,
   archiveMonthGroups,
   selectedKey,
+  isPro,
+  apiAvailable,
+  hasLockedArchive,
+  lockedPreview,
+  archiveIndexTotal,
   onSelectDateTab,
   onSelectSort,
   onSelectSourcePill,
@@ -77,7 +99,26 @@ export function SectionSignalPanel({
   onToggleTag,
   onToggleShowAllTags,
   onSelectRow,
+  onOpenVipModal,
+  onOpenTools,
+  onRedeem,
 }: SectionSignalPanelProps) {
+  const showArchivePaywall = isArchiveMode && !isPro && hasLockedArchive;
+  const fallbackPreviewGroup = archiveMonthGroups[0] ?? null;
+  const fallbackPreviewSignals = fallbackPreviewGroup
+    ? (effectiveActiveSourceId !== null
+        ? fallbackPreviewGroup.singleSourceSignals
+        : fallbackPreviewGroup.sourceGroups.flatMap((g) => g.signals)
+      ).slice(0, ARCHIVE_PREVIEW_LIMIT)
+    : [];
+  const previewPeriod = lockedPreview?.period ?? fallbackPreviewGroup?.period ?? latestMonth;
+  const previewLabel = lockedPreview?.label ?? fallbackPreviewGroup?.label ?? previewPeriod;
+  const previewSignals =
+    lockedPreview && lockedPreview.preview_signals.length > 0
+      ? lockedPreview.preview_signals.slice(0, ARCHIVE_PREVIEW_LIMIT)
+      : fallbackPreviewSignals;
+  const previewTotalInMonth = lockedPreview?.total_in_section ?? archiveIndexTotal;
+  const gateTotalItems = Math.max(archiveIndexTotal, visibleCount, previewTotalInMonth);
   return (
     <div class="vb-table-card">
       <div class="vb-table-toolbar">
@@ -92,6 +133,24 @@ export function SectionSignalPanel({
           </span>
         </div>
         <div class="vb-toolbar-controls">
+          <div class="vip-tools-bar" role="group" aria-label="Pro 工作流工具">
+            <button
+              type="button"
+              class="vip-tool-btn"
+              onClick={() => (isPro ? onOpenTools('export') : onOpenVipModal('upgrade'))}
+            >
+              <span>导出 MD / llms.txt</span>
+              {!isPro && <span class="vip-mini-tag-gold mono">PRO</span>}
+            </button>
+            <button
+              type="button"
+              class="vip-tool-btn"
+              onClick={() => (isPro ? onOpenTools('alerts') : onOpenVipModal('upgrade'))}
+            >
+              <span>推送订阅</span>
+              {!isPro && <span class="vip-mini-tag-gold mono">PRO</span>}
+            </button>
+          </div>
           <SectionDateTabs
             dateTab={dateTab}
             latestMonth={latestMonth}
@@ -200,12 +259,58 @@ export function SectionSignalPanel({
               </div>
             )}
 
-            <ArchiveAnchorBar months={archiveMonthGroups} />
+            {!showArchivePaywall && <ArchiveAnchorBar months={archiveMonthGroups} />}
 
-            {loadingEdition && archiveMonthGroups.length === 0 ? (
+            {loadingEdition && archiveMonthGroups.length === 0 && previewSignals.length === 0 ? (
               <div class="empty-state">正在并发加载本栏历史归档…</div>
             ) : availableMonths.length === 0 ? (
               <div class="empty-state">本栏暂未收录历史月份数据</div>
+            ) : showArchivePaywall ? (
+              <div class="archive-months-list vip-archive-preview-wrap">
+                {previewSignals.length > 0 && (
+                  <section
+                    key={previewPeriod}
+                    id={`archive-month-${previewPeriod}`}
+                    class="archive-month-group"
+                    data-archive-month={previewPeriod}
+                    data-archive-locked="true"
+                    aria-label={`${previewPeriod} 归档预览`}
+                  >
+                    <div class="archive-month-head">
+                      <div class="archive-month-head-left">
+                        <h3 class="archive-month-period mono">{previewPeriod}</h3>
+                        <span class="archive-month-label">{previewLabel}</span>
+                        <span class="mono archive-month-count">
+                          免费预览前 {previewSignals.length} 条 / 当月共 {previewTotalInMonth} 条
+                        </span>
+                      </div>
+                      <span class="chip">PRO 归档预览</span>
+                    </div>
+                    <div class="vb-single-source-list">
+                      {previewSignals.map((sig, idx) => (
+                        <SignalRow
+                          key={makeSignalSelectionKey(previewPeriod, sig.id)}
+                          sig={sig}
+                          idx={idx}
+                          sourceContext={effectiveActiveSourceId}
+                          period={previewPeriod}
+                          selectedKey={selectedKey}
+                          onSelectRow={onSelectRow}
+                        />
+                      ))}
+                    </div>
+                  </section>
+                )}
+
+                <VipArchiveGate
+                  sectionName={sectionName}
+                  totalMonths={availableMonths.length}
+                  totalItems={gateTotalItems}
+                  apiAvailable={apiAvailable}
+                  onOpenModal={onOpenVipModal}
+                  onRedeem={onRedeem}
+                />
+              </div>
             ) : archiveMonthGroups.length === 0 ? (
               <div class="empty-state">
                 <span>当前筛选条件下归档中无匹配信号条目</span>
