@@ -1,0 +1,2496 @@
+{
+  "schema_version": 1,
+  "type": "monthly",
+  "period": "2026-08",
+  "generated_at": "2026-12-18T12:17:00+08:00",
+  "frozen": true,
+  "meta": {
+    "stats": {
+      "total_signals": 1204,
+      "published_signals": 60,
+      "covered_sources": 1,
+      "healthy_sources": 22,
+      "total_sources": 22,
+      "section_counts": {
+        "open-source": 60,
+        "models-benchmarks": 0,
+        "papers": 0,
+        "agent-ecosystem": 0,
+        "spaces-datasets": 0,
+        "creators-labs": 0,
+        "community": 0,
+        "package-pulse": 0
+      }
+    }
+  },
+  "signals": [
+    {
+      "id": "repo:primeintellect-ai/prime-agent",
+      "section": "open-source",
+      "title_en": "PrimeIntellect-ai/prime-agent — A self-improving RLM agent for coding workflows and long-running autonomous tasks.",
+      "title_zh": "PrimeIntellect-ai/prime-agent — A self-improving RLM agent for coding workflows and long-running autonomous tasks.",
+      "summary_zh": null,
+      "raw_summary_en": "A self-improving RLM agent for coding workflows and long-running autonomous tasks.",
+      "tags": [
+        "Agent"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/PrimeIntellect-ai/prime-agent",
+      "published_at": "2026-05-08T01:42:41Z",
+      "first_seen_at": "2026-08-08",
+      "last_seen_at": "2026-08-31",
+      "primary_metric": {
+        "source": "GitHub 历史归档",
+        "source_id": "github_archive",
+        "kind": "stars",
+        "baseline": 19133,
+        "current": 19400,
+        "delta_24h": 195,
+        "delta_month": 267,
+        "delta_kind": "monthly",
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_archive": {
+          "label": "GitHub 历史归档",
+          "value": "19,400★",
+          "delta": "+267★",
+          "raw_delta": 267,
+          "url": "https://github.com/PrimeIntellect-ai/prime-agent",
+          "raw_value": 19400
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:usestrix/strix",
+      "section": "open-source",
+      "title_en": "usestrix/strix — Open-source AI penetration testing tool to find and fix your app’s vulnerabilities.",
+      "title_zh": "usestrix/strix — Open-source AI hackers to find and fix your app’s vulnerabilities.",
+      "summary_zh": null,
+      "raw_summary_en": "Open-source AI penetration testing tool to find and fix your app’s vulnerabilities.",
+      "tags": [
+        "安全与对齐",
+        "大语言模型"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/usestrix/strix",
+      "published_at": "2025-08-05T21:28:30Z",
+      "first_seen_at": "2026-08-01",
+      "last_seen_at": "2026-08-09",
+      "primary_metric": {
+        "source": "GitHub 历史归档",
+        "source_id": "github_archive",
+        "kind": "stars",
+        "baseline": 50025,
+        "current": 50282,
+        "delta_24h": 2,
+        "delta_month": 257,
+        "delta_kind": "monthly",
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_archive": {
+          "label": "GitHub 历史归档",
+          "value": "50,282★",
+          "delta": "+257★",
+          "raw_delta": 257,
+          "url": "https://github.com/usestrix/strix",
+          "raw_value": 50282
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:tt-a1i/archify",
+      "section": "open-source",
+      "title_en": "tt-a1i/archify — Agent skill for beautiful, verifiable architecture, workflow, sequence, data-flow, and lifecycle diagrams—self-contained HTML with motion and crisp export.",
+      "title_zh": "tt-a1i/archify — Agent skill for beautiful, verifiable architecture, workflow, sequence, data-flow, and lifecycle diagrams—self-contained HTML with motion and crisp export.",
+      "summary_zh": null,
+      "raw_summary_en": "Agent skill for beautiful, verifiable architecture, workflow, sequence, data-flow, and lifecycle diagrams—self-contained HTML with motion and crisp export.",
+      "tags": [
+        "Coding Agent",
+        "MCP / Skill",
+        "Agent"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/tt-a1i/archify",
+      "published_at": "2026-04-15T05:27:37Z",
+      "first_seen_at": "2026-08-01",
+      "last_seen_at": "2026-08-31",
+      "primary_metric": {
+        "source": "GitHub 历史归档",
+        "source_id": "github_archive",
+        "kind": "stars",
+        "baseline": 38355,
+        "current": 38570,
+        "delta_24h": 41,
+        "delta_month": 215,
+        "delta_kind": "monthly",
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_archive": {
+          "label": "GitHub 历史归档",
+          "value": "38,570★",
+          "delta": "+215★",
+          "raw_delta": 215,
+          "url": "https://github.com/tt-a1i/archify",
+          "raw_value": 38570
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:langchain-ai/openwiki",
+      "section": "open-source",
+      "title_en": "langchain-ai/openwiki — OpenWiki is a CLI that writes and maintains agent documentation for your codebase.",
+      "title_zh": "langchain-ai/openwiki — OpenWiki is a CLI that writes and maintains agent documentation for your codebase.",
+      "summary_zh": null,
+      "raw_summary_en": "OpenWiki is a CLI that writes and maintains agent documentation for your codebase.",
+      "tags": [
+        "Agent"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/langchain-ai/openwiki",
+      "published_at": "2026-06-22T23:48:26Z",
+      "first_seen_at": "2026-08-01",
+      "last_seen_at": "2026-08-31",
+      "primary_metric": {
+        "source": "GitHub 历史归档",
+        "source_id": "github_archive",
+        "kind": "stars",
+        "baseline": 15721,
+        "current": 15912,
+        "delta_24h": 15,
+        "delta_month": 191,
+        "delta_kind": "monthly",
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_archive": {
+          "label": "GitHub 历史归档",
+          "value": "15,912★",
+          "delta": "+191★",
+          "raw_delta": 191,
+          "url": "https://github.com/langchain-ai/openwiki",
+          "raw_value": 15912
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:cheaper-inference/omniroute",
+      "section": "open-source",
+      "title_en": "cheaper-inference/OmniRoute — Never stop coding. Free MIT AI gateway: one endpoint, 290+ providers (90+ free), 500+ models — Kimi, Claude, GPT, OpenAI, Gemini, GLM, DeepSeek, MiniMax. Works with Claude Code, Codex, Cursor, OpenCode, Cline & Copilot. Quota-aware auto-fallback, RTK+Caveman compression saves 15-95% tokens, MCP/A2A, Desktop/PWA. Built by 500+ contributors",
+      "title_zh": "cheaper-inference/OmniRoute — Never stop coding. Free AI gateway: one endpoint, 160+ providers (50+ free), connect Claude Code, Codex, Cursor, Cline & Copilot to FREE Claude/GPT/Gemini. RTK+Caveman stacked compression saves 15-95% tokens, smart auto-fallback, MCP/A2A, multimodal APIs, Desktop/PWA.",
+      "summary_zh": null,
+      "raw_summary_en": "Never stop coding. Free MIT AI gateway: one endpoint, 290+ providers (90+ free), 500+ models — Kimi, Claude, GPT, OpenAI, Gemini, GLM, DeepSeek, MiniMax. Works with Claude Code, Codex, Cursor, OpenCode, Cline & Copilot. Quota-aware auto-fallback, RTK+Caveman compression saves 15-95% tokens, MCP/A2A, Desktop/PWA. Built by 500+ contributors",
+      "tags": [
+        "Coding Agent",
+        "MCP / Skill",
+        "推理优化"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/cheaper-inference/OmniRoute",
+      "published_at": "2026-02-13T12:38:31Z",
+      "first_seen_at": "2026-08-01",
+      "last_seen_at": "2026-08-19",
+      "primary_metric": {
+        "source": "GitHub 历史归档",
+        "source_id": "github_archive",
+        "kind": "stars",
+        "baseline": 50984,
+        "current": 51141,
+        "delta_24h": 61,
+        "delta_month": 157,
+        "delta_kind": "monthly",
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_archive": {
+          "label": "GitHub 历史归档",
+          "value": "51,141★",
+          "delta": "+157★",
+          "raw_delta": 157,
+          "url": "https://github.com/cheaper-inference/OmniRoute",
+          "raw_value": 51141
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:stablyai/orca",
+      "section": "open-source",
+      "title_en": "stablyai/orca — Orca is the ADE for working with a fleet of parallel agents. Run any coding agent with your own subscription. Available on desktop and mobile.",
+      "title_zh": "stablyai/orca — Orca is the ADE for working with a fleet of parallel agents. Run any coding agent with your own subscription. Available on desktop and mobile.",
+      "summary_zh": null,
+      "raw_summary_en": "Orca is the ADE for working with a fleet of parallel agents. Run any coding agent with your own subscription. Available on desktop and mobile.",
+      "tags": [
+        "Coding Agent",
+        "Agent"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/stablyai/orca",
+      "published_at": "2026-03-17T03:28:57Z",
+      "first_seen_at": "2026-08-01",
+      "last_seen_at": "2026-08-31",
+      "primary_metric": {
+        "source": "GitHub 历史归档",
+        "source_id": "github_archive",
+        "kind": "stars",
+        "baseline": 58233,
+        "current": 58383,
+        "delta_24h": 23,
+        "delta_month": 150,
+        "delta_kind": "monthly",
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_archive": {
+          "label": "GitHub 历史归档",
+          "value": "58,383★",
+          "delta": "+150★",
+          "raw_delta": 150,
+          "url": "https://github.com/stablyai/orca",
+          "raw_value": 58383
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:herdrdev/herdr",
+      "section": "open-source",
+      "title_en": "herdrdev/herdr — the runtime your coding agents live on",
+      "title_zh": "herdrdev/herdr — the runtime your coding agents live on",
+      "summary_zh": null,
+      "raw_summary_en": "the runtime your coding agents live on",
+      "tags": [
+        "Coding Agent",
+        "Agent"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/herdrdev/herdr",
+      "published_at": "2026-03-27T17:54:33Z",
+      "first_seen_at": "2026-08-01",
+      "last_seen_at": "2026-08-31",
+      "primary_metric": {
+        "source": "GitHub 历史归档",
+        "source_id": "github_archive",
+        "kind": "stars",
+        "baseline": 33900,
+        "current": 34047,
+        "delta_24h": 24,
+        "delta_month": 147,
+        "delta_kind": "monthly",
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_archive": {
+          "label": "GitHub 历史归档",
+          "value": "34,047★",
+          "delta": "+147★",
+          "raw_delta": 147,
+          "url": "https://github.com/herdrdev/herdr",
+          "raw_value": 34047
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:bojieli/ai-agent-book",
+      "section": "open-source",
+      "title_en": "bojieli/ai-agent-book — 《深入理解 AI Agent：设计原理与工程实践》（李博杰 著）开源主仓库：全书正文、编译版 PDF 与按章配套代码",
+      "title_zh": "bojieli/ai-agent-book — 《深入理解 AI Agent：设计原理与工程实践》（李博杰…",
+      "summary_zh": "《深入理解 AI Agent：设计原理与工程实践》（李博杰 著）开源主仓库：全书正文、编译版 PDF 与按章配套代码",
+      "raw_summary_en": "《深入理解 AI Agent：设计原理与工程实践》（李博杰 著）开源主仓库：全书正文、编译版 PDF 与按章配套代码",
+      "tags": [
+        "Agent"
+      ],
+      "translation_status": "llm_ok",
+      "url": "https://github.com/bojieli/ai-agent-book",
+      "published_at": "2025-09-09T02:41:44Z",
+      "first_seen_at": "2026-08-10",
+      "last_seen_at": "2026-08-31",
+      "primary_metric": {
+        "source": "GitHub 历史归档",
+        "source_id": "github_archive",
+        "kind": "stars",
+        "baseline": 43761,
+        "current": 43906,
+        "delta_24h": 4,
+        "delta_month": 145,
+        "delta_kind": "monthly",
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_archive": {
+          "label": "GitHub 历史归档",
+          "value": "43,906★",
+          "delta": "+145★",
+          "raw_delta": 145,
+          "url": "https://github.com/bojieli/ai-agent-book",
+          "raw_value": 43906
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:zackriya-solutions/meetily",
+      "section": "open-source",
+      "title_en": "Zackriya-Solutions/meetily — Privacy first, AI meeting assistant with 4x faster Parakeet/Whisper live transcription, speaker diarization, and Ollama summarization built on Rust. 100% local processing. no cloud required. Meetily (Meetly Ai - https://meetily.ai) is the #1 Self-hosted, Open-source Ai meeting note taker for macOS & Windows.",
+      "title_zh": "Zackriya-Solutions/meetily — Privacy first, AI meeting assistant with 4x faster Parakeet/Whisper live transcription, speaker diarization, and Ollama summarization built on Rust. 100% local processing. no cloud required. Meetily (Meetly Ai - https://meetily.ai) is the #1 Self-hosted, Open-source Ai meeting note taker for macOS & Windows.",
+      "summary_zh": null,
+      "raw_summary_en": "Privacy first, AI meeting assistant with 4x faster Parakeet/Whisper live transcription, speaker diarization, and Ollama summarization built on Rust. 100% local processing. no cloud required. Meetily (Meetly Ai - https://meetily.ai) is the #1 Self-hosted, Open-source Ai meeting note taker for macOS & Windows.",
+      "tags": [
+        "本地与端侧部署",
+        "语音与具身",
+        "大语言模型"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/Zackriya-Solutions/meetily",
+      "published_at": "2024-12-26T12:52:14Z",
+      "first_seen_at": "2026-08-01",
+      "last_seen_at": "2026-08-05",
+      "primary_metric": {
+        "source": "GitHub 历史归档",
+        "source_id": "github_archive",
+        "kind": "stars",
+        "baseline": 28172,
+        "current": 28317,
+        "delta_24h": 0,
+        "delta_month": 145,
+        "delta_kind": "monthly",
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_archive": {
+          "label": "GitHub 历史归档",
+          "value": "28,317★",
+          "delta": "+145★",
+          "raw_delta": 145,
+          "url": "https://github.com/Zackriya-Solutions/meetily",
+          "raw_value": 28317
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:cathrynlavery/diagram-design",
+      "section": "open-source",
+      "title_en": "cathrynlavery/diagram-design — Thirteen editorial diagram types for Claude Code. Self-contained HTML + SVG. No shadows, no Mermaid-slop.",
+      "title_zh": "cathrynlavery/diagram-design — Thirteen editorial diagram types for Claude Code. Self-contained HTML + SVG. No shadows, no Mermaid-slop.",
+      "summary_zh": null,
+      "raw_summary_en": "Thirteen editorial diagram types for Claude Code. Self-contained HTML + SVG. No shadows, no Mermaid-slop.",
+      "tags": [
+        "Coding Agent",
+        "Agent"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/cathrynlavery/diagram-design",
+      "published_at": "2026-04-16T18:01:16Z",
+      "first_seen_at": "2026-08-08",
+      "last_seen_at": "2026-08-31",
+      "primary_metric": {
+        "source": "GitHub 历史归档",
+        "source_id": "github_archive",
+        "kind": "stars",
+        "baseline": 28920,
+        "current": 29057,
+        "delta_24h": 19,
+        "delta_month": 137,
+        "delta_kind": "monthly",
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_archive": {
+          "label": "GitHub 历史归档",
+          "value": "29,057★",
+          "delta": "+137★",
+          "raw_delta": 137,
+          "url": "https://github.com/cathrynlavery/diagram-design",
+          "raw_value": 29057
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:openmontageinc/openmontage",
+      "section": "open-source",
+      "title_en": "OpenMontageInc/OpenMontage — World's first open-source, agentic video production system. 12 pipelines, 52 tools, 500+ agent skills. Turn your AI coding assistant into a full video production studio.",
+      "title_zh": "OpenMontageInc/OpenMontage — World's first open-source, agentic video production system. 12 pipelines, 52 tools, 500+ agent skills. Turn your AI coding assistant into a full video production studio.",
+      "summary_zh": null,
+      "raw_summary_en": "World's first open-source, agentic video production system. 12 pipelines, 52 tools, 500+ agent skills. Turn your AI coding assistant into a full video production studio.",
+      "tags": [
+        "Coding Agent",
+        "Agent",
+        "多模态"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/OpenMontageInc/OpenMontage",
+      "published_at": "2026-03-29T15:23:22Z",
+      "first_seen_at": "2026-08-01",
+      "last_seen_at": "2026-08-31",
+      "primary_metric": {
+        "source": "GitHub 历史归档",
+        "source_id": "github_archive",
+        "kind": "stars",
+        "baseline": 54885,
+        "current": 55019,
+        "delta_24h": 8,
+        "delta_month": 134,
+        "delta_kind": "monthly",
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_archive": {
+          "label": "GitHub 历史归档",
+          "value": "55,019★",
+          "delta": "+134★",
+          "raw_delta": 134,
+          "url": "https://github.com/OpenMontageInc/OpenMontage",
+          "raw_value": 55019
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:deusdata/codebase-memory-mcp",
+      "section": "open-source",
+      "title_en": "DeusData/codebase-memory-mcp — High-performance code intelligence MCP server. Indexes codebases into a persistent knowledge graph — average repo in milliseconds. 158 languages, sub-ms queries, 99% fewer tokens. Single static binary, zero dependencies.",
+      "title_zh": "DeusData/codebase-memory-mcp — High-performance code intelligence MCP server. Indexes codebases into a persistent knowledge graph — average repo in milliseconds. 158 languages, sub-ms queries, 99% fewer tokens. Single static binary, zero dependencies.",
+      "summary_zh": null,
+      "raw_summary_en": "High-performance code intelligence MCP server. Indexes codebases into a persistent knowledge graph — average repo in milliseconds. 158 languages, sub-ms queries, 99% fewer tokens. Single static binary, zero dependencies.",
+      "tags": [
+        "Coding Agent",
+        "MCP / Skill"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/DeusData/codebase-memory-mcp",
+      "published_at": "2026-02-24T22:01:00Z",
+      "first_seen_at": "2026-08-01",
+      "last_seen_at": "2026-08-31",
+      "primary_metric": {
+        "source": "GitHub 历史归档",
+        "source_id": "github_archive",
+        "kind": "stars",
+        "baseline": 41392,
+        "current": 41516,
+        "delta_24h": 11,
+        "delta_month": 124,
+        "delta_kind": "monthly",
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_archive": {
+          "label": "GitHub 历史归档",
+          "value": "41,516★",
+          "delta": "+124★",
+          "raw_delta": 124,
+          "url": "https://github.com/DeusData/codebase-memory-mcp",
+          "raw_value": 41516
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:openai/codex-plugin-cc",
+      "section": "open-source",
+      "title_en": "openai/codex-plugin-cc — Use Codex from Claude Code to review code or delegate tasks.",
+      "title_zh": "openai/codex-plugin-cc — Use Codex from Claude Code to review code or delegate tasks.",
+      "summary_zh": null,
+      "raw_summary_en": "Use Codex from Claude Code to review code or delegate tasks.",
+      "tags": [
+        "Coding Agent"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/openai/codex-plugin-cc",
+      "published_at": "2026-03-30T15:29:52Z",
+      "first_seen_at": "2026-08-01",
+      "last_seen_at": "2026-08-31",
+      "primary_metric": {
+        "source": "GitHub 历史归档",
+        "source_id": "github_archive",
+        "kind": "stars",
+        "baseline": 32482,
+        "current": 32604,
+        "delta_24h": 1,
+        "delta_month": 122,
+        "delta_kind": "monthly",
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_archive": {
+          "label": "GitHub 历史归档",
+          "value": "32,604★",
+          "delta": "+122★",
+          "raw_delta": 122,
+          "url": "https://github.com/openai/codex-plugin-cc",
+          "raw_value": 32604
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:hkuds/vibe-trading",
+      "section": "open-source",
+      "title_en": "HKUDS/Vibe-Trading — \"Vibe-Trading: Your Personal Trading Agent\"",
+      "title_zh": "HKUDS/Vibe-Trading — \"Vibe-Trading: Your Personal Trading Agent\"",
+      "summary_zh": null,
+      "raw_summary_en": "\"Vibe-Trading: Your Personal Trading Agent\"",
+      "tags": [
+        "MCP / Skill",
+        "Agent",
+        "大语言模型"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/HKUDS/Vibe-Trading",
+      "published_at": "2026-04-01T09:52:20Z",
+      "first_seen_at": "2026-08-01",
+      "last_seen_at": "2026-08-31",
+      "primary_metric": {
+        "source": "GitHub 历史归档",
+        "source_id": "github_archive",
+        "kind": "stars",
+        "baseline": 32065,
+        "current": 32182,
+        "delta_24h": 13,
+        "delta_month": 117,
+        "delta_kind": "monthly",
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_archive": {
+          "label": "GitHub 历史归档",
+          "value": "32,182★",
+          "delta": "+117★",
+          "raw_delta": 117,
+          "url": "https://github.com/HKUDS/Vibe-Trading",
+          "raw_value": 32182
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:virgiliojr94/book-to-skill",
+      "section": "open-source",
+      "title_en": "virgiliojr94/book-to-skill — Turn any technical book PDF into a Claude Code skill — ready to study, reference, and use while you work.",
+      "title_zh": "virgiliojr94/book-to-skill — Turn any technical book PDF into a Claude Code skill — ready to study, reference, and use while you work.",
+      "summary_zh": null,
+      "raw_summary_en": "Turn any technical book PDF into a Claude Code skill — ready to study, reference, and use while you work.",
+      "tags": [
+        "Coding Agent",
+        "MCP / Skill",
+        "Agent"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/virgiliojr94/book-to-skill",
+      "published_at": "2026-05-01T02:09:39Z",
+      "first_seen_at": "2026-08-01",
+      "last_seen_at": "2026-08-31",
+      "primary_metric": {
+        "source": "GitHub 历史归档",
+        "source_id": "github_archive",
+        "kind": "stars",
+        "baseline": 27456,
+        "current": 27571,
+        "delta_24h": 52,
+        "delta_month": 115,
+        "delta_kind": "monthly",
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_archive": {
+          "label": "GitHub 历史归档",
+          "value": "27,571★",
+          "delta": "+115★",
+          "raw_delta": 115,
+          "url": "https://github.com/virgiliojr94/book-to-skill",
+          "raw_value": 27571
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:ai-job-search-dev/ai-job-search",
+      "section": "open-source",
+      "title_en": "ai-job-search-dev/ai-job-search — The job search that runs on your machine. AI job application framework built on Claude Code: evaluate postings, tailor CVs, write cover letters, prep interviews. Fork it and own it.",
+      "title_zh": "ai-job-search-dev/ai-job-search — AI-powered job application framework built on Claude Code. Fork it, fill in your profile, and let Claude evaluate jobs, tailor CVs, write cover letters, and prepare you for interviews.",
+      "summary_zh": null,
+      "raw_summary_en": "The job search that runs on your machine. AI job application framework built on Claude Code: evaluate postings, tailor CVs, write cover letters, prep interviews. Fork it and own it.",
+      "tags": [
+        "Coding Agent"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/ai-job-search-dev/ai-job-search",
+      "published_at": "2026-03-18T14:33:04Z",
+      "first_seen_at": "2026-08-07",
+      "last_seen_at": "2026-08-31",
+      "primary_metric": {
+        "source": "GitHub 历史归档",
+        "source_id": "github_archive",
+        "kind": "stars",
+        "baseline": 38964,
+        "current": 39078,
+        "delta_24h": 12,
+        "delta_month": 114,
+        "delta_kind": "monthly",
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_archive": {
+          "label": "GitHub 历史归档",
+          "value": "39,078★",
+          "delta": "+114★",
+          "raw_delta": 114,
+          "url": "https://github.com/ai-job-search-dev/ai-job-search",
+          "raw_value": 39078
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:zhaoxuya520/reverse-skill",
+      "section": "open-source",
+      "title_en": "zhaoxuya520/reverse-skill — Reverse Engineering / Authorized Penetration Testing / Security Research Skill Router Pack AI-powered routing + On-demand toolchain bootstrapping + Self-evolving knowledge base Supports Claude Code, Kiro, Cursor, Cline, and other AI coding clients 逆向/渗透/安全技能路由包 - AI 自动路由 + 按需自举工具链 + 自动进化经验库 | 支持 Claude Code / Kiro / Cursor / Cline 等代码 AI 客户端",
+      "title_zh": "zhaoxuya520/reverse-skill — Reverse Engineering / Authorized Penetration Testing / Security Research Skill Router Pack AI-powered routing + On-demand toolchain bootstrapping + Self-evolving knowledge base Supports Claude Code, Kiro, Cursor, Cline, and other AI coding clients 逆向/渗透/安全技能路由包 - AI 自动路由 + 按需自举工具链 + 自动进化经验库 | 支持 Claude Code / Kiro / Cursor / Cline 等代码 AI 客户端",
+      "summary_zh": null,
+      "raw_summary_en": "Reverse Engineering / Authorized Penetration Testing / Security Research Skill Router Pack AI-powered routing + On-demand toolchain bootstrapping + Self-evolving knowledge base Supports Claude Code, Kiro, Cursor, Cline, and other AI coding clients 逆向/渗透/安全技能路由包 - AI 自动路由 + 按需自举工具链 + 自动进化经验库 | 支持 Claude Code / Kiro / Cursor / Cline 等代码 AI 客户端",
+      "tags": [
+        "Coding Agent",
+        "MCP / Skill",
+        "安全与对齐"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/zhaoxuya520/reverse-skill",
+      "published_at": "2026-05-13T14:37:57Z",
+      "first_seen_at": "2026-08-01",
+      "last_seen_at": "2026-08-31",
+      "primary_metric": {
+        "source": "GitHub 历史归档",
+        "source_id": "github_archive",
+        "kind": "stars",
+        "baseline": 32971,
+        "current": 33085,
+        "delta_24h": 28,
+        "delta_month": 114,
+        "delta_kind": "monthly",
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_archive": {
+          "label": "GitHub 历史归档",
+          "value": "33,085★",
+          "delta": "+114★",
+          "raw_delta": 114,
+          "url": "https://github.com/zhaoxuya520/reverse-skill",
+          "raw_value": 33085
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:anywhere-labs/dsh-desktop",
+      "section": "open-source",
+      "title_en": "anywhere-labs/dsh-desktop — 基于官方 DeepSeek Harness 打造的 Electron 桌面端，深度适配 macOS 和 Windows，提供最佳的，开箱即用的体验。",
+      "title_zh": "anywhere-labs/dsh-desktop — 基于官方 DeepSeek Harness 打造的 Electron 桌面端，深度适配 macOS 和 Windows，提供最佳的，开箱即用的体验。",
+      "summary_zh": null,
+      "raw_summary_en": "基于官方 DeepSeek Harness 打造的 Electron 桌面端，深度适配 macOS 和 Windows，提供最佳的，开箱即用的体验。",
+      "tags": [
+        "生态与工具链"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/anywhere-labs/dsh-desktop",
+      "published_at": "2026-08-13T16:30:50Z",
+      "first_seen_at": "2026-08-15",
+      "last_seen_at": "2026-08-31",
+      "primary_metric": {
+        "source": "GitHub 历史归档",
+        "source_id": "github_archive",
+        "kind": "stars",
+        "baseline": 22342,
+        "current": 22448,
+        "delta_24h": 15,
+        "delta_month": 106,
+        "delta_kind": "monthly",
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_archive": {
+          "label": "GitHub 历史归档",
+          "value": "22,448★",
+          "delta": "+106★",
+          "raw_delta": 106,
+          "url": "https://github.com/anywhere-labs/dsh-desktop",
+          "raw_value": 22448
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": true
+    },
+    {
+      "id": "repo:alibaba/page-agent",
+      "section": "open-source",
+      "title_en": "alibaba/page-agent — JavaScript in-page GUI agent. Control web interfaces with natural language.",
+      "title_zh": "alibaba/page-agent — JavaScript in-page GUI agent. Control web interfaces with natural language.",
+      "summary_zh": null,
+      "raw_summary_en": "JavaScript in-page GUI agent. Control web interfaces with natural language.",
+      "tags": [
+        "MCP / Skill",
+        "Agent"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/alibaba/page-agent",
+      "published_at": "2025-09-23T09:30:17Z",
+      "first_seen_at": "2026-08-01",
+      "last_seen_at": "2026-08-17",
+      "primary_metric": {
+        "source": "GitHub 历史归档",
+        "source_id": "github_archive",
+        "kind": "stars",
+        "baseline": 28589,
+        "current": 28693,
+        "delta_24h": 1,
+        "delta_month": 104,
+        "delta_kind": "monthly",
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_archive": {
+          "label": "GitHub 历史归档",
+          "value": "28,693★",
+          "delta": "+104★",
+          "raw_delta": 104,
+          "url": "https://github.com/alibaba/page-agent",
+          "raw_value": 28693
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:guillaumemeyer/watermarks-remover",
+      "section": "open-source",
+      "title_en": "guillaumemeyer/watermarks-remover — Strip multi-vendor AI provenance marks: Unicode text hygiene, statistical rewrite hooks, and C2PA/metadata from PNG/JPEG/SVG/PDF/DOCX/HTML/MD",
+      "title_zh": "guillaumemeyer/watermarks-remover — Strip multi-vendor AI provenance marks: Unicode text hygiene, statistical rewrite hooks, and C2PA/metadata from PNG/JPEG/SVG/PDF/DOCX/HTML/MD",
+      "summary_zh": null,
+      "raw_summary_en": "Strip multi-vendor AI provenance marks: Unicode text hygiene, statistical rewrite hooks, and C2PA/metadata from PNG/JPEG/SVG/PDF/DOCX/HTML/MD",
+      "tags": [
+        "MCP / Skill",
+        "Agent"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/guillaumemeyer/watermarks-remover",
+      "published_at": "2026-08-11T16:32:38Z",
+      "first_seen_at": "2026-08-13",
+      "last_seen_at": "2026-08-31",
+      "primary_metric": {
+        "source": "GitHub 历史归档",
+        "source_id": "github_archive",
+        "kind": "stars",
+        "baseline": 19576,
+        "current": 19672,
+        "delta_24h": 23,
+        "delta_month": 96,
+        "delta_kind": "monthly",
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_archive": {
+          "label": "GitHub 历史归档",
+          "value": "19,672★",
+          "delta": "+96★",
+          "raw_delta": 96,
+          "url": "https://github.com/guillaumemeyer/watermarks-remover",
+          "raw_value": 19672
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": true
+    },
+    {
+      "id": "repo:jamiepine/voicebox",
+      "section": "open-source",
+      "title_en": "jamiepine/voicebox — The open-source AI voice studio. Clone, dictate, create.",
+      "title_zh": "jamiepine/voicebox — The open-source voice synthesis studio powered by Qwen3-TTS.",
+      "summary_zh": null,
+      "raw_summary_en": "The open-source AI voice studio. Clone, dictate, create.",
+      "tags": [
+        "推理优化",
+        "本地与端侧部署",
+        "语音与具身"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/jamiepine/voicebox",
+      "published_at": "2026-01-25T12:27:03Z",
+      "first_seen_at": "2026-08-01",
+      "last_seen_at": "2026-08-11",
+      "primary_metric": {
+        "source": "GitHub 历史归档",
+        "source_id": "github_archive",
+        "kind": "stars",
+        "baseline": 49988,
+        "current": 50082,
+        "delta_24h": 3,
+        "delta_month": 94,
+        "delta_kind": "monthly",
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_archive": {
+          "label": "GitHub 历史归档",
+          "value": "50,082★",
+          "delta": "+94★",
+          "raw_delta": 94,
+          "url": "https://github.com/jamiepine/voicebox",
+          "raw_value": 50082
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:ayghri/i-have-adhd",
+      "section": "open-source",
+      "title_en": "ayghri/i-have-adhd — A skill to stop your coding agent from burying the answer. ADHD-friendly output.",
+      "title_zh": "ayghri/i-have-adhd — A skill to stop your coding agent from burying the answer. ADHD-friendly output.",
+      "summary_zh": null,
+      "raw_summary_en": "A skill to stop your coding agent from burying the answer. ADHD-friendly output.",
+      "tags": [
+        "Coding Agent",
+        "MCP / Skill",
+        "Agent"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/ayghri/i-have-adhd",
+      "published_at": "2026-05-13T20:42:06Z",
+      "first_seen_at": "2026-08-01",
+      "last_seen_at": "2026-08-31",
+      "primary_metric": {
+        "source": "GitHub 历史归档",
+        "source_id": "github_archive",
+        "kind": "stars",
+        "baseline": 25971,
+        "current": 26063,
+        "delta_24h": 18,
+        "delta_month": 92,
+        "delta_kind": "monthly",
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_archive": {
+          "label": "GitHub 历史归档",
+          "value": "26,063★",
+          "delta": "+92★",
+          "raw_delta": 92,
+          "url": "https://github.com/ayghri/i-have-adhd",
+          "raw_value": 26063
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:freestylefly/awesome-gpt-image-2",
+      "section": "open-source",
+      "title_en": "freestylefly/awesome-gpt-image-2 — Prompt as Code | GPT-Image2 工业级提示词引擎与模板库，470+ 个案例逆向工程，20+ 套工业级模板，并提炼出Skills，持续更新中",
+      "title_zh": "freestylefly/awesome-gpt-image-2 — Prompt as Code |…",
+      "summary_zh": "Prompt as Code | GPT-Image2 工业级提示词引擎与模板库，470+ 个案例逆向工程，20+ 套工业级模板，并提炼出Skills，持续更新中",
+      "raw_summary_en": "Prompt as Code | GPT-Image2 工业级提示词引擎与模板库，470+ 个案例逆向工程，20+ 套工业级模板，并提炼出Skills，持续更新中",
+      "tags": [
+        "提示与上下文工程",
+        "多模态"
+      ],
+      "translation_status": "llm_ok",
+      "url": "https://github.com/freestylefly/awesome-gpt-image-2",
+      "published_at": "2026-04-25T09:19:13Z",
+      "first_seen_at": "2026-08-01",
+      "last_seen_at": "2026-08-31",
+      "primary_metric": {
+        "source": "GitHub 历史归档",
+        "source_id": "github_archive",
+        "kind": "stars",
+        "baseline": 26258,
+        "current": 26343,
+        "delta_24h": 15,
+        "delta_month": 85,
+        "delta_kind": "monthly",
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_archive": {
+          "label": "GitHub 历史归档",
+          "value": "26,343★",
+          "delta": "+85★",
+          "raw_delta": 85,
+          "url": "https://github.com/freestylefly/awesome-gpt-image-2",
+          "raw_value": 26343
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:teamchong/pxpipe",
+      "section": "open-source",
+      "title_en": "teamchong/pxpipe — cut Claude Code token usage by rendering text context as images",
+      "title_zh": "teamchong/pxpipe — cut Claude Code token usage by rendering text context as images",
+      "summary_zh": null,
+      "raw_summary_en": "cut Claude Code token usage by rendering text context as images",
+      "tags": [
+        "Coding Agent"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/teamchong/pxpipe",
+      "published_at": "2026-05-20T12:39:42Z",
+      "first_seen_at": "2026-08-01",
+      "last_seen_at": "2026-08-05",
+      "primary_metric": {
+        "source": "GitHub 历史归档",
+        "source_id": "github_archive",
+        "kind": "stars",
+        "baseline": 6877,
+        "current": 6958,
+        "delta_24h": 0,
+        "delta_month": 81,
+        "delta_kind": "monthly",
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_archive": {
+          "label": "GitHub 历史归档",
+          "value": "6,958★",
+          "delta": "+81★",
+          "raw_delta": 81,
+          "url": "https://github.com/teamchong/pxpipe",
+          "raw_value": 6958
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:zhulinsen/daily_stock_analysis",
+      "section": "open-source",
+      "title_en": "ZhuLinsen/daily_stock_analysis — LLM 驱动的多市场股票智能分析系统：多源行情、实时新闻、决策看板与自动推送，支持零成本定时运行。 LLM-powered multi-market stock analysis system with multi-source market data, real-time news, decision dashboard, automated notifications, and cost-free scheduled runs.",
+      "title_zh": "ZhuLinsen/dailystockanalysis — LLM驱动的 A/H/美股智能分析器，多数据源行情 +…",
+      "summary_zh": "LLM驱动的 A/H/美股智能分析器，多数据源行情 + 实时新闻 + Gemini 决策仪表盘 + 多渠道推送，零成本，纯白嫖，定时运行",
+      "raw_summary_en": "LLM 驱动的多市场股票智能分析系统：多源行情、实时新闻、决策看板与自动推送，支持零成本定时运行。 LLM-powered multi-market stock analysis system with multi-source market data, real-time news, decision dashboard, automated notifications, and cost-free scheduled runs.",
+      "tags": [
+        "大语言模型"
+      ],
+      "translation_status": "llm_ok",
+      "url": "https://github.com/ZhuLinsen/daily_stock_analysis",
+      "published_at": "2026-01-10T06:43:20Z",
+      "first_seen_at": "2026-08-01",
+      "last_seen_at": "2026-08-31",
+      "primary_metric": {
+        "source": "GitHub 历史归档",
+        "source_id": "github_archive",
+        "kind": "stars",
+        "baseline": 64317,
+        "current": 64396,
+        "delta_24h": 23,
+        "delta_month": 79,
+        "delta_kind": "monthly",
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_archive": {
+          "label": "GitHub 历史归档",
+          "value": "64,396★",
+          "delta": "+79★",
+          "raw_delta": 79,
+          "url": "https://github.com/ZhuLinsen/daily_stock_analysis",
+          "raw_value": 64396
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:bradautomates/claude-video",
+      "section": "open-source",
+      "title_en": "bradautomates/claude-video — Give Claude the ability to watch any video. /watch downloads, extracts frames, transcribes, hands it all to Claude.",
+      "title_zh": "bradautomates/claude-video — Give Claude the ability to watch any video. /watch downloads, extracts frames, transcribes, hands it all to Claude.",
+      "summary_zh": null,
+      "raw_summary_en": "Give Claude the ability to watch any video. /watch downloads, extracts frames, transcribes, hands it all to Claude.",
+      "tags": [
+        "多模态"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/bradautomates/claude-video",
+      "published_at": "2026-04-24T04:40:43Z",
+      "first_seen_at": "2026-08-01",
+      "last_seen_at": "2026-08-31",
+      "primary_metric": {
+        "source": "GitHub 历史归档",
+        "source_id": "github_archive",
+        "kind": "stars",
+        "baseline": 16481,
+        "current": 16560,
+        "delta_24h": 12,
+        "delta_month": 79,
+        "delta_kind": "monthly",
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_archive": {
+          "label": "GitHub 历史归档",
+          "value": "16,560★",
+          "delta": "+79★",
+          "raw_delta": 79,
+          "url": "https://github.com/bradautomates/claude-video",
+          "raw_value": 16560
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:iofficeai/officecli",
+      "section": "open-source",
+      "title_en": "iOfficeAI/OfficeCLI — OfficeCLI is the first and best Office suite purpose-built for AI agents to read, edit, and automate Word, Excel, and PowerPoint files. Free, open-source, single binary, no Office installation required.",
+      "title_zh": "iOfficeAI/OfficeCLI — OfficeCLI is the first and best Office suite purpose-built for AI agents to read, edit, and automate Word, Excel, and PowerPoint files. Free, open-source, single binary, no Office installation required.",
+      "summary_zh": null,
+      "raw_summary_en": "OfficeCLI is the first and best Office suite purpose-built for AI agents to read, edit, and automate Word, Excel, and PowerPoint files. Free, open-source, single binary, no Office installation required.",
+      "tags": [
+        "Coding Agent",
+        "Agent"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/iOfficeAI/OfficeCLI",
+      "published_at": "2026-03-15T07:39:12Z",
+      "first_seen_at": "2026-08-01",
+      "last_seen_at": "2026-08-31",
+      "primary_metric": {
+        "source": "GitHub 历史归档",
+        "source_id": "github_archive",
+        "kind": "stars",
+        "baseline": 29517,
+        "current": 29594,
+        "delta_24h": 12,
+        "delta_month": 77,
+        "delta_kind": "monthly",
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_archive": {
+          "label": "GitHub 历史归档",
+          "value": "29,594★",
+          "delta": "+77★",
+          "raw_delta": 77,
+          "url": "https://github.com/iOfficeAI/OfficeCLI",
+          "raw_value": 29594
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:hugohe3/ppt-master",
+      "section": "open-source",
+      "title_en": "hugohe3/ppt-master — AI turns documents or topics into real, native PowerPoint decks—with native shapes, transitions and animations, data-backed charts and tables on demand, audio narration from speaker notes, and support for your own .pptx templates. · by Hugo He",
+      "title_zh": "hugohe3/ppt-master — AI generates natively editable PPTX from any document — real PowerPoint shapes, not images — no design skills needed",
+      "summary_zh": null,
+      "raw_summary_en": "AI turns documents or topics into real, native PowerPoint decks—with native shapes, transitions and animations, data-backed charts and tables on demand, audio narration from speaker notes, and support for your own .pptx templates. · by Hugo He",
+      "tags": [
+        "Agent"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/hugohe3/ppt-master",
+      "published_at": "2025-12-10T06:54:33Z",
+      "first_seen_at": "2026-08-01",
+      "last_seen_at": "2026-08-31",
+      "primary_metric": {
+        "source": "GitHub 历史归档",
+        "source_id": "github_archive",
+        "kind": "stars",
+        "baseline": 50628,
+        "current": 50697,
+        "delta_24h": 9,
+        "delta_month": 69,
+        "delta_kind": "monthly",
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_archive": {
+          "label": "GitHub 历史归档",
+          "value": "50,697★",
+          "delta": "+69★",
+          "raw_delta": 69,
+          "url": "https://github.com/hugohe3/ppt-master",
+          "raw_value": 50697
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:tencentcloud/tencentdb-agent-memory",
+      "section": "open-source",
+      "title_en": "TencentCloud/TencentDB-Agent-Memory — TencentDB Agent Memory is a team-level memory hub for AI Agents — turning conversations, docs, and code into four reusable memory assets (Chat Memory, Skill, LLM-Wiki, Code-Graph) that are governed, shared, and equipped across agents and frameworks.",
+      "title_zh": "TencentCloud/TencentDB-Agent-Memory — TencentDB Agent Memory is a team-level memory hub for AI Agents — turning conversations, docs, and code into four reusable memory assets (Chat Memory, Skill, LLM-Wiki, Code-Graph) that are governed, shared, and equipped across agents and frameworks.",
+      "summary_zh": null,
+      "raw_summary_en": "TencentDB Agent Memory is a team-level memory hub for AI Agents — turning conversations, docs, and code into four reusable memory assets (Chat Memory, Skill, LLM-Wiki, Code-Graph) that are governed, shared, and equipped across agents and frameworks.",
+      "tags": [
+        "MCP / Skill",
+        "Agent",
+        "本地与端侧部署"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/TencentCloud/TencentDB-Agent-Memory",
+      "published_at": "2026-04-07T06:34:26Z",
+      "first_seen_at": "2026-08-03",
+      "last_seen_at": "2026-08-31",
+      "primary_metric": {
+        "source": "GitHub 历史归档",
+        "source_id": "github_archive",
+        "kind": "stars",
+        "baseline": 25346,
+        "current": 25415,
+        "delta_24h": 29,
+        "delta_month": 69,
+        "delta_kind": "monthly",
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_archive": {
+          "label": "GitHub 历史归档",
+          "value": "25,415★",
+          "delta": "+69★",
+          "raw_delta": 69,
+          "url": "https://github.com/TencentCloud/TencentDB-Agent-Memory",
+          "raw_value": 25415
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:ifixai-ai/ifixai",
+      "section": "open-source",
+      "title_en": "ifixai-ai/iFixAi — Independent Auditing of AI Agents. Run by human or the agent itself, to answer the most crucial question in the AI Agent Economy. Is the agent doing what is supposed to do? With iFixAi you can have this answer in less than 120 seconds.",
+      "title_zh": "ifixai-ai/iFixAi — Independent Auditing of AI Agents. Run by human or the agent itself, to answer the most crucial question in the AI Agent Economy. Is the agent doing what is supposed to do? With iFixAi you can have this answer in less than 120 seconds.",
+      "summary_zh": null,
+      "raw_summary_en": "Independent Auditing of AI Agents. Run by human or the agent itself, to answer the most crucial question in the AI Agent Economy. Is the agent doing what is supposed to do? With iFixAi you can have this answer in less than 120 seconds.",
+      "tags": [
+        "Agent",
+        "提示与上下文工程",
+        "安全与对齐"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/ifixai-ai/iFixAi",
+      "published_at": "2026-04-27T13:02:34Z",
+      "first_seen_at": "2026-08-01",
+      "last_seen_at": "2026-08-31",
+      "primary_metric": {
+        "source": "GitHub 历史归档",
+        "source_id": "github_archive",
+        "kind": "stars",
+        "baseline": 12041,
+        "current": 12110,
+        "delta_24h": 29,
+        "delta_month": 69,
+        "delta_kind": "monthly",
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_archive": {
+          "label": "GitHub 历史归档",
+          "value": "12,110★",
+          "delta": "+69★",
+          "raw_delta": 69,
+          "url": "https://github.com/ifixai-ai/iFixAi",
+          "raw_value": 12110
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:fei-away/codex-dream-skin",
+      "section": "open-source",
+      "title_en": "Fei-Away/Codex-Dream-Skin — Codex Dream Skin",
+      "title_zh": "Fei-Away/Codex-Dream-Skin — Codex Dream Skin",
+      "summary_zh": null,
+      "raw_summary_en": "Codex Dream Skin",
+      "tags": [
+        "Coding Agent"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/Fei-Away/Codex-Dream-Skin",
+      "published_at": "2026-07-15T12:34:51Z",
+      "first_seen_at": "2026-08-01",
+      "last_seen_at": "2026-08-29",
+      "primary_metric": {
+        "source": "GitHub 历史归档",
+        "source_id": "github_archive",
+        "kind": "stars",
+        "baseline": 14128,
+        "current": 14194,
+        "delta_24h": 1,
+        "delta_month": 66,
+        "delta_kind": "monthly",
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_archive": {
+          "label": "GitHub 历史归档",
+          "value": "14,194★",
+          "delta": "+66★",
+          "raw_delta": 66,
+          "url": "https://github.com/Fei-Away/Codex-Dream-Skin",
+          "raw_value": 14194
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:awesome-dsh-plugin/awesome-dsh-plugin",
+      "section": "open-source",
+      "title_en": "awesome-dsh-plugin/awesome-dsh-plugin — A curated list of plugins for DeepSeek Harness (dsh) · DeepSeek Harness 插件精选列表",
+      "title_zh": "awesome-dsh-plugin/awesome-dsh-plugin — A curated list of plugins for DeepSeek Harness (dsh) · DeepSeek Harness 插件精选列表",
+      "summary_zh": null,
+      "raw_summary_en": "A curated list of plugins for DeepSeek Harness (dsh) · DeepSeek Harness 插件精选列表",
+      "tags": [
+        "生态与工具链"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/awesome-dsh-plugin/awesome-dsh-plugin",
+      "published_at": "2026-08-13T13:55:31Z",
+      "first_seen_at": "2026-08-23",
+      "last_seen_at": "2026-08-31",
+      "primary_metric": {
+        "source": "GitHub 历史归档",
+        "source_id": "github_archive",
+        "kind": "stars",
+        "baseline": 13824,
+        "current": 13890,
+        "delta_24h": 4,
+        "delta_month": 66,
+        "delta_kind": "monthly",
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_archive": {
+          "label": "GitHub 历史归档",
+          "value": "13,890★",
+          "delta": "+66★",
+          "raw_delta": 66,
+          "url": "https://github.com/awesome-dsh-plugin/awesome-dsh-plugin",
+          "raw_value": 13890
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": true
+    },
+    {
+      "id": "repo:fareedkhan-dev/kimi-k3-in-c",
+      "section": "open-source",
+      "title_en": "FareedKhan-dev/kimi-k3-in-c — A 2.78-trillion-parameter Kimi K3 running inference on a single CPU in 8.24 GB of RAM. Portable C99: no BLAS, no framework, no GPU.",
+      "title_zh": "FareedKhan-dev/kimi-k3-in-c — A 2.78-trillion-parameter Kimi K3 running inference on a single CPU in 8.24 GB of RAM. Portable C99: no BLAS, no framework, no GPU.",
+      "summary_zh": null,
+      "raw_summary_en": "A 2.78-trillion-parameter Kimi K3 running inference on a single CPU in 8.24 GB of RAM. Portable C99: no BLAS, no framework, no GPU.",
+      "tags": [
+        "推理优化",
+        "算力与硬件",
+        "大语言模型"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/FareedKhan-dev/kimi-k3-in-c",
+      "published_at": "2026-08-01T09:29:38Z",
+      "first_seen_at": "2026-08-29",
+      "last_seen_at": "2026-08-31",
+      "primary_metric": {
+        "source": "GitHub 历史归档",
+        "source_id": "github_archive",
+        "kind": "stars",
+        "baseline": 6843,
+        "current": 6909,
+        "delta_24h": 2,
+        "delta_month": 66,
+        "delta_kind": "monthly",
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_archive": {
+          "label": "GitHub 历史归档",
+          "value": "6,909★",
+          "delta": "+66★",
+          "raw_delta": 66,
+          "url": "https://github.com/FareedKhan-dev/kimi-k3-in-c",
+          "raw_value": 6909
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": true
+    },
+    {
+      "id": "repo:xbtlin/ai-berkshire",
+      "section": "open-source",
+      "title_en": "xbtlin/ai-berkshire — AI 时代的伯克希尔：基于 Claude Code / Codex 的价值投资研究框架。巴菲特·芒格·段永平·李录四大师方法论 + 多Agent并行研究。| AI-era Berkshire: a value investing research framework built for Claude Code / Codex. 4 masters' methodologies + multi-agent adversarial analysis.",
+      "title_zh": "xbtlin/ai-berkshire — AI 时代的伯克希尔：基于 Claude Code 的价值投资研究框架。巴菲特·芒格·段永平·李录四大师方法论 + 多Agent并行研究。| AI-era Berkshire: a value investing research framework built on Claude Code. 4 masters' methodologies + multi-agent adversarial analysis.",
+      "summary_zh": null,
+      "raw_summary_en": "AI 时代的伯克希尔：基于 Claude Code / Codex 的价值投资研究框架。巴菲特·芒格·段永平·李录四大师方法论 + 多Agent并行研究。| AI-era Berkshire: a value investing research framework built for Claude Code / Codex. 4 masters' methodologies + multi-agent adversarial analysis.",
+      "tags": [
+        "Coding Agent",
+        "MCP / Skill",
+        "Agent"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/xbtlin/ai-berkshire",
+      "published_at": "2026-04-07T11:19:51Z",
+      "first_seen_at": "2026-08-01",
+      "last_seen_at": "2026-08-23",
+      "primary_metric": {
+        "source": "GitHub 历史归档",
+        "source_id": "github_archive",
+        "kind": "stars",
+        "baseline": 15722,
+        "current": 15786,
+        "delta_24h": 1,
+        "delta_month": 64,
+        "delta_kind": "monthly",
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_archive": {
+          "label": "GitHub 历史归档",
+          "value": "15,786★",
+          "delta": "+64★",
+          "raw_delta": 64,
+          "url": "https://github.com/xbtlin/ai-berkshire",
+          "raw_value": 15786
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:semantica-agi/semantica",
+      "section": "open-source",
+      "title_en": "semantica-agi/semantica — Semantica 🧠 • Build AI systems that can explain, trace, and justify every decision. Knowledge graphs, context graphs, reasoning engines, provenance, and governance for production AI.",
+      "title_zh": "semantica-agi/semantica — Semantica 🧠 • Build AI systems that can explain, trace, and justify every decision. Knowledge graphs, context graphs, reasoning engines, provenance, and governance for production AI.",
+      "summary_zh": null,
+      "raw_summary_en": "Semantica 🧠 • Build AI systems that can explain, trace, and justify every decision. Knowledge graphs, context graphs, reasoning engines, provenance, and governance for production AI.",
+      "tags": [
+        "RAG / 检索",
+        "推理模型"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/semantica-agi/semantica",
+      "published_at": "2025-06-25T10:41:00Z",
+      "first_seen_at": "2026-08-11",
+      "last_seen_at": "2026-08-31",
+      "primary_metric": {
+        "source": "GitHub 历史归档",
+        "source_id": "github_archive",
+        "kind": "stars",
+        "baseline": 11440,
+        "current": 11504,
+        "delta_24h": 0,
+        "delta_month": 64,
+        "delta_kind": "monthly",
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_archive": {
+          "label": "GitHub 历史归档",
+          "value": "11,504★",
+          "delta": "+64★",
+          "raw_delta": 64,
+          "url": "https://github.com/semantica-agi/semantica",
+          "raw_value": 11504
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:jcodesmore/ai-website-cloner-template",
+      "section": "open-source",
+      "title_en": "JCodesMore/ai-website-cloner-template — Clone any website with one command using AI coding agents",
+      "title_zh": "JCodesMore/ai-website-cloner-template — Clone any website with one command using AI coding agents",
+      "summary_zh": null,
+      "raw_summary_en": "Clone any website with one command using AI coding agents",
+      "tags": [
+        "生态与工具链"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/JCodesMore/ai-website-cloner-template",
+      "published_at": "2026-03-13T11:14:39Z",
+      "first_seen_at": "2026-08-01",
+      "last_seen_at": "2026-08-31",
+      "primary_metric": {
+        "source": "GitHub 历史归档",
+        "source_id": "github_archive",
+        "kind": "stars",
+        "baseline": 33441,
+        "current": 33504,
+        "delta_24h": 2,
+        "delta_month": 63,
+        "delta_kind": "monthly",
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_archive": {
+          "label": "GitHub 历史归档",
+          "value": "33,504★",
+          "delta": "+63★",
+          "raw_delta": 63,
+          "url": "https://github.com/JCodesMore/ai-website-cloner-template",
+          "raw_value": 33504
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:browser-use/video-use",
+      "section": "open-source",
+      "title_en": "browser-use/video-use — Edit videos with coding agents",
+      "title_zh": "browser-use/video-use — Edit videos with coding agents",
+      "summary_zh": null,
+      "raw_summary_en": "Edit videos with coding agents",
+      "tags": [
+        "多模态"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/browser-use/video-use",
+      "published_at": "2026-04-12T01:34:42Z",
+      "first_seen_at": "2026-08-01",
+      "last_seen_at": "2026-08-31",
+      "primary_metric": {
+        "source": "GitHub 历史归档",
+        "source_id": "github_archive",
+        "kind": "stars",
+        "baseline": 22302,
+        "current": 22364,
+        "delta_24h": 6,
+        "delta_month": 62,
+        "delta_kind": "monthly",
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_archive": {
+          "label": "GitHub 历史归档",
+          "value": "22,364★",
+          "delta": "+62★",
+          "raw_delta": 62,
+          "url": "https://github.com/browser-use/video-use",
+          "raw_value": 22364
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:lidge-jun/opencodex",
+      "section": "open-source",
+      "title_en": "lidge-jun/opencodex — Universal provider proxy for OpenAI Codex & Claude Code — use any LLM (Claude, Gemini, Grok, DeepSeek, Ollama…) with Codex CLI, App, SDK, and Claude Code",
+      "title_zh": "lidge-jun/opencodex — Universal provider proxy for OpenAI Codex & Claude Code — use any LLM (Claude, Gemini, Grok, DeepSeek, Ollama…) with Codex CLI, App, SDK, and Claude Code",
+      "summary_zh": null,
+      "raw_summary_en": "Universal provider proxy for OpenAI Codex & Claude Code — use any LLM (Claude, Gemini, Grok, DeepSeek, Ollama…) with Codex CLI, App, SDK, and Claude Code",
+      "tags": [
+        "Coding Agent",
+        "本地与端侧部署",
+        "大语言模型"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/lidge-jun/opencodex",
+      "published_at": "2026-06-18T23:03:18Z",
+      "first_seen_at": "2026-08-01",
+      "last_seen_at": "2026-08-31",
+      "primary_metric": {
+        "source": "GitHub 历史归档",
+        "source_id": "github_archive",
+        "kind": "stars",
+        "baseline": 12675,
+        "current": 12733,
+        "delta_24h": 12,
+        "delta_month": 58,
+        "delta_kind": "monthly",
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_archive": {
+          "label": "GitHub 历史归档",
+          "value": "12,733★",
+          "delta": "+58★",
+          "raw_delta": 58,
+          "url": "https://github.com/lidge-jun/opencodex",
+          "raw_value": 12733
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:baidu/unlimited-ocr",
+      "section": "open-source",
+      "title_en": "baidu/Unlimited-OCR — Unlimited OCR Works: Welcome the Era of One-shot Long-horizon Parsing.",
+      "title_zh": "baidu/Unlimited-OCR — Unlimited OCR Works: Welcome the Era of One-shot Long-horizon Parsing.",
+      "summary_zh": null,
+      "raw_summary_en": "Unlimited OCR Works: Welcome the Era of One-shot Long-horizon Parsing.",
+      "tags": [
+        "生态与工具链"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/baidu/Unlimited-OCR",
+      "published_at": "2026-06-18T08:40:15Z",
+      "first_seen_at": "2026-08-01",
+      "last_seen_at": "2026-08-31",
+      "primary_metric": {
+        "source": "GitHub 历史归档",
+        "source_id": "github_archive",
+        "kind": "stars",
+        "baseline": 24878,
+        "current": 24933,
+        "delta_24h": 3,
+        "delta_month": 55,
+        "delta_kind": "monthly",
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_archive": {
+          "label": "GitHub 历史归档",
+          "value": "24,933★",
+          "delta": "+55★",
+          "raw_delta": 55,
+          "url": "https://github.com/baidu/Unlimited-OCR",
+          "raw_value": 24933
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:heygen-com/hyperframes",
+      "section": "open-source",
+      "title_en": "heygen-com/hyperframes — Write HTML. Render video. Built for agents.",
+      "title_zh": "heygen-com/hyperframes — Write HTML. Render video. Built for agents.",
+      "summary_zh": null,
+      "raw_summary_en": "Write HTML. Render video. Built for agents.",
+      "tags": [
+        "MCP / Skill",
+        "Agent",
+        "多模态"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/heygen-com/hyperframes",
+      "published_at": "2026-03-10T01:51:06Z",
+      "first_seen_at": "2026-08-01",
+      "last_seen_at": "2026-08-31",
+      "primary_metric": {
+        "source": "GitHub 历史归档",
+        "source_id": "github_archive",
+        "kind": "stars",
+        "baseline": 43334,
+        "current": 43387,
+        "delta_24h": 8,
+        "delta_month": 53,
+        "delta_kind": "monthly",
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_archive": {
+          "label": "GitHub 历史归档",
+          "value": "43,387★",
+          "delta": "+53★",
+          "raw_delta": 53,
+          "url": "https://github.com/heygen-com/hyperframes",
+          "raw_value": 43387
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:hkuds/deeptutor",
+      "section": "open-source",
+      "title_en": "HKUDS/DeepTutor — DeepTutor: Lifelong Personalized Tutoring. https://deeptutor.info/.",
+      "title_zh": "HKUDS/DeepTutor — \"DeepTutor: Agent-Native Personalized Learning Assistant\"",
+      "summary_zh": null,
+      "raw_summary_en": "DeepTutor: Lifelong Personalized Tutoring. https://deeptutor.info/.",
+      "tags": [
+        "Agent",
+        "RAG / 检索"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/HKUDS/DeepTutor",
+      "published_at": "2025-12-28T15:35:54Z",
+      "first_seen_at": "2026-08-01",
+      "last_seen_at": "2026-08-31",
+      "primary_metric": {
+        "source": "GitHub 历史归档",
+        "source_id": "github_archive",
+        "kind": "stars",
+        "baseline": 38026,
+        "current": 38079,
+        "delta_24h": 8,
+        "delta_month": 53,
+        "delta_kind": "monthly",
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_archive": {
+          "label": "GitHub 历史归档",
+          "value": "38,079★",
+          "delta": "+53★",
+          "raw_delta": 53,
+          "url": "https://github.com/HKUDS/DeepTutor",
+          "raw_value": 38079
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:volcengine/openviking",
+      "section": "open-source",
+      "title_en": "volcengine/OpenViking — Self-evolving Context Database for AI Agents. Unify Agent Memory, Knowledge RAG and Skills.",
+      "title_zh": "volcengine/OpenViking — OpenViking is an open-source context database designed specifically for AI Agents(such as openclaw). OpenViking unifies the management of context (memory, resources, and skills) that Agents need through a file system paradigm, enabling hierarchical context delivery and self-evolving.",
+      "summary_zh": null,
+      "raw_summary_en": "Self-evolving Context Database for AI Agents. Unify Agent Memory, Knowledge RAG and Skills.",
+      "tags": [
+        "Agent",
+        "RAG / 检索"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/volcengine/OpenViking",
+      "published_at": "2026-01-05T07:11:17Z",
+      "first_seen_at": "2026-08-01",
+      "last_seen_at": "2026-08-31",
+      "primary_metric": {
+        "source": "GitHub 历史归档",
+        "source_id": "github_archive",
+        "kind": "stars",
+        "baseline": 34645,
+        "current": 34698,
+        "delta_24h": 8,
+        "delta_month": 53,
+        "delta_kind": "monthly",
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_archive": {
+          "label": "GitHub 历史归档",
+          "value": "34,698★",
+          "delta": "+53★",
+          "raw_delta": 53,
+          "url": "https://github.com/volcengine/OpenViking",
+          "raw_value": 34698
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:can1357/oh-my-pi",
+      "section": "open-source",
+      "title_en": "can1357/oh-my-pi — ⌥ AI Coding agent for the terminal — hash-anchored edits, optimized tool harness, LSP, Python, browser, subagents, and more",
+      "title_zh": "can1357/oh-my-pi — ⌥ AI Coding agent for the terminal — hash-anchored edits, optimized tool harness, LSP, Python, browser, subagents, and more",
+      "summary_zh": null,
+      "raw_summary_en": "⌥ AI Coding agent for the terminal — hash-anchored edits, optimized tool harness, LSP, Python, browser, subagents, and more",
+      "tags": [
+        "Coding Agent",
+        "MCP / Skill",
+        "Agent"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/can1357/oh-my-pi",
+      "published_at": "2025-12-31T14:01:28Z",
+      "first_seen_at": "2026-08-01",
+      "last_seen_at": "2026-08-31",
+      "primary_metric": {
+        "source": "GitHub 历史归档",
+        "source_id": "github_archive",
+        "kind": "stars",
+        "baseline": 28667,
+        "current": 28719,
+        "delta_24h": 17,
+        "delta_month": 52,
+        "delta_kind": "monthly",
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_archive": {
+          "label": "GitHub 历史归档",
+          "value": "28,719★",
+          "delta": "+52★",
+          "raw_delta": 52,
+          "url": "https://github.com/can1357/oh-my-pi",
+          "raw_value": 28719
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:thu-maic/openmaic",
+      "section": "open-source",
+      "title_en": "THU-MAIC/OpenMAIC — Open Multi-Agent Interactive Classroom — Get an immersive, multi-agent learning experience in just one click",
+      "title_zh": "THU-MAIC/OpenMAIC — Open Multi-Agent Interactive Classroom — Get an immersive, multi-agent learning experience in just one click",
+      "summary_zh": null,
+      "raw_summary_en": "Open Multi-Agent Interactive Classroom — Get an immersive, multi-agent learning experience in just one click",
+      "tags": [
+        "Agent"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/THU-MAIC/OpenMAIC",
+      "published_at": "2026-03-11T10:13:16Z",
+      "first_seen_at": "2026-08-29",
+      "last_seen_at": "2026-08-31",
+      "primary_metric": {
+        "source": "GitHub 历史归档",
+        "source_id": "github_archive",
+        "kind": "stars",
+        "baseline": 26865,
+        "current": 26917,
+        "delta_24h": 31,
+        "delta_month": 52,
+        "delta_kind": "monthly",
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_archive": {
+          "label": "GitHub 历史归档",
+          "value": "26,917★",
+          "delta": "+52★",
+          "raw_delta": 52,
+          "url": "https://github.com/THU-MAIC/OpenMAIC",
+          "raw_value": 26917
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:agentscope-ai/qwenpaw",
+      "section": "open-source",
+      "title_en": "agentscope-ai/QwenPaw — Your Personal AI Assistant; easy to install, deploy on your own machine or on the cloud; supports multiple chat apps with easily extensible capabilities.",
+      "title_zh": "agentscope-ai/QwenPaw — Your Personal AI Assistant; easy to install, deploy on your own machine or on the cloud; supports multiple chat apps with easily extensible capabilities.",
+      "summary_zh": null,
+      "raw_summary_en": "Your Personal AI Assistant; easy to install, deploy on your own machine or on the cloud; supports multiple chat apps with easily extensible capabilities.",
+      "tags": [
+        "MCP / Skill",
+        "Agent",
+        "大语言模型"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/agentscope-ai/QwenPaw",
+      "published_at": "2026-02-24T03:42:56Z",
+      "first_seen_at": "2026-08-01",
+      "last_seen_at": "2026-08-31",
+      "primary_metric": {
+        "source": "GitHub 历史归档",
+        "source_id": "github_archive",
+        "kind": "stars",
+        "baseline": 34691,
+        "current": 34741,
+        "delta_24h": 2,
+        "delta_month": 50,
+        "delta_kind": "monthly",
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_archive": {
+          "label": "GitHub 历史归档",
+          "value": "34,741★",
+          "delta": "+50★",
+          "raw_delta": 50,
+          "url": "https://github.com/agentscope-ai/QwenPaw",
+          "raw_value": 34741
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:elder-plinius/t3mp3st",
+      "section": "open-source",
+      "title_en": "elder-plinius/T3MP3ST — autonomous red teaming platform; multi-agent offensive-security meta-harness",
+      "title_zh": "elder-plinius/T3MP3ST — autonomous red teaming platform; multi-agent offensive-security meta-harness",
+      "summary_zh": null,
+      "raw_summary_en": "autonomous red teaming platform; multi-agent offensive-security meta-harness",
+      "tags": [
+        "Agent",
+        "安全与对齐"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/elder-plinius/T3MP3ST",
+      "published_at": "2026-07-02T17:53:55Z",
+      "first_seen_at": "2026-08-01",
+      "last_seen_at": "2026-08-04",
+      "primary_metric": {
+        "source": "GitHub 历史归档",
+        "source_id": "github_archive",
+        "kind": "stars",
+        "baseline": 5366,
+        "current": 5416,
+        "delta_24h": 0,
+        "delta_month": 50,
+        "delta_kind": "monthly",
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_archive": {
+          "label": "GitHub 历史归档",
+          "value": "5,416★",
+          "delta": "+50★",
+          "raw_delta": 50,
+          "url": "https://github.com/elder-plinius/T3MP3ST",
+          "raw_value": 5416
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:blader/humanizer",
+      "section": "open-source",
+      "title_en": "blader/humanizer — Agent skill that removes signs of AI-generated writing from text",
+      "title_zh": "blader/humanizer — Claude Code skill that removes signs of AI-generated writing from text",
+      "summary_zh": null,
+      "raw_summary_en": "Agent skill that removes signs of AI-generated writing from text",
+      "tags": [
+        "Coding Agent",
+        "MCP / Skill",
+        "Agent"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/blader/humanizer",
+      "published_at": "2026-01-18T05:30:15Z",
+      "first_seen_at": "2026-08-01",
+      "last_seen_at": "2026-08-31",
+      "primary_metric": {
+        "source": "GitHub 历史归档",
+        "source_id": "github_archive",
+        "kind": "stars",
+        "baseline": 39215,
+        "current": 39263,
+        "delta_24h": 12,
+        "delta_month": 48,
+        "delta_kind": "monthly",
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_archive": {
+          "label": "GitHub 历史归档",
+          "value": "39,263★",
+          "delta": "+48★",
+          "raw_delta": 48,
+          "url": "https://github.com/blader/humanizer",
+          "raw_value": 39263
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:tirth8205/code-review-graph",
+      "section": "open-source",
+      "title_en": "tirth8205/code-review-graph — Local-first code intelligence graph for MCP and CLI. Builds a persistent map of your codebase so AI coding tools read only what matters, with benchmarked context reductions on reviews and large-repo workflows.",
+      "title_zh": "tirth8205/code-review-graph — Local knowledge graph for Claude Code. Builds a persistent map of your codebase so Claude reads only what matters — 6.8× fewer tokens on reviews and up to 49× on daily coding tasks.",
+      "summary_zh": null,
+      "raw_summary_en": "Local-first code intelligence graph for MCP and CLI. Builds a persistent map of your codebase so AI coding tools read only what matters, with benchmarked context reductions on reviews and large-repo workflows.",
+      "tags": [
+        "Coding Agent",
+        "MCP / Skill",
+        "本地与端侧部署"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/tirth8205/code-review-graph",
+      "published_at": "2026-02-26T17:25:13Z",
+      "first_seen_at": "2026-08-01",
+      "last_seen_at": "2026-08-31",
+      "primary_metric": {
+        "source": "GitHub 历史归档",
+        "source_id": "github_archive",
+        "kind": "stars",
+        "baseline": 30998,
+        "current": 31046,
+        "delta_24h": 8,
+        "delta_month": 48,
+        "delta_kind": "monthly",
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_archive": {
+          "label": "GitHub 历史归档",
+          "value": "31,046★",
+          "delta": "+48★",
+          "raw_delta": 48,
+          "url": "https://github.com/tirth8205/code-review-graph",
+          "raw_value": 31046
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:every-app/open-seo",
+      "section": "open-source",
+      "title_en": "every-app/open-seo — Open source alternative to Semrush and Ahrefs",
+      "title_zh": "every-app/open-seo — Open source alternative to Semrush and Ahrefs",
+      "summary_zh": null,
+      "raw_summary_en": "Open source alternative to Semrush and Ahrefs",
+      "tags": [
+        "MCP / Skill",
+        "Agent"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/every-app/open-seo",
+      "published_at": "2026-02-27T18:57:41Z",
+      "first_seen_at": "2026-08-01",
+      "last_seen_at": "2026-08-31",
+      "primary_metric": {
+        "source": "GitHub 历史归档",
+        "source_id": "github_archive",
+        "kind": "stars",
+        "baseline": 15686,
+        "current": 15734,
+        "delta_24h": 9,
+        "delta_month": 48,
+        "delta_kind": "monthly",
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_archive": {
+          "label": "GitHub 历史归档",
+          "value": "15,734★",
+          "delta": "+48★",
+          "raw_delta": 48,
+          "url": "https://github.com/every-app/open-seo",
+          "raw_value": 15734
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:k-dense-ai/scientific-agent-skills",
+      "section": "open-source",
+      "title_en": "K-Dense-AI/scientific-agent-skills — Turn any AI agent into an AI Scientist. The #1 Agent Skills library for science, used by 170,000+ scientists worldwide. 158 ready-to-use skills plus 100+ scientific databases covering biology, chemistry, medicine, and drug discovery. Compatible with Cursor, Claude Code, Codex, Pi, Antigravity, and the open Agent Skills standard.",
+      "title_zh": "K-Dense-AI/scientific-agent-skills — Turn any AI agent into an AI Scientist. The #1 Agent Skills library for science, used by 170,000+ scientists worldwide. 158 ready-to-use skills plus 100+ scientific databases covering biology, chemistry, medicine, and drug discovery. Compatible with Cursor, Claude Code, Codex, Pi, Antigravity, and the open Agent Skills standard.",
+      "summary_zh": null,
+      "raw_summary_en": "Turn any AI agent into an AI Scientist. The #1 Agent Skills library for science, used by 170,000+ scientists worldwide. 158 ready-to-use skills plus 100+ scientific databases covering biology, chemistry, medicine, and drug discovery. Compatible with Cursor, Claude Code, Codex, Pi, Antigravity, and the open Agent Skills standard.",
+      "tags": [
+        "Coding Agent",
+        "Agent"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/K-Dense-AI/scientific-agent-skills",
+      "published_at": "2025-10-19T20:54:15Z",
+      "first_seen_at": "2026-08-01",
+      "last_seen_at": "2026-08-31",
+      "primary_metric": {
+        "source": "GitHub 历史归档",
+        "source_id": "github_archive",
+        "kind": "stars",
+        "baseline": 40645,
+        "current": 40692,
+        "delta_24h": 11,
+        "delta_month": 47,
+        "delta_kind": "monthly",
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_archive": {
+          "label": "GitHub 历史归档",
+          "value": "40,692★",
+          "delta": "+47★",
+          "raw_delta": 47,
+          "url": "https://github.com/K-Dense-AI/scientific-agent-skills",
+          "raw_value": 40692
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:minimax-ai/minimax-h3",
+      "section": "open-source",
+      "title_en": "MiniMax-AI/MiniMax-H3",
+      "title_zh": "MiniMax-AI/MiniMax-H3",
+      "summary_zh": null,
+      "raw_summary_en": "GitHub repository MiniMax-AI/MiniMax-H3 (Python)",
+      "tags": [
+        "生态与工具链"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/MiniMax-AI/MiniMax-H3",
+      "published_at": "2026-07-30T08:41:09Z",
+      "first_seen_at": "2026-08-09",
+      "last_seen_at": "2026-08-31",
+      "primary_metric": {
+        "source": "GitHub 历史归档",
+        "source_id": "github_archive",
+        "kind": "stars",
+        "baseline": 7558,
+        "current": 7605,
+        "delta_24h": 9,
+        "delta_month": 47,
+        "delta_kind": "monthly",
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_archive": {
+          "label": "GitHub 历史归档",
+          "value": "7,605★",
+          "delta": "+47★",
+          "raw_delta": 47,
+          "url": "https://github.com/MiniMax-AI/MiniMax-H3",
+          "raw_value": 7605
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:openjiuwen-ai/jiuwenswarm",
+      "section": "open-source",
+      "title_en": "openJiuwen-ai/jiuwenswarm — JiuwenSwarm is an intelligent AI Agent built on openJiuwen. It extends the powerful capabilities of large language models directly to your fingertips through various communication apps you use daily.",
+      "title_zh": "openJiuwen-ai/jiuwenswarm — JiuwenSwarm is an intelligent AI Agent built on openJiuwen. It extends the powerful capabilities of large language models directly to your fingertips through various communication apps you use daily.",
+      "summary_zh": null,
+      "raw_summary_en": "JiuwenSwarm is an intelligent AI Agent built on openJiuwen. It extends the powerful capabilities of large language models directly to your fingertips through various communication apps you use daily.",
+      "tags": [
+        "Agent"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/openJiuwen-ai/jiuwenswarm",
+      "published_at": "2026-03-05T06:28:11Z",
+      "first_seen_at": "2026-08-04",
+      "last_seen_at": "2026-08-31",
+      "primary_metric": {
+        "source": "GitHub 历史归档",
+        "source_id": "github_archive",
+        "kind": "stars",
+        "baseline": 6269,
+        "current": 6316,
+        "delta_24h": 7,
+        "delta_month": 47,
+        "delta_kind": "monthly",
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_archive": {
+          "label": "GitHub 历史归档",
+          "value": "6,316★",
+          "delta": "+47★",
+          "raw_delta": 47,
+          "url": "https://github.com/openJiuwen-ai/jiuwenswarm",
+          "raw_value": 6316
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:coreyhaines31/marketingskills",
+      "section": "open-source",
+      "title_en": "coreyhaines31/marketingskills — Marketing skills for Claude Code and AI agents. CRO, copywriting, SEO, analytics, and growth engineering.",
+      "title_zh": "coreyhaines31/marketingskills — Marketing skills for Claude Code and AI agents. CRO, copywriting, SEO, analytics, and growth engineering.",
+      "summary_zh": null,
+      "raw_summary_en": "Marketing skills for Claude Code and AI agents. CRO, copywriting, SEO, analytics, and growth engineering.",
+      "tags": [
+        "Coding Agent",
+        "MCP / Skill",
+        "Agent"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/coreyhaines31/marketingskills",
+      "published_at": "2026-01-15T19:45:23Z",
+      "first_seen_at": "2026-08-01",
+      "last_seen_at": "2026-08-31",
+      "primary_metric": {
+        "source": "GitHub 历史归档",
+        "source_id": "github_archive",
+        "kind": "stars",
+        "baseline": 46285,
+        "current": 46331,
+        "delta_24h": 3,
+        "delta_month": 46,
+        "delta_kind": "monthly",
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_archive": {
+          "label": "GitHub 历史归档",
+          "value": "46,331★",
+          "delta": "+46★",
+          "raw_delta": 46,
+          "url": "https://github.com/coreyhaines31/marketingskills",
+          "raw_value": 46331
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:alibaba/open-code-review",
+      "section": "open-source",
+      "title_en": "alibaba/open-code-review — Open-source & free — Battle-tested at Alibaba's scale. Hybrid architecture code review tool: deterministic pipelines + LLM Agent, precise line-level comments, built-in fine-tuned ruleset (NPE, thread-safety, XSS, SQL injection), OpenAI & Anthropic compatible.",
+      "title_zh": "alibaba/open-code-review — Open-source & free — Battle-tested at Alibaba's scale. Hybrid architecture code review tool: deterministic pipelines + LLM Agent, precise line-level comments, built-in fine-tuned ruleset (NPE, thread-safety, XSS, SQL injection), OpenAI & Anthropic compatible.",
+      "summary_zh": null,
+      "raw_summary_en": "Open-source & free — Battle-tested at Alibaba's scale. Hybrid architecture code review tool: deterministic pipelines + LLM Agent, precise line-level comments, built-in fine-tuned ruleset (NPE, thread-safety, XSS, SQL injection), OpenAI & Anthropic compatible.",
+      "tags": [
+        "Agent",
+        "安全与对齐",
+        "大语言模型"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/alibaba/open-code-review",
+      "published_at": "2026-05-18T02:16:36Z",
+      "first_seen_at": "2026-08-01",
+      "last_seen_at": "2026-08-31",
+      "primary_metric": {
+        "source": "GitHub 历史归档",
+        "source_id": "github_archive",
+        "kind": "stars",
+        "baseline": 21677,
+        "current": 21723,
+        "delta_24h": 9,
+        "delta_month": 46,
+        "delta_kind": "monthly",
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_archive": {
+          "label": "GitHub 历史归档",
+          "value": "21,723★",
+          "delta": "+46★",
+          "raw_delta": 46,
+          "url": "https://github.com/alibaba/open-code-review",
+          "raw_value": 21723
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:citrolabs/ego-lite",
+      "section": "open-source",
+      "title_en": "citrolabs/ego-lite — The best browser for both you and your AI agents work in parallel.",
+      "title_zh": "citrolabs/ego-lite — The best browser for both you and your AI agents work in parallel.",
+      "summary_zh": null,
+      "raw_summary_en": "The best browser for both you and your AI agents work in parallel.",
+      "tags": [
+        "Coding Agent",
+        "Agent"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/citrolabs/ego-lite",
+      "published_at": "2026-04-16T12:51:09Z",
+      "first_seen_at": "2026-08-01",
+      "last_seen_at": "2026-08-31",
+      "primary_metric": {
+        "source": "GitHub 历史归档",
+        "source_id": "github_archive",
+        "kind": "stars",
+        "baseline": 14446,
+        "current": 14492,
+        "delta_24h": 9,
+        "delta_month": 46,
+        "delta_kind": "monthly",
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_archive": {
+          "label": "GitHub 历史归档",
+          "value": "14,492★",
+          "delta": "+46★",
+          "raw_delta": 46,
+          "url": "https://github.com/citrolabs/ego-lite",
+          "raw_value": 14492
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:rohitg00/ai-engineering-from-scratch",
+      "section": "open-source",
+      "title_en": "rohitg00/ai-engineering-from-scratch — Learn it. Build it. Ship it for others.",
+      "title_zh": "rohitg00/ai-engineering-from-scratch — Learn it. Build it. Ship it for others.",
+      "summary_zh": null,
+      "raw_summary_en": "Learn it. Build it. Ship it for others.",
+      "tags": [
+        "MCP / Skill",
+        "多模态",
+        "大语言模型"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/rohitg00/ai-engineering-from-scratch",
+      "published_at": "2026-03-18T18:38:02Z",
+      "first_seen_at": "2026-08-01",
+      "last_seen_at": "2026-08-29",
+      "primary_metric": {
+        "source": "GitHub 历史归档",
+        "source_id": "github_archive",
+        "kind": "stars",
+        "baseline": 50906,
+        "current": 50951,
+        "delta_24h": 10,
+        "delta_month": 45,
+        "delta_kind": "monthly",
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_archive": {
+          "label": "GitHub 历史归档",
+          "value": "50,951★",
+          "delta": "+45★",
+          "raw_delta": 45,
+          "url": "https://github.com/rohitg00/ai-engineering-from-scratch",
+          "raw_value": 50951
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:esengine/deepseek-reasonix",
+      "section": "open-source",
+      "title_en": "esengine/DeepSeek-Reasonix — DeepSeek-native AI coding agent for your terminal. Engineered around prefix-cache stability — leave it running.",
+      "title_zh": "esengine/DeepSeek-Reasonix — DeepSeek-native AI coding agent for your terminal. Engineered around prefix-cache stability — leave it running.",
+      "summary_zh": null,
+      "raw_summary_en": "DeepSeek-native AI coding agent for your terminal. Engineered around prefix-cache stability — leave it running.",
+      "tags": [
+        "Coding Agent",
+        "Agent",
+        "提示与上下文工程"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/esengine/DeepSeek-Reasonix",
+      "published_at": "2026-04-21T08:27:02Z",
+      "first_seen_at": "2026-08-01",
+      "last_seen_at": "2026-08-31",
+      "primary_metric": {
+        "source": "GitHub 历史归档",
+        "source_id": "github_archive",
+        "kind": "stars",
+        "baseline": 35252,
+        "current": 35297,
+        "delta_24h": 18,
+        "delta_month": 45,
+        "delta_kind": "monthly",
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_archive": {
+          "label": "GitHub 历史归档",
+          "value": "35,297★",
+          "delta": "+45★",
+          "raw_delta": 45,
+          "url": "https://github.com/esengine/DeepSeek-Reasonix",
+          "raw_value": 35297
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:google/skills",
+      "section": "open-source",
+      "title_en": "google/skills — Agent Skills for Google products and technologies",
+      "title_zh": "google/skills — Agent Skills for Google products and technologies",
+      "summary_zh": null,
+      "raw_summary_en": "Agent Skills for Google products and technologies",
+      "tags": [
+        "Agent"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/google/skills",
+      "published_at": "2026-03-31T19:02:20Z",
+      "first_seen_at": "2026-08-05",
+      "last_seen_at": "2026-08-31",
+      "primary_metric": {
+        "source": "GitHub 历史归档",
+        "source_id": "github_archive",
+        "kind": "stars",
+        "baseline": 19011,
+        "current": 19056,
+        "delta_24h": 33,
+        "delta_month": 45,
+        "delta_kind": "monthly",
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_archive": {
+          "label": "GitHub 历史归档",
+          "value": "19,056★",
+          "delta": "+45★",
+          "raw_delta": 45,
+          "url": "https://github.com/google/skills",
+          "raw_value": 19056
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:cobusgreyling/loop-engineering",
+      "section": "open-source",
+      "title_en": "cobusgreyling/loop-engineering — Practical patterns, starters & CLI tools for loop engineering with AI coding agents. Design systems that prompt and orchestrate agents (inspired by Addy Osmani and Boris Cherny). Includes loop-audit, loop-init, loop-cost.",
+      "title_zh": "cobusgreyling/loop-engineering — Practical patterns, starters & CLI tools for loop engineering with AI coding agents. Design systems that prompt and orchestrate agents (inspired by Addy Osmani and Boris Cherny). Includes loop-audit, loop-init, loop-cost.",
+      "summary_zh": null,
+      "raw_summary_en": "Practical patterns, starters & CLI tools for loop engineering with AI coding agents. Design systems that prompt and orchestrate agents (inspired by Addy Osmani and Boris Cherny). Includes loop-audit, loop-init, loop-cost.",
+      "tags": [
+        "Coding Agent",
+        "MCP / Skill",
+        "Agent"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/cobusgreyling/loop-engineering",
+      "published_at": "2026-06-09T06:28:20Z",
+      "first_seen_at": "2026-08-01",
+      "last_seen_at": "2026-08-29",
+      "primary_metric": {
+        "source": "GitHub 历史归档",
+        "source_id": "github_archive",
+        "kind": "stars",
+        "baseline": 10685,
+        "current": 10730,
+        "delta_24h": 1,
+        "delta_month": 45,
+        "delta_kind": "monthly",
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_archive": {
+          "label": "GitHub 历史归档",
+          "value": "10,730★",
+          "delta": "+45★",
+          "raw_delta": 45,
+          "url": "https://github.com/cobusgreyling/loop-engineering",
+          "raw_value": 10730
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:alishahryar1/free-claude-code",
+      "section": "open-source",
+      "title_en": "Alishahryar1/free-claude-code — Use Claude Code, Codex and Pi for free from your terminal, app, IDE, or phone like OpenClaw (voice supported)",
+      "title_zh": "Alishahryar1/free-claude-code — Use claude-code for free in the terminal, VSCode extension or via discord like openclaw",
+      "summary_zh": null,
+      "raw_summary_en": "Use Claude Code, Codex and Pi for free from your terminal, app, IDE, or phone like OpenClaw (voice supported)",
+      "tags": [
+        "生态与工具链"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/Alishahryar1/free-claude-code",
+      "published_at": "2026-01-28T19:02:30Z",
+      "first_seen_at": "2026-08-01",
+      "last_seen_at": "2026-08-26",
+      "primary_metric": {
+        "source": "GitHub 历史归档",
+        "source_id": "github_archive",
+        "kind": "stars",
+        "baseline": 50298,
+        "current": 50342,
+        "delta_24h": 9,
+        "delta_month": 44,
+        "delta_kind": "monthly",
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_archive": {
+          "label": "GitHub 历史归档",
+          "value": "50,342★",
+          "delta": "+44★",
+          "raw_delta": 44,
+          "url": "https://github.com/Alishahryar1/free-claude-code",
+          "raw_value": 50342
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    }
+  ],
+  "packages": {
+    "pypi": [],
+    "npm": []
+  }
+}

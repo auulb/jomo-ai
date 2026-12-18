@@ -1,0 +1,2483 @@
+{
+  "schema_version": 1,
+  "type": "monthly",
+  "period": "2025-12",
+  "generated_at": "2026-12-18T12:17:00+08:00",
+  "frozen": true,
+  "meta": {
+    "stats": {
+      "total_signals": 213,
+      "published_signals": 60,
+      "covered_sources": 1,
+      "healthy_sources": 22,
+      "total_sources": 22,
+      "section_counts": {
+        "open-source": 60,
+        "models-benchmarks": 0,
+        "papers": 0,
+        "agent-ecosystem": 0,
+        "spaces-datasets": 0,
+        "creators-labs": 0,
+        "community": 0,
+        "package-pulse": 0
+      }
+    }
+  },
+  "signals": [
+    {
+      "id": "repo:n8n-io/n8n",
+      "section": "open-source",
+      "title_en": "n8n-io/n8n — Fair-code workflow automation platform with native AI capabilities. Combine visual building with custom code, self-host or cloud, 400+ integrations.",
+      "title_zh": "n8n-io/n8n — Fair-code workflow automation platform with native AI capabilities. Combine visual building with custom code, self-host or cloud, 400+ integrations.",
+      "summary_zh": null,
+      "raw_summary_en": "Fair-code workflow automation platform with native AI capabilities. Combine visual building with custom code, self-host or cloud, 400+ integrations.",
+      "tags": [
+        "MCP / Skill"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/n8n-io/n8n",
+      "published_at": "2019-06-22T00:00:00Z",
+      "first_seen_at": "2025-12-03",
+      "last_seen_at": "2025-12-31",
+      "primary_metric": {
+        "source": "GitHub 历史归档",
+        "source_id": "github_archive",
+        "kind": "stars",
+        "baseline": 160427,
+        "current": 165782,
+        "delta_24h": 0,
+        "delta_month": 5355,
+        "delta_kind": "monthly",
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_archive": {
+          "label": "GitHub 历史归档",
+          "value": "165,782★",
+          "delta": "+5,355★",
+          "raw_delta": 5355,
+          "url": "https://github.com/n8n-io/n8n",
+          "raw_value": 165782
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:langgenius/dify",
+      "section": "open-source",
+      "title_en": "langgenius/dify — Production-ready platform for agentic workflow development.",
+      "title_zh": "langgenius/dify — Production-ready platform for agentic workflow development.",
+      "summary_zh": null,
+      "raw_summary_en": "Production-ready platform for agentic workflow development.",
+      "tags": [
+        "MCP / Skill",
+        "Agent",
+        "大语言模型"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/langgenius/dify",
+      "published_at": "2023-04-12T00:00:00Z",
+      "first_seen_at": "2025-12-03",
+      "last_seen_at": "2025-12-31",
+      "primary_metric": {
+        "source": "GitHub 历史归档",
+        "source_id": "github_archive",
+        "kind": "stars",
+        "baseline": 120442,
+        "current": 124270,
+        "delta_24h": 0,
+        "delta_month": 3828,
+        "delta_kind": "monthly",
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_archive": {
+          "label": "GitHub 历史归档",
+          "value": "124,270★",
+          "delta": "+3,828★",
+          "raw_delta": 3828,
+          "url": "https://github.com/langgenius/dify",
+          "raw_value": 124270
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:f/prompts.chat",
+      "section": "open-source",
+      "title_en": "f/prompts.chat — This repo includes ChatGPT prompt curation to use ChatGPT and other LLM tools better.",
+      "title_zh": "f/prompts.chat — This repo includes ChatGPT prompt curation to use ChatGPT and other LLM tools better.",
+      "summary_zh": null,
+      "raw_summary_en": "This repo includes ChatGPT prompt curation to use ChatGPT and other LLM tools better.",
+      "tags": [
+        "提示与上下文工程",
+        "大语言模型"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/f/prompts.chat",
+      "published_at": "2022-12-05T00:00:00Z",
+      "first_seen_at": "2025-12-03",
+      "last_seen_at": "2025-12-31",
+      "primary_metric": {
+        "source": "GitHub 历史归档",
+        "source_id": "github_archive",
+        "kind": "stars",
+        "baseline": 138296,
+        "current": 141236,
+        "delta_24h": 0,
+        "delta_month": 2940,
+        "delta_kind": "monthly",
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_archive": {
+          "label": "GitHub 历史归档",
+          "value": "141,236★",
+          "delta": "+2,940★",
+          "raw_delta": 2940,
+          "url": "https://github.com/f/prompts.chat",
+          "raw_value": 141236
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:langflow-ai/langflow",
+      "section": "open-source",
+      "title_en": "langflow-ai/langflow — Langflow is a powerful tool for building and deploying AI-powered agents and workflows.",
+      "title_zh": "langflow-ai/langflow — Langflow is a powerful tool for building and deploying AI-powered agents and workflows.",
+      "summary_zh": null,
+      "raw_summary_en": "Langflow is a powerful tool for building and deploying AI-powered agents and workflows.",
+      "tags": [
+        "生态与工具链"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/langflow-ai/langflow",
+      "published_at": "2023-02-08T00:00:00Z",
+      "first_seen_at": "2025-12-03",
+      "last_seen_at": "2025-12-31",
+      "primary_metric": {
+        "source": "GitHub 历史归档",
+        "source_id": "github_archive",
+        "kind": "stars",
+        "baseline": 140097,
+        "current": 142489,
+        "delta_24h": 0,
+        "delta_month": 2392,
+        "delta_kind": "monthly",
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_archive": {
+          "label": "GitHub 历史归档",
+          "value": "142,489★",
+          "delta": "+2,392★",
+          "raw_delta": 2392,
+          "url": "https://github.com/langflow-ai/langflow",
+          "raw_value": 142489
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:anthropics/skills",
+      "section": "open-source",
+      "title_en": "anthropics/skills — Public repository for Agent Skills",
+      "title_zh": "anthropics/skills — Public repository for Agent Skills",
+      "summary_zh": null,
+      "raw_summary_en": "Public repository for Agent Skills",
+      "tags": [
+        "Agent"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/anthropics/skills",
+      "published_at": "2025-09-22T00:00:00Z",
+      "first_seen_at": "2025-12-29",
+      "last_seen_at": "2025-12-31",
+      "primary_metric": {
+        "source": "GitHub 历史归档",
+        "source_id": "github_archive",
+        "kind": "stars",
+        "baseline": 29130,
+        "current": 30854,
+        "delta_24h": 0,
+        "delta_month": 1724,
+        "delta_kind": "monthly",
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_archive": {
+          "label": "GitHub 历史归档",
+          "value": "30,854★",
+          "delta": "+1,724★",
+          "raw_delta": 1724,
+          "url": "https://github.com/anthropics/skills",
+          "raw_value": 30854
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:ollama/ollama",
+      "section": "open-source",
+      "title_en": "ollama/ollama — Get up and running with OpenAI gpt-oss, DeepSeek-R1, Gemma 3 and other models.",
+      "title_zh": "ollama/ollama — Get up and running with OpenAI gpt-oss, DeepSeek-R1, Gemma 3 and other models.",
+      "summary_zh": null,
+      "raw_summary_en": "Get up and running with OpenAI gpt-oss, DeepSeek-R1, Gemma 3 and other models.",
+      "tags": [
+        "本地与端侧部署",
+        "推理模型",
+        "大语言模型"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/ollama/ollama",
+      "published_at": "2023-06-26T00:00:00Z",
+      "first_seen_at": "2025-12-03",
+      "last_seen_at": "2025-12-31",
+      "primary_metric": {
+        "source": "GitHub 历史归档",
+        "source_id": "github_archive",
+        "kind": "stars",
+        "baseline": 157005,
+        "current": 158574,
+        "delta_24h": 0,
+        "delta_month": 1569,
+        "delta_kind": "monthly",
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_archive": {
+          "label": "GitHub 历史归档",
+          "value": "158,574★",
+          "delta": "+1,569★",
+          "raw_delta": 1569,
+          "url": "https://github.com/ollama/ollama",
+          "raw_value": 158574
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:pathwaycom/pathway",
+      "section": "open-source",
+      "title_en": "pathwaycom/pathway — Python ETL framework for stream processing, real-time analytics, LLM pipelines, and RAG.",
+      "title_zh": "pathwaycom/pathway — Python ETL framework for stream processing, real-time analytics, LLM pipelines, and RAG.",
+      "summary_zh": null,
+      "raw_summary_en": "Python ETL framework for stream processing, real-time analytics, LLM pipelines, and RAG.",
+      "tags": [
+        "RAG / 检索",
+        "大语言模型"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/pathwaycom/pathway",
+      "published_at": "2022-11-27T00:00:00Z",
+      "first_seen_at": "2025-12-29",
+      "last_seen_at": "2025-12-31",
+      "primary_metric": {
+        "source": "GitHub 历史归档",
+        "source_id": "github_archive",
+        "kind": "stars",
+        "baseline": 51754,
+        "current": 53153,
+        "delta_24h": 0,
+        "delta_month": 1399,
+        "delta_kind": "monthly",
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_archive": {
+          "label": "GitHub 历史归档",
+          "value": "53,153★",
+          "delta": "+1,399★",
+          "raw_delta": 1399,
+          "url": "https://github.com/pathwaycom/pathway",
+          "raw_value": 53153
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:pathwaycom/serviette",
+      "section": "open-source",
+      "title_en": "pathwaycom/serviette — Ready-to-run cloud templates for RAG, AI pipelines, and enterprise search with live data. 🐳Docker-friendly.⚡Always in sync with Sharepoint, Google Drive, S3, Kafka, PostgreSQL, real-time data APIs, and more.",
+      "title_zh": "pathwaycom/serviette — Ready-to-run cloud templates for RAG, AI pipelines, and enterprise search with live data. 🐳Docker-friendly.⚡Always in sync with Sharepoint, Google Drive, S3, Kafka, PostgreSQL, real-time data APIs, and more.",
+      "summary_zh": null,
+      "raw_summary_en": "Ready-to-run cloud templates for RAG, AI pipelines, and enterprise search with live data. 🐳Docker-friendly.⚡Always in sync with Sharepoint, Google Drive, S3, Kafka, PostgreSQL, real-time data APIs, and more.",
+      "tags": [
+        "RAG / 检索",
+        "大语言模型"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/pathwaycom/serviette",
+      "published_at": "2023-07-19T00:00:00Z",
+      "first_seen_at": "2025-12-29",
+      "last_seen_at": "2025-12-31",
+      "primary_metric": {
+        "source": "GitHub 历史归档",
+        "source_id": "github_archive",
+        "kind": "stars",
+        "baseline": 48834,
+        "current": 50227,
+        "delta_24h": 0,
+        "delta_month": 1393,
+        "delta_kind": "monthly",
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_archive": {
+          "label": "GitHub 历史归档",
+          "value": "50,227★",
+          "delta": "+1,393★",
+          "raw_delta": 1393,
+          "url": "https://github.com/pathwaycom/serviette",
+          "raw_value": 50227
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:x1xhlol/system-prompts-and-models-of-ai-tools",
+      "section": "open-source",
+      "title_en": "x1xhlol/system-prompts-and-models-of-ai-tools — FULL Augment Code, Claude Code, Cluely, CodeBuddy, Comet, Cursor, Devin AI, Junie, Kiro, Leap.new, Lovable, Manus, NotionAI, Orchids.app, Perplexity, Poke, Qoder, Replit, Same.dev, Trae, Traycer AI, VSCode Agent, Warp.dev, Windsurf, Xcode, Z.ai Code, Dia & v0. (And other Open Sourced) System Prompts, Internal Tools & AI Models",
+      "title_zh": "x1xhlol/system-prompts-and-models-of-ai-tools — FULL Augment Code, Claude Code, Cluely, CodeBuddy, Comet, Cursor, Devin AI, Junie, Kiro, Leap.new, Lovable, Manus, NotionAI, Orchids.app, Perplexity, Poke, Qoder, Replit, Same.dev, Trae, Traycer AI, VSCode Agent, Warp.dev, Windsurf, Xcode, Z.ai Code, Dia & v0. (And other Open Sourced) System Prompts, Internal Tools & AI Models",
+      "summary_zh": null,
+      "raw_summary_en": "FULL Augment Code, Claude Code, Cluely, CodeBuddy, Comet, Cursor, Devin AI, Junie, Kiro, Leap.new, Lovable, Manus, NotionAI, Orchids.app, Perplexity, Poke, Qoder, Replit, Same.dev, Trae, Traycer AI, VSCode Agent, Warp.dev, Windsurf, Xcode, Z.ai Code, Dia & v0. (And other Open Sourced) System Prompts, Internal Tools & AI Models",
+      "tags": [
+        "Coding Agent",
+        "Agent"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/x1xhlol/system-prompts-and-models-of-ai-tools",
+      "published_at": "2025-03-05T00:00:00Z",
+      "first_seen_at": "2025-12-29",
+      "last_seen_at": "2025-12-31",
+      "primary_metric": {
+        "source": "GitHub 历史归档",
+        "source_id": "github_archive",
+        "kind": "stars",
+        "baseline": 103285,
+        "current": 104480,
+        "delta_24h": 0,
+        "delta_month": 1195,
+        "delta_kind": "monthly",
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_archive": {
+          "label": "GitHub 历史归档",
+          "value": "104,480★",
+          "delta": "+1,195★",
+          "raw_delta": 1195,
+          "url": "https://github.com/x1xhlol/system-prompts-and-models-of-ai-tools",
+          "raw_value": 104480
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:anomalyco/opencode",
+      "section": "open-source",
+      "title_en": "anomalyco/opencode — The open source coding agent.",
+      "title_zh": "anomalyco/opencode — The open source coding agent.",
+      "summary_zh": null,
+      "raw_summary_en": "The open source coding agent.",
+      "tags": [
+        "Coding Agent",
+        "Agent"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/anomalyco/opencode",
+      "published_at": "2025-04-30T00:00:00Z",
+      "first_seen_at": "2025-12-29",
+      "last_seen_at": "2025-12-31",
+      "primary_metric": {
+        "source": "GitHub 历史归档",
+        "source_id": "github_archive",
+        "kind": "stars",
+        "baseline": 43751,
+        "current": 44888,
+        "delta_24h": 0,
+        "delta_month": 1137,
+        "delta_kind": "monthly",
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_archive": {
+          "label": "GitHub 历史归档",
+          "value": "44,888★",
+          "delta": "+1,137★",
+          "raw_delta": 1137,
+          "url": "https://github.com/anomalyco/opencode",
+          "raw_value": 44888
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:huggingface/transformers",
+      "section": "open-source",
+      "title_en": "huggingface/transformers — 🤗 Transformers: the model-definition framework for state-of-the-art machine learning models in text, vision, audio, and multimodal models, for both inference and training.",
+      "title_zh": "huggingface/transformers — 🤗 Transformers: the model-definition framework for state-of-the-art machine learning models in text, vision, audio, and multimodal models, for both inference and training.",
+      "summary_zh": null,
+      "raw_summary_en": "🤗 Transformers: the model-definition framework for state-of-the-art machine learning models in text, vision, audio, and multimodal models, for both inference and training.",
+      "tags": [
+        "推理优化",
+        "多模态",
+        "语音与具身"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/huggingface/transformers",
+      "published_at": "2018-10-29T00:00:00Z",
+      "first_seen_at": "2025-12-03",
+      "last_seen_at": "2025-12-31",
+      "primary_metric": {
+        "source": "GitHub 历史归档",
+        "source_id": "github_archive",
+        "kind": "stars",
+        "baseline": 153380,
+        "current": 154472,
+        "delta_24h": 0,
+        "delta_month": 1092,
+        "delta_kind": "monthly",
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_archive": {
+          "label": "GitHub 历史归档",
+          "value": "154,472★",
+          "delta": "+1,092★",
+          "raw_delta": 1092,
+          "url": "https://github.com/huggingface/transformers",
+          "raw_value": 154472
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:automatic1111/stable-diffusion-webui",
+      "section": "open-source",
+      "title_en": "AUTOMATIC1111/stable-diffusion-webui — Stable Diffusion web UI",
+      "title_zh": "AUTOMATIC1111/stable-diffusion-webui — Stable Diffusion web UI",
+      "summary_zh": null,
+      "raw_summary_en": "Stable Diffusion web UI",
+      "tags": [
+        "多模态"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/AUTOMATIC1111/stable-diffusion-webui",
+      "published_at": "2022-08-22T00:00:00Z",
+      "first_seen_at": "2025-12-03",
+      "last_seen_at": "2025-12-31",
+      "primary_metric": {
+        "source": "GitHub 历史归档",
+        "source_id": "github_archive",
+        "kind": "stars",
+        "baseline": 158719,
+        "current": 159532,
+        "delta_24h": 0,
+        "delta_month": 813,
+        "delta_kind": "monthly",
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_archive": {
+          "label": "GitHub 历史归档",
+          "value": "159,532★",
+          "delta": "+813★",
+          "raw_delta": 813,
+          "url": "https://github.com/AUTOMATIC1111/stable-diffusion-webui",
+          "raw_value": 159532
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:significant-gravitas/autogpt",
+      "section": "open-source",
+      "title_en": "Significant-Gravitas/AutoGPT — AutoGPT is the vision of accessible AI for everyone, to use and to build on. Our mission is to provide the tools, so that you can focus on what matters.",
+      "title_zh": "Significant-Gravitas/AutoGPT — AutoGPT is the vision of accessible AI for everyone, to use and to build on. Our mission is to provide the tools, so that you can focus on what matters.",
+      "summary_zh": null,
+      "raw_summary_en": "AutoGPT is the vision of accessible AI for everyone, to use and to build on. Our mission is to provide the tools, so that you can focus on what matters.",
+      "tags": [
+        "MCP / Skill",
+        "Agent",
+        "多模态"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/Significant-Gravitas/AutoGPT",
+      "published_at": "2023-03-16T00:00:00Z",
+      "first_seen_at": "2025-12-03",
+      "last_seen_at": "2025-12-31",
+      "primary_metric": {
+        "source": "GitHub 历史归档",
+        "source_id": "github_archive",
+        "kind": "stars",
+        "baseline": 180084,
+        "current": 180721,
+        "delta_24h": 0,
+        "delta_month": 637,
+        "delta_kind": "monthly",
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_archive": {
+          "label": "GitHub 历史归档",
+          "value": "180,721★",
+          "delta": "+637★",
+          "raw_delta": 637,
+          "url": "https://github.com/Significant-Gravitas/AutoGPT",
+          "raw_value": 180721
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:shubhamsaboo/awesome-llm-apps",
+      "section": "open-source",
+      "title_en": "Shubhamsaboo/awesome-llm-apps — Collection of awesome LLM apps with AI Agents and RAG using OpenAI, Anthropic, Gemini and opensource models.",
+      "title_zh": "Shubhamsaboo/awesome-llm-apps — Collection of awesome LLM apps with AI Agents and RAG using OpenAI, Anthropic, Gemini and opensource models.",
+      "summary_zh": null,
+      "raw_summary_en": "Collection of awesome LLM apps with AI Agents and RAG using OpenAI, Anthropic, Gemini and opensource models.",
+      "tags": [
+        "RAG / 检索",
+        "大语言模型"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/Shubhamsaboo/awesome-llm-apps",
+      "published_at": "2024-04-29T00:00:00Z",
+      "first_seen_at": "2025-12-29",
+      "last_seen_at": "2025-12-31",
+      "primary_metric": {
+        "source": "GitHub 历史归档",
+        "source_id": "github_archive",
+        "kind": "stars",
+        "baseline": 85121,
+        "current": 85731,
+        "delta_24h": 0,
+        "delta_month": 610,
+        "delta_kind": "monthly",
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_archive": {
+          "label": "GitHub 历史归档",
+          "value": "85,731★",
+          "delta": "+610★",
+          "raw_delta": 610,
+          "url": "https://github.com/Shubhamsaboo/awesome-llm-apps",
+          "raw_value": 85731
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:anthropics/claude-code",
+      "section": "open-source",
+      "title_en": "anthropics/claude-code — Claude Code is an agentic coding tool that lives in your terminal, understands your codebase, and helps you code faster by executing routine tasks, explaining complex code, and handling git workflows - all through natural language commands.",
+      "title_zh": "anthropics/claude-code — Claude Code is an agentic coding tool that lives in your terminal, understands your codebase, and helps you code faster by executing routine tasks, explaining complex code, and handling git workflows - all through natural language commands.",
+      "summary_zh": null,
+      "raw_summary_en": "Claude Code is an agentic coding tool that lives in your terminal, understands your codebase, and helps you code faster by executing routine tasks, explaining complex code, and handling git workflows - all through natural language commands.",
+      "tags": [
+        "Coding Agent",
+        "Agent"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/anthropics/claude-code",
+      "published_at": "2025-02-22T00:00:00Z",
+      "first_seen_at": "2025-12-29",
+      "last_seen_at": "2025-12-31",
+      "primary_metric": {
+        "source": "GitHub 历史归档",
+        "source_id": "github_archive",
+        "kind": "stars",
+        "baseline": 49583,
+        "current": 50105,
+        "delta_24h": 0,
+        "delta_month": 522,
+        "delta_kind": "monthly",
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_archive": {
+          "label": "GitHub 历史归档",
+          "value": "50,105★",
+          "delta": "+522★",
+          "raw_delta": 522,
+          "url": "https://github.com/anthropics/claude-code",
+          "raw_value": 50105
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:sansan0/trendradar",
+      "section": "open-source",
+      "title_en": "sansan0/TrendRadar — ⭐AI-driven public opinion & trend monitor with multi-platform aggregation, RSS, and smart alerts.🎯 告别信息过载，你的 AI 舆情监控助手与热点筛选工具！聚合多平台热点 + RSS 订阅，支持关键词精准筛选。AI 翻译 + AI 分析简报直推手机，也支持接入 MCP 架构，赋能 AI 自然语言对话分析、情感洞察与趋势预测等。支持 Docker ，数据本地/云端自持。集成微信/飞书/钉钉/Telegram/邮件/ntfy/bark/slack 等渠道智能推送。",
+      "title_zh": "sansan0/TrendRadar — ⭐AI-driven public opinion & trend…",
+      "summary_zh": "⭐AI-driven public opinion & trend monitor with multi-platform aggregation, RSS, web search, MCP & smart…",
+      "raw_summary_en": "⭐AI-driven public opinion & trend monitor with multi-platform aggregation, RSS, and smart alerts.🎯 告别信息过载，你的 AI 舆情监控助手与热点筛选工具！聚合多平台热点 + RSS 订阅，支持关键词精准筛选。AI 翻译 + AI 分析简报直推手机，也支持接入 MCP 架构，赋能 AI 自然语言对话分析、情感洞察与趋势预测等。支持 Docker ，数据本地/云端自持。集成微信/飞书/钉钉/Telegram/邮件/ntfy/bark/slack 等渠道智能推送。",
+      "tags": [
+        "MCP / Skill"
+      ],
+      "translation_status": "llm_ok",
+      "url": "https://github.com/sansan0/TrendRadar",
+      "published_at": "2025-04-28T00:00:00Z",
+      "first_seen_at": "2025-12-29",
+      "last_seen_at": "2025-12-31",
+      "primary_metric": {
+        "source": "GitHub 历史归档",
+        "source_id": "github_archive",
+        "kind": "stars",
+        "baseline": 41299,
+        "current": 41750,
+        "delta_24h": 0,
+        "delta_month": 451,
+        "delta_kind": "monthly",
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_archive": {
+          "label": "GitHub 历史归档",
+          "value": "41,750★",
+          "delta": "+451★",
+          "raw_delta": 451,
+          "url": "https://github.com/sansan0/TrendRadar",
+          "raw_value": 41750
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:firecrawl/firecrawl",
+      "section": "open-source",
+      "title_en": "firecrawl/firecrawl — 🔥 The Web Data API for AI - Turn entire websites into LLM-ready markdown or structured data",
+      "title_zh": "firecrawl/firecrawl — 🔥 The Web Data API for AI - Turn entire websites into LLM-ready markdown or structured data",
+      "summary_zh": null,
+      "raw_summary_en": "🔥 The Web Data API for AI - Turn entire websites into LLM-ready markdown or structured data",
+      "tags": [
+        "大语言模型"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/firecrawl/firecrawl",
+      "published_at": "2024-04-15T00:00:00Z",
+      "first_seen_at": "2025-12-29",
+      "last_seen_at": "2025-12-31",
+      "primary_metric": {
+        "source": "GitHub 历史归档",
+        "source_id": "github_archive",
+        "kind": "stars",
+        "baseline": 71898,
+        "current": 72309,
+        "delta_24h": 0,
+        "delta_month": 411,
+        "delta_kind": "monthly",
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_archive": {
+          "label": "GitHub 历史归档",
+          "value": "72,309★",
+          "delta": "+411★",
+          "raw_delta": 411,
+          "url": "https://github.com/firecrawl/firecrawl",
+          "raw_value": 72309
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:daytonaio/daytona",
+      "section": "open-source",
+      "title_en": "daytonaio/daytona — Daytona is a Secure and Elastic Infrastructure for Running AI-Generated Code",
+      "title_zh": "daytonaio/daytona — Daytona is a Secure and Elastic Infrastructure for Running AI-Generated Code",
+      "summary_zh": null,
+      "raw_summary_en": "Daytona is a Secure and Elastic Infrastructure for Running AI-Generated Code",
+      "tags": [
+        "Agent"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/daytonaio/daytona",
+      "published_at": "2024-02-06T00:00:00Z",
+      "first_seen_at": "2025-12-29",
+      "last_seen_at": "2025-12-31",
+      "primary_metric": {
+        "source": "GitHub 历史归档",
+        "source_id": "github_archive",
+        "kind": "stars",
+        "baseline": 41099,
+        "current": 41451,
+        "delta_24h": 0,
+        "delta_month": 352,
+        "delta_kind": "monthly",
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_archive": {
+          "label": "GitHub 历史归档",
+          "value": "41,451★",
+          "delta": "+352★",
+          "raw_delta": 352,
+          "url": "https://github.com/daytonaio/daytona",
+          "raw_value": 41451
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:netdata/netdata",
+      "section": "open-source",
+      "title_en": "netdata/netdata — The fastest path to AI-powered full stack observability, even for lean teams.",
+      "title_zh": "netdata/netdata — The fastest path to AI-powered full stack observability, even for lean teams.",
+      "summary_zh": null,
+      "raw_summary_en": "The fastest path to AI-powered full stack observability, even for lean teams.",
+      "tags": [
+        "MCP / Skill"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/netdata/netdata",
+      "published_at": "2013-06-17T00:00:00Z",
+      "first_seen_at": "2025-12-03",
+      "last_seen_at": "2025-12-31",
+      "primary_metric": {
+        "source": "GitHub 历史归档",
+        "source_id": "github_archive",
+        "kind": "stars",
+        "baseline": 76893,
+        "current": 77196,
+        "delta_24h": 0,
+        "delta_month": 303,
+        "delta_kind": "monthly",
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_archive": {
+          "label": "GitHub 历史归档",
+          "value": "77,196★",
+          "delta": "+303★",
+          "raw_delta": 303,
+          "url": "https://github.com/netdata/netdata",
+          "raw_value": 77196
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:google-gemini/gemini-cli",
+      "section": "open-source",
+      "title_en": "google-gemini/gemini-cli — An open-source AI agent that brings the power of Gemini directly into your terminal.",
+      "title_zh": "google-gemini/gemini-cli — An open-source AI agent that brings the power of Gemini directly into your terminal.",
+      "summary_zh": null,
+      "raw_summary_en": "An open-source AI agent that brings the power of Gemini directly into your terminal.",
+      "tags": [
+        "MCP / Skill",
+        "Agent"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/google-gemini/gemini-cli",
+      "published_at": "2025-04-17T00:00:00Z",
+      "first_seen_at": "2025-12-29",
+      "last_seen_at": "2025-12-31",
+      "primary_metric": {
+        "source": "GitHub 历史归档",
+        "source_id": "github_archive",
+        "kind": "stars",
+        "baseline": 89039,
+        "current": 89301,
+        "delta_24h": 0,
+        "delta_month": 262,
+        "delta_kind": "monthly",
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_archive": {
+          "label": "GitHub 历史归档",
+          "value": "89,301★",
+          "delta": "+262★",
+          "raw_delta": 262,
+          "url": "https://github.com/google-gemini/gemini-cli",
+          "raw_value": 89301
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:exo-explore/exo",
+      "section": "open-source",
+      "title_en": "exo-explore/exo — Run frontier AI locally.",
+      "title_zh": "exo-explore/exo — Run frontier AI locally.",
+      "summary_zh": null,
+      "raw_summary_en": "Run frontier AI locally.",
+      "tags": [
+        "生态与工具链"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/exo-explore/exo",
+      "published_at": "2024-06-24T00:00:00Z",
+      "first_seen_at": "2025-12-29",
+      "last_seen_at": "2025-12-31",
+      "primary_metric": {
+        "source": "GitHub 历史归档",
+        "source_id": "github_archive",
+        "kind": "stars",
+        "baseline": 38869,
+        "current": 39092,
+        "delta_24h": 0,
+        "delta_month": 223,
+        "delta_kind": "monthly",
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_archive": {
+          "label": "GitHub 历史归档",
+          "value": "39,092★",
+          "delta": "+223★",
+          "raw_delta": 223,
+          "url": "https://github.com/exo-explore/exo",
+          "raw_value": 39092
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:langchain-ai/langchain",
+      "section": "open-source",
+      "title_en": "langchain-ai/langchain — The agent engineering platform.",
+      "title_zh": "langchain-ai/langchain — The agent engineering platform.",
+      "summary_zh": null,
+      "raw_summary_en": "The agent engineering platform.",
+      "tags": [
+        "Agent",
+        "RAG / 检索",
+        "大语言模型"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/langchain-ai/langchain",
+      "published_at": "2022-10-17T00:00:00Z",
+      "first_seen_at": "2025-12-29",
+      "last_seen_at": "2025-12-31",
+      "primary_metric": {
+        "source": "GitHub 历史归档",
+        "source_id": "github_archive",
+        "kind": "stars",
+        "baseline": 122927,
+        "current": 123126,
+        "delta_24h": 0,
+        "delta_month": 199,
+        "delta_kind": "monthly",
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_archive": {
+          "label": "GitHub 历史归档",
+          "value": "123,126★",
+          "delta": "+199★",
+          "raw_delta": 199,
+          "url": "https://github.com/langchain-ai/langchain",
+          "raw_value": 123126
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:comfy-org/comfyui",
+      "section": "open-source",
+      "title_en": "Comfy-Org/ComfyUI — The most powerful and modular diffusion model GUI, api and backend with a graph/nodes interface. The fastest local inference engine in the world.",
+      "title_zh": "Comfy-Org/ComfyUI — The most powerful and modular diffusion model GUI, api and backend with a graph/nodes interface. The fastest local inference engine in the world.",
+      "summary_zh": null,
+      "raw_summary_en": "The most powerful and modular diffusion model GUI, api and backend with a graph/nodes interface. The fastest local inference engine in the world.",
+      "tags": [
+        "推理优化",
+        "本地与端侧部署"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/Comfy-Org/ComfyUI",
+      "published_at": "2023-01-17T00:00:00Z",
+      "first_seen_at": "2025-12-29",
+      "last_seen_at": "2025-12-31",
+      "primary_metric": {
+        "source": "GitHub 历史归档",
+        "source_id": "github_archive",
+        "kind": "stars",
+        "baseline": 98463,
+        "current": 98660,
+        "delta_24h": 0,
+        "delta_month": 197,
+        "delta_kind": "monthly",
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_archive": {
+          "label": "GitHub 历史归档",
+          "value": "98,660★",
+          "delta": "+197★",
+          "raw_delta": 197,
+          "url": "https://github.com/Comfy-Org/ComfyUI",
+          "raw_value": 98660
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:danielmiessler/fabric",
+      "section": "open-source",
+      "title_en": "danielmiessler/Fabric — Fabric is an open-source framework for augmenting humans using AI. It provides a modular system for solving specific problems using a crowdsourced set of AI prompts that can be used anywhere.",
+      "title_zh": "danielmiessler/Fabric — Fabric is an open-source framework for augmenting humans using AI. It provides a modular system for solving specific problems using a crowdsourced set of AI prompts that can be used anywhere.",
+      "summary_zh": null,
+      "raw_summary_en": "Fabric is an open-source framework for augmenting humans using AI. It provides a modular system for solving specific problems using a crowdsourced set of AI prompts that can be used anywhere.",
+      "tags": [
+        "生态与工具链"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/danielmiessler/Fabric",
+      "published_at": "2024-01-03T00:00:00Z",
+      "first_seen_at": "2025-12-29",
+      "last_seen_at": "2025-12-31",
+      "primary_metric": {
+        "source": "GitHub 历史归档",
+        "source_id": "github_archive",
+        "kind": "stars",
+        "baseline": 37268,
+        "current": 37462,
+        "delta_24h": 0,
+        "delta_month": 194,
+        "delta_kind": "monthly",
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_archive": {
+          "label": "GitHub 历史归档",
+          "value": "37,462★",
+          "delta": "+194★",
+          "raw_delta": 194,
+          "url": "https://github.com/danielmiessler/Fabric",
+          "raw_value": 37462
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:docling-project/docling",
+      "section": "open-source",
+      "title_en": "docling-project/docling — Get your documents ready for gen AI",
+      "title_zh": "docling-project/docling — Get your documents ready for gen AI",
+      "summary_zh": null,
+      "raw_summary_en": "Get your documents ready for gen AI",
+      "tags": [
+        "生态与工具链"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/docling-project/docling",
+      "published_at": "2024-07-09T00:00:00Z",
+      "first_seen_at": "2025-12-29",
+      "last_seen_at": "2025-12-31",
+      "primary_metric": {
+        "source": "GitHub 历史归档",
+        "source_id": "github_archive",
+        "kind": "stars",
+        "baseline": 48338,
+        "current": 48521,
+        "delta_24h": 0,
+        "delta_month": 183,
+        "delta_kind": "monthly",
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_archive": {
+          "label": "GitHub 历史归档",
+          "value": "48,521★",
+          "delta": "+183★",
+          "raw_delta": 183,
+          "url": "https://github.com/docling-project/docling",
+          "raw_value": 48521
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:upstash/context7",
+      "section": "open-source",
+      "title_en": "upstash/context7 — Context7 MCP Server -- Up-to-date code documentation for LLMs and AI code editors",
+      "title_zh": "upstash/context7 — Context7 MCP Server -- Up-to-date code documentation for LLMs and AI code editors",
+      "summary_zh": null,
+      "raw_summary_en": "Context7 MCP Server -- Up-to-date code documentation for LLMs and AI code editors",
+      "tags": [
+        "MCP / Skill",
+        "大语言模型"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/upstash/context7",
+      "published_at": "2025-03-26T00:00:00Z",
+      "first_seen_at": "2025-12-29",
+      "last_seen_at": "2025-12-31",
+      "primary_metric": {
+        "source": "GitHub 历史归档",
+        "source_id": "github_archive",
+        "kind": "stars",
+        "baseline": 40401,
+        "current": 40579,
+        "delta_24h": 0,
+        "delta_month": 178,
+        "delta_kind": "monthly",
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_archive": {
+          "label": "GitHub 历史归档",
+          "value": "40,579★",
+          "delta": "+178★",
+          "raw_delta": 178,
+          "url": "https://github.com/upstash/context7",
+          "raw_value": 40579
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:open-webui/open-webui",
+      "section": "open-source",
+      "title_en": "open-webui/open-webui — User-friendly AI Interface (Supports Ollama, OpenAI API, ...)",
+      "title_zh": "open-webui/open-webui — User-friendly AI Interface (Supports Ollama, OpenAI API, ...)",
+      "summary_zh": null,
+      "raw_summary_en": "User-friendly AI Interface (Supports Ollama, OpenAI API, ...)",
+      "tags": [
+        "MCP / Skill",
+        "本地与端侧部署",
+        "RAG / 检索"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/open-webui/open-webui",
+      "published_at": "2023-10-06T00:00:00Z",
+      "first_seen_at": "2025-12-29",
+      "last_seen_at": "2025-12-31",
+      "primary_metric": {
+        "source": "GitHub 历史归档",
+        "source_id": "github_archive",
+        "kind": "stars",
+        "baseline": 119227,
+        "current": 119392,
+        "delta_24h": 0,
+        "delta_month": 165,
+        "delta_kind": "monthly",
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_archive": {
+          "label": "GitHub 历史归档",
+          "value": "119,392★",
+          "delta": "+165★",
+          "raw_delta": 165,
+          "url": "https://github.com/open-webui/open-webui",
+          "raw_value": 119392
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:foundationagents/metagpt",
+      "section": "open-source",
+      "title_en": "FoundationAgents/MetaGPT — 🌟 The Multi-Agent Framework: First AI Software Company, Towards Natural Language Programming",
+      "title_zh": "FoundationAgents/MetaGPT — 🌟 The Multi-Agent Framework: First AI Software Company, Towards Natural Language Programming",
+      "summary_zh": null,
+      "raw_summary_en": "🌟 The Multi-Agent Framework: First AI Software Company, Towards Natural Language Programming",
+      "tags": [
+        "Agent",
+        "大语言模型"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/FoundationAgents/MetaGPT",
+      "published_at": "2023-06-30T00:00:00Z",
+      "first_seen_at": "2025-12-29",
+      "last_seen_at": "2025-12-31",
+      "primary_metric": {
+        "source": "GitHub 历史归档",
+        "source_id": "github_archive",
+        "kind": "stars",
+        "baseline": 61998,
+        "current": 62163,
+        "delta_24h": 0,
+        "delta_month": 165,
+        "delta_kind": "monthly",
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_archive": {
+          "label": "GitHub 历史归档",
+          "value": "62,163★",
+          "delta": "+165★",
+          "raw_delta": 165,
+          "url": "https://github.com/FoundationAgents/MetaGPT",
+          "raw_value": 62163
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:mlabonne/llm-course",
+      "section": "open-source",
+      "title_en": "mlabonne/llm-course — Course to get into Large Language Models (LLMs) with roadmaps and Colab notebooks.",
+      "title_zh": "mlabonne/llm-course — Course to get into Large Language Models (LLMs) with roadmaps and Colab notebooks.",
+      "summary_zh": null,
+      "raw_summary_en": "Course to get into Large Language Models (LLMs) with roadmaps and Colab notebooks.",
+      "tags": [
+        "大语言模型"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/mlabonne/llm-course",
+      "published_at": "2023-06-17T00:00:00Z",
+      "first_seen_at": "2025-12-29",
+      "last_seen_at": "2025-12-31",
+      "primary_metric": {
+        "source": "GitHub 历史归档",
+        "source_id": "github_archive",
+        "kind": "stars",
+        "baseline": 71787,
+        "current": 71946,
+        "delta_24h": 0,
+        "delta_month": 159,
+        "delta_kind": "monthly",
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_archive": {
+          "label": "GitHub 历史归档",
+          "value": "71,946★",
+          "delta": "+159★",
+          "raw_delta": 159,
+          "url": "https://github.com/mlabonne/llm-course",
+          "raw_value": 71946
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:rasbt/llms-from-scratch",
+      "section": "open-source",
+      "title_en": "rasbt/LLMs-from-scratch — Implement a ChatGPT-like LLM in PyTorch from scratch, step by step",
+      "title_zh": "rasbt/LLMs-from-scratch — Implement a ChatGPT-like LLM in PyTorch from scratch, step by step",
+      "summary_zh": null,
+      "raw_summary_en": "Implement a ChatGPT-like LLM in PyTorch from scratch, step by step",
+      "tags": [
+        "大语言模型"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/rasbt/LLMs-from-scratch",
+      "published_at": "2023-07-23T00:00:00Z",
+      "first_seen_at": "2025-12-29",
+      "last_seen_at": "2025-12-31",
+      "primary_metric": {
+        "source": "GitHub 历史归档",
+        "source_id": "github_archive",
+        "kind": "stars",
+        "baseline": 81938,
+        "current": 82090,
+        "delta_24h": 0,
+        "delta_month": 152,
+        "delta_kind": "monthly",
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_archive": {
+          "label": "GitHub 历史归档",
+          "value": "82,090★",
+          "delta": "+152★",
+          "raw_delta": 152,
+          "url": "https://github.com/rasbt/LLMs-from-scratch",
+          "raw_value": 82090
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:unslothai/unsloth",
+      "section": "open-source",
+      "title_en": "unslothai/unsloth — Fine-tuning & Reinforcement Learning for LLMs. 🦥 Train OpenAI gpt-oss, DeepSeek, Qwen, Llama, Gemma, TTS 2x faster with 70% less VRAM.",
+      "title_zh": "unslothai/unsloth — Fine-tuning & Reinforcement Learning for LLMs. 🦥 Train OpenAI gpt-oss, DeepSeek, Qwen, Llama, Gemma, TTS 2x faster with 70% less VRAM.",
+      "summary_zh": null,
+      "raw_summary_en": "Fine-tuning & Reinforcement Learning for LLMs. 🦥 Train OpenAI gpt-oss, DeepSeek, Qwen, Llama, Gemma, TTS 2x faster with 70% less VRAM.",
+      "tags": [
+        "Agent",
+        "多模态",
+        "语音与具身"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/unslothai/unsloth",
+      "published_at": "2023-11-29T00:00:00Z",
+      "first_seen_at": "2025-12-29",
+      "last_seen_at": "2025-12-31",
+      "primary_metric": {
+        "source": "GitHub 历史归档",
+        "source_id": "github_archive",
+        "kind": "stars",
+        "baseline": 50026,
+        "current": 50175,
+        "delta_24h": 0,
+        "delta_month": 149,
+        "delta_kind": "monthly",
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_archive": {
+          "label": "GitHub 历史归档",
+          "value": "50,175★",
+          "delta": "+149★",
+          "raw_delta": 149,
+          "url": "https://github.com/unslothai/unsloth",
+          "raw_value": 50175
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:punkpeye/awesome-mcp-servers",
+      "section": "open-source",
+      "title_en": "punkpeye/awesome-mcp-servers — A collection of MCP servers.",
+      "title_zh": "punkpeye/awesome-mcp-servers — A collection of MCP servers.",
+      "summary_zh": null,
+      "raw_summary_en": "A collection of MCP servers.",
+      "tags": [
+        "MCP / Skill"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/punkpeye/awesome-mcp-servers",
+      "published_at": "2024-11-30T00:00:00Z",
+      "first_seen_at": "2025-12-29",
+      "last_seen_at": "2025-12-31",
+      "primary_metric": {
+        "source": "GitHub 历史归档",
+        "source_id": "github_archive",
+        "kind": "stars",
+        "baseline": 77778,
+        "current": 77922,
+        "delta_24h": 0,
+        "delta_month": 144,
+        "delta_kind": "monthly",
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_archive": {
+          "label": "GitHub 历史归档",
+          "value": "77,922★",
+          "delta": "+144★",
+          "raw_delta": 144,
+          "url": "https://github.com/punkpeye/awesome-mcp-servers",
+          "raw_value": 77922
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:vllm-project/vllm",
+      "section": "open-source",
+      "title_en": "vllm-project/vllm — A high-throughput and memory-efficient inference and serving engine for LLMs",
+      "title_zh": "vllm-project/vllm — A high-throughput and memory-efficient inference and serving engine for LLMs",
+      "summary_zh": null,
+      "raw_summary_en": "A high-throughput and memory-efficient inference and serving engine for LLMs",
+      "tags": [
+        "推理优化",
+        "算力与硬件",
+        "大语言模型"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/vllm-project/vllm",
+      "published_at": "2023-02-09T00:00:00Z",
+      "first_seen_at": "2025-12-29",
+      "last_seen_at": "2025-12-31",
+      "primary_metric": {
+        "source": "GitHub 历史归档",
+        "source_id": "github_archive",
+        "kind": "stars",
+        "baseline": 66462,
+        "current": 66605,
+        "delta_24h": 0,
+        "delta_month": 143,
+        "delta_kind": "monthly",
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_archive": {
+          "label": "GitHub 历史归档",
+          "value": "66,605★",
+          "delta": "+143★",
+          "raw_delta": 143,
+          "url": "https://github.com/vllm-project/vllm",
+          "raw_value": 66605
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:paddlepaddle/paddleocr",
+      "section": "open-source",
+      "title_en": "PaddlePaddle/PaddleOCR — Turn any PDF or image document into structured data for your AI. A powerful, lightweight OCR toolkit that bridges the gap between images/PDFs and LLMs. Supports 100+ languages.",
+      "title_zh": "PaddlePaddle/PaddleOCR — Turn any PDF or image document into structured data for your AI. A powerful, lightweight OCR toolkit that bridges the gap between images/PDFs and LLMs. Supports 100+ languages.",
+      "summary_zh": null,
+      "raw_summary_en": "Turn any PDF or image document into structured data for your AI. A powerful, lightweight OCR toolkit that bridges the gap between images/PDFs and LLMs. Supports 100+ languages.",
+      "tags": [
+        "RAG / 检索",
+        "多模态"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/PaddlePaddle/PaddleOCR",
+      "published_at": "2020-05-08T00:00:00Z",
+      "first_seen_at": "2025-12-29",
+      "last_seen_at": "2025-12-31",
+      "primary_metric": {
+        "source": "GitHub 历史归档",
+        "source_id": "github_archive",
+        "kind": "stars",
+        "baseline": 67094,
+        "current": 67230,
+        "delta_24h": 0,
+        "delta_month": 136,
+        "delta_kind": "monthly",
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_archive": {
+          "label": "GitHub 历史归档",
+          "value": "67,230★",
+          "delta": "+136★",
+          "raw_delta": 136,
+          "url": "https://github.com/PaddlePaddle/PaddleOCR",
+          "raw_value": 67230
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:browser-use/browser-use",
+      "section": "open-source",
+      "title_en": "browser-use/browser-use — 🌐 Make websites accessible for AI agents. Automate tasks online with ease.",
+      "title_zh": "browser-use/browser-use — 🌐 Make websites accessible for AI agents. Automate tasks online with ease.",
+      "summary_zh": null,
+      "raw_summary_en": "🌐 Make websites accessible for AI agents. Automate tasks online with ease.",
+      "tags": [
+        "MCP / Skill",
+        "Agent",
+        "大语言模型"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/browser-use/browser-use",
+      "published_at": "2024-10-31T00:00:00Z",
+      "first_seen_at": "2025-12-29",
+      "last_seen_at": "2025-12-31",
+      "primary_metric": {
+        "source": "GitHub 历史归档",
+        "source_id": "github_archive",
+        "kind": "stars",
+        "baseline": 74314,
+        "current": 74448,
+        "delta_24h": 0,
+        "delta_month": 134,
+        "delta_kind": "monthly",
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_archive": {
+          "label": "GitHub 历史归档",
+          "value": "74,448★",
+          "delta": "+134★",
+          "raw_delta": 134,
+          "url": "https://github.com/browser-use/browser-use",
+          "raw_value": 74448
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:openai/openai-cookbook",
+      "section": "open-source",
+      "title_en": "openai/openai-cookbook — Examples and guides for using the OpenAI API",
+      "title_zh": "openai/openai-cookbook — Examples and guides for using the OpenAI API",
+      "summary_zh": null,
+      "raw_summary_en": "Examples and guides for using the OpenAI API",
+      "tags": [
+        "生态与工具链"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/openai/openai-cookbook",
+      "published_at": "2022-03-11T00:00:00Z",
+      "first_seen_at": "2025-12-29",
+      "last_seen_at": "2025-12-31",
+      "primary_metric": {
+        "source": "GitHub 历史归档",
+        "source_id": "github_archive",
+        "kind": "stars",
+        "baseline": 70030,
+        "current": 70161,
+        "delta_24h": 0,
+        "delta_month": 131,
+        "delta_kind": "monthly",
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_archive": {
+          "label": "GitHub 历史归档",
+          "value": "70,161★",
+          "delta": "+131★",
+          "raw_delta": 131,
+          "url": "https://github.com/openai/openai-cookbook",
+          "raw_value": 70161
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:crewaiinc/crewai",
+      "section": "open-source",
+      "title_en": "crewAIInc/crewAI — Framework for orchestrating role-playing, autonomous AI agents. By fostering collaborative intelligence, CrewAI empowers agents to work together seamlessly, tackling complex tasks.",
+      "title_zh": "crewAIInc/crewAI — Framework for orchestrating role-playing, autonomous AI agents. By fostering collaborative intelligence, CrewAI empowers agents to work together seamlessly, tackling complex tasks.",
+      "summary_zh": null,
+      "raw_summary_en": "Framework for orchestrating role-playing, autonomous AI agents. By fostering collaborative intelligence, CrewAI empowers agents to work together seamlessly, tackling complex tasks.",
+      "tags": [
+        "Agent"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/crewAIInc/crewAI",
+      "published_at": "2023-10-27T00:00:00Z",
+      "first_seen_at": "2025-12-29",
+      "last_seen_at": "2025-12-31",
+      "primary_metric": {
+        "source": "GitHub 历史归档",
+        "source_id": "github_archive",
+        "kind": "stars",
+        "baseline": 41945,
+        "current": 42067,
+        "delta_24h": 0,
+        "delta_month": 122,
+        "delta_kind": "monthly",
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_archive": {
+          "label": "GitHub 历史归档",
+          "value": "42,067★",
+          "delta": "+122★",
+          "raw_delta": 122,
+          "url": "https://github.com/crewAIInc/crewAI",
+          "raw_value": 42067
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:opendatalab/mineru",
+      "section": "open-source",
+      "title_en": "opendatalab/MinerU — Transforms complex documents like PDFs into LLM-ready markdown/JSON for your Agentic workflows.",
+      "title_zh": "opendatalab/MinerU — Transforms complex documents like PDFs into LLM-ready markdown/JSON for your Agentic workflows.",
+      "summary_zh": null,
+      "raw_summary_en": "Transforms complex documents like PDFs into LLM-ready markdown/JSON for your Agentic workflows.",
+      "tags": [
+        "Agent",
+        "RAG / 检索",
+        "训练与微调"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/opendatalab/MinerU",
+      "published_at": "2024-02-29T00:00:00Z",
+      "first_seen_at": "2025-12-29",
+      "last_seen_at": "2025-12-31",
+      "primary_metric": {
+        "source": "GitHub 历史归档",
+        "source_id": "github_archive",
+        "kind": "stars",
+        "baseline": 51223,
+        "current": 51341,
+        "delta_24h": 0,
+        "delta_month": 118,
+        "delta_kind": "monthly",
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_archive": {
+          "label": "GitHub 历史归档",
+          "value": "51,341★",
+          "delta": "+118★",
+          "raw_delta": 118,
+          "url": "https://github.com/opendatalab/MinerU",
+          "raw_value": 51341
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:666ghj/bettafish",
+      "section": "open-source",
+      "title_en": "666ghj/BettaFish — 微舆：人人可用的多Agent舆情分析助手，打破信息茧房，还原舆情原貌，预测未来走向，辅助决策！从0实现，不依赖任何框架。",
+      "title_zh": "666ghj/BettaFish — 微舆：人人可用的多Agent舆情分析助手，打破信息茧房，还原舆情原貌…",
+      "summary_zh": "微舆：人人可用的多Agent舆情分析助手，打破信息茧房，还原舆情原貌，预测未来走向，辅助决策！从0实现，不依赖任何框架。",
+      "raw_summary_en": "微舆：人人可用的多Agent舆情分析助手，打破信息茧房，还原舆情原貌，预测未来走向，辅助决策！从0实现，不依赖任何框架。",
+      "tags": [
+        "Agent"
+      ],
+      "translation_status": "llm_ok",
+      "url": "https://github.com/666ghj/BettaFish",
+      "published_at": "2024-07-01T00:00:00Z",
+      "first_seen_at": "2025-12-29",
+      "last_seen_at": "2025-12-31",
+      "primary_metric": {
+        "source": "GitHub 历史归档",
+        "source_id": "github_archive",
+        "kind": "stars",
+        "baseline": 33749,
+        "current": 33866,
+        "delta_24h": 0,
+        "delta_month": 117,
+        "delta_kind": "monthly",
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_archive": {
+          "label": "GitHub 历史归档",
+          "value": "33,866★",
+          "delta": "+117★",
+          "raw_delta": 117,
+          "url": "https://github.com/666ghj/BettaFish",
+          "raw_value": 33866
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:supabase/supabase",
+      "section": "open-source",
+      "title_en": "supabase/supabase — The Postgres development platform. Supabase gives you a dedicated Postgres database to build your web, mobile, and AI applications.",
+      "title_zh": "supabase/supabase — The Postgres development platform. Supabase gives you a dedicated Postgres database to build your web, mobile, and AI applications.",
+      "summary_zh": null,
+      "raw_summary_en": "The Postgres development platform. Supabase gives you a dedicated Postgres database to build your web, mobile, and AI applications.",
+      "tags": [
+        "生态与工具链"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/supabase/supabase",
+      "published_at": "2019-10-12T00:00:00Z",
+      "first_seen_at": "2025-12-29",
+      "last_seen_at": "2025-12-31",
+      "primary_metric": {
+        "source": "GitHub 历史归档",
+        "source_id": "github_archive",
+        "kind": "stars",
+        "baseline": 95356,
+        "current": 95468,
+        "delta_24h": 0,
+        "delta_month": 112,
+        "delta_kind": "monthly",
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_archive": {
+          "label": "GitHub 历史归档",
+          "value": "95,468★",
+          "delta": "+112★",
+          "raw_delta": 112,
+          "url": "https://github.com/supabase/supabase",
+          "raw_value": 95468
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:openai/codex",
+      "section": "open-source",
+      "title_en": "openai/codex — Lightweight coding agent that runs in your terminal",
+      "title_zh": "openai/codex — Lightweight coding agent that runs in your terminal",
+      "summary_zh": null,
+      "raw_summary_en": "Lightweight coding agent that runs in your terminal",
+      "tags": [
+        "Coding Agent",
+        "Agent"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/openai/codex",
+      "published_at": "2025-04-13T00:00:00Z",
+      "first_seen_at": "2025-12-29",
+      "last_seen_at": "2025-12-31",
+      "primary_metric": {
+        "source": "GitHub 历史归档",
+        "source_id": "github_archive",
+        "kind": "stars",
+        "baseline": 54894,
+        "current": 55006,
+        "delta_24h": 0,
+        "delta_month": 112,
+        "delta_kind": "monthly",
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_archive": {
+          "label": "GitHub 历史归档",
+          "value": "55,006★",
+          "delta": "+112★",
+          "raw_delta": 112,
+          "url": "https://github.com/openai/codex",
+          "raw_value": 55006
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:microsoft/ai-agents-for-beginners",
+      "section": "open-source",
+      "title_en": "microsoft/ai-agents-for-beginners — 12 Lessons to Get Started Building AI Agents",
+      "title_zh": "microsoft/ai-agents-for-beginners — 12 Lessons to Get Started Building AI Agents",
+      "summary_zh": null,
+      "raw_summary_en": "12 Lessons to Get Started Building AI Agents",
+      "tags": [
+        "Agent",
+        "推理优化",
+        "本地与端侧部署"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/microsoft/ai-agents-for-beginners",
+      "published_at": "2024-11-28T00:00:00Z",
+      "first_seen_at": "2025-12-29",
+      "last_seen_at": "2025-12-31",
+      "primary_metric": {
+        "source": "GitHub 历史归档",
+        "source_id": "github_archive",
+        "kind": "stars",
+        "baseline": 47711,
+        "current": 47819,
+        "delta_24h": 0,
+        "delta_month": 108,
+        "delta_kind": "monthly",
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_archive": {
+          "label": "GitHub 历史归档",
+          "value": "47,819★",
+          "delta": "+108★",
+          "raw_delta": 108,
+          "url": "https://github.com/microsoft/ai-agents-for-beginners",
+          "raw_value": 47819
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:anthropics/claude-cookbooks",
+      "section": "open-source",
+      "title_en": "anthropics/claude-cookbooks — A collection of notebooks/recipes showcasing some fun and effective ways of using Claude.",
+      "title_zh": "anthropics/claude-cookbooks — A collection of notebooks/recipes showcasing some fun and effective ways of using Claude.",
+      "summary_zh": null,
+      "raw_summary_en": "A collection of notebooks/recipes showcasing some fun and effective ways of using Claude.",
+      "tags": [
+        "生态与工具链"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/anthropics/claude-cookbooks",
+      "published_at": "2023-08-15T00:00:00Z",
+      "first_seen_at": "2025-12-29",
+      "last_seen_at": "2025-12-31",
+      "primary_metric": {
+        "source": "GitHub 历史归档",
+        "source_id": "github_archive",
+        "kind": "stars",
+        "baseline": 30195,
+        "current": 30300,
+        "delta_24h": 0,
+        "delta_month": 105,
+        "delta_kind": "monthly",
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_archive": {
+          "label": "GitHub 历史归档",
+          "value": "30,300★",
+          "delta": "+105★",
+          "raw_delta": 105,
+          "url": "https://github.com/anthropics/claude-cookbooks",
+          "raw_value": 30300
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:infiniflow/ragflow",
+      "section": "open-source",
+      "title_en": "infiniflow/ragflow — RAGFlow is a leading open-source Retrieval-Augmented Generation (RAG) engine that fuses cutting-edge RAG with Agent capabilities to create a superior context layer for LLMs",
+      "title_zh": "infiniflow/ragflow — RAGFlow is a leading open-source Retrieval-Augmented Generation (RAG) engine that fuses cutting-edge RAG with Agent capabilities to create a superior context layer for LLMs",
+      "summary_zh": null,
+      "raw_summary_en": "RAGFlow is a leading open-source Retrieval-Augmented Generation (RAG) engine that fuses cutting-edge RAG with Agent capabilities to create a superior context layer for LLMs",
+      "tags": [
+        "Agent",
+        "本地与端侧部署",
+        "RAG / 检索"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/infiniflow/ragflow",
+      "published_at": "2023-12-12T00:00:00Z",
+      "first_seen_at": "2025-12-29",
+      "last_seen_at": "2025-12-31",
+      "primary_metric": {
+        "source": "GitHub 历史归档",
+        "source_id": "github_archive",
+        "kind": "stars",
+        "baseline": 70597,
+        "current": 70701,
+        "delta_24h": 0,
+        "delta_month": 104,
+        "delta_kind": "monthly",
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_archive": {
+          "label": "GitHub 历史归档",
+          "value": "70,701★",
+          "delta": "+104★",
+          "raw_delta": 104,
+          "url": "https://github.com/infiniflow/ragflow",
+          "raw_value": 70701
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:karpathy/nanochat",
+      "section": "open-source",
+      "title_en": "karpathy/nanochat — The best ChatGPT that $100 can buy.",
+      "title_zh": "karpathy/nanochat — The best ChatGPT that $100 can buy.",
+      "summary_zh": null,
+      "raw_summary_en": "The best ChatGPT that $100 can buy.",
+      "tags": [
+        "生态与工具链"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/karpathy/nanochat",
+      "published_at": "2025-10-13T00:00:00Z",
+      "first_seen_at": "2025-12-29",
+      "last_seen_at": "2025-12-31",
+      "primary_metric": {
+        "source": "GitHub 历史归档",
+        "source_id": "github_archive",
+        "kind": "stars",
+        "baseline": 39451,
+        "current": 39552,
+        "delta_24h": 0,
+        "delta_month": 101,
+        "delta_kind": "monthly",
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_archive": {
+          "label": "GitHub 历史归档",
+          "value": "39,552★",
+          "delta": "+101★",
+          "raw_delta": 101,
+          "url": "https://github.com/karpathy/nanochat",
+          "raw_value": 39552
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:dair-ai/prompt-engineering-guide",
+      "section": "open-source",
+      "title_en": "dair-ai/Prompt-Engineering-Guide — 🐙 Guides, papers, lessons, notebooks and resources for prompt engineering, context engineering, RAG, and AI Agents.",
+      "title_zh": "dair-ai/Prompt-Engineering-Guide — 🐙 Guides, papers, lessons, notebooks and resources for prompt engineering, context engineering, RAG, and AI Agents.",
+      "summary_zh": null,
+      "raw_summary_en": "🐙 Guides, papers, lessons, notebooks and resources for prompt engineering, context engineering, RAG, and AI Agents.",
+      "tags": [
+        "Agent",
+        "提示与上下文工程",
+        "RAG / 检索"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/dair-ai/Prompt-Engineering-Guide",
+      "published_at": "2022-12-16T00:00:00Z",
+      "first_seen_at": "2025-12-29",
+      "last_seen_at": "2025-12-31",
+      "primary_metric": {
+        "source": "GitHub 历史归档",
+        "source_id": "github_archive",
+        "kind": "stars",
+        "baseline": 68425,
+        "current": 68522,
+        "delta_24h": 0,
+        "delta_month": 97,
+        "delta_kind": "monthly",
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_archive": {
+          "label": "GitHub 历史归档",
+          "value": "68,522★",
+          "delta": "+97★",
+          "raw_delta": 97,
+          "url": "https://github.com/dair-ai/Prompt-Engineering-Guide",
+          "raw_value": 68522
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:modelcontextprotocol/servers",
+      "section": "open-source",
+      "title_en": "modelcontextprotocol/servers — Model Context Protocol Servers",
+      "title_zh": "modelcontextprotocol/servers — Model Context Protocol Servers",
+      "summary_zh": null,
+      "raw_summary_en": "Model Context Protocol Servers",
+      "tags": [
+        "MCP / Skill"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/modelcontextprotocol/servers",
+      "published_at": "2024-11-19T00:00:00Z",
+      "first_seen_at": "2025-12-29",
+      "last_seen_at": "2025-12-31",
+      "primary_metric": {
+        "source": "GitHub 历史归档",
+        "source_id": "github_archive",
+        "kind": "stars",
+        "baseline": 75202,
+        "current": 75295,
+        "delta_24h": 0,
+        "delta_month": 93,
+        "delta_kind": "monthly",
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_archive": {
+          "label": "GitHub 历史归档",
+          "value": "75,295★",
+          "delta": "+93★",
+          "raw_delta": 93,
+          "url": "https://github.com/modelcontextprotocol/servers",
+          "raw_value": 75295
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:jingyaogong/minimind",
+      "section": "open-source",
+      "title_en": "jingyaogong/minimind — 🚀🚀 「大模型」2小时完全从0训练26M的小参数GPT！🌏 Train a 26M-parameter GPT from scratch in just 2h!",
+      "title_zh": "jingyaogong/minimind — 🚀🚀 「大模型」2小时完全从0训练26M的小参数GPT！🌏 Train a 26M-parameter GPT from scratch in just 2h!",
+      "summary_zh": null,
+      "raw_summary_en": "🚀🚀 「大模型」2小时完全从0训练26M的小参数GPT！🌏 Train a 26M-parameter GPT from scratch in just 2h!",
+      "tags": [
+        "生态与工具链"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/jingyaogong/minimind",
+      "published_at": "2024-07-27T00:00:00Z",
+      "first_seen_at": "2025-12-29",
+      "last_seen_at": "2025-12-31",
+      "primary_metric": {
+        "source": "GitHub 历史归档",
+        "source_id": "github_archive",
+        "kind": "stars",
+        "baseline": 36318,
+        "current": 36406,
+        "delta_24h": 0,
+        "delta_month": 88,
+        "delta_kind": "monthly",
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_archive": {
+          "label": "GitHub 历史归档",
+          "value": "36,406★",
+          "delta": "+88★",
+          "raw_delta": 88,
+          "url": "https://github.com/jingyaogong/minimind",
+          "raw_value": 36406
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:openai/whisper",
+      "section": "open-source",
+      "title_en": "openai/whisper — Robust Speech Recognition via Large-Scale Weak Supervision",
+      "title_zh": "openai/whisper — Robust Speech Recognition via Large-Scale Weak Supervision",
+      "summary_zh": null,
+      "raw_summary_en": "Robust Speech Recognition via Large-Scale Weak Supervision",
+      "tags": [
+        "语音与具身"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/openai/whisper",
+      "published_at": "2022-09-16T00:00:00Z",
+      "first_seen_at": "2025-12-29",
+      "last_seen_at": "2025-12-31",
+      "primary_metric": {
+        "source": "GitHub 历史归档",
+        "source_id": "github_archive",
+        "kind": "stars",
+        "baseline": 92493,
+        "current": 92578,
+        "delta_24h": 0,
+        "delta_month": 85,
+        "delta_kind": "monthly",
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_archive": {
+          "label": "GitHub 历史归档",
+          "value": "92,578★",
+          "delta": "+85★",
+          "raw_delta": 85,
+          "url": "https://github.com/openai/whisper",
+          "raw_value": 92578
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:microsoft/generative-ai-for-beginners",
+      "section": "open-source",
+      "title_en": "microsoft/generative-ai-for-beginners — 21 Lessons, Get Started Building with Generative AI",
+      "title_zh": "microsoft/generative-ai-for-beginners — 21 Lessons, Get Started Building with Generative AI",
+      "summary_zh": null,
+      "raw_summary_en": "21 Lessons, Get Started Building with Generative AI",
+      "tags": [
+        "提示与上下文工程"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/microsoft/generative-ai-for-beginners",
+      "published_at": "2023-06-19T00:00:00Z",
+      "first_seen_at": "2025-12-29",
+      "last_seen_at": "2025-12-31",
+      "primary_metric": {
+        "source": "GitHub 历史归档",
+        "source_id": "github_archive",
+        "kind": "stars",
+        "baseline": 104452,
+        "current": 104534,
+        "delta_24h": 0,
+        "delta_month": 82,
+        "delta_kind": "monthly",
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_archive": {
+          "label": "GitHub 历史归档",
+          "value": "104,534★",
+          "delta": "+82★",
+          "raw_delta": 82,
+          "url": "https://github.com/microsoft/generative-ai-for-beginners",
+          "raw_value": 104534
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:ggml-org/llama.cpp",
+      "section": "open-source",
+      "title_en": "ggml-org/llama.cpp — LLM inference in C/C++",
+      "title_zh": "ggml-org/llama.cpp — LLM inference in C/C++",
+      "summary_zh": null,
+      "raw_summary_en": "LLM inference in C/C++",
+      "tags": [
+        "推理优化",
+        "本地与端侧部署",
+        "大语言模型"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/ggml-org/llama.cpp",
+      "published_at": "2023-03-10T00:00:00Z",
+      "first_seen_at": "2025-12-29",
+      "last_seen_at": "2025-12-31",
+      "primary_metric": {
+        "source": "GitHub 历史归档",
+        "source_id": "github_archive",
+        "kind": "stars",
+        "baseline": 92190,
+        "current": 92270,
+        "delta_24h": 0,
+        "delta_month": 80,
+        "delta_kind": "monthly",
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_archive": {
+          "label": "GitHub 历史归档",
+          "value": "92,270★",
+          "delta": "+80★",
+          "raw_delta": 80,
+          "url": "https://github.com/ggml-org/llama.cpp",
+          "raw_value": 92270
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:berriai/litellm",
+      "section": "open-source",
+      "title_en": "BerriAI/litellm — Python SDK, Proxy Server (AI Gateway) to call 100+ LLM APIs in OpenAI (or native) format, with cost tracking, guardrails, loadbalancing and logging. [Bedrock, Azure, OpenAI, VertexAI, Cohere, Anthropic, Sagemaker, HuggingFace, VLLM, NVIDIA NIM]",
+      "title_zh": "BerriAI/litellm — Python SDK, Proxy Server (AI Gateway) to call 100+ LLM APIs in OpenAI (or native) format, with cost tracking, guardrails, loadbalancing and logging. [Bedrock, Azure, OpenAI, VertexAI, Cohere, Anthropic, Sagemaker, HuggingFace, VLLM, NVIDIA NIM]",
+      "summary_zh": null,
+      "raw_summary_en": "Python SDK, Proxy Server (AI Gateway) to call 100+ LLM APIs in OpenAI (or native) format, with cost tracking, guardrails, loadbalancing and logging. [Bedrock, Azure, OpenAI, VertexAI, Cohere, Anthropic, Sagemaker, HuggingFace, VLLM, NVIDIA NIM]",
+      "tags": [
+        "MCP / Skill",
+        "推理优化",
+        "大语言模型"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/BerriAI/litellm",
+      "published_at": "2023-07-27T00:00:00Z",
+      "first_seen_at": "2025-12-29",
+      "last_seen_at": "2025-12-31",
+      "primary_metric": {
+        "source": "GitHub 历史归档",
+        "source_id": "github_archive",
+        "kind": "stars",
+        "baseline": 33053,
+        "current": 33133,
+        "delta_24h": 0,
+        "delta_month": 80,
+        "delta_kind": "monthly",
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_archive": {
+          "label": "GitHub 历史归档",
+          "value": "33,133★",
+          "delta": "+80★",
+          "raw_delta": 80,
+          "url": "https://github.com/BerriAI/litellm",
+          "raw_value": 33133
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:microsoft/qlib",
+      "section": "open-source",
+      "title_en": "microsoft/qlib — Qlib is an AI-oriented Quant investment platform that aims to use AI tech to empower Quant Research, from exploring ideas to implementing productions. Qlib supports diverse ML modeling paradigms, including supervised learning, market dynamics modeling, and RL, and is now equipped with https://github.com/microsoft/RD-Agent to automate R&D process.",
+      "title_zh": "microsoft/qlib — Qlib is an AI-oriented Quant investment platform that aims to use AI tech to empower Quant Research, from exploring ideas to implementing productions. Qlib supports diverse ML modeling paradigms, including supervised learning, market dynamics modeling, and RL, and is now equipped with https://github.com/microsoft/RD-Agent to automate R&D process.",
+      "summary_zh": null,
+      "raw_summary_en": "Qlib is an AI-oriented Quant investment platform that aims to use AI tech to empower Quant Research, from exploring ideas to implementing productions. Qlib supports diverse ML modeling paradigms, including supervised learning, market dynamics modeling, and RL, and is now equipped with https://github.com/microsoft/RD-Agent to automate R&D process.",
+      "tags": [
+        "Agent",
+        "数据集与合成数据"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/microsoft/qlib",
+      "published_at": "2020-08-14T00:00:00Z",
+      "first_seen_at": "2025-12-29",
+      "last_seen_at": "2025-12-31",
+      "primary_metric": {
+        "source": "GitHub 历史归档",
+        "source_id": "github_archive",
+        "kind": "stars",
+        "baseline": 35019,
+        "current": 35097,
+        "delta_24h": 0,
+        "delta_month": 78,
+        "delta_kind": "monthly",
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_archive": {
+          "label": "GitHub 历史归档",
+          "value": "35,097★",
+          "delta": "+78★",
+          "raw_delta": 78,
+          "url": "https://github.com/microsoft/qlib",
+          "raw_value": 35097
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:microsoft/autogen",
+      "section": "open-source",
+      "title_en": "microsoft/autogen — A programming framework for agentic AI",
+      "title_zh": "microsoft/autogen — A programming framework for agentic AI",
+      "summary_zh": null,
+      "raw_summary_en": "A programming framework for agentic AI",
+      "tags": [
+        "Agent",
+        "大语言模型"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/microsoft/autogen",
+      "published_at": "2023-08-18T00:00:00Z",
+      "first_seen_at": "2025-12-29",
+      "last_seen_at": "2025-12-31",
+      "primary_metric": {
+        "source": "GitHub 历史归档",
+        "source_id": "github_archive",
+        "kind": "stars",
+        "baseline": 52967,
+        "current": 53044,
+        "delta_24h": 0,
+        "delta_month": 77,
+        "delta_kind": "monthly",
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_archive": {
+          "label": "GitHub 历史归档",
+          "value": "53,044★",
+          "delta": "+77★",
+          "raw_delta": 77,
+          "url": "https://github.com/microsoft/autogen",
+          "raw_value": 53044
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:ultralytics/ultralytics",
+      "section": "open-source",
+      "title_en": "ultralytics/ultralytics — Ultralytics YOLO27, YOLO26, YOLO11, YOLOv8 — object detection, instance segmentation, semantic segmentation, image classification, pose estimation, object tracking",
+      "title_zh": "ultralytics/ultralytics — Ultralytics YOLO27, YOLO26, YOLO11, YOLOv8 — object detection, instance segmentation, semantic segmentation, image classification, pose estimation, object tracking",
+      "summary_zh": null,
+      "raw_summary_en": "Ultralytics YOLO27, YOLO26, YOLO11, YOLOv8 — object detection, instance segmentation, semantic segmentation, image classification, pose estimation, object tracking",
+      "tags": [
+        "多模态"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/ultralytics/ultralytics",
+      "published_at": "2022-09-11T00:00:00Z",
+      "first_seen_at": "2025-12-29",
+      "last_seen_at": "2025-12-31",
+      "primary_metric": {
+        "source": "GitHub 历史归档",
+        "source_id": "github_archive",
+        "kind": "stars",
+        "baseline": 50491,
+        "current": 50568,
+        "delta_24h": 0,
+        "delta_month": 77,
+        "delta_kind": "monthly",
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_archive": {
+          "label": "GitHub 历史归档",
+          "value": "50,568★",
+          "delta": "+77★",
+          "raw_delta": 77,
+          "url": "https://github.com/ultralytics/ultralytics",
+          "raw_value": 50568
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:tinygrad/tinygrad",
+      "section": "open-source",
+      "title_en": "tinygrad/tinygrad — You like pytorch? You like micrograd? You love tinygrad! ❤️",
+      "title_zh": "tinygrad/tinygrad — You like pytorch? You like micrograd? You love tinygrad! ❤️",
+      "summary_zh": null,
+      "raw_summary_en": "You like pytorch? You like micrograd? You love tinygrad! ❤️",
+      "tags": [
+        "生态与工具链"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/tinygrad/tinygrad",
+      "published_at": "2020-10-18T00:00:00Z",
+      "first_seen_at": "2025-12-29",
+      "last_seen_at": "2025-12-31",
+      "primary_metric": {
+        "source": "GitHub 历史归档",
+        "source_id": "github_archive",
+        "kind": "stars",
+        "baseline": 30969,
+        "current": 31046,
+        "delta_24h": 0,
+        "delta_month": 77,
+        "delta_kind": "monthly",
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_archive": {
+          "label": "GitHub 历史归档",
+          "value": "31,046★",
+          "delta": "+77★",
+          "raw_delta": 77,
+          "url": "https://github.com/tinygrad/tinygrad",
+          "raw_value": 31046
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:unclecode/crawl4ai",
+      "section": "open-source",
+      "title_en": "unclecode/crawl4ai — Open-source web crawler and scraper for LLMs and AI agents: any website into clean, LLM-ready Markdown. Run it yourself, or use Crawl4AI Cloud with one key.",
+      "title_zh": "unclecode/crawl4ai — Open-source web crawler and scraper for LLMs and AI agents: any website into clean, LLM-ready Markdown. Run it yourself, or use Crawl4AI Cloud with one key.",
+      "summary_zh": null,
+      "raw_summary_en": "Open-source web crawler and scraper for LLMs and AI agents: any website into clean, LLM-ready Markdown. Run it yourself, or use Crawl4AI Cloud with one key.",
+      "tags": [
+        "MCP / Skill",
+        "RAG / 检索",
+        "大语言模型"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/unclecode/crawl4ai",
+      "published_at": "2024-05-09T00:00:00Z",
+      "first_seen_at": "2025-12-29",
+      "last_seen_at": "2025-12-31",
+      "primary_metric": {
+        "source": "GitHub 历史归档",
+        "source_id": "github_archive",
+        "kind": "stars",
+        "baseline": 57773,
+        "current": 57841,
+        "delta_24h": 0,
+        "delta_month": 68,
+        "delta_kind": "monthly",
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_archive": {
+          "label": "GitHub 历史归档",
+          "value": "57,841★",
+          "delta": "+68★",
+          "raw_delta": 68,
+          "url": "https://github.com/unclecode/crawl4ai",
+          "raw_value": 57841
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:mudler/localai",
+      "section": "open-source",
+      "title_en": "mudler/LocalAI — LocalAI is the open-source AI engine. Run any model - LLMs, vision, voice, image, video - on any hardware. No GPU required.",
+      "title_zh": "mudler/LocalAI — LocalAI is the open-source AI engine. Run any model - LLMs, vision, voice, image, video - on any hardware. No GPU required.",
+      "summary_zh": null,
+      "raw_summary_en": "LocalAI is the open-source AI engine. Run any model - LLMs, vision, voice, image, video - on any hardware. No GPU required.",
+      "tags": [
+        "MCP / Skill",
+        "多模态",
+        "语音与具身"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/mudler/LocalAI",
+      "published_at": "2023-03-18T00:00:00Z",
+      "first_seen_at": "2025-12-29",
+      "last_seen_at": "2025-12-31",
+      "primary_metric": {
+        "source": "GitHub 历史归档",
+        "source_id": "github_archive",
+        "kind": "stars",
+        "baseline": 40852,
+        "current": 40918,
+        "delta_24h": 0,
+        "delta_month": 66,
+        "delta_kind": "monthly",
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_archive": {
+          "label": "GitHub 历史归档",
+          "value": "40,918★",
+          "delta": "+66★",
+          "raw_delta": 66,
+          "url": "https://github.com/mudler/LocalAI",
+          "raw_value": 40918
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:mem0ai/mem0",
+      "section": "open-source",
+      "title_en": "mem0ai/mem0 — Universal memory layer for AI Agents",
+      "title_zh": "mem0ai/mem0 — Universal memory layer for AI Agents",
+      "summary_zh": null,
+      "raw_summary_en": "Universal memory layer for AI Agents",
+      "tags": [
+        "Agent",
+        "RAG / 检索",
+        "大语言模型"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/mem0ai/mem0",
+      "published_at": "2023-06-20T00:00:00Z",
+      "first_seen_at": "2025-12-29",
+      "last_seen_at": "2025-12-31",
+      "primary_metric": {
+        "source": "GitHub 历史归档",
+        "source_id": "github_archive",
+        "kind": "stars",
+        "baseline": 44789,
+        "current": 44854,
+        "delta_24h": 0,
+        "delta_month": 65,
+        "delta_kind": "monthly",
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_archive": {
+          "label": "GitHub 历史归档",
+          "value": "44,854★",
+          "delta": "+65★",
+          "raw_delta": 65,
+          "url": "https://github.com/mem0ai/mem0",
+          "raw_value": 44854
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:chatanywhere/gpt_api_free",
+      "section": "open-source",
+      "title_en": "chatanywhere/GPT_API_free — 免费大模型API，支持免费调用GPT、DeepSeek等主流模型，免费额度10000点，每日刷新！另付费价格最低官方1-2折！",
+      "title_zh": "chatanywhere/GPTAPIfree — 免费大模型API，支持免费调用GPT、DeepSeek等主流模型…",
+      "summary_zh": "免费大模型API，支持免费调用GPT、DeepSeek等主流模型，免费额度10000点，每日刷新！另付费价格最低官方1-2折！",
+      "raw_summary_en": "免费大模型API，支持免费调用GPT、DeepSeek等主流模型，免费额度10000点，每日刷新！另付费价格最低官方1-2折！",
+      "tags": [
+        "生态与工具链"
+      ],
+      "translation_status": "llm_ok",
+      "url": "https://github.com/chatanywhere/GPT_API_free",
+      "published_at": "2023-04-23T00:00:00Z",
+      "first_seen_at": "2025-12-29",
+      "last_seen_at": "2025-12-31",
+      "primary_metric": {
+        "source": "GitHub 历史归档",
+        "source_id": "github_archive",
+        "kind": "stars",
+        "baseline": 35215,
+        "current": 35280,
+        "delta_24h": 0,
+        "delta_month": 65,
+        "delta_kind": "monthly",
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_archive": {
+          "label": "GitHub 历史归档",
+          "value": "35,280★",
+          "delta": "+65★",
+          "raw_delta": 65,
+          "url": "https://github.com/chatanywhere/GPT_API_free",
+          "raw_value": 35280
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    }
+  ],
+  "packages": {
+    "pypi": [],
+    "npm": []
+  }
+}

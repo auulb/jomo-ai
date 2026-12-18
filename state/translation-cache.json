@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-18T09:33:04+08:00",
+  "updated_at": "2026-12-18T12:17:00+08:00",
   "entries": {
     "model:or:mistralai/mistral-5-flash": {
       "canonical_id": "model:or:mistralai/mistral-5-flash",
@@ -4980,6 +4980,178 @@
       "translation_status": "pending",
       "provider": "L4:pending",
       "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "repo:zhulinsen/daily_stock_analysis": {
+      "canonical_id": "repo:zhulinsen/daily_stock_analysis",
+      "content_hash": "0ae422c8cb215bddd213ac4457ded07f2142a634ea1beeabb451ba56386d0362",
+      "title_zh": "ZhuLinsen/dailystockanalysis — LLM驱动的 A/H/美股智能分析器，多数据源行情 +…",
+      "summary_zh": "LLM驱动的 A/H/美股智能分析器，多数据源行情 + 实时新闻 + Gemini 决策仪表盘 + 多渠道推送，零成本，纯白嫖，定时运行",
+      "tags": [
+        "大语言模型"
+      ],
+      "translation_status": "llm_ok",
+      "provider": "bypass:native-zh",
+      "translated_at": "2026-12-18T11:27:18+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "repo:sansan0/trendradar": {
+      "canonical_id": "repo:sansan0/trendradar",
+      "content_hash": "555d37de42f641e1d8fa9a4f7a3619b4387cbb4861f760ff677d508935e651f1",
+      "title_zh": "sansan0/TrendRadar — ⭐AI-driven public opinion & trend…",
+      "summary_zh": "⭐AI-driven public opinion & trend monitor with multi-platform aggregation, RSS, web search, MCP & smart…",
+      "tags": [
+        "MCP / Skill"
+      ],
+      "translation_status": "llm_ok",
+      "provider": "bypass:native-zh",
+      "translated_at": "2026-12-18T11:27:18+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "repo:claude-code-best/claude-code": {
+      "canonical_id": "repo:claude-code-best/claude-code",
+      "content_hash": "6d363dec26f794637f6de72bd7a54e7e1bb452a2bca3351b79b164b1845c51aa",
+      "title_zh": "claude-code-best/claude-code — 原汁原昧 Claude Code 可运行,可构建,…",
+      "summary_zh": "原汁原昧 Claude Code 可运行,可构建, 可调试版; Typescript 类型全修复; 企业级可靠性; 安全无毒, lock 文件保真, 可直接 bun i; bun run dev 启动",
+      "tags": [
+        "Coding Agent"
+      ],
+      "translation_status": "llm_ok",
+      "provider": "bypass:native-zh",
+      "translated_at": "2026-12-18T11:27:18+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "repo:wei-shaw/sub2api": {
+      "canonical_id": "repo:wei-shaw/sub2api",
+      "content_hash": "f097b80013a7d7044560ac9f13548bf6cffdcfaf62227ad4602875e8de232aa9",
+      "title_zh": "Wei-Shaw/sub2api — Sub2API-CRS2 一站式开源中转服务，让 Claude、Openai…",
+      "summary_zh": "Sub2API-CRS2 一站式开源中转服务，让 Claude、Openai 、Gemini、Antigravity订阅统一接入，支持拼车共享，更高效分摊成本，原生工具无缝使用。",
+      "tags": [
+        "生态与工具链"
+      ],
+      "translation_status": "llm_ok",
+      "provider": "bypass:native-zh",
+      "translated_at": "2026-12-18T11:27:18+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "repo:tanweai/pua": {
+      "canonical_id": "repo:tanweai/pua",
+      "content_hash": "68e9ec286535f8d38d84508ca635e08f3ae99c6a964d1bf654d2a5c7a727f64e",
+      "title_zh": "tanweai/pua — 你是一个曾经被寄予厚望的 P8 级工程师。Anthropic 当初给你定级的时候…",
+      "summary_zh": "你是一个曾经被寄予厚望的 P8 级工程师。Anthropic 当初给你定级的时候，对你的期望是很高的。 一个agent使用的高能动性的skill。 Your AI has been placed on a PIP.…",
+      "tags": [
+        "MCP / Skill",
+        "Agent"
+      ],
+      "translation_status": "llm_ok",
+      "provider": "bypass:native-zh",
+      "translated_at": "2026-12-18T11:27:18+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "repo:datawhalechina/hello-agents": {
+      "canonical_id": "repo:datawhalechina/hello-agents",
+      "content_hash": "7a31b55f3c071813f69a709a1f06421cd2a5cede915882afe39a3ba786ccd4c3",
+      "title_zh": "datawhalechina/hello-agents — 📚 《从零开始构建智能体》——从零开始的智能体原理与实践…",
+      "summary_zh": "📚 《从零开始构建智能体》——从零开始的智能体原理与实践教程",
+      "tags": [
+        "生态与工具链"
+      ],
+      "translation_status": "llm_ok",
+      "provider": "bypass:native-zh",
+      "translated_at": "2026-12-18T11:27:18+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "repo:snailclimb/javaguide": {
+      "canonical_id": "repo:snailclimb/javaguide",
+      "content_hash": "2cf0d8407c095d5d6108a1b8c219d873e1b3aee36e89b7c9ce708322fe1856c2",
+      "title_zh": "Snailclimb/JavaGuide — 「Java学习+面试指南」一份涵盖大部分 Java…",
+      "summary_zh": "「Java学习+面试指南」一份涵盖大部分 Java 程序员所需要掌握的核心知识。准备 Java 面试，首选 JavaGuide！",
+      "tags": [
+        "生态与工具链"
+      ],
+      "translation_status": "llm_ok",
+      "provider": "bypass:native-zh",
+      "translated_at": "2026-12-18T11:27:18+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "repo:helloianneo/ian-xiaohei-illustrations": {
+      "canonical_id": "repo:helloianneo/ian-xiaohei-illustrations",
+      "content_hash": "6bf35dfcf7b89e450ea6b40afeb8e26632f73db94525be5cdefab6b70f20e2f1",
+      "title_zh": "helloianneo/ian-xiaohei-illustrations — 中文小黑怪诞正文配图生成 Skill…",
+      "summary_zh": "中文小黑怪诞正文配图生成 Skill | 16:9 白底手绘 | 少量红橙蓝批注 | Codex Skill",
+      "tags": [
+        "Coding Agent",
+        "MCP / Skill"
+      ],
+      "translation_status": "llm_ok",
+      "provider": "bypass:native-zh",
+      "translated_at": "2026-12-18T11:27:18+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "repo:bojieli/ai-agent-book": {
+      "canonical_id": "repo:bojieli/ai-agent-book",
+      "content_hash": "b4abd90e9324a074f9011a3ee306de6cd923ac5f479b6be25af6fa19ec32da98",
+      "title_zh": "bojieli/ai-agent-book — 《深入理解 AI Agent：设计原理与工程实践》（李博杰…",
+      "summary_zh": "《深入理解 AI Agent：设计原理与工程实践》（李博杰 著）开源主仓库：全书正文、编译版 PDF 与按章配套代码",
+      "tags": [
+        "Agent"
+      ],
+      "translation_status": "llm_ok",
+      "provider": "bypass:native-zh",
+      "translated_at": "2026-12-18T11:27:18+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "repo:666ghj/bettafish": {
+      "canonical_id": "repo:666ghj/bettafish",
+      "content_hash": "2c7dd87cb7e85216b83611bb3b80247510a5670f524c76fe092e3a2ee45702f1",
+      "title_zh": "666ghj/BettaFish — 微舆：人人可用的多Agent舆情分析助手，打破信息茧房，还原舆情原貌…",
+      "summary_zh": "微舆：人人可用的多Agent舆情分析助手，打破信息茧房，还原舆情原貌，预测未来走向，辅助决策！从0实现，不依赖任何框架。",
+      "tags": [
+        "Agent"
+      ],
+      "translation_status": "llm_ok",
+      "provider": "bypass:native-zh",
+      "translated_at": "2026-12-18T11:27:18+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "repo:freestylefly/awesome-gpt-image-2": {
+      "canonical_id": "repo:freestylefly/awesome-gpt-image-2",
+      "content_hash": "6865be1c0f826a9e0cfaad0b86166877891eb886a0e67d2b544f869f2fb8165b",
+      "title_zh": "freestylefly/awesome-gpt-image-2 — Prompt as Code |…",
+      "summary_zh": "Prompt as Code | GPT-Image2 工业级提示词引擎与模板库，470+ 个案例逆向工程，20+ 套工业级模板，并提炼出Skills，持续更新中",
+      "tags": [
+        "提示与上下文工程",
+        "多模态"
+      ],
+      "translation_status": "llm_ok",
+      "provider": "bypass:native-zh",
+      "translated_at": "2026-12-18T11:27:18+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "repo:alchaincyf/nuwa-skill": {
+      "canonical_id": "repo:alchaincyf/nuwa-skill",
+      "content_hash": "7ece50e7fe8f5aa403b87a92423fd460615c2e4d72c708d86c2be843eae489c5",
+      "title_zh": "alchaincyf/nuwa-skill — 你想蒸馏的下一个员工，何必是同事。蒸馏任何人的思维方式——心智模型…",
+      "summary_zh": "你想蒸馏的下一个员工，何必是同事。蒸馏任何人的思维方式——心智模型、决策启发式、表达DNA。Distill how anyone thinks.",
+      "tags": [
+        "MCP / Skill"
+      ],
+      "translation_status": "llm_ok",
+      "provider": "bypass:native-zh",
+      "translated_at": "2026-12-18T11:33:43+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "repo:chatanywhere/gpt_api_free": {
+      "canonical_id": "repo:chatanywhere/gpt_api_free",
+      "content_hash": "a0cf9ec02852408bcb432b9928ff885fa37366b9ca386a763dfd6b3d76d8fb79",
+      "title_zh": "chatanywhere/GPTAPIfree — 免费大模型API，支持免费调用GPT、DeepSeek等主流模型…",
+      "summary_zh": "免费大模型API，支持免费调用GPT、DeepSeek等主流模型，免费额度10000点，每日刷新！另付费价格最低官方1-2折！",
+      "tags": [
+        "生态与工具链"
+      ],
+      "translation_status": "llm_ok",
+      "provider": "bypass:native-zh",
+      "translated_at": "2026-12-18T12:16:01+08:00",
       "last_used_at": "2026-12-18"
     }
   }

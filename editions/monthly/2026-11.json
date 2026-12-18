@@ -1,0 +1,2552 @@
+{
+  "schema_version": 1,
+  "type": "monthly",
+  "period": "2026-11",
+  "generated_at": "2026-12-18T12:17:00+08:00",
+  "frozen": true,
+  "meta": {
+    "stats": {
+      "total_signals": 102,
+      "published_signals": 60,
+      "covered_sources": 1,
+      "healthy_sources": 22,
+      "total_sources": 22,
+      "section_counts": {
+        "open-source": 60,
+        "models-benchmarks": 0,
+        "papers": 0,
+        "agent-ecosystem": 0,
+        "spaces-datasets": 0,
+        "creators-labs": 0,
+        "community": 0,
+        "package-pulse": 0
+      }
+    }
+  },
+  "signals": [
+    {
+      "id": "repo:pingdotgg/t3code",
+      "section": "open-source",
+      "title_en": "pingdotgg/t3code — The best way to control Claude Code, Codex and more from any computer or phone",
+      "title_zh": "pingdotgg/t3code — The best way to control Claude Code, Codex and more from any computer or phone",
+      "summary_zh": null,
+      "raw_summary_en": "The best way to control Claude Code, Codex and more from any computer or phone",
+      "tags": [
+        "Coding Agent",
+        "Agent"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/pingdotgg/t3code",
+      "published_at": "2026-02-08T23:46:22Z",
+      "first_seen_at": "2026-11-01",
+      "last_seen_at": "2026-11-30",
+      "primary_metric": {
+        "source": "GitHub Trending",
+        "source_id": "github_trending",
+        "kind": "stars",
+        "baseline": 36945,
+        "current": 83622,
+        "delta_24h": 0,
+        "delta_month": 46677,
+        "delta_kind": "observed_diff",
+        "appearances": 26,
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_trending": {
+          "label": "GitHub Trending",
+          "value": "83,622★",
+          "delta": "+46,677★",
+          "raw_delta": 46677,
+          "url": "https://github.com/pingdotgg/t3code",
+          "raw_value": 83622
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:morluto/rea",
+      "section": "open-source",
+      "title_en": "morluto/rea — Reverse engineer anything with agents, from app behavior down to native binaries.",
+      "title_zh": "morluto/rea — Reverse engineer anything with agents, from app behavior down to native binaries.",
+      "summary_zh": null,
+      "raw_summary_en": "Reverse engineer anything with agents, from app behavior down to native binaries.",
+      "tags": [
+        "MCP / Skill",
+        "Agent",
+        "安全与对齐"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/morluto/rea",
+      "published_at": "2026-04-14T00:51:32Z",
+      "first_seen_at": "2026-11-03",
+      "last_seen_at": "2026-11-14",
+      "primary_metric": {
+        "source": "GitHub Trending",
+        "source_id": "github_trending",
+        "kind": "stars",
+        "baseline": 422164,
+        "current": 459051,
+        "delta_24h": 0,
+        "delta_month": 36887,
+        "delta_kind": "observed_diff",
+        "appearances": 11,
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_trending": {
+          "label": "GitHub Trending",
+          "value": "459,051★",
+          "delta": "+36,887★",
+          "raw_delta": 36887,
+          "url": "https://github.com/morluto/rea",
+          "raw_value": 459051
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:cloudflare/security-audit-skill",
+      "section": "open-source",
+      "title_en": "cloudflare/security-audit-skill — A coding-agent skill for multi-phase security audits with independently verified, machine-readable findings",
+      "title_zh": "cloudflare/security-audit-skill — A coding-agent skill for multi-phase security audits with independently verified, machine-readable findings",
+      "summary_zh": null,
+      "raw_summary_en": "A coding-agent skill for multi-phase security audits with independently verified, machine-readable findings",
+      "tags": [
+        "MCP / Skill",
+        "Agent",
+        "安全与对齐"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/cloudflare/security-audit-skill",
+      "published_at": "2026-06-18T14:08:44Z",
+      "first_seen_at": "2026-11-01",
+      "last_seen_at": "2026-11-30",
+      "primary_metric": {
+        "source": "GitHub Trending",
+        "source_id": "github_trending",
+        "kind": "stars",
+        "baseline": 56042,
+        "current": 79957,
+        "delta_24h": 0,
+        "delta_month": 23915,
+        "delta_kind": "observed_diff",
+        "appearances": 26,
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_trending": {
+          "label": "GitHub Trending",
+          "value": "79,957★",
+          "delta": "+23,915★",
+          "raw_delta": 23915,
+          "url": "https://github.com/cloudflare/security-audit-skill",
+          "raw_value": 79957
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:elementalsouls/claude-bughunter",
+      "section": "open-source",
+      "title_en": "elementalsouls/Claude-BugHunter — A Claude Code skill bundle for bug hunting and external red-team work — 71 skills, 15 slash commands, 681 disclosed-report patterns curated across 24 core vulnerability classes, plus enterprise identity + infrastructure attack matrices.",
+      "title_zh": "elementalsouls/Claude-BugHunter — A Claude Code skill bundle for bug hunting and external red-team work — 71 skills, 15 slash commands, 681 disclosed-report patterns curated across 24 core vulnerability classes, plus enterprise identity + infrastructure attack matrices.",
+      "summary_zh": null,
+      "raw_summary_en": "A Claude Code skill bundle for bug hunting and external red-team work — 71 skills, 15 slash commands, 681 disclosed-report patterns curated across 24 core vulnerability classes, plus enterprise identity + infrastructure attack matrices.",
+      "tags": [
+        "Coding Agent",
+        "MCP / Skill",
+        "安全与对齐"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/elementalsouls/Claude-BugHunter",
+      "published_at": "2026-05-05T11:22:32Z",
+      "first_seen_at": "2026-11-15",
+      "last_seen_at": "2026-11-30",
+      "primary_metric": {
+        "source": "GitHub Trending",
+        "source_id": "github_trending",
+        "kind": "stars",
+        "baseline": 6017,
+        "current": 28173,
+        "delta_24h": 0,
+        "delta_month": 22156,
+        "delta_kind": "observed_diff",
+        "appearances": 14,
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_trending": {
+          "label": "GitHub Trending",
+          "value": "28,173★",
+          "delta": "+22,156★",
+          "raw_delta": 22156,
+          "url": "https://github.com/elementalsouls/Claude-BugHunter",
+          "raw_value": 28173
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:pbakaus/impeccable",
+      "section": "open-source",
+      "title_en": "pbakaus/impeccable — The design language that makes your AI harness better at design.",
+      "title_zh": "pbakaus/impeccable — The design language that makes your AI harness better at design.",
+      "summary_zh": null,
+      "raw_summary_en": "The design language that makes your AI harness better at design.",
+      "tags": [
+        "Agent"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/pbakaus/impeccable",
+      "published_at": "2025-11-16T01:52:04Z",
+      "first_seen_at": "2026-11-01",
+      "last_seen_at": "2026-11-30",
+      "primary_metric": {
+        "source": "GitHub Trending",
+        "source_id": "github_trending",
+        "kind": "stars",
+        "baseline": 98980,
+        "current": 118863,
+        "delta_24h": 0,
+        "delta_month": 19883,
+        "delta_kind": "observed_diff",
+        "appearances": 26,
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_trending": {
+          "label": "GitHub Trending",
+          "value": "118,863★",
+          "delta": "+19,883★",
+          "raw_delta": 19883,
+          "url": "https://github.com/pbakaus/impeccable",
+          "raw_value": 118863
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:obra/superpowers",
+      "section": "open-source",
+      "title_en": "obra/superpowers — An agentic skills framework & software development methodology that works.",
+      "title_zh": "obra/superpowers — An agentic skills framework & software development methodology that works.",
+      "summary_zh": null,
+      "raw_summary_en": "An agentic skills framework & software development methodology that works.",
+      "tags": [
+        "Agent"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/obra/superpowers",
+      "published_at": "2025-10-09T00:00:00Z",
+      "first_seen_at": "2026-11-01",
+      "last_seen_at": "2026-11-30",
+      "primary_metric": {
+        "source": "GitHub Trending",
+        "source_id": "github_trending",
+        "kind": "stars",
+        "baseline": 310425,
+        "current": 329645,
+        "delta_24h": 0,
+        "delta_month": 19220,
+        "delta_kind": "observed_diff",
+        "appearances": 18,
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_trending": {
+          "label": "GitHub Trending",
+          "value": "329,645★",
+          "delta": "+19,220★",
+          "raw_delta": 19220,
+          "url": "https://github.com/obra/superpowers",
+          "raw_value": 329645
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:milind-soni/openmausbot",
+      "section": "open-source",
+      "title_en": "milind-soni/OpenMausBot — Open-source Grok Bot alternative with a virtual machine that bots can use",
+      "title_zh": "milind-soni/OpenMausBot — Open-source Grok Bot alternative with a virtual machine that bots can use",
+      "summary_zh": null,
+      "raw_summary_en": "Open-source Grok Bot alternative with a virtual machine that bots can use",
+      "tags": [
+        "Coding Agent"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/milind-soni/OpenMausBot",
+      "published_at": "2026-08-11T18:58:55Z",
+      "first_seen_at": "2026-11-01",
+      "last_seen_at": "2026-11-30",
+      "primary_metric": {
+        "source": "GitHub Trending",
+        "source_id": "github_trending",
+        "kind": "stars",
+        "baseline": 10252,
+        "current": 29007,
+        "delta_24h": 0,
+        "delta_month": 18755,
+        "delta_kind": "observed_diff",
+        "appearances": 21,
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_trending": {
+          "label": "GitHub Trending",
+          "value": "29,007★",
+          "delta": "+18,755★",
+          "raw_delta": 18755,
+          "url": "https://github.com/milind-soni/OpenMausBot",
+          "raw_value": 29007
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:nutlope/hallmark",
+      "section": "open-source",
+      "title_en": "Nutlope/hallmark — Anti-AI-slop design skill for Claude Code, Cursor, and Codex.",
+      "title_zh": "Nutlope/hallmark — Anti-AI-slop design skill for Claude Code, Cursor, and Codex.",
+      "summary_zh": null,
+      "raw_summary_en": "Anti-AI-slop design skill for Claude Code, Cursor, and Codex.",
+      "tags": [
+        "Coding Agent",
+        "MCP / Skill"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/Nutlope/hallmark",
+      "published_at": "2026-04-27T20:47:10Z",
+      "first_seen_at": "2026-11-01",
+      "last_seen_at": "2026-11-30",
+      "primary_metric": {
+        "source": "GitHub Trending",
+        "source_id": "github_trending",
+        "kind": "stars",
+        "baseline": 44497,
+        "current": 62821,
+        "delta_24h": 0,
+        "delta_month": 18324,
+        "delta_kind": "observed_diff",
+        "appearances": 26,
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_trending": {
+          "label": "GitHub Trending",
+          "value": "62,821★",
+          "delta": "+18,324★",
+          "raw_delta": 18324,
+          "url": "https://github.com/Nutlope/hallmark",
+          "raw_value": 62821
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:anthropics/skills",
+      "section": "open-source",
+      "title_en": "anthropics/skills — Public repository for Agent Skills",
+      "title_zh": "anthropics/skills — Public repository for Agent Skills",
+      "summary_zh": null,
+      "raw_summary_en": "Public repository for Agent Skills",
+      "tags": [
+        "Agent"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/anthropics/skills",
+      "published_at": "2025-09-22T00:00:00Z",
+      "first_seen_at": "2026-11-01",
+      "last_seen_at": "2026-11-30",
+      "primary_metric": {
+        "source": "GitHub Trending",
+        "source_id": "github_trending",
+        "kind": "stars",
+        "baseline": 186168,
+        "current": 202209,
+        "delta_24h": 0,
+        "delta_month": 16041,
+        "delta_kind": "observed_diff",
+        "appearances": 26,
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_trending": {
+          "label": "GitHub Trending",
+          "value": "202,209★",
+          "delta": "+16,041★",
+          "raw_delta": 16041,
+          "url": "https://github.com/anthropics/skills",
+          "raw_value": 202209
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:heygen-com/hyperframes",
+      "section": "open-source",
+      "title_en": "heygen-com/hyperframes — Write HTML. Render video. Built for agents.",
+      "title_zh": "heygen-com/hyperframes — Write HTML. Render video. Built for agents.",
+      "summary_zh": null,
+      "raw_summary_en": "Write HTML. Render video. Built for agents.",
+      "tags": [
+        "MCP / Skill",
+        "Agent",
+        "多模态"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/heygen-com/hyperframes",
+      "published_at": "2026-03-10T01:51:06Z",
+      "first_seen_at": "2026-11-01",
+      "last_seen_at": "2026-11-30",
+      "primary_metric": {
+        "source": "GitHub Trending",
+        "source_id": "github_trending",
+        "kind": "stars",
+        "baseline": 76908,
+        "current": 92509,
+        "delta_24h": 0,
+        "delta_month": 15601,
+        "delta_kind": "observed_diff",
+        "appearances": 26,
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_trending": {
+          "label": "GitHub Trending",
+          "value": "92,509★",
+          "delta": "+15,601★",
+          "raw_delta": 15601,
+          "url": "https://github.com/heygen-com/hyperframes",
+          "raw_value": 92509
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:vercel-labs/agent-desktop",
+      "section": "open-source",
+      "title_en": "vercel-labs/agent-desktop — Computer use CLI for AI agents",
+      "title_zh": "vercel-labs/agent-desktop — Computer use CLI for AI agents",
+      "summary_zh": null,
+      "raw_summary_en": "Computer use CLI for AI agents",
+      "tags": [
+        "MCP / Skill",
+        "Agent"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/vercel-labs/agent-desktop",
+      "published_at": "2026-02-19T18:00:49Z",
+      "first_seen_at": "2026-11-03",
+      "last_seen_at": "2026-11-13",
+      "primary_metric": {
+        "source": "GitHub Trending",
+        "source_id": "github_trending",
+        "kind": "stars",
+        "baseline": 8958,
+        "current": 22592,
+        "delta_24h": 0,
+        "delta_month": 13634,
+        "delta_kind": "observed_diff",
+        "appearances": 8,
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_trending": {
+          "label": "GitHub Trending",
+          "value": "22,592★",
+          "delta": "+13,634★",
+          "raw_delta": 13634,
+          "url": "https://github.com/vercel-labs/agent-desktop",
+          "raw_value": 22592
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:debpalash/voicestudio",
+      "section": "open-source",
+      "title_en": "debpalash/VoiceStudio — The Open-Source Elevenlabs alternative AI Voice Clone, Dub, Dictate, Transcribe, Audiobook creator and Voice workflow studio.",
+      "title_zh": "debpalash/VoiceStudio — VoiceStudio is the open-source, fully-local ElevenLabs alternative — voice cloning, voice design, video dubbing, dictation, transcription & audiobook creation in 646 languages.",
+      "summary_zh": null,
+      "raw_summary_en": "The Open-Source Elevenlabs alternative AI Voice Clone, Dub, Dictate, Transcribe, Audiobook creator and Voice workflow studio.",
+      "tags": [
+        "推理优化",
+        "本地与端侧部署",
+        "多模态"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/debpalash/VoiceStudio",
+      "published_at": "2026-04-09T21:40:26Z",
+      "first_seen_at": "2026-11-01",
+      "last_seen_at": "2026-11-14",
+      "primary_metric": {
+        "source": "GitHub Trending",
+        "source_id": "github_trending",
+        "kind": "stars",
+        "baseline": 97512,
+        "current": 110437,
+        "delta_24h": 0,
+        "delta_month": 12925,
+        "delta_kind": "observed_diff",
+        "appearances": 12,
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_trending": {
+          "label": "GitHub Trending",
+          "value": "110,437★",
+          "delta": "+12,925★",
+          "raw_delta": 12925,
+          "url": "https://github.com/debpalash/VoiceStudio",
+          "raw_value": 110437
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:mattpocock/skills",
+      "section": "open-source",
+      "title_en": "mattpocock/skills — My personal directory of skills, straight from my .claude directory.",
+      "title_zh": "mattpocock/skills — My personal directory of skills, straight from my .claude directory.",
+      "summary_zh": null,
+      "raw_summary_en": "My personal directory of skills, straight from my .claude directory.",
+      "tags": [
+        "生态与工具链"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/mattpocock/skills",
+      "published_at": "2026-02-03T11:15:53Z",
+      "first_seen_at": "2026-11-03",
+      "last_seen_at": "2026-11-13",
+      "primary_metric": {
+        "source": "GitHub Trending",
+        "source_id": "github_trending",
+        "kind": "stars",
+        "baseline": 310013,
+        "current": 322771,
+        "delta_24h": 0,
+        "delta_month": 12758,
+        "delta_kind": "observed_diff",
+        "appearances": 10,
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_trending": {
+          "label": "GitHub Trending",
+          "value": "322,771★",
+          "delta": "+12,758★",
+          "raw_delta": 12758,
+          "url": "https://github.com/mattpocock/skills",
+          "raw_value": 322771
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:thedotmack/claude-mem",
+      "section": "open-source",
+      "title_en": "thedotmack/claude-mem — A Claude Code plugin that automatically captures everything Claude does during your coding sessions, compresses it with AI (using Claude's agent-sdk), and injects relevant context back into future sessions.",
+      "title_zh": "thedotmack/claude-mem — A Claude Code plugin that automatically captures everything Claude does during your coding sessions, compresses it with AI (using Claude's agent-sdk), and injects relevant context back into future sessions.",
+      "summary_zh": null,
+      "raw_summary_en": "A Claude Code plugin that automatically captures everything Claude does during your coding sessions, compresses it with AI (using Claude's agent-sdk), and injects relevant context back into future sessions.",
+      "tags": [
+        "Coding Agent",
+        "Agent",
+        "RAG / 检索"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/thedotmack/claude-mem",
+      "published_at": "2025-08-31T00:00:00Z",
+      "first_seen_at": "2026-11-01",
+      "last_seen_at": "2026-11-30",
+      "primary_metric": {
+        "source": "GitHub Trending",
+        "source_id": "github_trending",
+        "kind": "stars",
+        "baseline": 108707,
+        "current": 120595,
+        "delta_24h": 0,
+        "delta_month": 11888,
+        "delta_kind": "observed_diff",
+        "appearances": 26,
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_trending": {
+          "label": "GitHub Trending",
+          "value": "120,595★",
+          "delta": "+11,888★",
+          "raw_delta": 11888,
+          "url": "https://github.com/thedotmack/claude-mem",
+          "raw_value": 120595
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:affaan-m/ecc",
+      "section": "open-source",
+      "title_en": "affaan-m/ECC — The agent harness performance optimization system. Skills, instincts, memory, security, and research-first development for Claude Code, Codex, Opencode, Cursor and beyond.",
+      "title_zh": "affaan-m/ECC — Complete Claude Code configuration collection - agents, skills, hooks, commands, rules, MCPs. Battle-tested configs from an Anthropic hackathon winner.",
+      "summary_zh": null,
+      "raw_summary_en": "The agent harness performance optimization system. Skills, instincts, memory, security, and research-first development for Claude Code, Codex, Opencode, Cursor and beyond.",
+      "tags": [
+        "Coding Agent",
+        "MCP / Skill",
+        "大语言模型"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/affaan-m/ECC",
+      "published_at": "2026-01-18T00:51:51Z",
+      "first_seen_at": "2026-11-01",
+      "last_seen_at": "2026-11-19",
+      "primary_metric": {
+        "source": "GitHub Trending",
+        "source_id": "github_trending",
+        "kind": "stars",
+        "baseline": 294525,
+        "current": 306283,
+        "delta_24h": 0,
+        "delta_month": 11758,
+        "delta_kind": "observed_diff",
+        "appearances": 5,
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_trending": {
+          "label": "GitHub Trending",
+          "value": "306,283★",
+          "delta": "+11,758★",
+          "raw_delta": 11758,
+          "url": "https://github.com/affaan-m/ECC",
+          "raw_value": 306283
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:leonxlnx/taste-skill",
+      "section": "open-source",
+      "title_en": "Leonxlnx/taste-skill — Taste-Skill (High-Agency Frontend) - gives your AI good taste. stops the AI from generating boring, generic, \"slop\"",
+      "title_zh": "Leonxlnx/taste-skill — Taste-Skill (High-Agency Frontend) - gives your AI good taste. stops the AI from generating boring, generic, \"slop\"",
+      "summary_zh": null,
+      "raw_summary_en": "Taste-Skill (High-Agency Frontend) - gives your AI good taste. stops the AI from generating boring, generic, \"slop\"",
+      "tags": [
+        "Coding Agent",
+        "MCP / Skill",
+        "Agent"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/Leonxlnx/taste-skill",
+      "published_at": "2026-02-19T21:44:05Z",
+      "first_seen_at": "2026-11-01",
+      "last_seen_at": "2026-11-19",
+      "primary_metric": {
+        "source": "GitHub Trending",
+        "source_id": "github_trending",
+        "kind": "stars",
+        "baseline": 107500,
+        "current": 118265,
+        "delta_24h": 0,
+        "delta_month": 10765,
+        "delta_kind": "observed_diff",
+        "appearances": 11,
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_trending": {
+          "label": "GitHub Trending",
+          "value": "118,265★",
+          "delta": "+10,765★",
+          "raw_delta": 10765,
+          "url": "https://github.com/Leonxlnx/taste-skill",
+          "raw_value": 118265
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:googlechrome/modern-web-guidance-src",
+      "section": "open-source",
+      "title_en": "GoogleChrome/modern-web-guidance-src — Keep your coding agent up to date with the latest web best practices",
+      "title_zh": "GoogleChrome/modern-web-guidance-src — Keep your coding agent up to date with the latest web best practices",
+      "summary_zh": null,
+      "raw_summary_en": "Keep your coding agent up to date with the latest web best practices",
+      "tags": [
+        "Coding Agent",
+        "Agent"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/GoogleChrome/modern-web-guidance-src",
+      "published_at": "2026-01-27T20:22:24Z",
+      "first_seen_at": "2026-11-12",
+      "last_seen_at": "2026-11-30",
+      "primary_metric": {
+        "source": "GitHub Trending",
+        "source_id": "github_trending",
+        "kind": "stars",
+        "baseline": 1549,
+        "current": 11722,
+        "delta_24h": 0,
+        "delta_month": 10173,
+        "delta_kind": "observed_diff",
+        "appearances": 17,
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_trending": {
+          "label": "GitHub Trending",
+          "value": "11,722★",
+          "delta": "+10,173★",
+          "raw_delta": 10173,
+          "url": "https://github.com/GoogleChrome/modern-web-guidance-src",
+          "raw_value": 11722
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:d4vinci/scrapling",
+      "section": "open-source",
+      "title_en": "D4Vinci/Scrapling — 🕷️ An adaptive Web Scraping framework that handles everything from a single request to a full-scale crawl!",
+      "title_zh": "D4Vinci/Scrapling — 🕷️ An adaptive Web Scraping framework that handles everything from a single request to a full-scale crawl!",
+      "summary_zh": null,
+      "raw_summary_en": "🕷️ An adaptive Web Scraping framework that handles everything from a single request to a full-scale crawl!",
+      "tags": [
+        "MCP / Skill"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/D4Vinci/Scrapling",
+      "published_at": "2024-10-13T20:29:53Z",
+      "first_seen_at": "2026-11-03",
+      "last_seen_at": "2026-11-13",
+      "primary_metric": {
+        "source": "GitHub Trending",
+        "source_id": "github_trending",
+        "kind": "stars",
+        "baseline": 92572,
+        "current": 102022,
+        "delta_24h": 0,
+        "delta_month": 9450,
+        "delta_kind": "observed_diff",
+        "appearances": 10,
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_trending": {
+          "label": "GitHub Trending",
+          "value": "102,022★",
+          "delta": "+9,450★",
+          "raw_delta": 9450,
+          "url": "https://github.com/D4Vinci/Scrapling",
+          "raw_value": 102022
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:mvanhorn/last30days-skill",
+      "section": "open-source",
+      "title_en": "mvanhorn/last30days-skill — Claude Code skill that researches any topic across Reddit + X from the last 30 days, then writes copy-paste-ready prompts",
+      "title_zh": "mvanhorn/last30days-skill — AI agent skill that researches any topic across Reddit, X, YouTube, HN, Polymarket, and the web - then synthesizes a grounded summary",
+      "summary_zh": null,
+      "raw_summary_en": "Claude Code skill that researches any topic across Reddit + X from the last 30 days, then writes copy-paste-ready prompts",
+      "tags": [
+        "Coding Agent",
+        "MCP / Skill",
+        "Agent"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/mvanhorn/last30days-skill",
+      "published_at": "2026-01-23T20:37:37Z",
+      "first_seen_at": "2026-11-17",
+      "last_seen_at": "2026-11-30",
+      "primary_metric": {
+        "source": "GitHub Trending",
+        "source_id": "github_trending",
+        "kind": "stars",
+        "baseline": 67999,
+        "current": 77288,
+        "delta_24h": 0,
+        "delta_month": 9289,
+        "delta_kind": "observed_diff",
+        "appearances": 13,
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_trending": {
+          "label": "GitHub Trending",
+          "value": "77,288★",
+          "delta": "+9,289★",
+          "raw_delta": 9289,
+          "url": "https://github.com/mvanhorn/last30days-skill",
+          "raw_value": 77288
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:hkuds/deeptutor",
+      "section": "open-source",
+      "title_en": "HKUDS/DeepTutor — \"DeepTutor: AI-Powered Personalized Learning Assistant\"",
+      "title_zh": "HKUDS/DeepTutor — \"DeepTutor: Agent-Native Personalized Learning Assistant\"",
+      "summary_zh": null,
+      "raw_summary_en": "\"DeepTutor: AI-Powered Personalized Learning Assistant\"",
+      "tags": [
+        "Agent",
+        "RAG / 检索"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/HKUDS/DeepTutor",
+      "published_at": "2025-12-28T15:35:54Z",
+      "first_seen_at": "2026-11-06",
+      "last_seen_at": "2026-11-30",
+      "primary_metric": {
+        "source": "GitHub Trending",
+        "source_id": "github_trending",
+        "kind": "stars",
+        "baseline": 55333,
+        "current": 64238,
+        "delta_24h": 0,
+        "delta_month": 8905,
+        "delta_kind": "observed_diff",
+        "appearances": 21,
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_trending": {
+          "label": "GitHub Trending",
+          "value": "64,238★",
+          "delta": "+8,905★",
+          "raw_delta": 8905,
+          "url": "https://github.com/HKUDS/DeepTutor",
+          "raw_value": 64238
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:vercel-labs/agent-browser",
+      "section": "open-source",
+      "title_en": "vercel-labs/agent-browser — Browser automation CLI for AI agents",
+      "title_zh": "vercel-labs/agent-browser — Browser automation CLI for AI agents",
+      "summary_zh": null,
+      "raw_summary_en": "Browser automation CLI for AI agents",
+      "tags": [
+        "Agent"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/vercel-labs/agent-browser",
+      "published_at": "2026-01-11T05:38:15Z",
+      "first_seen_at": "2026-11-06",
+      "last_seen_at": "2026-11-30",
+      "primary_metric": {
+        "source": "GitHub Trending",
+        "source_id": "github_trending",
+        "kind": "stars",
+        "baseline": 45712,
+        "current": 54600,
+        "delta_24h": 0,
+        "delta_month": 8888,
+        "delta_kind": "observed_diff",
+        "appearances": 22,
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_trending": {
+          "label": "GitHub Trending",
+          "value": "54,600★",
+          "delta": "+8,888★",
+          "raw_delta": 8888,
+          "url": "https://github.com/vercel-labs/agent-browser",
+          "raw_value": 54600
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:firecrawl/firecrawl",
+      "section": "open-source",
+      "title_en": "firecrawl/firecrawl — 🔥 The Web Data API for AI - Turn entire websites into LLM-ready markdown or structured data",
+      "title_zh": "firecrawl/firecrawl — 🔥 The Web Data API for AI - Turn entire websites into LLM-ready markdown or structured data",
+      "summary_zh": null,
+      "raw_summary_en": "🔥 The Web Data API for AI - Turn entire websites into LLM-ready markdown or structured data",
+      "tags": [
+        "大语言模型"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/firecrawl/firecrawl",
+      "published_at": "2024-04-15T00:00:00Z",
+      "first_seen_at": "2026-11-20",
+      "last_seen_at": "2026-11-30",
+      "primary_metric": {
+        "source": "GitHub Trending",
+        "source_id": "github_trending",
+        "kind": "stars",
+        "baseline": 203868,
+        "current": 212746,
+        "delta_24h": 0,
+        "delta_month": 8878,
+        "delta_kind": "observed_diff",
+        "appearances": 10,
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_trending": {
+          "label": "GitHub Trending",
+          "value": "212,746★",
+          "delta": "+8,878★",
+          "raw_delta": 8878,
+          "url": "https://github.com/firecrawl/firecrawl",
+          "raw_value": 212746
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:agricidaniel/claude-seo",
+      "section": "open-source",
+      "title_en": "AgriciDaniel/claude-seo — Universal SEO skill for Claude Code. 19 sub-skills, 12 subagents, 3 extensions (DataForSEO, Firecrawl, Banana). Technical SEO, E-E-A-T, schema, GEO/AEO, backlinks, local SEO, maps intelligence, Google APIs, and PDF/Excel reporting.",
+      "title_zh": "AgriciDaniel/claude-seo — Universal SEO skill for Claude Code. 26 sub-skills + 19 sub-agents covering technical SEO, E-E-A-T, schema, GEO/AEO, agent readiness (Lighthouse Agentic Browsing, WebMCP, llms.txt), backlinks, local SEO, e-commerce, international SEO, Google APIs, and PDF/Excel reporting. 9 optional extensions for live SEO data.",
+      "summary_zh": null,
+      "raw_summary_en": "Universal SEO skill for Claude Code. 19 sub-skills, 12 subagents, 3 extensions (DataForSEO, Firecrawl, Banana). Technical SEO, E-E-A-T, schema, GEO/AEO, backlinks, local SEO, maps intelligence, Google APIs, and PDF/Excel reporting.",
+      "tags": [
+        "Coding Agent",
+        "MCP / Skill",
+        "Agent"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/AgriciDaniel/claude-seo",
+      "published_at": "2026-02-07T08:17:38Z",
+      "first_seen_at": "2026-11-01",
+      "last_seen_at": "2026-11-30",
+      "primary_metric": {
+        "source": "GitHub Trending",
+        "source_id": "github_trending",
+        "kind": "stars",
+        "baseline": 25337,
+        "current": 33237,
+        "delta_24h": 0,
+        "delta_month": 7900,
+        "delta_kind": "observed_diff",
+        "appearances": 21,
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_trending": {
+          "label": "GitHub Trending",
+          "value": "33,237★",
+          "delta": "+7,900★",
+          "raw_delta": 7900,
+          "url": "https://github.com/AgriciDaniel/claude-seo",
+          "raw_value": 33237
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:nvidia/auto-ontology",
+      "section": "open-source",
+      "title_en": "NVIDIA/auto-ontology — Auto Ontology is a Python framework for building semantic, graph-based reasoning layers over data. It enables deterministic query generation, better context retrieval, and more explainable AI for LLM and agent workflows.",
+      "title_zh": "NVIDIA/auto-ontology — Auto Ontology is a Python framework for building semantic, graph-based reasoning layers over data. It enables deterministic query generation, better context retrieval, and more explainable AI for LLM and agent workflows.",
+      "summary_zh": null,
+      "raw_summary_en": "Auto Ontology is a Python framework for building semantic, graph-based reasoning layers over data. It enables deterministic query generation, better context retrieval, and more explainable AI for LLM and agent workflows.",
+      "tags": [
+        "Agent",
+        "RAG / 检索",
+        "推理模型"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/NVIDIA/auto-ontology",
+      "published_at": "2026-04-27T21:45:56Z",
+      "first_seen_at": "2026-11-05",
+      "last_seen_at": "2026-11-13",
+      "primary_metric": {
+        "source": "GitHub Trending",
+        "source_id": "github_trending",
+        "kind": "stars",
+        "baseline": 4275,
+        "current": 12158,
+        "delta_24h": 0,
+        "delta_month": 7883,
+        "delta_kind": "observed_diff",
+        "appearances": 7,
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_trending": {
+          "label": "GitHub Trending",
+          "value": "12,158★",
+          "delta": "+7,883★",
+          "raw_delta": 7883,
+          "url": "https://github.com/NVIDIA/auto-ontology",
+          "raw_value": 12158
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:dream-num/univer",
+      "section": "open-source",
+      "title_en": "dream-num/univer — The Office Harness for AI Agents — Spreadsheets, Docs, Slides, Canvas, Relational Tables, and PDF in one runtime.",
+      "title_zh": "dream-num/univer — The Office Harness for AI Agents — Spreadsheets, Docs, Slides, Canvas, Relational Tables, and PDF in one runtime.",
+      "summary_zh": null,
+      "raw_summary_en": "The Office Harness for AI Agents — Spreadsheets, Docs, Slides, Canvas, Relational Tables, and PDF in one runtime.",
+      "tags": [
+        "生态与工具链"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/dream-num/univer",
+      "published_at": "2022-09-29T12:09:14Z",
+      "first_seen_at": "2026-11-14",
+      "last_seen_at": "2026-11-30",
+      "primary_metric": {
+        "source": "GitHub Trending",
+        "source_id": "github_trending",
+        "kind": "stars",
+        "baseline": 24283,
+        "current": 32127,
+        "delta_24h": 0,
+        "delta_month": 7844,
+        "delta_kind": "observed_diff",
+        "appearances": 15,
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_trending": {
+          "label": "GitHub Trending",
+          "value": "32,127★",
+          "delta": "+7,844★",
+          "raw_delta": 7844,
+          "url": "https://github.com/dream-num/univer",
+          "raw_value": 32127
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:zhouxiaoka/autoclip",
+      "section": "open-source",
+      "title_en": "zhouxiaoka/autoclip — AutoClip｜The open-source OpusClip alternative — local-first AI clipping & MCP server, zero subscriptions. 一个链接，一键出片。开源 AI 视频剪辑桌面工具，将播客、访谈、课程等长视频自动剪成短视频，生成字幕、封面和发布文案，适配抖音、小红书、TikTok、Reels 与 YouTube Shorts。",
+      "title_zh": "zhouxiaoka/autoclip — AutoClip｜The open-source OpusClip alternative — local-first AI clipping & MCP server, zero subscriptions. 一个链接，一键出片。开源 AI 视频剪辑桌面工具，将播客、访谈、课程等长视频自动剪成短视频，生成字幕、封面和发布文案，适配抖音、小红书、TikTok、Reels 与 YouTube Shorts。",
+      "summary_zh": null,
+      "raw_summary_en": "AutoClip｜The open-source OpusClip alternative — local-first AI clipping & MCP server, zero subscriptions. 一个链接，一键出片。开源 AI 视频剪辑桌面工具，将播客、访谈、课程等长视频自动剪成短视频，生成字幕、封面和发布文案，适配抖音、小红书、TikTok、Reels 与 YouTube Shorts。",
+      "tags": [
+        "MCP / Skill",
+        "Agent",
+        "本地与端侧部署"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/zhouxiaoka/autoclip",
+      "published_at": "2025-07-08T04:51:15Z",
+      "first_seen_at": "2026-11-20",
+      "last_seen_at": "2026-11-30",
+      "primary_metric": {
+        "source": "GitHub Trending",
+        "source_id": "github_trending",
+        "kind": "stars",
+        "baseline": 11078,
+        "current": 18522,
+        "delta_24h": 0,
+        "delta_month": 7444,
+        "delta_kind": "observed_diff",
+        "appearances": 10,
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_trending": {
+          "label": "GitHub Trending",
+          "value": "18,522★",
+          "delta": "+7,444★",
+          "raw_delta": 7444,
+          "url": "https://github.com/zhouxiaoka/autoclip",
+          "raw_value": 18522
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:mjmirza/app-store-compliance",
+      "section": "open-source",
+      "title_en": "mjmirza/app-store-compliance — Avoid common App Store and Google Play rejections. Open playbook and pre-submission guard with 128 documented rejection patterns and fixes, privacy manifest and Data safety checks, 117 tracked deadlines (EU AI Act, DSA, COPPA, age laws), and a skill for AI coding agents.",
+      "title_zh": "mjmirza/app-store-compliance — Avoid common App Store and Google Play rejections. Open playbook and pre-submission guard with 128 documented rejection patterns and fixes, privacy manifest and Data safety checks, 117 tracked deadlines (EU AI Act, DSA, COPPA, age laws), and a skill for AI coding agents.",
+      "summary_zh": null,
+      "raw_summary_en": "Avoid common App Store and Google Play rejections. Open playbook and pre-submission guard with 128 documented rejection patterns and fixes, privacy manifest and Data safety checks, 117 tracked deadlines (EU AI Act, DSA, COPPA, age laws), and a skill for AI coding agents.",
+      "tags": [
+        "MCP / Skill",
+        "安全与对齐"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/mjmirza/app-store-compliance",
+      "published_at": "2026-06-06T11:29:45Z",
+      "first_seen_at": "2026-11-20",
+      "last_seen_at": "2026-11-30",
+      "primary_metric": {
+        "source": "GitHub Trending",
+        "source_id": "github_trending",
+        "kind": "stars",
+        "baseline": 1661,
+        "current": 9047,
+        "delta_24h": 0,
+        "delta_month": 7386,
+        "delta_kind": "observed_diff",
+        "appearances": 10,
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_trending": {
+          "label": "GitHub Trending",
+          "value": "9,047★",
+          "delta": "+7,386★",
+          "raw_delta": 7386,
+          "url": "https://github.com/mjmirza/app-store-compliance",
+          "raw_value": 9047
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:jingyaogong/minimind",
+      "section": "open-source",
+      "title_en": "jingyaogong/minimind — 🚀🚀 「大模型」2小时完全从0训练26M的小参数GPT！🌏 Train a 26M-parameter GPT from scratch in just 2h!",
+      "title_zh": "jingyaogong/minimind — 🚀🚀 「大模型」2小时完全从0训练26M的小参数GPT！🌏 Train a 26M-parameter GPT from scratch in just 2h!",
+      "summary_zh": null,
+      "raw_summary_en": "🚀🚀 「大模型」2小时完全从0训练26M的小参数GPT！🌏 Train a 26M-parameter GPT from scratch in just 2h!",
+      "tags": [
+        "生态与工具链"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/jingyaogong/minimind",
+      "published_at": "2024-07-27T00:00:00Z",
+      "first_seen_at": "2026-11-18",
+      "last_seen_at": "2026-11-30",
+      "primary_metric": {
+        "source": "GitHub Trending",
+        "source_id": "github_trending",
+        "kind": "stars",
+        "baseline": 65786,
+        "current": 72883,
+        "delta_24h": 0,
+        "delta_month": 7097,
+        "delta_kind": "observed_diff",
+        "appearances": 11,
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_trending": {
+          "label": "GitHub Trending",
+          "value": "72,883★",
+          "delta": "+7,097★",
+          "raw_delta": 7097,
+          "url": "https://github.com/jingyaogong/minimind",
+          "raw_value": 72883
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:cathrynlavery/diagram-design",
+      "section": "open-source",
+      "title_en": "cathrynlavery/diagram-design — Thirteen editorial diagram types for Claude Code. Self-contained HTML + SVG. No shadows, no Mermaid-slop.",
+      "title_zh": "cathrynlavery/diagram-design — Thirteen editorial diagram types for Claude Code. Self-contained HTML + SVG. No shadows, no Mermaid-slop.",
+      "summary_zh": null,
+      "raw_summary_en": "Thirteen editorial diagram types for Claude Code. Self-contained HTML + SVG. No shadows, no Mermaid-slop.",
+      "tags": [
+        "Coding Agent",
+        "Agent"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/cathrynlavery/diagram-design",
+      "published_at": "2026-04-16T18:01:16Z",
+      "first_seen_at": "2026-11-20",
+      "last_seen_at": "2026-11-30",
+      "primary_metric": {
+        "source": "GitHub Trending",
+        "source_id": "github_trending",
+        "kind": "stars",
+        "baseline": 68493,
+        "current": 75321,
+        "delta_24h": 0,
+        "delta_month": 6828,
+        "delta_kind": "observed_diff",
+        "appearances": 10,
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_trending": {
+          "label": "GitHub Trending",
+          "value": "75,321★",
+          "delta": "+6,828★",
+          "raw_delta": 6828,
+          "url": "https://github.com/cathrynlavery/diagram-design",
+          "raw_value": 75321
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:donchitos/claude-code-game-studios",
+      "section": "open-source",
+      "title_en": "Donchitos/Claude-Code-Game-Studios — Turn Claude Code into a full game dev studio — 48 AI agents, 36 workflow skills, and a complete coordination system mirroring real studio hierarchy.",
+      "title_zh": "Donchitos/Claude-Code-Game-Studios — Turn Claude Code into a full game dev studio — 48 AI agents, 36 workflow skills, and a complete coordination system mirroring real studio hierarchy.",
+      "summary_zh": null,
+      "raw_summary_en": "Turn Claude Code into a full game dev studio — 48 AI agents, 36 workflow skills, and a complete coordination system mirroring real studio hierarchy.",
+      "tags": [
+        "Coding Agent"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/Donchitos/Claude-Code-Game-Studios",
+      "published_at": "2026-02-12T05:21:38Z",
+      "first_seen_at": "2026-11-01",
+      "last_seen_at": "2026-11-12",
+      "primary_metric": {
+        "source": "GitHub Trending",
+        "source_id": "github_trending",
+        "kind": "stars",
+        "baseline": 31830,
+        "current": 38357,
+        "delta_24h": 0,
+        "delta_month": 6527,
+        "delta_kind": "observed_diff",
+        "appearances": 8,
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_trending": {
+          "label": "GitHub Trending",
+          "value": "38,357★",
+          "delta": "+6,527★",
+          "raw_delta": 6527,
+          "url": "https://github.com/Donchitos/Claude-Code-Game-Studios",
+          "raw_value": 38357
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:kajisho5/ffmpeg-skill",
+      "section": "open-source",
+      "title_en": "kajisho5/ffmpeg-skill — Local video editor for coding agents: 41 FFmpeg tools with a machine-readable contract and an MCP server, for Claude Code, Cursor and Codex. Cut, captions, reframe, loudness, platform exports. No cloud, no API keys.",
+      "title_zh": "kajisho5/ffmpeg-skill — Local video editor for coding agents: 41 FFmpeg tools with a machine-readable contract and an MCP server, for Claude Code, Cursor and Codex. Cut, captions, reframe, loudness, platform exports. No cloud, no API keys.",
+      "summary_zh": null,
+      "raw_summary_en": "Local video editor for coding agents: 41 FFmpeg tools with a machine-readable contract and an MCP server, for Claude Code, Cursor and Codex. Cut, captions, reframe, loudness, platform exports. No cloud, no API keys.",
+      "tags": [
+        "Coding Agent",
+        "MCP / Skill",
+        "Agent"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/kajisho5/ffmpeg-skill",
+      "published_at": "2026-09-03T14:33:38Z",
+      "first_seen_at": "2026-11-17",
+      "last_seen_at": "2026-11-30",
+      "primary_metric": {
+        "source": "GitHub Trending",
+        "source_id": "github_trending",
+        "kind": "stars",
+        "baseline": 6471,
+        "current": 12548,
+        "delta_24h": 0,
+        "delta_month": 6077,
+        "delta_kind": "observed_diff",
+        "appearances": 11,
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_trending": {
+          "label": "GitHub Trending",
+          "value": "12,548★",
+          "delta": "+6,077★",
+          "raw_delta": 6077,
+          "url": "https://github.com/kajisho5/ffmpeg-skill",
+          "raw_value": 12548
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:alibaba/open-code-review",
+      "section": "open-source",
+      "title_en": "alibaba/open-code-review — Battle-tested at Alibaba's scale. Hybrid architecture code review tool: deterministic pipelines + LLM Agent, precise line-level comments, built-in fine-tuned ruleset (NPE, thread-safety, XSS, SQL injection), OpenAI & Anthropic compatible.",
+      "title_zh": "alibaba/open-code-review — Open-source & free — Battle-tested at Alibaba's scale. Hybrid architecture code review tool: deterministic pipelines + LLM Agent, precise line-level comments, built-in fine-tuned ruleset (NPE, thread-safety, XSS, SQL injection), OpenAI & Anthropic compatible.",
+      "summary_zh": null,
+      "raw_summary_en": "Battle-tested at Alibaba's scale. Hybrid architecture code review tool: deterministic pipelines + LLM Agent, precise line-level comments, built-in fine-tuned ruleset (NPE, thread-safety, XSS, SQL injection), OpenAI & Anthropic compatible.",
+      "tags": [
+        "Agent",
+        "安全与对齐",
+        "大语言模型"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/alibaba/open-code-review",
+      "published_at": "2026-05-18T02:16:36Z",
+      "first_seen_at": "2026-11-14",
+      "last_seen_at": "2026-11-30",
+      "primary_metric": {
+        "source": "GitHub Trending",
+        "source_id": "github_trending",
+        "kind": "stars",
+        "baseline": 51168,
+        "current": 57194,
+        "delta_24h": 0,
+        "delta_month": 6026,
+        "delta_kind": "observed_diff",
+        "appearances": 15,
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_trending": {
+          "label": "GitHub Trending",
+          "value": "57,194★",
+          "delta": "+6,026★",
+          "raw_delta": 6026,
+          "url": "https://github.com/alibaba/open-code-review",
+          "raw_value": 57194
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:cursor/plugins",
+      "section": "open-source",
+      "title_en": "cursor/plugins — Cursor plugin specification and official plugins",
+      "title_zh": "cursor/plugins — Cursor plugin specification and official plugins",
+      "summary_zh": null,
+      "raw_summary_en": "Cursor plugin specification and official plugins",
+      "tags": [
+        "Coding Agent"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/cursor/plugins",
+      "published_at": "2026-01-23T01:57:42Z",
+      "first_seen_at": "2026-11-01",
+      "last_seen_at": "2026-11-30",
+      "primary_metric": {
+        "source": "GitHub Trending",
+        "source_id": "github_trending",
+        "kind": "stars",
+        "baseline": 14972,
+        "current": 20313,
+        "delta_24h": 0,
+        "delta_month": 5341,
+        "delta_kind": "observed_diff",
+        "appearances": 13,
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_trending": {
+          "label": "GitHub Trending",
+          "value": "20,313★",
+          "delta": "+5,341★",
+          "raw_delta": 5341,
+          "url": "https://github.com/cursor/plugins",
+          "raw_value": 20313
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:google-labs-code/stitch-skills",
+      "section": "open-source",
+      "title_en": "google-labs-code/stitch-skills — A library of Agent Skills designed to work with the Stitch MCP server. Each skill follows the Agent Skills open standard, for compatibility with coding agents such as Antigravity, Gemini CLI, Claude Code, Cursor.",
+      "title_zh": "google-labs-code/stitch-skills — A library of Agent Skills designed to work with the Stitch MCP server. Each skill follows the Agent Skills open standard, for compatibility with coding agents such as Antigravity, Gemini CLI, Claude Code, Cursor.",
+      "summary_zh": null,
+      "raw_summary_en": "A library of Agent Skills designed to work with the Stitch MCP server. Each skill follows the Agent Skills open standard, for compatibility with coding agents such as Antigravity, Gemini CLI, Claude Code, Cursor.",
+      "tags": [
+        "Coding Agent",
+        "MCP / Skill",
+        "Agent"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/google-labs-code/stitch-skills",
+      "published_at": "2026-01-16T17:17:17Z",
+      "first_seen_at": "2026-11-15",
+      "last_seen_at": "2026-11-30",
+      "primary_metric": {
+        "source": "GitHub Trending",
+        "source_id": "github_trending",
+        "kind": "stars",
+        "baseline": 9108,
+        "current": 14175,
+        "delta_24h": 0,
+        "delta_month": 5067,
+        "delta_kind": "observed_diff",
+        "appearances": 14,
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_trending": {
+          "label": "GitHub Trending",
+          "value": "14,175★",
+          "delta": "+5,067★",
+          "raw_delta": 5067,
+          "url": "https://github.com/google-labs-code/stitch-skills",
+          "raw_value": 14175
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:ag-ui-protocol/ag-ui",
+      "section": "open-source",
+      "title_en": "ag-ui-protocol/ag-ui — AG-UI: the Agent-User Interaction Protocol. Bring Agents into Frontend Applications.",
+      "title_zh": "ag-ui-protocol/ag-ui — AG-UI: the Agent-User Interaction Protocol. Bring Agents into Frontend Applications.",
+      "summary_zh": null,
+      "raw_summary_en": "AG-UI: the Agent-User Interaction Protocol. Bring Agents into Frontend Applications.",
+      "tags": [
+        "Agent"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/ag-ui-protocol/ag-ui",
+      "published_at": "2025-05-07T12:49:37Z",
+      "first_seen_at": "2026-11-14",
+      "last_seen_at": "2026-11-30",
+      "primary_metric": {
+        "source": "GitHub Trending",
+        "source_id": "github_trending",
+        "kind": "stars",
+        "baseline": 17221,
+        "current": 22134,
+        "delta_24h": 0,
+        "delta_month": 4913,
+        "delta_kind": "observed_diff",
+        "appearances": 15,
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_trending": {
+          "label": "GitHub Trending",
+          "value": "22,134★",
+          "delta": "+4,913★",
+          "raw_delta": 4913,
+          "url": "https://github.com/ag-ui-protocol/ag-ui",
+          "raw_value": 22134
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:backnotprop/plannotator",
+      "section": "open-source",
+      "title_en": "backnotprop/plannotator — Annotate and review coding agent plans and code diffs visually, share with your team, send feedback to agents with one click.",
+      "title_zh": "backnotprop/plannotator — Annotate and review coding agent plans and code diffs visually, share with your team, send feedback to agents with one click.",
+      "summary_zh": null,
+      "raw_summary_en": "Annotate and review coding agent plans and code diffs visually, share with your team, send feedback to agents with one click.",
+      "tags": [
+        "Coding Agent",
+        "Agent"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/backnotprop/plannotator",
+      "published_at": "2025-12-28T02:09:40Z",
+      "first_seen_at": "2026-11-14",
+      "last_seen_at": "2026-11-30",
+      "primary_metric": {
+        "source": "GitHub Trending",
+        "source_id": "github_trending",
+        "kind": "stars",
+        "baseline": 10777,
+        "current": 15659,
+        "delta_24h": 0,
+        "delta_month": 4882,
+        "delta_kind": "observed_diff",
+        "appearances": 15,
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_trending": {
+          "label": "GitHub Trending",
+          "value": "15,659★",
+          "delta": "+4,882★",
+          "raw_delta": 4882,
+          "url": "https://github.com/backnotprop/plannotator",
+          "raw_value": 15659
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:ebony-vinyl/dsh-our-free-model",
+      "section": "open-source",
+      "title_en": "Ebony-Vinyl/dsh-our-free-model — 在 dsh 里装上这个插件即可，无需登录、注册或填 API Key，就能使用包括 DeepSeek V4.1 Flash、Kimi K3 在内的前沿模型——完全免费，不限量。 All you do is install this plugin in dsh: no login, no sign-up, no API key — the frontier models are just there, DeepSeek V4.1 Flash and Kimi K3 among them. Completely free, with no usage cap.",
+      "title_zh": "Ebony-Vinyl/dsh-our-free-model — 在 dsh 里装上这个插件即可，无需登录、注册或填 API Key，就能使用包括 DeepSeek V4.1 Flash、Kimi K3 在内的前沿模型——完全免费，不限量。 All you do is install this plugin in dsh: no login, no sign-up, no API key — the frontier models are just there, DeepSeek V4.1 Flash and Kimi K3 among them. Completely free, with no usage cap.",
+      "summary_zh": null,
+      "raw_summary_en": "在 dsh 里装上这个插件即可，无需登录、注册或填 API Key，就能使用包括 DeepSeek V4.1 Flash、Kimi K3 在内的前沿模型——完全免费，不限量。 All you do is install this plugin in dsh: no login, no sign-up, no API key — the frontier models are just there, DeepSeek V4.1 Flash and Kimi K3 among them. Completely free, with no usage cap.",
+      "tags": [
+        "推理优化",
+        "大语言模型"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/Ebony-Vinyl/dsh-our-free-model",
+      "published_at": "2026-09-24T16:17:19Z",
+      "first_seen_at": "2026-11-25",
+      "last_seen_at": "2026-11-30",
+      "primary_metric": {
+        "source": "GitHub Trending",
+        "source_id": "github_trending",
+        "kind": "stars",
+        "baseline": 85924,
+        "current": 90544,
+        "delta_24h": 0,
+        "delta_month": 4620,
+        "delta_kind": "observed_diff",
+        "appearances": 4,
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_trending": {
+          "label": "GitHub Trending",
+          "value": "90,544★",
+          "delta": "+4,620★",
+          "raw_delta": 4620,
+          "url": "https://github.com/Ebony-Vinyl/dsh-our-free-model",
+          "raw_value": 90544
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:zhulinsen/daily_stock_analysis",
+      "section": "open-source",
+      "title_en": "ZhuLinsen/daily_stock_analysis — LLM驱动的 A/H/美股智能分析器，多数据源行情 + 实时新闻 + Gemini 决策仪表盘 + 多渠道推送，零成本，纯白嫖，定时运行",
+      "title_zh": "ZhuLinsen/dailystockanalysis — LLM驱动的 A/H/美股智能分析器，多数据源行情 +…",
+      "summary_zh": "LLM驱动的 A/H/美股智能分析器，多数据源行情 + 实时新闻 + Gemini 决策仪表盘 + 多渠道推送，零成本，纯白嫖，定时运行",
+      "raw_summary_en": "LLM驱动的 A/H/美股智能分析器，多数据源行情 + 实时新闻 + Gemini 决策仪表盘 + 多渠道推送，零成本，纯白嫖，定时运行",
+      "tags": [
+        "大语言模型"
+      ],
+      "translation_status": "llm_ok",
+      "url": "https://github.com/ZhuLinsen/daily_stock_analysis",
+      "published_at": "2026-01-10T06:43:20Z",
+      "first_seen_at": "2026-11-10",
+      "last_seen_at": "2026-11-19",
+      "primary_metric": {
+        "source": "GitHub Trending",
+        "source_id": "github_trending",
+        "kind": "stars",
+        "baseline": 68693,
+        "current": 73309,
+        "delta_24h": 0,
+        "delta_month": 4616,
+        "delta_kind": "observed_diff",
+        "appearances": 7,
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_trending": {
+          "label": "GitHub Trending",
+          "value": "73,309★",
+          "delta": "+4,616★",
+          "raw_delta": 4616,
+          "url": "https://github.com/ZhuLinsen/daily_stock_analysis",
+          "raw_value": 73309
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:tashfeenahmed/freellmapi",
+      "section": "open-source",
+      "title_en": "tashfeenahmed/freellmapi — OpenAI-compatible proxy that aggregates free-tier keys from ~14 AI providers with automatic failover. For personal experimentation only.",
+      "title_zh": "tashfeenahmed/freellmapi — OpenAI-compatible proxy that stacks the free tiers of 16 LLM providers (~1.7B tokens/month) behind one /v1 endpoint — plus any custom OpenAI-compatible endpoint. Smart routing, automatic failover, encrypted keys. Personal experimentation only.",
+      "summary_zh": null,
+      "raw_summary_en": "OpenAI-compatible proxy that aggregates free-tier keys from ~14 AI providers with automatic failover. For personal experimentation only.",
+      "tags": [
+        "大语言模型"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/tashfeenahmed/freellmapi",
+      "published_at": "2026-04-21T13:38:59Z",
+      "first_seen_at": "2026-11-01",
+      "last_seen_at": "2026-11-11",
+      "primary_metric": {
+        "source": "GitHub Trending",
+        "source_id": "github_trending",
+        "kind": "stars",
+        "baseline": 45512,
+        "current": 50092,
+        "delta_24h": 0,
+        "delta_month": 4580,
+        "delta_kind": "observed_diff",
+        "appearances": 4,
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_trending": {
+          "label": "GitHub Trending",
+          "value": "50,092★",
+          "delta": "+4,580★",
+          "raw_delta": 4580,
+          "url": "https://github.com/tashfeenahmed/freellmapi",
+          "raw_value": 50092
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:tradermonty/claude-trading-skills",
+      "section": "open-source",
+      "title_en": "tradermonty/claude-trading-skills — Claude Code skills for equity investors and traders — market analysis, technical charting, economic calendars, screeners, and trading strategy development.",
+      "title_zh": "tradermonty/claude-trading-skills — Claude Code skills for equity investors and traders — market analysis, technical charting, economic calendars, screeners, and trading strategy development.",
+      "summary_zh": null,
+      "raw_summary_en": "Claude Code skills for equity investors and traders — market analysis, technical charting, economic calendars, screeners, and trading strategy development.",
+      "tags": [
+        "Coding Agent"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/tradermonty/claude-trading-skills",
+      "published_at": "2025-10-19T16:37:29Z",
+      "first_seen_at": "2026-11-14",
+      "last_seen_at": "2026-11-30",
+      "primary_metric": {
+        "source": "GitHub Trending",
+        "source_id": "github_trending",
+        "kind": "stars",
+        "baseline": 4514,
+        "current": 8966,
+        "delta_24h": 0,
+        "delta_month": 4452,
+        "delta_kind": "observed_diff",
+        "appearances": 15,
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_trending": {
+          "label": "GitHub Trending",
+          "value": "8,966★",
+          "delta": "+4,452★",
+          "raw_delta": 4452,
+          "url": "https://github.com/tradermonty/claude-trading-skills",
+          "raw_value": 8966
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:chromedevtools/chrome-devtools-mcp",
+      "section": "open-source",
+      "title_en": "ChromeDevTools/chrome-devtools-mcp — Chrome DevTools for coding agents",
+      "title_zh": "ChromeDevTools/chrome-devtools-mcp — Chrome DevTools for coding agents",
+      "summary_zh": null,
+      "raw_summary_en": "Chrome DevTools for coding agents",
+      "tags": [
+        "MCP / Skill"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/ChromeDevTools/chrome-devtools-mcp",
+      "published_at": "2025-09-11T10:39:55Z",
+      "first_seen_at": "2026-11-14",
+      "last_seen_at": "2026-11-30",
+      "primary_metric": {
+        "source": "GitHub Trending",
+        "source_id": "github_trending",
+        "kind": "stars",
+        "baseline": 56045,
+        "current": 59798,
+        "delta_24h": 0,
+        "delta_month": 3753,
+        "delta_kind": "observed_diff",
+        "appearances": 15,
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_trending": {
+          "label": "GitHub Trending",
+          "value": "59,798★",
+          "delta": "+3,753★",
+          "raw_delta": 3753,
+          "url": "https://github.com/ChromeDevTools/chrome-devtools-mcp",
+          "raw_value": 59798
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:addyosmani/agent-skills",
+      "section": "open-source",
+      "title_en": "addyosmani/agent-skills — Production-grade engineering skills for AI coding agents.",
+      "title_zh": "addyosmani/agent-skills — Production-grade engineering skills for AI coding agents.",
+      "summary_zh": null,
+      "raw_summary_en": "Production-grade engineering skills for AI coding agents.",
+      "tags": [
+        "Coding Agent",
+        "Agent"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/addyosmani/agent-skills",
+      "published_at": "2026-02-15T20:20:26Z",
+      "first_seen_at": "2026-11-11",
+      "last_seen_at": "2026-11-18",
+      "primary_metric": {
+        "source": "GitHub Trending",
+        "source_id": "github_trending",
+        "kind": "stars",
+        "baseline": 114930,
+        "current": 118595,
+        "delta_24h": 0,
+        "delta_month": 3665,
+        "delta_kind": "observed_diff",
+        "appearances": 7,
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_trending": {
+          "label": "GitHub Trending",
+          "value": "118,595★",
+          "delta": "+3,665★",
+          "raw_delta": 3665,
+          "url": "https://github.com/addyosmani/agent-skills",
+          "raw_value": 118595
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:tracer-cloud/opensre",
+      "section": "open-source",
+      "title_en": "Tracer-Cloud/opensre — Build your own AI SRE agents. The open source toolkit for the AI era ✨",
+      "title_zh": "Tracer-Cloud/opensre — Build your own AI SRE agents. The open source toolkit for the AI era ✨",
+      "summary_zh": null,
+      "raw_summary_en": "Build your own AI SRE agents. The open source toolkit for the AI era ✨",
+      "tags": [
+        "本地与端侧部署",
+        "大语言模型"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/Tracer-Cloud/opensre",
+      "published_at": "2026-01-13T00:04:47Z",
+      "first_seen_at": "2026-11-20",
+      "last_seen_at": "2026-11-30",
+      "primary_metric": {
+        "source": "GitHub Trending",
+        "source_id": "github_trending",
+        "kind": "stars",
+        "baseline": 12998,
+        "current": 16611,
+        "delta_24h": 0,
+        "delta_month": 3613,
+        "delta_kind": "observed_diff",
+        "appearances": 10,
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_trending": {
+          "label": "GitHub Trending",
+          "value": "16,611★",
+          "delta": "+3,613★",
+          "raw_delta": 3613,
+          "url": "https://github.com/Tracer-Cloud/opensre",
+          "raw_value": 16611
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:anomalyco/hex",
+      "section": "open-source",
+      "title_en": "anomalyco/hex — Local voice dictation for mac, windows and linux",
+      "title_zh": "anomalyco/hex — Local voice dictation for mac, windows and linux",
+      "summary_zh": null,
+      "raw_summary_en": "Local voice dictation for mac, windows and linux",
+      "tags": [
+        "MCP / Skill",
+        "本地与端侧部署",
+        "语音与具身"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/anomalyco/hex",
+      "published_at": "2026-07-17T23:48:56Z",
+      "first_seen_at": "2026-11-01",
+      "last_seen_at": "2026-11-11",
+      "primary_metric": {
+        "source": "GitHub Trending",
+        "source_id": "github_trending",
+        "kind": "stars",
+        "baseline": 2777,
+        "current": 6114,
+        "delta_24h": 0,
+        "delta_month": 3337,
+        "delta_kind": "observed_diff",
+        "appearances": 3,
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_trending": {
+          "label": "GitHub Trending",
+          "value": "6,114★",
+          "delta": "+3,337★",
+          "raw_delta": 3337,
+          "url": "https://github.com/anomalyco/hex",
+          "raw_value": 6114
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:jakeschincariol/instagram-agent-skill",
+      "section": "open-source",
+      "title_en": "Jakeschincariol/instagram-agent-skill — Thirteen Claude skills that run an Instagram account: Reels off 26 scored hook formulas, a viral research skill, a caption linter, and a humanizer. Free, MIT.",
+      "title_zh": "Jakeschincariol/instagram-agent-skill — Thirteen Claude skills that run an Instagram account: Reels off 26 scored hook formulas, a viral research skill, a caption linter, and a humanizer. Free, MIT.",
+      "summary_zh": null,
+      "raw_summary_en": "Thirteen Claude skills that run an Instagram account: Reels off 26 scored hook formulas, a viral research skill, a caption linter, and a humanizer. Free, MIT.",
+      "tags": [
+        "MCP / Skill",
+        "Agent"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/Jakeschincariol/instagram-agent-skill",
+      "published_at": "2026-09-13T14:09:50Z",
+      "first_seen_at": "2026-11-20",
+      "last_seen_at": "2026-11-30",
+      "primary_metric": {
+        "source": "GitHub Trending",
+        "source_id": "github_trending",
+        "kind": "stars",
+        "baseline": 7271,
+        "current": 10308,
+        "delta_24h": 0,
+        "delta_month": 3037,
+        "delta_kind": "observed_diff",
+        "appearances": 10,
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_trending": {
+          "label": "GitHub Trending",
+          "value": "10,308★",
+          "delta": "+3,037★",
+          "raw_delta": 3037,
+          "url": "https://github.com/Jakeschincariol/instagram-agent-skill",
+          "raw_value": 10308
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:yetone/magpie",
+      "section": "open-source",
+      "title_en": "yetone/magpie — Every agent's model. One place. Codex on DeepSeek, Claude Code on Kimi, from the menu bar.",
+      "title_zh": "yetone/magpie — Every agent's model. One place. Codex on DeepSeek, Claude Code on Kimi, from the menu bar.",
+      "summary_zh": null,
+      "raw_summary_en": "Every agent's model. One place. Codex on DeepSeek, Claude Code on Kimi, from the menu bar.",
+      "tags": [
+        "Coding Agent",
+        "Agent",
+        "大语言模型"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/yetone/magpie",
+      "published_at": "2026-09-23T16:22:35Z",
+      "first_seen_at": "2026-11-24",
+      "last_seen_at": "2026-11-30",
+      "primary_metric": {
+        "source": "GitHub Trending",
+        "source_id": "github_trending",
+        "kind": "stars",
+        "baseline": 40441,
+        "current": 43182,
+        "delta_24h": 0,
+        "delta_month": 2741,
+        "delta_kind": "observed_diff",
+        "appearances": 6,
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_trending": {
+          "label": "GitHub Trending",
+          "value": "43,182★",
+          "delta": "+2,741★",
+          "raw_delta": 2741,
+          "url": "https://github.com/yetone/magpie",
+          "raw_value": 43182
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:google-research/paper-orchestra",
+      "section": "open-source",
+      "title_en": "google-research/paper-orchestra — PaperOrchestra is a multi-agent framework for automated AI research paper writing.",
+      "title_zh": "google-research/paper-orchestra — PaperOrchestra is a multi-agent framework for automated AI research paper writing.",
+      "summary_zh": null,
+      "raw_summary_en": "PaperOrchestra is a multi-agent framework for automated AI research paper writing.",
+      "tags": [
+        "Agent"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/google-research/paper-orchestra",
+      "published_at": "2026-05-01T18:07:52Z",
+      "first_seen_at": "2026-11-17",
+      "last_seen_at": "2026-11-19",
+      "primary_metric": {
+        "source": "GitHub Trending",
+        "source_id": "github_trending",
+        "kind": "stars",
+        "baseline": 1306,
+        "current": 4024,
+        "delta_24h": 0,
+        "delta_month": 2718,
+        "delta_kind": "observed_diff",
+        "appearances": 3,
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_trending": {
+          "label": "GitHub Trending",
+          "value": "4,024★",
+          "delta": "+2,718★",
+          "raw_delta": 2718,
+          "url": "https://github.com/google-research/paper-orchestra",
+          "raw_value": 4024
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:openai/codex-security",
+      "section": "open-source",
+      "title_en": "openai/codex-security — OpenAI's Codex Security CLI and TypeScript SDK for finding, validating, and fixing security vulnerabilities. npm: https://www.npmjs.com/package/@openai/codex-security",
+      "title_zh": "openai/codex-security — OpenAI's Codex Security CLI and TypeScript SDK for finding, validating, and fixing security vulnerabilities. npm: https://www.npmjs.com/package/@openai/codex-security",
+      "summary_zh": null,
+      "raw_summary_en": "OpenAI's Codex Security CLI and TypeScript SDK for finding, validating, and fixing security vulnerabilities. npm: https://www.npmjs.com/package/@openai/codex-security",
+      "tags": [
+        "Coding Agent",
+        "安全与对齐"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/openai/codex-security",
+      "published_at": "2026-07-13T22:00:13Z",
+      "first_seen_at": "2026-11-12",
+      "last_seen_at": "2026-11-19",
+      "primary_metric": {
+        "source": "GitHub Trending",
+        "source_id": "github_trending",
+        "kind": "stars",
+        "baseline": 11517,
+        "current": 14065,
+        "delta_24h": 0,
+        "delta_month": 2548,
+        "delta_kind": "observed_diff",
+        "appearances": 5,
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_trending": {
+          "label": "GitHub Trending",
+          "value": "14,065★",
+          "delta": "+2,548★",
+          "raw_delta": 2548,
+          "url": "https://github.com/openai/codex-security",
+          "raw_value": 14065
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:max-sixty/worktrunk",
+      "section": "open-source",
+      "title_en": "max-sixty/worktrunk — Worktrunk is a CLI for Git worktree management, designed for parallel AI agent workflows",
+      "title_zh": "max-sixty/worktrunk — Worktrunk is a CLI for Git worktree management, designed for parallel AI agent workflows",
+      "summary_zh": null,
+      "raw_summary_en": "Worktrunk is a CLI for Git worktree management, designed for parallel AI agent workflows",
+      "tags": [
+        "Coding Agent",
+        "Agent"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/max-sixty/worktrunk",
+      "published_at": "2025-10-17T22:13:14Z",
+      "first_seen_at": "2026-11-03",
+      "last_seen_at": "2026-11-11",
+      "primary_metric": {
+        "source": "GitHub Trending",
+        "source_id": "github_trending",
+        "kind": "stars",
+        "baseline": 9933,
+        "current": 12364,
+        "delta_24h": 0,
+        "delta_month": 2431,
+        "delta_kind": "observed_diff",
+        "appearances": 8,
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_trending": {
+          "label": "GitHub Trending",
+          "value": "12,364★",
+          "delta": "+2,431★",
+          "raw_delta": 2431,
+          "url": "https://github.com/max-sixty/worktrunk",
+          "raw_value": 12364
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:tencent/loopforge",
+      "section": "open-source",
+      "title_en": "Tencent/LoopForge — Self-hosted workflows for coding-agent delivery. Orchestrate CodeBuddy, Codex and Claude Code with scripts and human approval gates. Includes Local workflows for coding assistants.",
+      "title_zh": "Tencent/LoopForge — Self-hosted workflows for coding-agent delivery. Orchestrate CodeBuddy, Codex and Claude Code with scripts and human approval gates. Includes Local workflows for coding assistants.",
+      "summary_zh": null,
+      "raw_summary_en": "Self-hosted workflows for coding-agent delivery. Orchestrate CodeBuddy, Codex and Claude Code with scripts and human approval gates. Includes Local workflows for coding assistants.",
+      "tags": [
+        "Coding Agent",
+        "MCP / Skill",
+        "Agent"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/Tencent/LoopForge",
+      "published_at": "2026-07-28T03:51:01Z",
+      "first_seen_at": "2026-11-14",
+      "last_seen_at": "2026-11-18",
+      "primary_metric": {
+        "source": "GitHub Trending",
+        "source_id": "github_trending",
+        "kind": "stars",
+        "baseline": 737,
+        "current": 2969,
+        "delta_24h": 0,
+        "delta_month": 2232,
+        "delta_kind": "observed_diff",
+        "appearances": 3,
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_trending": {
+          "label": "GitHub Trending",
+          "value": "2,969★",
+          "delta": "+2,232★",
+          "raw_delta": 2232,
+          "url": "https://github.com/Tencent/LoopForge",
+          "raw_value": 2969
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:nvidia/skillevaluator",
+      "section": "open-source",
+      "title_en": "NVIDIA/SkillEvaluator — Multi-tier framework for evaluating AI agent skills and plugins with quality gates, security scanning, harness compatibility checks, semantic overlap detection, synthetic evaluation dataset generation, and live agent evaluation that measures how skills affect agent behavior. Ships reusable CI templates that bring every check to any repository.",
+      "title_zh": "NVIDIA/SkillEvaluator — Multi-tier framework for evaluating AI agent skills and plugins with quality gates, security scanning, harness compatibility checks, semantic overlap detection, synthetic evaluation dataset generation, and live agent evaluation that measures how skills affect agent behavior. Ships reusable CI templates that bring every check to any repository.",
+      "summary_zh": null,
+      "raw_summary_en": "Multi-tier framework for evaluating AI agent skills and plugins with quality gates, security scanning, harness compatibility checks, semantic overlap detection, synthetic evaluation dataset generation, and live agent evaluation that measures how skills affect agent behavior. Ships reusable CI templates that bring every check to any repository.",
+      "tags": [
+        "Coding Agent",
+        "MCP / Skill",
+        "Agent"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/NVIDIA/SkillEvaluator",
+      "published_at": "2026-06-24T02:32:26Z",
+      "first_seen_at": "2026-11-15",
+      "last_seen_at": "2026-11-19",
+      "primary_metric": {
+        "source": "GitHub Trending",
+        "source_id": "github_trending",
+        "kind": "stars",
+        "baseline": 1397,
+        "current": 3582,
+        "delta_24h": 0,
+        "delta_month": 2185,
+        "delta_kind": "observed_diff",
+        "appearances": 3,
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_trending": {
+          "label": "GitHub Trending",
+          "value": "3,582★",
+          "delta": "+2,185★",
+          "raw_delta": 2185,
+          "url": "https://github.com/NVIDIA/SkillEvaluator",
+          "raw_value": 3582
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:shiyu-coder/kronos",
+      "section": "open-source",
+      "title_en": "shiyu-coder/Kronos — Kronos: A Foundation Model for the Language of Financial Markets",
+      "title_zh": "shiyu-coder/Kronos — Kronos: A Foundation Model for the Language of Financial Markets",
+      "summary_zh": null,
+      "raw_summary_en": "Kronos: A Foundation Model for the Language of Financial Markets",
+      "tags": [
+        "生态与工具链"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/shiyu-coder/Kronos",
+      "published_at": "2025-07-01T02:54:32Z",
+      "first_seen_at": "2026-11-01",
+      "last_seen_at": "2026-11-07",
+      "primary_metric": {
+        "source": "GitHub Trending",
+        "source_id": "github_trending",
+        "kind": "stars",
+        "baseline": 45061,
+        "current": 47167,
+        "delta_24h": 0,
+        "delta_month": 2106,
+        "delta_kind": "observed_diff",
+        "appearances": 4,
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_trending": {
+          "label": "GitHub Trending",
+          "value": "47,167★",
+          "delta": "+2,106★",
+          "raw_delta": 2106,
+          "url": "https://github.com/shiyu-coder/Kronos",
+          "raw_value": 47167
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:anthropics/knowledge-work-plugins",
+      "section": "open-source",
+      "title_en": "anthropics/knowledge-work-plugins — Open source repository of plugins primarily intended for knowledge workers to use in Claude Cowork",
+      "title_zh": "anthropics/knowledge-work-plugins — Open source repository of plugins primarily intended for knowledge workers to use in Claude Cowork",
+      "summary_zh": null,
+      "raw_summary_en": "Open source repository of plugins primarily intended for knowledge workers to use in Claude Cowork",
+      "tags": [
+        "生态与工具链"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/anthropics/knowledge-work-plugins",
+      "published_at": "2026-01-23T20:11:54Z",
+      "first_seen_at": "2026-11-01",
+      "last_seen_at": "2026-11-18",
+      "primary_metric": {
+        "source": "GitHub Trending",
+        "source_id": "github_trending",
+        "kind": "stars",
+        "baseline": 34313,
+        "current": 36397,
+        "delta_24h": 0,
+        "delta_month": 2084,
+        "delta_kind": "observed_diff",
+        "appearances": 12,
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_trending": {
+          "label": "GitHub Trending",
+          "value": "36,397★",
+          "delta": "+2,084★",
+          "raw_delta": 2084,
+          "url": "https://github.com/anthropics/knowledge-work-plugins",
+          "raw_value": 36397
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:copilotkit/openbot",
+      "section": "open-source",
+      "title_en": "CopilotKit/OpenBot — Open-source AI coworkers that each get a computer of their own: a browser, files and tools, with every action decided before it happens and recorded after. Bring any AG-UI agent.",
+      "title_zh": "CopilotKit/OpenBot — Open-source AI coworkers that each get a computer of their own: a browser, files and tools, with every action decided before it happens and recorded after. Bring any AG-UI agent.",
+      "summary_zh": null,
+      "raw_summary_en": "Open-source AI coworkers that each get a computer of their own: a browser, files and tools, with every action decided before it happens and recorded after. Bring any AG-UI agent.",
+      "tags": [
+        "MCP / Skill",
+        "Agent"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/CopilotKit/OpenBot",
+      "published_at": "2026-08-17T00:44:59Z",
+      "first_seen_at": "2026-11-01",
+      "last_seen_at": "2026-11-13",
+      "primary_metric": {
+        "source": "GitHub Trending",
+        "source_id": "github_trending",
+        "kind": "stars",
+        "baseline": 9307,
+        "current": 11378,
+        "delta_24h": 0,
+        "delta_month": 2071,
+        "delta_kind": "observed_diff",
+        "appearances": 2,
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_trending": {
+          "label": "GitHub Trending",
+          "value": "11,378★",
+          "delta": "+2,071★",
+          "raw_delta": 2071,
+          "url": "https://github.com/CopilotKit/OpenBot",
+          "raw_value": 11378
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:multica-ai/andrej-karpathy-skills",
+      "section": "open-source",
+      "title_en": "multica-ai/andrej-karpathy-skills — A single CLAUDE.md file to improve Claude Code behavior, derived from Andrej Karpathy's observations on LLM coding pitfalls.",
+      "title_zh": "multica-ai/andrej-karpathy-skills — A single CLAUDE.md file to improve Claude Code behavior, derived from Andrej Karpathy's observations on LLM coding pitfalls.",
+      "summary_zh": null,
+      "raw_summary_en": "A single CLAUDE.md file to improve Claude Code behavior, derived from Andrej Karpathy's observations on LLM coding pitfalls.",
+      "tags": [
+        "Coding Agent",
+        "大语言模型"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/multica-ai/andrej-karpathy-skills",
+      "published_at": "2026-01-27T03:53:13Z",
+      "first_seen_at": "2026-11-01",
+      "last_seen_at": "2026-11-06",
+      "primary_metric": {
+        "source": "GitHub Trending",
+        "source_id": "github_trending",
+        "kind": "stars",
+        "baseline": 227823,
+        "current": 229783,
+        "delta_24h": 0,
+        "delta_month": 1960,
+        "delta_kind": "observed_diff",
+        "appearances": 5,
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_trending": {
+          "label": "GitHub Trending",
+          "value": "229,783★",
+          "delta": "+1,960★",
+          "raw_delta": 1960,
+          "url": "https://github.com/multica-ai/andrej-karpathy-skills",
+          "raw_value": 229783
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:openvinotoolkit/openvino",
+      "section": "open-source",
+      "title_en": "openvinotoolkit/openvino — OpenVINO™ is an open source toolkit for optimizing and deploying AI inference",
+      "title_zh": "openvinotoolkit/openvino — OpenVINO™ is an open source toolkit for optimizing and deploying AI inference",
+      "summary_zh": null,
+      "raw_summary_en": "OpenVINO™ is an open source toolkit for optimizing and deploying AI inference",
+      "tags": [
+        "推理优化",
+        "多模态",
+        "语音与具身"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/openvinotoolkit/openvino",
+      "published_at": "2018-10-15T10:54:40Z",
+      "first_seen_at": "2026-11-19",
+      "last_seen_at": "2026-11-30",
+      "primary_metric": {
+        "source": "GitHub Trending",
+        "source_id": "github_trending",
+        "kind": "stars",
+        "baseline": 11268,
+        "current": 13123,
+        "delta_24h": 0,
+        "delta_month": 1855,
+        "delta_kind": "observed_diff",
+        "appearances": 11,
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_trending": {
+          "label": "GitHub Trending",
+          "value": "13,123★",
+          "delta": "+1,855★",
+          "raw_delta": 1855,
+          "url": "https://github.com/openvinotoolkit/openvino",
+          "raw_value": 13123
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:google/skills",
+      "section": "open-source",
+      "title_en": "google/skills — Agent Skills for Google products and technologies",
+      "title_zh": "google/skills — Agent Skills for Google products and technologies",
+      "summary_zh": null,
+      "raw_summary_en": "Agent Skills for Google products and technologies",
+      "tags": [
+        "Agent"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/google/skills",
+      "published_at": "2026-03-31T19:02:20Z",
+      "first_seen_at": "2026-11-06",
+      "last_seen_at": "2026-11-13",
+      "primary_metric": {
+        "source": "GitHub Trending",
+        "source_id": "github_trending",
+        "kind": "stars",
+        "baseline": 22211,
+        "current": 24034,
+        "delta_24h": 0,
+        "delta_month": 1823,
+        "delta_kind": "observed_diff",
+        "appearances": 4,
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_trending": {
+          "label": "GitHub Trending",
+          "value": "24,034★",
+          "delta": "+1,823★",
+          "raw_delta": 1823,
+          "url": "https://github.com/google/skills",
+          "raw_value": 24034
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:vincentwei1021/video-shotcraft",
+      "section": "open-source",
+      "title_en": "Vincentwei1021/video-shotcraft — AI video skill for Claude Code & Codex — cinematic product videos with Remotion: 106 shot recipe cards, 161 motion previews, a production-ready template",
+      "title_zh": "Vincentwei1021/video-shotcraft — AI video skill for Claude Code & Codex — cinematic product videos with Remotion: 106 shot recipe cards, 161 motion previews, a production-ready template",
+      "summary_zh": null,
+      "raw_summary_en": "AI video skill for Claude Code & Codex — cinematic product videos with Remotion: 106 shot recipe cards, 161 motion previews, a production-ready template",
+      "tags": [
+        "Coding Agent",
+        "MCP / Skill",
+        "Agent"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/Vincentwei1021/video-shotcraft",
+      "published_at": "2026-07-19T11:44:41Z",
+      "first_seen_at": "2026-11-14",
+      "last_seen_at": "2026-11-19",
+      "primary_metric": {
+        "source": "GitHub Trending",
+        "source_id": "github_trending",
+        "kind": "stars",
+        "baseline": 19413,
+        "current": 21215,
+        "delta_24h": 0,
+        "delta_month": 1802,
+        "delta_kind": "observed_diff",
+        "appearances": 4,
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_trending": {
+          "label": "GitHub Trending",
+          "value": "21,215★",
+          "delta": "+1,802★",
+          "raw_delta": 1802,
+          "url": "https://github.com/Vincentwei1021/video-shotcraft",
+          "raw_value": 21215
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:jakubkrehel/skills",
+      "section": "open-source",
+      "title_en": "jakubkrehel/skills — A collection of agent skills that help with various parts of building a great interface. From animation and UI polish to accessibility and product writing.",
+      "title_zh": "jakubkrehel/skills — A collection of agent skills that help with various parts of building a great interface. From animation and UI polish to accessibility and product writing.",
+      "summary_zh": null,
+      "raw_summary_en": "A collection of agent skills that help with various parts of building a great interface. From animation and UI polish to accessibility and product writing.",
+      "tags": [
+        "Agent"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/jakubkrehel/skills",
+      "published_at": "2026-07-10T08:58:36Z",
+      "first_seen_at": "2026-11-01",
+      "last_seen_at": "2026-11-08",
+      "primary_metric": {
+        "source": "GitHub Trending",
+        "source_id": "github_trending",
+        "kind": "stars",
+        "baseline": 9885,
+        "current": 11635,
+        "delta_24h": 0,
+        "delta_month": 1750,
+        "delta_kind": "observed_diff",
+        "appearances": 7,
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_trending": {
+          "label": "GitHub Trending",
+          "value": "11,635★",
+          "delta": "+1,750★",
+          "raw_delta": 1750,
+          "url": "https://github.com/jakubkrehel/skills",
+          "raw_value": 11635
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:openmontageinc/openmontage",
+      "section": "open-source",
+      "title_en": "OpenMontageInc/OpenMontage — World's first open-source, agentic video production system. 11 pipelines, 49 tools, 400+ agent skills. Turn your AI coding assistant into a full video production studio.",
+      "title_zh": "OpenMontageInc/OpenMontage — World's first open-source, agentic video production system. 12 pipelines, 52 tools, 500+ agent skills. Turn your AI coding assistant into a full video production studio.",
+      "summary_zh": null,
+      "raw_summary_en": "World's first open-source, agentic video production system. 11 pipelines, 49 tools, 400+ agent skills. Turn your AI coding assistant into a full video production studio.",
+      "tags": [
+        "Coding Agent",
+        "Agent",
+        "多模态"
+      ],
+      "translation_status": "pending",
+      "url": "https://github.com/OpenMontageInc/OpenMontage",
+      "published_at": "2026-03-29T15:23:22Z",
+      "first_seen_at": "2026-11-05",
+      "last_seen_at": "2026-11-07",
+      "primary_metric": {
+        "source": "GitHub Trending",
+        "source_id": "github_trending",
+        "kind": "stars",
+        "baseline": 76353,
+        "current": 78054,
+        "delta_24h": 0,
+        "delta_month": 1701,
+        "delta_kind": "observed_diff",
+        "appearances": 3,
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_trending": {
+          "label": "GitHub Trending",
+          "value": "78,054★",
+          "delta": "+1,701★",
+          "raw_delta": 1701,
+          "url": "https://github.com/OpenMontageInc/OpenMontage",
+          "raw_value": 78054
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    }
+  ],
+  "packages": {
+    "pypi": [],
+    "npm": []
+  }
+}

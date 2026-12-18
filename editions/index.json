@@ -1,22 +1,211 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-18T09:33:04+08:00",
+  "updated_at": "2026-12-18T12:17:00+08:00",
   "latest_month": "2026-12",
-  "latest_daily": "2026-12-18",
   "months": [
     {
       "period": "2026-12",
       "label": "2026 年 12 月",
       "frozen": false,
-      "total_signals": 367,
-      "path": "editions/monthly/2026-12.json"
-    }
-  ],
-  "daily_dates": [
+      "total_signals": 423,
+      "path": "editions/monthly/2026-12.json",
+      "section_counts": {
+        "open-source": 60,
+        "models-benchmarks": 60,
+        "papers": 59,
+        "agent-ecosystem": 60,
+        "spaces-datasets": 40,
+        "creators-labs": 30,
+        "community": 21,
+        "package-pulse": 16
+      }
+    },
     {
-      "date": "2026-12-18",
-      "total_signals": 367,
-      "path": "editions/daily/2026-12-18.json"
+      "period": "2026-11",
+      "label": "2026 年 11 月",
+      "frozen": true,
+      "total_signals": 102,
+      "path": "editions/monthly/2026-11.json",
+      "section_counts": {
+        "open-source": 60,
+        "models-benchmarks": 0,
+        "papers": 0,
+        "agent-ecosystem": 0,
+        "spaces-datasets": 0,
+        "creators-labs": 0,
+        "community": 0,
+        "package-pulse": 0
+      }
+    },
+    {
+      "period": "2026-10",
+      "label": "2026 年 10 月",
+      "frozen": true,
+      "total_signals": 1199,
+      "path": "editions/monthly/2026-10.json",
+      "section_counts": {
+        "open-source": 60,
+        "models-benchmarks": 0,
+        "papers": 0,
+        "agent-ecosystem": 0,
+        "spaces-datasets": 0,
+        "creators-labs": 0,
+        "community": 0,
+        "package-pulse": 0
+      }
+    },
+    {
+      "period": "2026-08",
+      "label": "2026 年 8 月",
+      "frozen": true,
+      "total_signals": 1204,
+      "path": "editions/monthly/2026-08.json",
+      "section_counts": {
+        "open-source": 60,
+        "models-benchmarks": 0,
+        "papers": 0,
+        "agent-ecosystem": 0,
+        "spaces-datasets": 0,
+        "creators-labs": 0,
+        "community": 0,
+        "package-pulse": 0
+      }
+    },
+    {
+      "period": "2026-07",
+      "label": "2026 年 7 月",
+      "frozen": true,
+      "total_signals": 1116,
+      "path": "editions/monthly/2026-07.json",
+      "section_counts": {
+        "open-source": 60,
+        "models-benchmarks": 0,
+        "papers": 0,
+        "agent-ecosystem": 0,
+        "spaces-datasets": 0,
+        "creators-labs": 0,
+        "community": 0,
+        "package-pulse": 0
+      }
+    },
+    {
+      "period": "2026-06",
+      "label": "2026 年 6 月",
+      "frozen": true,
+      "total_signals": 725,
+      "path": "editions/monthly/2026-06.json",
+      "section_counts": {
+        "open-source": 60,
+        "models-benchmarks": 0,
+        "papers": 0,
+        "agent-ecosystem": 0,
+        "spaces-datasets": 0,
+        "creators-labs": 0,
+        "community": 0,
+        "package-pulse": 0
+      }
+    },
+    {
+      "period": "2026-05",
+      "label": "2026 年 5 月",
+      "frozen": true,
+      "total_signals": 627,
+      "path": "editions/monthly/2026-05.json",
+      "section_counts": {
+        "open-source": 60,
+        "models-benchmarks": 0,
+        "papers": 0,
+        "agent-ecosystem": 0,
+        "spaces-datasets": 0,
+        "creators-labs": 0,
+        "community": 0,
+        "package-pulse": 0
+      }
+    },
+    {
+      "period": "2026-04",
+      "label": "2026 年 4 月",
+      "frozen": true,
+      "total_signals": 684,
+      "path": "editions/monthly/2026-04.json",
+      "section_counts": {
+        "open-source": 60,
+        "models-benchmarks": 0,
+        "papers": 0,
+        "agent-ecosystem": 0,
+        "spaces-datasets": 0,
+        "creators-labs": 0,
+        "community": 0,
+        "package-pulse": 0
+      }
+    },
+    {
+      "period": "2026-03",
+      "label": "2026 年 3 月",
+      "frozen": true,
+      "total_signals": 624,
+      "path": "editions/monthly/2026-03.json",
+      "section_counts": {
+        "open-source": 60,
+        "models-benchmarks": 0,
+        "papers": 0,
+        "agent-ecosystem": 0,
+        "spaces-datasets": 0,
+        "creators-labs": 0,
+        "community": 0,
+        "package-pulse": 0
+      }
+    },
+    {
+      "period": "2026-02",
+      "label": "2026 年 2 月",
+      "frozen": true,
+      "total_signals": 494,
+      "path": "editions/monthly/2026-02.json",
+      "section_counts": {
+        "open-source": 60,
+        "models-benchmarks": 0,
+        "papers": 0,
+        "agent-ecosystem": 0,
+        "spaces-datasets": 0,
+        "creators-labs": 0,
+        "community": 0,
+        "package-pulse": 0
+      }
+    },
+    {
+      "period": "2026-01",
+      "label": "2026 年 1 月",
+      "frozen": true,
+      "total_signals": 219,
+      "path": "editions/monthly/2026-01.json",
+      "section_counts": {
+        "open-source": 60,
+        "models-benchmarks": 0,
+        "papers": 0,
+        "agent-ecosystem": 0,
+        "spaces-datasets": 0,
+        "creators-labs": 0,
+        "community": 0,
+        "package-pulse": 0
+      }
+    },
+    {
+      "period": "2025-12",
+      "label": "2025 年 12 月",
+      "frozen": true,
+      "total_signals": 213,
+      "path": "editions/monthly/2025-12.json",
+      "section_counts": {
+        "open-source": 60,
+        "models-benchmarks": 0,
+        "papers": 0,
+        "agent-ecosystem": 0,
+        "spaces-datasets": 0,
+        "creators-labs": 0,
+        "community": 0,
+        "package-pulse": 0
+      }
     }
   ],
   "source_health": [
@@ -42,32 +231,6 @@
       "item_count": 30,
       "latency_ms": 6901,
       "duration_ms": 6901,
-      "retries": 0,
-      "checked_at": "2026-12-18T09:33:04+08:00",
-      "consecutive_failures": 0
-    },
-    {
-      "source_id": "github_releases",
-      "name": "GitHub Releases",
-      "section": "releases",
-      "ok": true,
-      "status": "ok",
-      "item_count": 15,
-      "latency_ms": 4522,
-      "duration_ms": 4522,
-      "retries": 0,
-      "checked_at": "2026-12-18T09:33:04+08:00",
-      "consecutive_failures": 0
-    },
-    {
-      "source_id": "cursor_changelog",
-      "name": "Cursor Changelog",
-      "section": "releases",
-      "ok": true,
-      "status": "ok",
-      "item_count": 1,
-      "latency_ms": 233,
-      "duration_ms": 233,
       "retries": 0,
       "checked_at": "2026-12-18T09:33:04+08:00",
       "consecutive_failures": 0
@@ -269,7 +432,7 @@
     },
     {
       "source_id": "creators_labs",
-      "name": "博主与官方工程（YouTube / 博客 / 播客 / Bluesky）",
+      "name": "YouTube / 博客（YouTube / 博客 / 播客 / Bluesky）",
       "section": "creators-labs",
       "ok": true,
       "status": "ok",
@@ -308,15 +471,13 @@
     }
   ],
   "health_summary": {
-    "ok_count": 22,
+    "ok_count": 20,
     "degraded_count": 0,
     "failed_count": 0,
-    "total_count": 22,
+    "total_count": 20,
     "statuses": {
       "github_trending": "ok",
       "github_search": "ok",
-      "github_releases": "ok",
-      "cursor_changelog": "ok",
       "hf_daily_papers": "ok",
       "alphaxiv": "ok",
       "arxiv_rss": "ok",
