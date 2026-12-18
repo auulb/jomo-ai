@@ -58,6 +58,7 @@ export interface MonthlyRepoAggregate {
   origin: LegacyOrigin;
   hasJwj330: boolean;
   hasTodayJob: boolean;
+  fromGhArchiveGrowth?: boolean;
   primarySourceId: 'github_archive' | 'github_trending';
   primarySourceLabel: string;
   baseline: number;

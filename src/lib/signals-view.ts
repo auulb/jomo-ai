@@ -2,8 +2,13 @@ import {
   SECTION_IDS,
   SECTION_MAP,
   WEBSITE_SOURCE_SECTION,
+  compareIsoDesc,
+  getPrimaryMetricTier,
+  getPrimaryWebsiteSourceId,
   getWebsiteSourceLabel,
   getWebsiteSourceOrder,
+  isEventSignal,
+  isSingleWindowVoteSource,
   resolveWebsiteSourceId,
   type SectionId,
   type Signal,
@@ -47,13 +52,6 @@ export interface DiscoverWebsiteCard {
   signals: Signal[];
 }
 
-const EVENT_METRIC_KINDS: ReadonlySet<string> = new Set([
-  'release',
-  'benchmark',
-  'post',
-  'event',
-]);
-
 export function formatNum(value: number): string {
   if (value >= 1_000_000) return `${(value / 1_000_000).toFixed(2)}M`;
   if (value >= 100_000) return `${Math.round(value / 1000)}k`;
@@ -68,8 +66,7 @@ function formatUnit(unitLabel: string): string {
 }
 
 export function getPrimarySourceId(sig: Signal): string {
-  const raw = sig.primary_metric.source_id || sig.primary_metric.source;
-  return resolveWebsiteSourceId(raw, sig.id);
+  return getPrimaryWebsiteSourceId(sig);
 }
 
 export function findSourceEntry(
@@ -103,8 +100,7 @@ function parseNumericMetric(text?: string): number | undefined {
 }
 
 export function isPrimaryEventSignal(sig: Signal): boolean {
-  if (sig.primary_metric.delta_kind === 'event') return true;
-  return EVENT_METRIC_KINDS.has(sig.primary_metric.kind.toLowerCase());
+  return isEventSignal(sig);
 }
 
 export function isEventForSource(sig: Signal, websiteSourceId: string | null): boolean {
@@ -141,8 +137,8 @@ function getSortKeyMetrics(sig: Signal, websiteSourceId: string | null): SortKey
         appearances: m.appearances ?? 0,
       };
     }
-    const isTotalOnly = m.delta_kind === 'total_only' || m.delta_month <= 0;
-    const tier = isTotalOnly ? 1 : m.delta_kind === 'observed_diff' ? 2 : 3;
+    const tier = getPrimaryMetricTier(m);
+    const isTotalOnly = tier === 1;
     return {
       isEvent: false,
       tier,
@@ -169,23 +165,21 @@ function getSortKeyMetrics(sig: Signal, websiteSourceId: string | null): SortKey
     };
   }
 
-  const hasDelta = rawDelta !== undefined && rawDelta > 0;
+  const hasExplicitDelta = rawDelta !== undefined && rawDelta > 0;
+  const treatsValueAsWindowDelta =
+    !hasExplicitDelta &&
+    rawValue !== undefined &&
+    rawValue > 0 &&
+    (sig.is_newborn_month || isSingleWindowVoteSource(websiteSourceId));
+  const effectiveDelta = hasExplicitDelta ? rawDelta : treatsValueAsWindowDelta ? rawValue : 0;
+
   return {
     isEvent: false,
-    tier: hasDelta ? 3 : 1,
-    deltaVal: hasDelta ? rawDelta : 0,
+    tier: effectiveDelta > 0 ? 3 : 1,
+    deltaVal: effectiveDelta,
     totalVal: rawValue ?? rawDelta ?? 0,
     appearances: 0,
   };
-}
-
-function comparePublishedDesc(aIso: string, bIso: string): number {
-  const ta = Date.parse(aIso);
-  const tb = Date.parse(bIso);
-  if (!Number.isNaN(ta) && !Number.isNaN(tb) && tb !== ta) {
-    return tb - ta;
-  }
-  return bIso.localeCompare(aIso);
 }
 
 export function sortSignalsForSource(
@@ -200,7 +194,7 @@ export function sortSignalsForSource(
 
     if (sortBy === 'recent') {
       return (
-        comparePublishedDesc(a.published_at, b.published_at) ||
+        compareIsoDesc(a.published_at, b.published_at) ||
         mb.deltaVal - ma.deltaVal ||
         mb.totalVal - ma.totalVal ||
         a.id.localeCompare(b.id)
@@ -211,14 +205,14 @@ export function sortSignalsForSource(
       if (ma.isEvent && mb.isEvent) {
         return (
           mb.totalVal - ma.totalVal ||
-          comparePublishedDesc(a.published_at, b.published_at) ||
+          compareIsoDesc(a.published_at, b.published_at) ||
           a.id.localeCompare(b.id)
         );
       }
       return (
         mb.totalVal - ma.totalVal ||
         mb.deltaVal - ma.deltaVal ||
-        comparePublishedDesc(a.published_at, b.published_at) ||
+        compareIsoDesc(a.published_at, b.published_at) ||
         a.id.localeCompare(b.id)
       );
     }
@@ -226,7 +220,7 @@ export function sortSignalsForSource(
     // Default: 'delta' — honest Native Metric / Heat Delta ordering
     if (ma.isEvent && mb.isEvent) {
       return (
-        comparePublishedDesc(a.published_at, b.published_at) ||
+        compareIsoDesc(a.published_at, b.published_at) ||
         mb.totalVal - ma.totalVal ||
         a.id.localeCompare(b.id)
       );
@@ -245,7 +239,7 @@ export function sortSignalsForSource(
       if (mb.appearances !== ma.appearances) return mb.appearances - ma.appearances;
       if (mb.totalVal !== ma.totalVal) return mb.totalVal - ma.totalVal;
     }
-    return comparePublishedDesc(a.published_at, b.published_at) || a.id.localeCompare(b.id);
+    return compareIsoDesc(a.published_at, b.published_at) || a.id.localeCompare(b.id);
   });
   return copy;
 }
@@ -381,6 +375,65 @@ function compareSourceIds(a: string, b: string): number {
 }
 
 /**
+ * Shared website-source pill aggregator used by both single-month Section views
+ * and cross-month Archive views (preserving distinct item keys across months).
+ */
+export function collectWebsiteSourcesForItems<T>(
+  items: readonly T[],
+  getKey: (item: T) => string,
+  getSignal: (item: T) => Signal,
+  section: SectionId,
+): WebsiteSourceOption[] {
+  const sourceItemKeys = new Map<string, Set<string>>();
+  const sourceSignals = new Map<string, Signal[]>();
+  const fallbackLabels = new Map<string, string>();
+
+  const register = (sourceId: string, itemKey: string, sig: Signal, label?: string) => {
+    let set = sourceItemKeys.get(sourceId);
+    if (!set) {
+      set = new Set<string>();
+      sourceItemKeys.set(sourceId, set);
+      sourceSignals.set(sourceId, []);
+    }
+    if (!set.has(itemKey)) {
+      set.add(itemKey);
+      sourceSignals.get(sourceId)!.push(sig);
+    }
+    if (label && !fallbackLabels.has(sourceId)) {
+      fallbackLabels.set(sourceId, label);
+    }
+  };
+
+  for (const item of items) {
+    const key = getKey(item);
+    const sig = getSignal(item);
+    const primaryId = getPrimarySourceId(sig);
+    register(primaryId, key, sig, sig.primary_metric.source);
+
+    for (const [rawKey, entry] of Object.entries(sig.sources)) {
+      const resolvedId = resolveWebsiteSourceId(rawKey, sig.id);
+      const ownerSection = WEBSITE_SOURCE_SECTION[resolvedId];
+      if (ownerSection === undefined || ownerSection === section) {
+        register(resolvedId, key, sig, entry.label);
+      }
+    }
+  }
+
+  return [...sourceItemKeys.entries()]
+    .sort(([a], [b]) => compareSourceIds(a, b))
+    .map(([sourceId, keys]) => {
+      const matched = sourceSignals.get(sourceId) ?? [];
+      return {
+        sourceId,
+        label: getWebsiteSourceLabel(sourceId, fallbackLabels.get(sourceId)),
+        count: keys.size,
+        isEventSource:
+          matched.length > 0 && matched.every((sig) => isEventForSource(sig, sourceId)),
+      };
+    });
+}
+
+/**
  * Returns the ordered list of website Sources that have data in `section`
  * (including same-Section co-occurring sources, while excluding cross-Section
  * community badges like Hacker News on non-community Sections).
@@ -389,47 +442,12 @@ export function getSectionWebsiteSources(
   sectionSignals: readonly Signal[],
   section: SectionId,
 ): WebsiteSourceOption[] {
-  const sourceSets = new Map<string, Set<string>>();
-  const fallbackLabels = new Map<string, string>();
-
-  const register = (sourceId: string, sigId: string, label?: string) => {
-    let set = sourceSets.get(sourceId);
-    if (!set) {
-      set = new Set<string>();
-      sourceSets.set(sourceId, set);
-    }
-    set.add(sigId);
-    if (label && !fallbackLabels.has(sourceId)) {
-      fallbackLabels.set(sourceId, label);
-    }
-  };
-
-  for (const sig of sectionSignals) {
-    const primaryId = getPrimarySourceId(sig);
-    register(primaryId, sig.id, sig.primary_metric.source);
-
-    for (const [rawKey, entry] of Object.entries(sig.sources)) {
-      const resolvedId = resolveWebsiteSourceId(rawKey, sig.id);
-      const ownerSection = WEBSITE_SOURCE_SECTION[resolvedId];
-      if (ownerSection === undefined || ownerSection === section) {
-        register(resolvedId, sig.id, entry.label);
-      }
-    }
-  }
-
-  return [...sourceSets.entries()]
-    .sort(([a], [b]) => compareSourceIds(a, b))
-    .map(([sourceId, ids]) => {
-      const matchedSignals = sectionSignals.filter((s) => ids.has(s.id));
-      return {
-        sourceId,
-        label: getWebsiteSourceLabel(sourceId, fallbackLabels.get(sourceId)),
-        count: ids.size,
-        isEventSource:
-          matchedSignals.length > 0 &&
-          matchedSignals.every((s) => isEventForSource(s, sourceId)),
-      };
-    });
+  return collectWebsiteSourcesForItems(
+    sectionSignals,
+    (sig) => sig.id,
+    (sig) => sig,
+    section,
+  );
 }
 
 /**

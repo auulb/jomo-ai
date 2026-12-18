@@ -261,8 +261,6 @@ export const arxivRssAdapter: SourceAdapter = {
         unitLabel: '篇',
         badge: primaryCategory,
         isEventSource: true,
-        eventPriorTier: 'tier3',
-        eventPriorScore: 48,
         sourceEntry: {
           label: 'arXiv',
           value: primaryCategory,

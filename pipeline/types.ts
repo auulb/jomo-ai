@@ -34,8 +34,6 @@ export interface Clock {
   now(): Date;
 }
 
-export type EventPriorTier = 'tier1' | 'tier2' | 'tier3';
-
 export interface PackagePulseObservation {
   registry: 'pypi' | 'npm';
   name: string;
@@ -70,8 +68,6 @@ export interface RawSourceItem {
   relatedIds?: string[];
   aiFilterRequired?: boolean;
   isEventSource?: boolean;
-  eventPriorTier?: EventPriorTier;
-  eventPriorScore?: number;
   packagePulse?: PackagePulseObservation;
 }
 

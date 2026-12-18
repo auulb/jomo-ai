@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { resolveEditionsDir } from '@shared/editions-dir.mjs';
 import {
   validateEdition,
   validateEditionIndex,
@@ -8,28 +9,12 @@ import {
 } from '@shared/index';
 import { sanitizeSignalText } from '@shared/text-sanitize';
 
+export { resolveEditionsDir };
+
 export interface LoadedInitialEditions {
   sourceDir: string;
   index: EditionIndex;
   monthlyEdition: Edition;
-}
-
-export function resolveEditionsDir(rootDir = process.cwd()): string {
-  const candidates: string[] = [];
-  if (process.env.JOMO_DATA_DIR) {
-    candidates.push(path.resolve(process.env.JOMO_DATA_DIR, 'editions'));
-  } else {
-    candidates.push(path.resolve(rootDir, 'data', 'editions'));
-  }
-  candidates.push(path.resolve(rootDir, 'fixtures', 'editions'));
-
-  for (const dir of candidates) {
-    if (fs.existsSync(path.join(dir, 'index.json'))) {
-      return dir;
-    }
-  }
-
-  throw new Error(`No valid editions/index.json found in: ${candidates.join(', ')}`);
 }
 
 export function loadInitialEditions(rootDir = process.cwd()): LoadedInitialEditions {

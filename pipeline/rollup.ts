@@ -4,6 +4,7 @@ import {
   inferControlledTags,
   sanitizeTags,
   type ControlledTag,
+  type MetricDeltaKind,
   type PackagePulseItem,
   type SectionId,
   type Snapshot,
@@ -18,7 +19,7 @@ import {
   linkBidirectionalRelations,
   type MergedObservation,
 } from './canonical';
-import type { EventPriorTier, PackagePulseObservation } from './types';
+import type { PackagePulseObservation } from './types';
 
 export interface ValidMetricObservation {
   date: string;
@@ -50,10 +51,10 @@ export interface RollupSignalRecord {
   max_seen_value: number;
   max_delta_month: number;
   last_delta_24h: number;
+  delta_kind?: MetricDeltaKind;
+  appearances?: number;
   is_newborn_month: boolean;
   is_event_source: boolean;
-  event_prior_tier?: EventPriorTier;
-  event_prior_score?: number;
   sources: Record<string, SourceMetricEntry>;
   co_sources: string[];
   related_ids: string[];
@@ -434,14 +435,12 @@ export function updateMonthlyRollup(
       max_seen_value: maxSeenValue,
       max_delta_month: maxDeltaMonth,
       last_delta_24h: delta24h,
+      delta_kind: obs.isEventSource ? 'event' : 'monthly',
+      ...(existing?.appearances !== undefined && existing.appearances >= 1
+        ? { appearances: existing.appearances }
+        : {}),
       is_newborn_month: isNewborn,
       is_event_source: obs.isEventSource,
-      ...(obs.eventPriorTier || existing?.event_prior_tier
-        ? { event_prior_tier: obs.eventPriorTier ?? existing?.event_prior_tier }
-        : {}),
-      ...(obs.eventPriorScore !== undefined || existing?.event_prior_score !== undefined
-        ? { event_prior_score: obs.eventPriorScore ?? existing?.event_prior_score }
-        : {}),
       sources: mergedSources,
       co_sources: mergedCoSources,
       related_ids: [...relatedSet],

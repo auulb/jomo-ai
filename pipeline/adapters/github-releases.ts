@@ -1,6 +1,6 @@
 import * as cheerio from 'cheerio';
 import { normalizeRepoSlug } from '../canonical';
-import type { AdapterContext, EventPriorTier, RawSourceItem, SourceAdapter } from '../types';
+import type { AdapterContext, RawSourceItem, SourceAdapter } from '../types';
 import { loadEtagCache, saveEtagCache } from './etag-cache';
 
 export type SemverBump = 'major' | 'minor' | 'patch';
@@ -50,7 +50,6 @@ export function isPrereleaseRelease(tagName: string, title = '', prereleaseFlag 
  */
 export function classifySemverBump(tagName: string): {
   bump: SemverBump;
-  tier: EventPriorTier;
   priorScore: number;
 } {
   const m = tagName.match(/(?:^|[^0-9])v?(\d+)\.(\d+)(?:\.(\d+))?(?:$|[^0-9])/i);
@@ -60,13 +59,13 @@ export function classifySemverBump(tagName: string): {
     const patch = m[3] !== undefined ? Number.parseInt(m[3], 10) : 0;
 
     if (major >= 1 && minor === 0 && patch === 0) {
-      return { bump: 'major', tier: 'tier1', priorScore: 70 };
+      return { bump: 'major', priorScore: 70 };
     }
     if (minor >= 1 && patch === 0) {
-      return { bump: 'minor', tier: 'tier3', priorScore: 53 };
+      return { bump: 'minor', priorScore: 53 };
     }
   }
-  return { bump: 'patch', tier: 'tier3', priorScore: 46 };
+  return { bump: 'patch', priorScore: 46 };
 }
 
 function isMonorepoSubpackageTag(repoSlug: string, tagName: string): boolean {
@@ -195,7 +194,7 @@ export const githubReleasesAdapter: SourceAdapter = {
 
     const etagStore = loadEtagCache(ctx.dataDir);
     let etagDirty = false;
-    const items: RawSourceItem[] = [];
+    const rankedItems: Array<{ item: RawSourceItem; priorScore: number }> = [];
     let respondedRepos = 0;
     let lastError: Error | null = null;
 
@@ -343,7 +342,7 @@ export const githubReleasesAdapter: SourceAdapter = {
 
         if (!selected) continue;
 
-        const { tier, priorScore } = classifySemverBump(selected.tagName);
+        const { priorScore } = classifySemverBump(selected.tagName);
         const titleEn = selected.title.includes(selected.tagName)
           ? `${repoDisplay} ${selected.title}`
           : `${repoDisplay} ${selected.tagName} — ${selected.title}`;
@@ -351,29 +350,30 @@ export const githubReleasesAdapter: SourceAdapter = {
           ? selected.body.slice(0, 800)
           : `Formal release ${selected.tagName} of ${repoDisplay}.`;
 
-        items.push({
-          canonicalId: `release:${repoSlug}@${selected.tagName}`,
-          section: 'releases',
-          sourceId: 'github_releases',
-          sourceLabel: 'GitHub Releases',
-          titleEn,
-          rawSummaryEn: summaryEn,
-          url: selected.htmlUrl,
-          publishedAt: selected.publishedAt || nowIso,
-          metricKind: 'release',
-          metricValue: 1,
-          nativeDelta24h: 1,
-          unitLabel: '版本',
-          badge: selected.tagName,
-          isEventSource: true,
-          eventPriorTier: tier,
-          eventPriorScore: priorScore,
-          sourceEntry: {
-            label: 'GitHub Releases',
-            value: selected.tagName,
+        rankedItems.push({
+          priorScore,
+          item: {
+            canonicalId: `release:${repoSlug}@${selected.tagName}`,
+            section: 'releases',
+            sourceId: 'github_releases',
+            sourceLabel: 'GitHub Releases',
+            titleEn,
+            rawSummaryEn: summaryEn,
             url: selected.htmlUrl,
+            publishedAt: selected.publishedAt || nowIso,
+            metricKind: 'release',
+            metricValue: 1,
+            nativeDelta24h: 1,
+            unitLabel: '版本',
+            badge: selected.tagName,
+            isEventSource: true,
+            sourceEntry: {
+              label: 'GitHub Releases',
+              value: selected.tagName,
+              url: selected.htmlUrl,
+            },
+            aiFilterRequired: sourceCfg?.ai_filter ?? false,
           },
-          aiFilterRequired: sourceCfg?.ai_filter ?? false,
         });
       } catch (err) {
         lastError = err instanceof Error ? err : new Error(String(err));
@@ -388,11 +388,10 @@ export const githubReleasesAdapter: SourceAdapter = {
       throw lastError;
     }
 
-    items.sort(
+    rankedItems.sort(
       (a, b) =>
-        (b.eventPriorScore ?? 0) - (a.eventPriorScore ?? 0) ||
-        b.publishedAt.localeCompare(a.publishedAt),
+        b.priorScore - a.priorScore || b.item.publishedAt.localeCompare(a.item.publishedAt),
     );
-    return items.slice(0, quota);
+    return rankedItems.slice(0, quota).map((entry) => entry.item);
   },
 };

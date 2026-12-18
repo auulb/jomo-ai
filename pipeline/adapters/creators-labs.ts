@@ -1,6 +1,5 @@
 import crypto from 'node:crypto';
 import * as cheerio from 'cheerio';
-import type { CreatorEntryConfig } from '@shared/index';
 import { normalizeUrl, resolveCarrierFromUrl } from '../canonical';
 import type { AdapterContext, HttpClient, HttpResponse, RawSourceItem, SourceAdapter } from '../types';
 import { matchesLocalAiFilter } from './github-trending';
@@ -440,12 +439,6 @@ export function parseBlueskyAuthorFeed(
 // Unified Creators & Official Labs Adapter
 // ============================================================================
 
-function getBlogEventPrior(creator: CreatorEntryConfig): 'tier1' | 'tier2' | 'tier3' {
-  if (creator.tier === 'watch') return 'tier3';
-  if (creator.kind === 'lab') return 'tier1';
-  return 'tier2';
-}
-
 export function createCreatorsLabsAdapter(options: CreatorsLabsAdapterOptions = {}): SourceAdapter {
   return {
     id: 'creators_labs',
@@ -621,7 +614,6 @@ export function createCreatorsLabsAdapter(options: CreatorsLabsAdapterOptions = 
                 unitLabel: '篇',
                 badge: creator.kind === 'lab' ? '官方工程' : '深度长文',
                 isEventSource: true,
-                eventPriorTier: getBlogEventPrior(creator),
                 aiFilterRequired: blogAiFilter,
                 sourceEntry: {
                   label: creator.name,
@@ -675,7 +667,6 @@ export function createCreatorsLabsAdapter(options: CreatorsLabsAdapterOptions = 
               unitLabel: '集',
               badge: ep.duration ? `播客 · ${ep.duration}` : '播客',
               isEventSource: true,
-              eventPriorTier: 'tier2',
               aiFilterRequired: false,
               sourceEntry: {
                 label: creator.name,

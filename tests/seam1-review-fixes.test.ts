@@ -1114,4 +1114,211 @@ describe('Seam 1 (Review Fixes): YouTube @handle -> channel_id backfill CLI scri
     expect(diag.samples.length).toBeLessThanOrEqual(3);
     expect(requestedUrls.every((u) => u.includes('github.com/trending'))).toBe(true);
   });
+
+  it('sanitizes upgraded title_zh and summary_zh written back into frozen prior-month editions during Day-1..3 grace backfill', async () => {
+    const dataDir = makeTempDir('jomo-prior-sanitize-');
+    fs.mkdirSync(path.join(dataDir, 'editions/monthly'), { recursive: true });
+    fs.mkdirSync(path.join(dataDir, 'state/monthly-rollup'), { recursive: true });
+
+    const frozenPriorEdition = {
+      schema_version: 1,
+      type: 'monthly',
+      period: '2026-11',
+      generated_at: '2026-11-30T23:00:00+08:00',
+      frozen: true,
+      meta: {
+        stats: {
+          total_signals: 1,
+          published_signals: 1,
+          covered_sources: 1,
+          healthy_sources: 1,
+          total_sources: 1,
+          section_counts: { 'open-source': 1 },
+        },
+      },
+      signals: [
+        {
+          id: 'repo:org/mcp-badge-tool',
+          section: 'open-source',
+          title_en: 'org/mcp-badge-tool — MCP server for AI agents',
+          title_zh: 'org/mcp-badge-tool — MCP server for AI agents',
+          summary_zh: null,
+          raw_summary_en: 'MCP server for AI agents.',
+          tags: ['MCP / Skill'],
+          translation_status: 'pending',
+          url: 'https://github.com/org/mcp-badge-tool',
+          published_at: '2026-11-28T00:00:00Z',
+          first_seen_at: '2026-11-28',
+          last_seen_at: '2026-11-30',
+          primary_metric: {
+            source: 'GitHub Trending',
+            source_id: 'github_trending',
+            kind: 'stars',
+            baseline: 100,
+            current: 500,
+            delta_24h: 40,
+            delta_month: 400,
+            delta_kind: 'monthly',
+            unit_label: '★',
+          },
+          sources: {
+            github_trending: {
+              label: 'GitHub Trending',
+              value: '500★',
+              delta: '+400★',
+              url: 'https://github.com/org/mcp-badge-tool',
+              raw_value: 500,
+              raw_delta: 400,
+            },
+          },
+          co_sources: [],
+          related_ids: [],
+          is_newborn_month: true,
+        },
+      ],
+      packages: { pypi: [], npm: [] },
+    };
+    fs.writeFileSync(
+      path.join(dataDir, 'editions/monthly/2026-11.json'),
+      JSON.stringify(frozenPriorEdition, null, 2),
+      'utf-8',
+    );
+
+    const httpClient: HttpClient = {
+      async request(req) {
+        if (req.url.includes('generativelanguage.googleapis.com')) {
+          return {
+            status: 200,
+            ok: true,
+            headers: {},
+            text: JSON.stringify({
+              choices: [
+                {
+                  message: {
+                    content: JSON.stringify({
+                      items: [
+                        {
+                          id: 'repo:org/mcp-badge-tool',
+                          is_ai_related: true,
+                          title_zh:
+                            '[![Build](https://img.shields.io/badge/ok-green)](https://github.com/org/mcp-badge-tool) <b>MCP 工具</b>',
+                          summary_zh:
+                            '<!-- meta -- secret --> 面向 AI Agent 的 MCP 服务端 ![Badge](https://glama.ai/b.svg) <!-- dangling',
+                          tags_zh: ['MCP / Skill'],
+                        },
+                      ],
+                    }),
+                  },
+                },
+              ],
+            }),
+          };
+        }
+        return { status: 404, ok: false, headers: {}, text: 'Not Found' };
+      },
+    };
+
+    await runPipeline({
+      dataDir,
+      configDir: CONFIG_DIR,
+      mode: 'backfill-only',
+      httpClient,
+      clock: createSeamClock('2026-12-02T06:17:00+08:00'),
+      sleep: noopSleep,
+      env: { GEMINI_API_KEY: 'test-gemini-key' },
+    });
+
+    const updatedPrior = JSON.parse(
+      fs.readFileSync(path.join(dataDir, 'editions/monthly/2026-11.json'), 'utf-8'),
+    );
+    const sig = updatedPrior.signals[0];
+    expect(sig.translation_status).toBe('llm_ok');
+    expect(sig.title_zh).toBe('MCP 工具');
+    expect(sig.summary_zh).toBe('面向 AI Agent 的 MCP 服务端');
+    expect(JSON.stringify(sig)).not.toContain('img.shields.io');
+    expect(JSON.stringify(sig)).not.toContain('glama.ai');
+    expect(JSON.stringify(sig)).not.toContain('secret');
+  });
+
+  it('emits secondary raw_delta for newborn/vote-based co-source entries (e.g. AlphaXiv votes on an HF Daily Papers primary signal)', async () => {
+    const dataDir = makeTempDir('jomo-cosource-delta-');
+
+    const hfAdapter: SourceAdapter = {
+      id: 'hf_daily_papers',
+      name: 'HF Daily Papers',
+      section: 'papers',
+      async fetch() {
+        return [
+          {
+            canonicalId: 'paper:2612.90001',
+            section: 'papers',
+            sourceId: 'hf_daily_papers',
+            sourceLabel: 'HF Daily Papers',
+            titleEn: 'Sparse Co-Source Paper',
+            rawSummaryEn: 'Novel sparse attention method.',
+            url: 'https://arxiv.org/abs/2612.90001',
+            publishedAt: '2026-12-10T00:00:00Z',
+            metricKind: 'upvotes',
+            metricValue: 180,
+            nativeDelta24h: 180,
+            unitLabel: '▲',
+            sourceEntry: {
+              label: 'HF Daily Papers',
+              value: '180▲',
+              url: 'https://huggingface.co/papers/2612.90001',
+              raw_value: 180,
+            },
+          },
+        ];
+      },
+    };
+
+    const alphaAdapter: SourceAdapter = {
+      id: 'alphaxiv',
+      name: 'AlphaXiv',
+      section: 'papers',
+      async fetch() {
+        return [
+          {
+            canonicalId: 'paper:2612.90001',
+            section: 'papers',
+            sourceId: 'alphaxiv',
+            sourceLabel: 'AlphaXiv',
+            titleEn: 'Sparse Co-Source Paper',
+            rawSummaryEn: 'Novel sparse attention method.',
+            url: 'https://arxiv.org/abs/2612.90001',
+            publishedAt: '2026-12-10T00:00:00Z',
+            metricKind: 'votes',
+            metricValue: 3,
+            nativeDelta24h: 0, // Even if adapter omits nativeDelta24h, vote-based newborn co-source carries raw_delta
+            unitLabel: '▲',
+            sourceEntry: {
+              label: 'AlphaXiv',
+              value: '3 votes',
+              url: 'https://www.alphaxiv.org/abs/2612.90001',
+              raw_value: 3,
+            },
+          },
+        ];
+      },
+    };
+
+    await runPipeline({
+      dataDir,
+      configDir: CONFIG_DIR,
+      clock: createSeamClock('2026-12-12T06:17:00+08:00'),
+      adapters: [hfAdapter, alphaAdapter],
+      sleep: noopSleep,
+      env: {},
+    });
+
+    const monthly = JSON.parse(
+      fs.readFileSync(path.join(dataDir, 'editions/monthly/2026-12.json'), 'utf-8'),
+    );
+    const paper = monthly.signals.find((s: { id: string }) => s.id === 'paper:2612.90001');
+    expect(paper).toBeDefined();
+    expect(paper.primary_metric.source_id).toBe('hf_daily_papers');
+    expect(paper.sources.alphaxiv.raw_value).toBe(3);
+    expect(paper.sources.alphaxiv.raw_delta).toBe(3);
+  });
 });

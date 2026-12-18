@@ -422,8 +422,6 @@ function buildTop5DiffSignals(opts: Top5DiffOptions): RawSourceItem[] {
         unitLabel: opts.metricUnitSymbol,
         badge: '评测榜首',
         isEventSource: true,
-        eventPriorTier: 'tier1',
-        eventPriorScore: 68,
         sourceEntry: {
           label: opts.boardLabelEn,
           value: scoreStr,
@@ -508,8 +506,6 @@ function buildTop5DiffSignals(opts: Top5DiffOptions): RawSourceItem[] {
       unitLabel: opts.metricUnitSymbol,
       badge: 'Top 5 刷新',
       isEventSource: true,
-      eventPriorTier: 'tier1',
-      eventPriorScore: cur.rank === 1 ? 72 : 70,
       sourceEntry: {
         label: opts.boardLabelEn,
         value: scoreStr,
@@ -567,8 +563,6 @@ function buildEpochDiffSignals(
       unitLabel: '前沿',
       badge: '新前沿模型',
       isEventSource: true,
-      eventPriorTier: 'tier1',
-      eventPriorScore: 70,
       sourceEntry: {
         label: 'Epoch AI',
         value: model.trainingComputeFlop ? `${model.trainingComputeFlop} FLOP` : '前沿模型',

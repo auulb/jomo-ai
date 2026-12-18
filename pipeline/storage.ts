@@ -1,7 +1,5 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import type { Signal } from '@shared/index';
-import { rankAndCapMonthlySignals } from './ranking';
 import { daysBetweenDates, monthsBetweenPeriods, type MonthlyRollup } from './rollup';
 
 export const MONTHLY_SECTION_CAP = 60;
@@ -13,17 +11,6 @@ export function writeJsonAtomic(filePath: string, data: unknown): void {
   const tmpPath = `${filePath}.tmp`;
   fs.writeFileSync(tmpPath, `${JSON.stringify(data, null, 2)}\n`, 'utf-8');
   fs.renameSync(tmpPath, filePath);
-}
-
-/**
- * Caps Monthly Edition published signals to Top `limitPerSection` (default 60) per Section
- * using balanced per-Source quota retention and strict Native Metric ordering.
- */
-export function capSignalsPerSection(
-  signals: readonly Signal[],
-  limitPerSection = MONTHLY_SECTION_CAP,
-): Signal[] {
-  return rankAndCapMonthlySignals(signals, limitPerSection);
 }
 
 function freezeMonthlyJsonFilesInDir(dir: string, currentMonth: string): void {

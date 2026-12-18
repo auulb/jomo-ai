@@ -113,8 +113,6 @@ export const cursorChangelogAdapter: SourceAdapter = {
         unitLabel: '更新',
         badge: 'Changelog',
         isEventSource: true,
-        eventPriorTier: 'tier2',
-        eventPriorScore: 62,
         sourceEntry: {
           label: 'Cursor Changelog',
           value: dateKey,

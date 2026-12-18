@@ -414,7 +414,6 @@ describe('Seam 1: Top-level daily pipeline end-to-end', () => {
           unitLabel: '版本',
           badge: 'v2.4.0',
           isEventSource: true,
-          eventPriorTier: 'tier1',
           sourceEntry: {
             label: 'GitHub Releases',
             value: 'v2.4.0',
@@ -436,7 +435,6 @@ describe('Seam 1: Top-level daily pipeline end-to-end', () => {
           unitLabel: '更新',
           badge: 'Changelog',
           isEventSource: true,
-          eventPriorTier: 'tier2',
           sourceEntry: {
             label: 'Cursor Changelog',
             value: '2026-12-16',
@@ -480,7 +478,6 @@ describe('Seam 1: Top-level daily pipeline end-to-end', () => {
           unitLabel: '%',
           badge: 'Top 5 刷新',
           isEventSource: true,
-          eventPriorTier: 'tier1',
           sourceEntry: {
             label: 'SWE-bench',
             value: '72.4%',
@@ -524,7 +521,6 @@ describe('Seam 1: Top-level daily pipeline end-to-end', () => {
           unitLabel: '收录',
           badge: 'MCP 新增',
           isEventSource: true,
-          eventPriorTier: 'tier3',
           sourceEntry: {
             label: 'MCP Registry',
             value: '最新收录',
@@ -610,7 +606,6 @@ describe('Seam 1: Top-level daily pipeline end-to-end', () => {
           unitLabel: '篇',
           badge: '官方工程',
           isEventSource: true,
-          eventPriorTier: 'tier1',
           sourceEntry: {
             label: 'Anthropic Engineering',
             value: '工程长文',
@@ -632,7 +627,6 @@ describe('Seam 1: Top-level daily pipeline end-to-end', () => {
           unitLabel: '集',
           badge: '播客',
           isEventSource: true,
-          eventPriorTier: 'tier2',
           sourceEntry: {
             label: 'Latent Space',
             value: '播客单集',
@@ -1415,7 +1409,7 @@ describe('Seam 1: Top-level daily pipeline end-to-end', () => {
     expect(validateEdition(monthly).ok).toBe(true);
     expect(monthly.meta.stats.total_signals).toBe(85);
     expect(monthly.meta.stats.published_signals).toBe(60);
-    expect(monthly.meta.stats.section_counts['models-benchmarks']).toBe(85);
+    expect(monthly.meta.stats.section_counts['models-benchmarks']).toBe(60);
     expect(monthly.meta.stats.covered_sources).toBe(3);
 
     // Balanced water-filling across 3 websites (55, 25, 5) for cap=60 -> bench keeps all 5,
@@ -1540,7 +1534,7 @@ describe('Seam 1: Top-level daily pipeline end-to-end', () => {
     expect(decMonthly.signals.filter((s: { section: string }) => s.section === 'papers')).toHaveLength(2);
     expect(decMonthly.meta.stats.published_signals).toBe(62);
     expect(decMonthly.meta.stats.total_signals).toBe(70);
-    expect(decMonthly.meta.stats.section_counts['open-source']).toBe(68);
+    expect(decMonthly.meta.stats.section_counts['open-source']).toBe(60);
     expect(decMonthly.meta.stats.section_counts.papers).toBe(2);
 
     // 2. 45-day snapshot retention & 6-month frozen rollup pruning (public edition preserved)
@@ -1601,7 +1595,7 @@ describe('Seam 1: Top-level daily pipeline end-to-end', () => {
     expect(index.months.find((m: { period: string }) => m.period === '2026-12')).toMatchObject({
       frozen: true,
       total_signals: 70,
-      section_counts: expect.objectContaining({ 'open-source': 68, papers: 2 }),
+      section_counts: expect.objectContaining({ 'open-source': 60, papers: 2 }),
     });
     expect(fs.existsSync(path.join(dataDir, 'editions/daily'))).toBe(false);
   });

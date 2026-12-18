@@ -616,7 +616,6 @@ export const mcpRegistryAdapter: SourceAdapter = {
         unitLabel: '收录',
         badge,
         isEventSource: true,
-        eventPriorTier: 'tier3',
         ...(repoSlug ? { relatedIds: [`repo:${repoSlug}`] } : {}),
         sourceEntry: {
           label: 'MCP Registry',
@@ -773,7 +772,6 @@ export const awesomeMcpAdapter: SourceAdapter = {
         unitLabel: '收录',
         badge: 'Awesome MCP 新增',
         isEventSource: true,
-        eventPriorTier: 'tier3',
         ...(entry.repoSlug ? { relatedIds: [`repo:${entry.repoSlug}`] } : {}),
         sourceEntry: {
           label: 'Awesome MCP',
