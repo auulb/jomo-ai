@@ -1,13 +1,18 @@
 import { SECTIONS, type SectionId } from '@shared/index';
 import { JomoLogo, MoonIcon, SearchIcon, SunIcon } from './Icons';
+import { VipProButton } from './VipProButton';
 import { buildHomeUrl, type ThemeMode } from './workbench-helpers';
 
 export interface TopNavProps {
   basePath: string;
   activeSection: 'discover' | SectionId;
   theme: ThemeMode;
+  isPro: boolean;
+  isAuthenticated: boolean;
   onSelectSection: (sectionId: 'discover' | SectionId) => void;
   onOpenSearch: () => void;
+  onOpenLogin: () => void;
+  onOpenPro: () => void;
   onToggleTheme: () => void;
 }
 
@@ -15,8 +20,12 @@ export function TopNav({
   basePath,
   activeSection,
   theme,
+  isPro,
+  isAuthenticated,
   onSelectSection,
   onOpenSearch,
+  onOpenLogin,
+  onOpenPro,
   onToggleTheme,
 }: TopNavProps) {
   const isDiscover = activeSection === 'discover';
@@ -74,6 +83,12 @@ export function TopNav({
             <span class="search-trigger-label">检索</span>
             <span class="kbd">⌘K</span>
           </button>
+
+          <button type="button" class="vip-nav-login" onClick={onOpenLogin}>
+            {isAuthenticated ? '会员' : '登录'}
+          </button>
+
+          <VipProButton isPro={isPro} onClick={onOpenPro} />
 
           <button
             type="button"

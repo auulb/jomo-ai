@@ -38,7 +38,10 @@ import { SearchModal } from './SearchModal';
 import { SectionSignalPanel } from './SectionSignalPanel';
 import { SignalInspector } from './SignalInspector';
 import { TopNav } from './TopNav';
+import { VipPricingModal, type VipModalTab } from './VipPricingModal';
+import { VipToolsDrawer, type VipToolsTab } from './VipToolsDrawer';
 import { useEditionLoader } from './useEditionLoader';
+import { useVipSession } from './useVipSession';
 import { useWorkbenchKeyboard } from './useWorkbenchKeyboard';
 import {
   buildPackageArchiveMonths,
@@ -60,11 +63,27 @@ export function Workbench({ initialIndex, initialEdition, basePath }: WorkbenchP
 
   const [theme, setTheme] = useState<ThemeMode>(detectInitialTheme);
   const [dateTab, setDateTab] = useState<SectionDateTab>('current');
+  const [vipModalTab, setVipModalTab] = useState<VipModalTab | null>(null);
+  const [toolsDrawerTab, setToolsDrawerTab] = useState<VipToolsTab | null>(null);
+  const [activeSection, setActiveSection] = useState<'discover' | SectionId>('discover');
+  const [activeSourceId, setActiveSourceId] = useState<string | null>(null);
+
+  const activeSectionRef = useRef<'discover' | SectionId>(activeSection);
+  activeSectionRef.current = activeSection;
+  const dateTabRef = useRef<SectionDateTab>(dateTab);
+  dateTabRef.current = dateTab;
+  const activeSourceIdRef = useRef<string | null>(activeSourceId);
+  activeSourceIdRef.current = activeSourceId;
+
   const {
     editionsByPeriod,
+    lockedPreviewsBySection,
+    staticLockedSections,
     loadingEdition,
     loadError,
     cancelPendingLoads,
+    clearLockedPreviews,
+    evictPrivateArchives,
     loadForDateTab,
   } = useEditionLoader({
     initialIndex,
@@ -73,8 +92,44 @@ export function Workbench({ initialIndex, initialEdition, basePath }: WorkbenchP
     prevMonth,
     basePath,
   });
-  const [activeSection, setActiveSection] = useState<'discover' | SectionId>('discover');
-  const [activeSourceId, setActiveSourceId] = useState<string | null>(null);
+
+  const {
+    vipSession,
+    apiAvailable,
+    redeem,
+    sendOtp,
+    verifyOtp,
+    logout,
+    markHasApiToken,
+    updateAlertSummary,
+  } = useVipSession({
+    basePath,
+    onProStatusChange: (nextSession, prevIsPro) => {
+      if (nextSession.isPro && !prevIsPro) {
+        clearLockedPreviews();
+        if (activeSectionRef.current !== 'discover' && dateTabRef.current === 'archive') {
+          loadForDateTab(
+            activeSectionRef.current,
+            'archive',
+            activeSourceIdRef.current,
+            () => setActiveSourceId(null),
+            true,
+          );
+        }
+      } else if (!nextSession.isPro && prevIsPro) {
+        evictPrivateArchives();
+        if (activeSectionRef.current !== 'discover' && dateTabRef.current === 'archive') {
+          loadForDateTab(
+            activeSectionRef.current,
+            'archive',
+            activeSourceIdRef.current,
+            () => setActiveSourceId(null),
+            false,
+          );
+        }
+      }
+    },
+  });
   const [discoverInspectSourceId, setDiscoverInspectSourceId] = useState<string | null>(null);
   const [sortBy, setSortBy] = useState<SortMode>('delta');
   const [activeTag, setActiveTag] = useState<ControlledTag | null>(null);
@@ -131,7 +186,13 @@ export function Workbench({ initialIndex, initialEdition, basePath }: WorkbenchP
   const handleSelectDateTab = (nextTab: SectionDateTab) => {
     if (activeSection === 'discover') return;
     setDateTab(nextTab);
-    loadForDateTab(activeSection, nextTab, activeSourceId, () => setActiveSourceId(null));
+    loadForDateTab(
+      activeSection,
+      nextTab,
+      activeSourceId,
+      () => setActiveSourceId(null),
+      vipSession.isPro,
+    );
   };
 
   const activeEdition = edition ?? initialEdition;
@@ -261,6 +322,13 @@ export function Workbench({ initialIndex, initialEdition, basePath }: WorkbenchP
     sortBy,
   ]);
 
+  const activeLockedPreview =
+    !isDiscover && !isPackagePulse ? (lockedPreviewsBySection[activeSection] ?? null) : null;
+  const activeStaticLocked =
+    !isDiscover && !isPackagePulse ? Boolean(staticLockedSections[activeSection]) : false;
+  const hasLockedArchive =
+    isArchiveMode && !vipSession.isPro && (activeLockedPreview !== null || activeStaticLocked);
+
   const visibleItems: SignalSelectionItem[] = useMemo(() => {
     if (isPackagePulse) return [];
     if (isDiscover) {
@@ -272,6 +340,14 @@ export function Workbench({ initialIndex, initialEdition, basePath }: WorkbenchP
       }));
     }
     if (isArchiveMode) {
+      if (hasLockedArchive && activeLockedPreview && activeLockedPreview.preview_signals.length > 0) {
+        return activeLockedPreview.preview_signals.map((signal) => ({
+          key: makeSignalSelectionKey(activeLockedPreview.period, signal.id),
+          period: activeLockedPreview.period,
+          frozen: activeLockedPreview.frozen,
+          signal,
+        }));
+      }
       return archiveMonthGroups.flatMap((group) => group.items);
     }
     if (!edition) return [];
@@ -289,6 +365,8 @@ export function Workbench({ initialIndex, initialEdition, basePath }: WorkbenchP
     isPackagePulse,
     isDiscover,
     isArchiveMode,
+    hasLockedArchive,
+    activeLockedPreview,
     discoverNavigableSignals,
     latestMonth,
     initialEdition.frozen,
@@ -558,8 +636,12 @@ export function Workbench({ initialIndex, initialEdition, basePath }: WorkbenchP
         basePath={basePath}
         activeSection={activeSection}
         theme={theme}
+        isPro={vipSession.isPro}
+        isAuthenticated={vipSession.authenticated}
         onSelectSection={(sec) => handleSelectSection(sec)}
         onOpenSearch={() => setSearchOpen(true)}
+        onOpenLogin={() => setVipModalTab(vipSession.authenticated ? 'upgrade' : 'login')}
+        onOpenPro={() => setVipModalTab('upgrade')}
         onToggleTheme={handleToggleTheme}
       />
 
@@ -596,6 +678,7 @@ export function Workbench({ initialIndex, initialEdition, basePath }: WorkbenchP
               cards={discoverCards}
               selectedSignalId={selectedSignal?.id ?? null}
               drawerOpen={drawerOpen}
+              isPro={vipSession.isPro}
               onDrillDown={handleDrillDownFromDiscover}
               onInspectSignal={(sig, sourceId) => {
                 setSelectedKey(makeSignalSelectionKey(latestMonth, sig.id));
@@ -604,6 +687,7 @@ export function Workbench({ initialIndex, initialEdition, basePath }: WorkbenchP
               }}
               onSearchWithQuery={handleSearchFromDiscover}
               onJumpToTag={handleJumpToTagFromDiscover}
+              onOpenUpgrade={() => setVipModalTab('upgrade')}
             />
           ) : isPackagePulse ? (
             <PackagePulseView
@@ -644,6 +728,11 @@ export function Workbench({ initialIndex, initialEdition, basePath }: WorkbenchP
               singleSourceSignals={singleSourceSignals}
               archiveMonthGroups={archiveMonthGroups}
               selectedKey={selectedItem?.key}
+              isPro={vipSession.isPro}
+              apiAvailable={apiAvailable}
+              hasLockedArchive={hasLockedArchive}
+              lockedPreview={activeLockedPreview}
+              archiveIndexTotal={archiveIndexTotal}
               onSelectDateTab={handleSelectDateTab}
               onSelectSort={setSortBy}
               onSelectSourcePill={handleSelectSourcePill}
@@ -651,6 +740,9 @@ export function Workbench({ initialIndex, initialEdition, basePath }: WorkbenchP
               onToggleTag={(tag) => setActiveTag((prev) => (prev === tag ? null : tag))}
               onToggleShowAllTags={() => setShowAllTags((prev) => !prev)}
               onSelectRow={handleSelectRow}
+              onOpenVipModal={(tab) => setVipModalTab(tab)}
+              onOpenTools={(tab) => setToolsDrawerTab(tab)}
+              onRedeem={redeem}
             />
           )}
         </section>
@@ -687,6 +779,34 @@ export function Workbench({ initialIndex, initialEdition, basePath }: WorkbenchP
           onChangeActiveIdx={setSearchActiveIdx}
           onSelectHit={handleSelectSearchHit}
           onClose={() => setSearchOpen(false)}
+        />
+      )}
+
+      {vipModalTab && (
+        <VipPricingModal
+          initialTab={vipModalTab}
+          vipSession={vipSession}
+          apiAvailable={apiAvailable}
+          onClose={() => setVipModalTab(null)}
+          onRedeem={redeem}
+          onSendOtp={sendOtp}
+          onVerifyOtp={verifyOtp}
+          onLogout={logout}
+        />
+      )}
+
+      {toolsDrawerTab && vipSession.isPro && !isDiscover && !isPackagePulse && (
+        <VipToolsDrawer
+          basePath={basePath}
+          initialTab={toolsDrawerTab}
+          vipSession={vipSession}
+          sectionId={activeSection}
+          sectionName={activeSecMeta?.name ?? ''}
+          currentPeriod={edition?.period ?? latestMonth}
+          isArchiveMode={isArchiveMode}
+          onClose={() => setToolsDrawerTab(null)}
+          onTokenRotated={markHasApiToken}
+          onAlertUpdated={updateAlertSummary}
         />
       )}
     </div>

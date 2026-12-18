@@ -2,6 +2,7 @@ import { useMemo, useState } from 'preact/hooks';
 import type { ControlledTag, SectionId, Signal } from '@shared/index';
 import { formatSignalMetric, type DiscoverWebsiteCard } from '@src/lib/signals-view';
 import { SearchIcon } from './Icons';
+import { VipDiscoverPromo } from './VipDiscoverPromo';
 import { metricValueClass, truncateEnglishSnippet } from './workbench-helpers';
 
 const CURATED_SOURCE_PRIORITY: readonly string[] = [
@@ -58,10 +59,12 @@ export interface DiscoverOverviewProps {
   cards: readonly DiscoverWebsiteCard[];
   selectedSignalId: string | null;
   drawerOpen: boolean;
+  isPro: boolean;
   onDrillDown: (sectionId: SectionId, sourceId: string) => void;
   onInspectSignal: (sig: Signal, sourceId: string) => void;
   onSearchWithQuery: (query: string) => void;
   onJumpToTag: (tag: ControlledTag) => void;
+  onOpenUpgrade: () => void;
 }
 
 function curateDiscoverCards(
@@ -108,10 +111,12 @@ export function DiscoverOverview({
   cards,
   selectedSignalId,
   drawerOpen,
+  isPro,
   onDrillDown,
   onInspectSignal,
   onSearchWithQuery,
   onJumpToTag,
+  onOpenUpgrade,
 }: DiscoverOverviewProps) {
   const [heroInput, setHeroInput] = useState('');
   const curatedCards = useMemo(() => curateDiscoverCards(cards, 9), [cards]);
@@ -272,6 +277,8 @@ export function DiscoverOverview({
           </div>
         </section>
       )}
+
+      <VipDiscoverPromo isPro={isPro} onOpenUpgrade={onOpenUpgrade} />
     </div>
   );
 }
