@@ -2,21 +2,17 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { PRIVATE_ARCHIVES_DIR_NAME, resolveEditionsDir } from '@shared/editions-dir.mjs';
 import { FileSystemArchiveRepository, type ArchiveRepository } from './archive-repo';
+import {
+  createDefaultEmailSender,
+  type EmailMessage,
+  type EmailSender,
+} from './email';
 import { InMemoryVipStore, NeonVipStore, type VipStore } from './store';
+
+export type { EmailMessage, EmailSender };
 
 export interface Clock {
   now(): Date;
-}
-
-export interface EmailMessage {
-  to: string;
-  subject: string;
-  text: string;
-  html?: string;
-}
-
-export interface EmailSender {
-  send(message: EmailMessage): Promise<{ ok: boolean; error?: string }>;
 }
 
 export interface VipApiDeps {
@@ -26,6 +22,7 @@ export interface VipApiDeps {
   clock: Clock;
   isProduction?: boolean;
   emailSender?: EmailSender;
+  env?: Record<string, string | undefined>;
   alertDispatchSecret?: string;
   siteUrl?: string;
   webhookFetch?: (url: string, init: RequestInit) => Promise<Response>;
@@ -86,6 +83,7 @@ export function createDefaultVipApiDeps(options: {
   const sessionSecret = env.VIP_SESSION_SECRET?.trim() || LOCAL_DEV_FALLBACK_SECRET;
   const store = getDefaultStore(env.DATABASE_URL);
   const archiveDir = resolvePrivateArchiveDir(cwd, env);
+  const emailSender = createDefaultEmailSender(env);
 
   return {
     store,
@@ -93,6 +91,8 @@ export function createDefaultVipApiDeps(options: {
     sessionSecret,
     clock: { now: () => new Date() },
     isProduction,
+    emailSender,
+    env,
     alertDispatchSecret: env.ALERT_DISPATCH_SECRET?.trim() || undefined,
     siteUrl: env.JOMO_SITE_URL?.trim() || undefined,
   };

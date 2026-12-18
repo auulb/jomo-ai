@@ -6,9 +6,11 @@ import { errorResponse } from './http';
 import { handleMcp } from './mcp';
 import { handleRss } from './rss';
 import { handleVipAlerts, handleVipAlertsTest } from './vip-alerts';
+import { handleVipLogout, handleVipRequestOtp, handleVipVerifyOtp } from './vip-auth';
 import { handleVipMe } from './vip-me';
 import { handleVipRedeem } from './vip-redeem';
 import { handleVipTokenRotate } from './vip-token-rotate';
+import { handleAfdianWebhook } from './vip-webhooks-afdian';
 
 export { handleArchivePeriod } from './archive';
 export { handleCronDispatchAlerts } from './cron-dispatch-alerts';
@@ -16,9 +18,11 @@ export { handleExport } from './export';
 export { handleMcp } from './mcp';
 export { handleRss } from './rss';
 export { handleVipAlerts, handleVipAlertsTest } from './vip-alerts';
+export { handleVipLogout, handleVipRequestOtp, handleVipVerifyOtp } from './vip-auth';
 export { handleVipMe } from './vip-me';
 export { handleVipRedeem } from './vip-redeem';
 export { handleVipTokenRotate } from './vip-token-rotate';
+export { handleAfdianWebhook } from './vip-webhooks-afdian';
 
 function normalizeApiPath(pathname: string): string {
   const idx = pathname.indexOf('/api/');
@@ -35,6 +39,18 @@ export async function handleVipApiRequest(request: Request, deps: VipApiDeps): P
   }
   if (apiPath === '/api/vip/redeem') {
     return handleVipRedeem(request, deps);
+  }
+  if (apiPath === '/api/vip/auth/request-otp') {
+    return handleVipRequestOtp(request, deps);
+  }
+  if (apiPath === '/api/vip/auth/verify-otp') {
+    return handleVipVerifyOtp(request, deps);
+  }
+  if (apiPath === '/api/vip/logout') {
+    return handleVipLogout(request, deps);
+  }
+  if (apiPath === '/api/vip/webhooks/afdian') {
+    return handleAfdianWebhook(request, deps);
   }
   if (apiPath === '/api/vip/token/rotate') {
     return handleVipTokenRotate(request, deps);

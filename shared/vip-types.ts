@@ -5,12 +5,17 @@ export type VipTier = 'free' | 'pro_annual' | 'pro_lifetime';
 export type VipPlan = 'annual' | 'lifetime';
 export type WebhookChannel = 'feishu' | 'wecom' | 'dingtalk' | 'email';
 export type RedeemCodeStatus = 'unused' | 'redeemed' | 'revoked';
+export type PaymentProviderId = 'afdian_redeem' | 'afdian_webhook' | 'stripe' | 'creem';
 
 export const ARCHIVE_PREVIEW_LIMIT = 3;
 export const FOUNDER_LIFETIME_CAP = 500;
 export const ANNUAL_DURATION_DAYS = 365;
 export const UPGRADE_CREDIT_WINDOW_DAYS = 30;
 export const UPGRADE_CREDIT_CNY = 49;
+export const ANNUAL_PRICE_CNY = 49;
+export const LIFETIME_PRICE_CNY = 129;
+export const OTP_TTL_SECONDS = 15 * 60;
+export const OTP_MAX_ATTEMPTS = 5;
 
 export interface VipAccount {
   email: string;
@@ -52,6 +57,20 @@ export interface OtpCodeRecord {
   createdAt: string;
 }
 
+export interface PaymentLedgerRecord {
+  orderId: string;
+  provider: PaymentProviderId;
+  email: string;
+  plan: VipPlan;
+  grossAmountCny: number;
+  upgradeCreditCny: number;
+  netAmountCny: number;
+  founderNo: number | null;
+  redeemCode: string | null;
+  externalOrderId: string | null;
+  createdAt: string;
+}
+
 export interface VipAlertSummary {
   enabled: boolean;
   channel: WebhookChannel;
@@ -79,6 +98,18 @@ export interface RedeemResponse {
   plan: VipPlan;
   founderNo: number | null;
   upgradeCreditCny: number;
+}
+
+export interface OtpRequestResponse {
+  ok: true;
+  maskedEmail: string;
+  expiresInSeconds: number;
+}
+
+export type VerifyOtpResponse = VipMeResponse;
+
+export interface LogoutResponse {
+  ok: true;
 }
 
 export interface ArchiveLockedResponse {
