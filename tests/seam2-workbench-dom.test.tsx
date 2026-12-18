@@ -121,7 +121,7 @@ describe('Seam 2b: Variant B Workbench DOM interactions', () => {
     expect(directLink.target).toBe('_blank');
   });
 
-  it('supports dual-hotspot row selection and ArrowDown / ArrowUp keyboard switching in right inspector', () => {
+  it('supports dual-hotspot row selection and ArrowDown / ArrowUp keyboard switching across grouped website blocks in right inspector', () => {
     render(
       <Workbench
         initialIndex={SAMPLE_INDEX}
@@ -130,9 +130,12 @@ describe('Seam 2b: Variant B Workbench DOM interactions', () => {
       />,
     );
 
+    const topNav = screen.getByRole('navigation', { name: '主栏目导航' });
+    fireEvent.click(topNav.querySelector('[data-section-id="open-source"]') as HTMLElement);
+
     const inspector = screen.getByLabelText('双语详情检视台');
     const rows = document.querySelectorAll('.vb-list-row');
-    expect(rows.length).toBeGreaterThanOrEqual(3);
+    expect(rows.length).toBe(5);
 
     // Title link inside row opens in new tab; zero synthetic score pill column
     const firstTitleLink = rows[0]?.querySelector('a.vb-row-title-link') as HTMLAnchorElement;
@@ -155,7 +158,15 @@ describe('Seam 2b: Variant B Workbench DOM interactions', () => {
       within(inspector).getByText(/LLM inference in C\/C\+\+ with native multimodal/),
     ).toBeTruthy();
 
-    // Keyboard ArrowUp moves selection back to second row
+    // Another ArrowDown crosses seamlessly into the next website block (GitHub AI Search -> open-webui-agent)
+    fireEvent.keyDown(document.body, { key: 'ArrowDown' });
+    expect(within(inspector).getByText(/Local-first multimodal agent workspace/)).toBeTruthy();
+
+    // Keyboard ArrowUp moves selection back to llama.cpp, then FlashMLA v3
+    fireEvent.keyDown(document.body, { key: 'ArrowUp' });
+    expect(
+      within(inspector).getByText(/LLM inference in C\/C\+\+ with native multimodal/),
+    ).toBeTruthy();
     fireEvent.keyDown(document.body, { key: 'ArrowUp' });
     expect(within(inspector).getByText(/FlashMLA v3/)).toBeTruthy();
   });
@@ -174,8 +185,9 @@ describe('Seam 2b: Variant B Workbench DOM interactions', () => {
     const papersBtn = topNav.querySelector('[data-section-id="papers"]') as HTMLButtonElement;
     const modelsBtn = topNav.querySelector('[data-section-id="models-benchmarks"]') as HTMLButtonElement;
 
-    const initialRowCount = document.querySelectorAll('.vb-list-row').length;
-    expect(initialRowCount).toBe(SAMPLE_MONTHLY.signals.length);
+    // Default 发现 view renders per-website multi-column cards (zero mixed flat rows)
+    expect(document.querySelector('.discover-grid')).toBeTruthy();
+    expect(document.querySelectorAll('.vb-list-row')).toHaveLength(0);
 
     // Clicking 前沿论文 tab switches in-page, updates active indicator, and renders zero section jump strip
     fireEvent.click(papersBtn);
@@ -185,7 +197,7 @@ describe('Seam 2b: Variant B Workbench DOM interactions', () => {
     expect(document.querySelector('.vb-source-strip')).toBeNull();
 
     const filteredRows = document.querySelectorAll('.vb-list-row');
-    expect(filteredRows).toHaveLength(1);
+    expect(filteredRows).toHaveLength(3);
     expect(filteredRows[0]?.textContent).toContain('面向百万上下文推理');
 
     // Switching to 大模型评测 keeps external links strictly inside Signal items & inspector
@@ -201,11 +213,12 @@ describe('Seam 2b: Variant B Workbench DOM interactions', () => {
       ).toBeTruthy();
     }
 
-    // Clicking brand JOMO returns to 发现 in-page
+    // Clicking brand JOMO returns to 发现 overview grid in-page
     const brandLink = document.querySelector('a.brand') as HTMLAnchorElement;
     fireEvent.click(brandLink);
     expect(discoverBtn.classList.contains('is-active')).toBe(true);
-    expect(document.querySelectorAll('.vb-list-row')).toHaveLength(initialRowCount);
+    expect(document.querySelector('.discover-grid')).toBeTruthy();
+    expect(document.querySelectorAll('.vb-list-row')).toHaveLength(0);
   });
 
   it('toggles light/dark theme and persists selection to localStorage', () => {
@@ -356,12 +369,15 @@ describe('Seam 2b: Variant B Workbench DOM interactions', () => {
       />,
     );
 
+    const topNav = screen.getByRole('navigation', { name: '主栏目导航' });
     const mainShell = document.querySelector('main.vb-shell') as HTMLElement;
+
+    // Entering a signal Section uses the two-column shell with permanent right bilingual inspector
+    fireEvent.click(topNav.querySelector('[data-section-id="open-source"]') as HTMLElement);
     expect(mainShell.classList.contains('vb-shell--wide')).toBe(false);
     expect(screen.getByLabelText('双语详情检视台')).toBeTruthy();
 
     // Click horizontal nav 风向标 (package-pulse)
-    const topNav = screen.getByRole('navigation', { name: '主栏目导航' });
     const pkgTab = topNav.querySelector('[data-section-id="package-pulse"]') as HTMLElement;
     expect(pkgTab).toBeTruthy();
     expect(pkgTab.textContent?.trim()).toBe('风向标');
@@ -398,8 +414,8 @@ describe('Seam 2b: Variant B Workbench DOM interactions', () => {
     expect(npmMcpLink.rel).toContain('noopener');
     expect(npmMcpLink.textContent).toContain('+52.1%');
 
-    // Switching back to 发现 restores the sticky right bilingual inspector
-    fireEvent.click(topNav.querySelector('[data-section-id="discover"]') as HTMLElement);
+    // Switching back to 开源飙升 restores the two-column sticky right bilingual inspector
+    fireEvent.click(topNav.querySelector('[data-section-id="open-source"]') as HTMLElement);
     expect(mainShell.classList.contains('vb-shell--wide')).toBe(false);
     expect(screen.getByLabelText('双语详情检视台')).toBeTruthy();
   });
@@ -438,7 +454,7 @@ describe('Seam 2b: Variant B Workbench DOM interactions', () => {
     expect(inspPapersCool.rel).toContain('noopener');
   });
 
-  it('renders collapsible 20-Tag filter bar (default Top 8 + expand all 20) and supports cross-Section and Section-combined Tag filtering', () => {
+  it('renders collapsible 20-Tag filter bar (default Top 8 + expand all 20) and combines seamlessly with website blocks and Section switches', () => {
     render(
       <Workbench
         initialIndex={SAMPLE_INDEX}
@@ -446,6 +462,9 @@ describe('Seam 2b: Variant B Workbench DOM interactions', () => {
         basePath="/jomo-ai"
       />,
     );
+
+    const topNav = screen.getByRole('navigation', { name: '主栏目导航' });
+    fireEvent.click(topNav.querySelector('[data-section-id="open-source"]') as HTMLElement);
 
     const tagBar = screen.getByLabelText('受控主题标签筛选');
     // Default collapsed: 全部 + Top 8 tag chips + expand toggle ("全部 20 个 Tag ▾")
@@ -463,27 +482,23 @@ describe('Seam 2b: Variant B Workbench DOM interactions', () => {
       expect(within(tagBar).getByRole('button', { name: tag })).toBeTruthy();
     }
 
-    // Cross-Section Tag filtering: "推理优化" matches signals across open-source, papers, and releases
+    // Tag filtering in open-source: "推理优化" matches flash-mla-v3 and llama.cpp
     fireEvent.click(within(tagBar).getByRole('button', { name: '推理优化' }));
-    const crossSectionRows = [...document.querySelectorAll('.vb-list-row')];
-    const expectedIds = SAMPLE_MONTHLY.signals
-      .filter((s) => s.tags.includes('推理优化'))
-      .map((s) => s.id);
-    expect(crossSectionRows.map((r) => r.getAttribute('data-signal-id'))).toEqual(expectedIds);
-    expect(crossSectionRows.length).toBeGreaterThanOrEqual(3);
+    const osTagRows = [...document.querySelectorAll('.vb-list-row')];
+    expect(osTagRows.map((r) => r.getAttribute('data-signal-id'))).toEqual([
+      'repo:deepseek-ai/flash-mla-v3',
+      'repo:ggml-org/llama.cpp',
+    ]);
 
-    // Combine with a specific Section (papers) -> narrows to papers with "推理优化"
-    const topNav = screen.getByRole('navigation', { name: '主栏目导航' });
+    // Combine with papers Section -> narrows to paper:2612.04192 with "推理优化"
     fireEvent.click(topNav.querySelector('[data-section-id="papers"]') as HTMLElement);
     const combinedRows = [...document.querySelectorAll('.vb-list-row')];
     expect(combinedRows).toHaveLength(1);
     expect(combinedRows[0]?.getAttribute('data-signal-id')).toBe('paper:2612.04192');
 
-    // Reset Tag filter via "全部"
-    fireEvent.click(within(tagBar).getByRole('button', { name: '全部' }));
-    expect(document.querySelectorAll('.vb-list-row')).toHaveLength(1);
-    fireEvent.click(topNav.querySelector('[data-section-id="discover"]') as HTMLElement);
-    expect(document.querySelectorAll('.vb-list-row')).toHaveLength(SAMPLE_MONTHLY.signals.length);
+    // Reset Tag filter via "全部" -> shows all 3 papers in 前沿论文
+    fireEvent.click(within(screen.getByLabelText('受控主题标签筛选')).getByRole('button', { name: '全部' }));
+    expect(document.querySelectorAll('.vb-list-row')).toHaveLength(3);
   });
 
   it('displays fallback badges only on mt_fallback (with truncated English snippet) and pending signals, with zero badge on llm_ok', () => {
@@ -528,6 +543,9 @@ describe('Seam 2b: Variant B Workbench DOM interactions', () => {
         basePath="/jomo-ai"
       />,
     );
+
+    const topNav = screen.getByRole('navigation', { name: '主栏目导航' });
+    fireEvent.click(topNav.querySelector('[data-section-id="open-source"]') as HTMLElement);
 
     const llmOkRow = document.querySelector('[data-signal-id="repo:test/llm-ok"]') as HTMLElement;
     const mtRow = document.querySelector('[data-signal-id="repo:test/mt-fallback"]') as HTMLElement;
@@ -647,7 +665,7 @@ describe('Seam 2b: Variant B Workbench DOM interactions', () => {
     expect(screen.queryByRole('dialog', { name: '全局检索' })).toBeNull();
   });
 
-  it('reorders list in real time by 原生增量 / 当前总量 / 最新发布 and keeps zero section-level external jump strips across all Sections', () => {
+  it('reorders signals within website blocks and single-source views by 原生增量 / 当前总量 / 最新发布, defaults event sources to 最新发布, and keeps zero section-level external jump strips', () => {
     render(
       <Workbench
         initialIndex={SAMPLE_INDEX}
@@ -656,12 +674,19 @@ describe('Seam 2b: Variant B Workbench DOM interactions', () => {
       />,
     );
 
-    const getRowIds = () =>
-      [...document.querySelectorAll('.vb-list-row')].map((el) =>
+    const topNav = screen.getByRole('navigation', { name: '主栏目导航' });
+    fireEvent.click(topNav.querySelector('[data-section-id="open-source"]') as HTMLElement);
+
+    const getGhTrendingIds = () => {
+      const ghBlock = document.querySelector(
+        '.vb-source-group[data-source-group="github_trending"]',
+      ) as HTMLElement;
+      return [...ghBlock.querySelectorAll('.vb-list-row')].map((el) =>
         el.getAttribute('data-signal-id'),
       );
+    };
 
-    // 1. Default sort: 原生增量 (Monthly delta_month desc: 11420 > 8940 > 5740 > 3368 > 2840)
+    // 1. Default sort in metric Section: 原生增量 (delta_month desc: 11420 > 8940 > 5740)
     const sortGroup = screen.getByRole('group', { name: '排序方式' });
     const deltaBtn = within(sortGroup).getByRole('button', { name: '原生增量' });
     const totalBtn = within(sortGroup).getByRole('button', { name: '当前总量' });
@@ -669,39 +694,53 @@ describe('Seam 2b: Variant B Workbench DOM interactions', () => {
     expect(within(sortGroup).queryByRole('button', { name: 'JOMO 分' })).toBeNull();
 
     expect(deltaBtn.getAttribute('aria-pressed')).toBe('true');
-    expect(getRowIds().slice(0, 5)).toEqual([
+    expect(getGhTrendingIds()).toEqual([
       'repo:anthropics/claude-agent-sandbox',
       'repo:deepseek-ai/flash-mla-v3',
       'repo:ggml-org/llama.cpp',
-      'model:ms:deepseek-ai/DeepSeek-V4.1-Flash-1214',
-      'skill:skillssh:anthropics/tdd-vertical-slice',
     ]);
 
-    // 2. Sort by 当前总量 (current desc: llama.cpp 94860 > claude-agent-sandbox 11420 > flash-mla-v3 8940)
+    // 2. Sort by 当前总量 within GitHub Trending block (current desc: llama.cpp 94860 > claude-agent-sandbox 11420 > flash-mla-v3 8940)
     fireEvent.click(totalBtn);
     expect(totalBtn.getAttribute('aria-pressed')).toBe('true');
-    expect(getRowIds().slice(0, 3)).toEqual([
+    expect(getGhTrendingIds()).toEqual([
       'repo:ggml-org/llama.cpp',
       'repo:anthropics/claude-agent-sandbox',
       'repo:deepseek-ai/flash-mla-v3',
     ]);
 
-    // 3. Sort by 最新发布 (published_at desc)
+    // 3. Sort by 最新发布 within GitHub Trending block (published_at desc: flash-mla-v3 12-06 > claude-agent-sandbox 12-03 > llama.cpp 2023)
     fireEvent.click(recentBtn);
     expect(recentBtn.getAttribute('aria-pressed')).toBe('true');
-    expect(getRowIds().slice(0, 3)).toEqual([
-      'community:hn:492018',
-      'release:vllm-project/vllm@v0.9.2',
-      'release:anthropics/claude-code@v2.4.0',
+    expect(getGhTrendingIds()).toEqual([
+      'repo:deepseek-ai/flash-mla-v3',
+      'repo:anthropics/claude-agent-sandbox',
+      'repo:ggml-org/llama.cpp',
     ]);
 
-    // 4. Zero section-level external jump strip (.vb-source-strip) on discover, models-benchmarks, and package-pulse
-    expect(document.querySelector('.vb-source-strip')).toBeNull();
+    // 4. Event-type Section (工具链发版) automatically defaults to 最新发布 (v0.9.2 Dec 16 > v2.4.0 Dec 15)
+    fireEvent.click(topNav.querySelector('[data-section-id="releases"]') as HTMLElement);
+    const releaseSortGroup = screen.getByRole('group', { name: '排序方式' });
+    expect(
+      within(releaseSortGroup).getByRole('button', { name: '最新发布' }).getAttribute('aria-pressed'),
+    ).toBe('true');
+    expect(
+      [...document.querySelectorAll('.vb-list-row')].map((el) =>
+        el.getAttribute('data-signal-id'),
+      ),
+    ).toEqual(['release:vllm-project/vllm@v0.9.2', 'release:anthropics/claude-code@v2.4.0']);
 
-    const topNav = screen.getByRole('navigation', { name: '主栏目导航' });
+    // 5. Event-type Source pill (SWE-bench inside 大模型评测) also defaults to 最新发布; zero section-level jump strips
     fireEvent.click(topNav.querySelector('[data-section-id="models-benchmarks"]') as HTMLElement);
     expect(document.querySelector('.vb-source-strip')).toBeNull();
     expect(document.body.textContent).not.toContain('本栏数据源直达');
+    const mbSources = screen.getByLabelText('来源网站筛选');
+    fireEvent.click(mbSources.querySelector('[data-source-id="bench_swebench"]') as HTMLElement);
+    expect(
+      within(screen.getByRole('group', { name: '排序方式' }))
+        .getByRole('button', { name: '最新发布' })
+        .getAttribute('aria-pressed'),
+    ).toBe('true');
 
     fireEvent.click(topNav.querySelector('[data-section-id="package-pulse"]') as HTMLElement);
     expect(document.querySelector('.vb-source-strip')).toBeNull();
@@ -716,6 +755,9 @@ describe('Seam 2b: Variant B Workbench DOM interactions', () => {
         basePath="/jomo-ai"
       />,
     );
+
+    const topNav = screen.getByRole('navigation', { name: '主栏目导航' });
+    fireEvent.click(topNav.querySelector('[data-section-id="open-source"]') as HTMLElement);
 
     const inspector = screen.getByLabelText('双语详情检视台');
     const backdrop = document.querySelector('.vb-drawer-backdrop') as HTMLElement;
@@ -761,13 +803,12 @@ describe('Seam 2b: Variant B Workbench DOM interactions', () => {
 
     // 5. Redundant mobile strip is gone; single horizontal top nav handles Section switching and closes drawer
     expect(screen.queryByRole('navigation', { name: '移动端栏目切换' })).toBeNull();
-    const topNav = screen.getByRole('navigation', { name: '主栏目导航' });
 
     fireEvent.click(rows[0]!);
     expect(inspector.classList.contains('is-drawer-open')).toBe(true);
     fireEvent.click(within(topNav).getByRole('button', { name: '前沿论文' }));
     expect(inspector.classList.contains('is-drawer-open')).toBe(false);
-    expect(document.querySelectorAll('.vb-list-row')).toHaveLength(1);
+    expect(document.querySelectorAll('.vb-list-row')).toHaveLength(3);
 
     // Switch to 风向标 -> hides right bilingual inspector & expands PyPI/npm dual table
     fireEvent.click(within(topNav).getByRole('button', { name: '风向标' }));
@@ -899,24 +940,10 @@ describe('Seam 2b: Variant B Workbench DOM interactions', () => {
       />,
     );
 
-    const inspector = screen.getByLabelText('双语详情检视台');
-    // 1. Co-occurrence badge on paper:2612.04192 ("AlphaXiv +194") must be an <a> pointing to AlphaXiv URL
-    const paperRow = document.querySelector(
-      '.vb-list-row[data-signal-id="paper:2612.04192"]',
-    ) as HTMLElement;
-    const alphaxivBadge = within(paperRow).getByRole('link', {
-      name: /AlphaXiv \+194/,
-    }) as HTMLAnchorElement;
-    expect(alphaxivBadge.href).toBe('https://www.alphaxiv.org/abs/2612.04192');
-    expect(alphaxivBadge.target).toBe('_blank');
-    expect(alphaxivBadge.rel).toContain('noopener');
+    const topNav = screen.getByRole('navigation', { name: '主栏目导航' });
 
-    // Clicking the co-occurrence badge selects that row without opening the drawer
-    fireEvent.click(alphaxivBadge);
-    expect(within(inspector).getByText(/Native Sparse Decoding/)).toBeTruthy();
-    expect(inspector.classList.contains('is-drawer-open')).toBe(false);
-
-    // Co-occurrence badge on Signal 0 ("HN +684") points to HN discussion URL; fallback badge ("Lobste.rs +52") falls back to sig.url
+    // 1. Co-occurrence badges in open-source: "HN +684" points to HN URL; fallback "Lobste.rs +52" falls back to sig.url
+    fireEvent.click(topNav.querySelector('[data-section-id="open-source"]') as HTMLElement);
     const firstRow = document.querySelector(
       '.vb-list-row[data-signal-id="repo:anthropics/claude-agent-sandbox"]',
     ) as HTMLElement;
@@ -927,7 +954,24 @@ describe('Seam 2b: Variant B Workbench DOM interactions', () => {
     }) as HTMLAnchorElement;
     expect(lobstersBadge.href).toBe('https://github.com/anthropics/claude-agent-sandbox');
 
-    // 2. Activate a Tag ("架构与算法") that matches paper:2612.04192 but NOT its related repo FlashMLA v3
+    // 2. In papers: co-occurrence badge on paper:2612.04192 ("AlphaXiv +194") opens AlphaXiv URL without opening drawer
+    fireEvent.click(topNav.querySelector('[data-section-id="papers"]') as HTMLElement);
+    const inspector = screen.getByLabelText('双语详情检视台');
+    const paperRow = document.querySelector(
+      '.vb-list-row[data-signal-id="paper:2612.04192"]',
+    ) as HTMLElement;
+    const alphaxivBadge = within(paperRow).getByRole('link', {
+      name: /AlphaXiv \+194/,
+    }) as HTMLAnchorElement;
+    expect(alphaxivBadge.href).toBe('https://www.alphaxiv.org/abs/2612.04192');
+    expect(alphaxivBadge.target).toBe('_blank');
+    expect(alphaxivBadge.rel).toContain('noopener');
+
+    fireEvent.click(alphaxivBadge);
+    expect(within(inspector).getByText(/Native Sparse Decoding/)).toBeTruthy();
+    expect(inspector.classList.contains('is-drawer-open')).toBe(false);
+
+    // 3. Activate a Tag ("架构与算法") that matches paper:2612.04192 but NOT its related repo FlashMLA v3
     const tagBar = screen.getByLabelText('受控主题标签筛选');
     const expandBtn = within(tagBar).queryByRole('button', { name: /全部 20 个 Tag/ });
     if (expandBtn) fireEvent.click(expandBtn);
@@ -994,5 +1038,301 @@ describe('Seam 2b: Variant B Workbench DOM interactions', () => {
     const kpiCards = document.querySelectorAll('.kpi-card');
     expect(kpiCards[2]?.textContent).toContain('2 / 3');
     expect(kpiCards[2]?.textContent).toContain('历史归档');
+  });
+
+  it('renders 发现 overview as multi-column per-website Top 5 cards (zero cross-platform mixed list), drills down to target Section & Source pill on card title / 查看全部 click, and opens bilingual inspector on item click', () => {
+    const extraGithubSignals = Array.from({ length: 4 }, (_, i) => ({
+      ...SAMPLE_MONTHLY.signals[0]!,
+      id: `repo:extra/proj-${i + 1}`,
+      title_en: `extra/proj-${i + 1} — Extra trending AI repo #${i + 1}`,
+      title_zh: `额外开源项目 #${i + 1}`,
+      primary_metric: {
+        ...SAMPLE_MONTHLY.signals[0]!.primary_metric,
+        current: 4000 - i * 500,
+        delta_month: 4000 - i * 500,
+      },
+      sources: {
+        github_trending: {
+          label: 'GitHub Trending',
+          value: `${4000 - i * 500}★`,
+          delta: `+${4000 - i * 500}★`,
+          url: `https://github.com/extra/proj-${i + 1}`,
+          raw_value: 4000 - i * 500,
+          raw_delta: 4000 - i * 500,
+        },
+      },
+      co_sources: [],
+      related_ids: [],
+    }));
+
+    const richEdition: Edition = {
+      ...SAMPLE_MONTHLY,
+      signals: [...SAMPLE_MONTHLY.signals, ...extraGithubSignals],
+    };
+
+    render(
+      <Workbench
+        initialIndex={SAMPLE_INDEX}
+        initialEdition={richEdition}
+        basePath="/jomo-ai"
+      />,
+    );
+
+    // 1. Default landing view is 发现 with 4 real KPI cards and multi-column per-website grid (zero mixed flat list)
+    const discoverGrid = document.querySelector('.discover-grid') as HTMLElement;
+    expect(discoverGrid).toBeTruthy();
+    expect(document.querySelectorAll('.vb-list-row')).toHaveLength(0);
+
+    const kpiCards = document.querySelectorAll('.kpi-card');
+    expect(kpiCards).toHaveLength(4);
+    expect(kpiCards[0]?.textContent).toContain('当期收录去重');
+    expect(kpiCards[1]?.textContent).toContain('覆盖来源网站');
+
+    // 2. GitHub Trending card caps at strictly Top 5 ranked by real Native Metric
+    const ghCard = discoverGrid.querySelector(
+      '.discover-card[data-discover-section="open-source"][data-discover-source="github_trending"]',
+    ) as HTMLElement;
+    expect(ghCard).toBeTruthy();
+    const ghItems = [...ghCard.querySelectorAll('.discover-item')];
+    expect(ghItems).toHaveLength(5);
+    expect(ghItems.map((el) => el.getAttribute('data-signal-id'))).toEqual([
+      'repo:anthropics/claude-agent-sandbox',
+      'repo:deepseek-ai/flash-mla-v3',
+      'repo:ggml-org/llama.cpp',
+      'repo:extra/proj-1',
+      'repo:extra/proj-2',
+    ]);
+
+    // AlphaXiv card ranks all AlphaXiv signals by their AlphaXiv metric (260 > 194 > 140)
+    const alphaxivCard = discoverGrid.querySelector(
+      '.discover-card[data-discover-section="papers"][data-discover-source="alphaxiv"]',
+    ) as HTMLElement;
+    expect(alphaxivCard).toBeTruthy();
+    const alphaxivItems = [...alphaxivCard.querySelectorAll('.discover-item')];
+    expect(alphaxivItems.map((el) => el.getAttribute('data-signal-id'))).toEqual([
+      'paper:2612.05510',
+      'paper:2612.04192',
+      'paper:2612.06104',
+    ]);
+    expect(alphaxivItems[1]?.textContent).toContain('194 votes');
+
+    // 3. Clicking any item in a Discover card opens bilingual detail inspection drawer
+    fireEvent.click(alphaxivItems[1]!);
+    const inspector = screen.getByLabelText('双语详情检视台');
+    expect(inspector.classList.contains('is-drawer-open')).toBe(true);
+    expect(within(inspector).getByText(/Native Sparse Decoding/)).toBeTruthy();
+
+    // 4. Clicking card title jumps directly into target Section & selects that website's Source pill
+    const alphaxivTitleBtn = alphaxivCard.querySelector('.discover-card-title') as HTMLButtonElement;
+    fireEvent.click(alphaxivTitleBtn);
+
+    const topNav = screen.getByRole('navigation', { name: '主栏目导航' });
+    expect(
+      topNav.querySelector('[data-section-id="papers"]')?.classList.contains('is-active'),
+    ).toBe(true);
+    const sourceBar = screen.getByLabelText('来源网站筛选');
+    const alphaxivPill = sourceBar.querySelector('[data-source-id="alphaxiv"]') as HTMLButtonElement;
+    expect(alphaxivPill.classList.contains('is-active')).toBe(true);
+
+    // 5. Return to 发现 and click "查看全部" on GitHub AI Search card -> enters open-source + github_search pill
+    fireEvent.click(topNav.querySelector('[data-section-id="discover"]') as HTMLElement);
+    const ghSearchCard = document.querySelector(
+      '.discover-card[data-discover-section="open-source"][data-discover-source="github_search"]',
+    ) as HTMLElement;
+    expect(ghSearchCard).toBeTruthy();
+    fireEvent.click(within(ghSearchCard).getByRole('button', { name: /查看全部/ }));
+
+    expect(
+      topNav.querySelector('[data-section-id="open-source"]')?.classList.contains('is-active'),
+    ).toBe(true);
+    const osSourceBar = screen.getByLabelText('来源网站筛选');
+    expect(
+      osSourceBar.querySelector('[data-source-id="github_search"]')?.classList.contains('is-active'),
+    ).toBe(true);
+  });
+
+  it('renders per-Section website Source pills starting with 全部网站（分块）, groups signals into zero-duplicate website blocks by primary Source, and excludes cross-Section community badges from pills', () => {
+    render(
+      <Workbench
+        initialIndex={SAMPLE_INDEX}
+        initialEdition={SAMPLE_MONTHLY}
+        basePath="/jomo-ai"
+      />,
+    );
+
+    const topNav = screen.getByRole('navigation', { name: '主栏目导航' });
+    fireEvent.click(topNav.querySelector('[data-section-id="open-source"]') as HTMLElement);
+
+    // 1. Source filter pills: starts with 全部网站（分块） + only open-source websites with data (no Hacker News!)
+    const sourceBar = screen.getByLabelText('来源网站筛选');
+    const pills = [...sourceBar.querySelectorAll<HTMLButtonElement>('button[data-source-id]')];
+    expect(pills.map((p) => p.getAttribute('data-source-id'))).toEqual([
+      'all',
+      'github_trending',
+      'github_search',
+      'github_archive',
+    ]);
+    expect(pills[0]?.textContent).toContain('全部网站（分块）');
+    expect(pills[0]?.getAttribute('aria-pressed')).toBe('true');
+    expect(sourceBar.querySelector('[data-source-id="hacker_news"]')).toBeNull();
+
+    // 2. Default grouped view renders 3 separate website blocks with headers + counts and ZERO on-screen duplicates
+    const groups = [...document.querySelectorAll<HTMLElement>('.vb-source-group')];
+    expect(groups.map((g) => g.getAttribute('data-source-group'))).toEqual([
+      'github_trending',
+      'github_search',
+      'github_archive',
+    ]);
+    expect(groups[0]?.querySelector('.vb-source-group-head')?.textContent).toContain(
+      'GitHub Trending',
+    );
+    expect(groups[0]?.querySelector('.vb-source-group-head')?.textContent).toContain('3 条');
+    expect(groups[1]?.querySelector('.vb-source-group-head')?.textContent).toContain(
+      'GitHub AI Search',
+    );
+    expect(groups[1]?.querySelector('.vb-source-group-head')?.textContent).toContain('1 条');
+    expect(groups[2]?.querySelector('.vb-source-group-head')?.textContent).toContain(
+      'GitHub 历史归档',
+    );
+
+    const allRowIds = [...document.querySelectorAll('.vb-list-row')].map((el) =>
+      el.getAttribute('data-signal-id'),
+    );
+    expect(new Set(allRowIds).size).toBe(allRowIds.length);
+    expect(allRowIds).toHaveLength(5);
+
+    // 3. Clicking "仅看此站 →" inside a website block switches cleanly to that single website view
+    fireEvent.click(within(groups[0]!).getByRole('button', { name: /仅看此站/ }));
+    expect(document.querySelectorAll('.vb-source-group')).toHaveLength(0);
+    expect(
+      document.querySelector('.vb-single-source-list')?.getAttribute('data-active-source'),
+    ).toBe('github_trending');
+    expect(document.querySelectorAll('.vb-list-row')).toHaveLength(3);
+  });
+
+  it('recalls cross-source co-occurring signals when selecting a single website pill and switches both displayed metric and sort key to that website Native Metric', () => {
+    render(
+      <Workbench
+        initialIndex={SAMPLE_INDEX}
+        initialEdition={SAMPLE_MONTHLY}
+        basePath="/jomo-ai"
+      />,
+    );
+
+    const topNav = screen.getByRole('navigation', { name: '主栏目导航' });
+    fireEvent.click(topNav.querySelector('[data-section-id="papers"]') as HTMLElement);
+
+    // 1. Default grouped view in 前沿论文: 2 blocks (HF Daily Papers: 1, AlphaXiv: 2), zero duplicates
+    const paperGroups = [...document.querySelectorAll<HTMLElement>('.vb-source-group')];
+    expect(paperGroups.map((g) => g.getAttribute('data-source-group'))).toEqual([
+      'hf_daily_papers',
+      'alphaxiv',
+    ]);
+    expect(paperGroups[0]?.querySelectorAll('.vb-list-row')).toHaveLength(1);
+    expect(paperGroups[1]?.querySelectorAll('.vb-list-row')).toHaveLength(2);
+
+    // 2. Select AlphaXiv pill -> recalls paper:2612.04192 (primary HF Daily Papers) alongside the 2 primary AlphaXiv papers
+    const sourceBar = screen.getByLabelText('来源网站筛选');
+    fireEvent.click(sourceBar.querySelector('[data-source-id="alphaxiv"]') as HTMLElement);
+
+    const alphaxivRows = [...document.querySelectorAll<HTMLElement>('.vb-list-row')];
+    // Strict AlphaXiv metric sort: 260 votes > 194 votes > 140 votes (NOT HF's 286▲!)
+    expect(alphaxivRows.map((r) => r.getAttribute('data-signal-id'))).toEqual([
+      'paper:2612.05510',
+      'paper:2612.04192',
+      'paper:2612.06104',
+    ]);
+
+    // Recalled row displays AlphaXiv metric (+194 votes), NOT HF's +286▲, and links back to AlphaXiv + co-occurrence badge
+    const recalledPaperRow = alphaxivRows[1]!;
+    expect(recalledPaperRow.querySelector('.vb-row-metric')?.textContent).toContain('+194 votes');
+    expect(recalledPaperRow.querySelector('.vb-row-metric')?.textContent).not.toContain('286▲');
+    expect(recalledPaperRow.textContent).toContain('共现 · HF Daily Papers');
+
+    // Selecting the recalled paper shows its AlphaXiv metric in right bilingual inspector while keeping full multi-source telemetry
+    fireEvent.click(recalledPaperRow);
+    const inspector = screen.getByLabelText('双语详情检视台');
+    const metricBox = inspector.querySelector('.vb-metric-box') as HTMLElement;
+    expect(metricBox.textContent).toContain('AlphaXiv');
+    expect(metricBox.textContent).toContain('+194 votes');
+    expect(within(inspector).getByText('HF Daily Papers')).toBeTruthy();
+    expect(within(inspector).getByText(/\+?286▲/)).toBeTruthy();
+
+    // 3. Select HF Daily Papers pill -> recalls paper:2612.05510 (primary AlphaXiv) with its HF metric (+120▲)
+    fireEvent.click(sourceBar.querySelector('[data-source-id="hf_daily_papers"]') as HTMLElement);
+    const hfRows = [...document.querySelectorAll<HTMLElement>('.vb-list-row')];
+    expect(hfRows.map((r) => r.getAttribute('data-signal-id'))).toEqual([
+      'paper:2612.04192',
+      'paper:2612.05510',
+    ]);
+    expect(hfRows[1]?.querySelector('.vb-row-metric')?.textContent).toContain('+120▲');
+
+    // 4. Cross-source recall in 大模型评测: HuggingFace Models pill recalls model:ms:deepseek-ai/DeepSeek-V4.1-Flash-1214
+    fireEvent.click(topNav.querySelector('[data-section-id="models-benchmarks"]') as HTMLElement);
+    const mbSourceBar = screen.getByLabelText('来源网站筛选');
+    // Switching Section resets activeSourceId back to 全部网站（分块）
+    expect(
+      mbSourceBar.querySelector('[data-source-id="all"]')?.getAttribute('aria-pressed'),
+    ).toBe('true');
+
+    fireEvent.click(mbSourceBar.querySelector('[data-source-id="huggingface_models"]') as HTMLElement);
+    const hfModelRows = [...document.querySelectorAll<HTMLElement>('.vb-list-row')];
+    expect(hfModelRows).toHaveLength(1);
+    expect(hfModelRows[0]?.getAttribute('data-signal-id')).toBe(
+      'model:ms:deepseek-ai/DeepSeek-V4.1-Flash-1214',
+    );
+    expect(hfModelRows[0]?.querySelector('.vb-row-metric')?.textContent).toContain('+3,368♥');
+  });
+
+  it('honestly presents all four delta_kind formats (monthly, observed_diff, total_only with appearances, event) without fabricating deltas', () => {
+    render(
+      <Workbench
+        initialIndex={SAMPLE_INDEX}
+        initialEdition={SAMPLE_MONTHLY}
+        basePath="/jomo-ai"
+      />,
+    );
+
+    const topNav = screen.getByRole('navigation', { name: '主栏目导航' });
+    fireEvent.click(topNav.querySelector('[data-section-id="open-source"]') as HTMLElement);
+    const inspector = screen.getByLabelText('双语详情检视台');
+
+    // 1. monthly: +11,420★ and 0 → 11,420★
+    const monthlyRow = document.querySelector(
+      '.vb-list-row[data-signal-id="repo:anthropics/claude-agent-sandbox"]',
+    ) as HTMLElement;
+    expect(monthlyRow.querySelector('.vb-row-metric')?.textContent).toContain('+11,420★');
+    expect(monthlyRow.querySelector('.vb-row-metric')?.textContent).toContain('0 → 11,420★');
+
+    // 2. observed_diff: +1,450★ and 区间差分 · 上榜 4 天
+    const observedRow = document.querySelector(
+      '.vb-list-row[data-signal-id="repo:open-webui/open-webui-agent"]',
+    ) as HTMLElement;
+    expect(observedRow.querySelector('.vb-row-metric')?.textContent).toContain('+1,450★');
+    expect(observedRow.querySelector('.vb-row-metric')?.textContent).toContain('区间差分 · 上榜 4 天');
+    fireEvent.click(observedRow);
+    expect(within(inspector).getByText(/观测区间差分/)).toBeTruthy();
+    expect(within(inspector).getByText(/12,100 → 13,550★/)).toBeTruthy();
+
+    // 3. total_only: 72,100★ and 上榜 1 天 (NEVER +0★ or fake delta!)
+    const totalOnlyRow = document.querySelector(
+      '.vb-list-row[data-signal-id="repo:langchain-ai/deep-agents-legacy"]',
+    ) as HTMLElement;
+    const totalOnlyMetric = totalOnlyRow.querySelector('.vb-row-metric') as HTMLElement;
+    expect(totalOnlyMetric.textContent).toContain('72,100★');
+    expect(totalOnlyMetric.textContent).toContain('上榜 1 天');
+    expect(totalOnlyMetric.textContent).not.toContain('+0');
+    expect(totalOnlyMetric.textContent).not.toContain('+72,100');
+    fireEvent.click(totalOnlyRow);
+    expect(within(inspector).getByText(/观测总量（未编造增量）/)).toBeTruthy();
+    expect(within(inspector).getByText(/历史观测记录 · 上榜 1 天/)).toBeTruthy();
+
+    // 4. event: version badge + release date (v0.9.2 + 2026-12-16)
+    fireEvent.click(topNav.querySelector('[data-section-id="releases"]') as HTMLElement);
+    const releaseRow = document.querySelector(
+      '.vb-list-row[data-signal-id="release:vllm-project/vllm@v0.9.2"]',
+    ) as HTMLElement;
+    expect(releaseRow.querySelector('.vb-row-metric')?.textContent).toContain('v0.9.2');
+    expect(releaseRow.querySelector('.vb-row-metric')?.textContent).toContain('2026-12-16');
   });
 });

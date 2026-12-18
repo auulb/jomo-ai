@@ -594,6 +594,274 @@ button {
   gap: 6px;
 }
 
+.vb-source-pills {
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--hairline);
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  background: var(--surface-code);
+}
+
+.source-pill {
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  border: 1px solid var(--hairline);
+  background: var(--surface-solid);
+  color: var(--text-secondary);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: all 0.14s ease;
+  white-space: nowrap;
+}
+
+.source-pill:hover {
+  border-color: var(--hairline-strong);
+  color: var(--text-primary);
+}
+
+.source-pill.is-active {
+  border-color: var(--accent-border);
+  background: var(--accent-bg);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+:root[data-theme="dark"] .source-pill {
+  background: var(--surface);
+}
+
+:root[data-theme="dark"] .source-pill.is-active {
+  background: var(--accent-bg);
+  color: var(--accent-bright);
+}
+
+.source-pill-count {
+  font-size: 10.5px;
+  color: var(--text-muted);
+}
+
+.source-pill.is-active .source-pill-count {
+  color: inherit;
+  opacity: 0.85;
+}
+
+/* Per-Website Grouped Blocks inside Sections */
+.vb-source-groups {
+  display: flex;
+  flex-direction: column;
+}
+
+.vb-source-group {
+  border-bottom: 1px solid var(--hairline-strong);
+}
+
+.vb-source-group:last-child {
+  border-bottom: none;
+}
+
+.vb-source-group-head {
+  padding: 8px 16px;
+  background: var(--surface-code);
+  border-bottom: 1px solid var(--hairline);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.vb-source-group-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.vb-source-group-name {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.vb-source-group-count {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.vb-source-group-focus {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--accent);
+  padding: 2px 7px;
+  border-radius: 5px;
+  transition: background 0.12s ease;
+}
+
+.vb-source-group-focus:hover {
+  background: var(--accent-bg);
+}
+
+:root[data-theme="dark"] .vb-source-group-focus {
+  color: var(--accent-bright);
+}
+
+/* Discover Overview: dsh.so-style Multi-Column Per-Website Top 5 Cards */
+.discover-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.discover-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 2px 2px 0;
+}
+
+.discover-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  align-items: stretch;
+}
+
+.discover-card {
+  border-radius: 12px;
+  border: 1px solid var(--hairline);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.discover-card-head {
+  padding: 11px 14px 10px 18px;
+  border-bottom: 1px solid var(--hairline);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: var(--surface-raised);
+}
+
+.discover-card-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  text-align: left;
+  flex-wrap: wrap;
+}
+
+.discover-card-title:hover .discover-card-name {
+  color: var(--accent);
+}
+
+.discover-card-name {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-primary);
+  transition: color 0.12s ease;
+}
+
+.discover-card-count {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.discover-card-more {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--accent);
+  white-space: nowrap;
+  flex-shrink: 0;
+  padding: 2px 6px;
+  border-radius: 5px;
+  transition: background 0.12s ease;
+}
+
+.discover-card-more:hover {
+  background: var(--accent-bg);
+}
+
+:root[data-theme="dark"] .discover-card-more,
+:root[data-theme="dark"] .discover-card-title:hover .discover-card-name {
+  color: var(--accent-bright);
+}
+
+.discover-card-list {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.discover-item {
+  padding: 9px 14px;
+  border-bottom: 1px solid var(--hairline);
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr) auto;
+  gap: 9px;
+  align-items: center;
+  cursor: pointer;
+  transition: background 0.12s ease;
+}
+
+.discover-item:last-child {
+  border-bottom: none;
+}
+
+.discover-item:hover {
+  background: var(--surface-hover);
+}
+
+.discover-item.is-selected {
+  background: var(--accent-bg);
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+
+.discover-item-main {
+  min-width: 0;
+}
+
+.discover-item-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.discover-item-sub {
+  font-size: 11.2px;
+  color: var(--text-tertiary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-top: 1px;
+}
+
+.discover-item-metric {
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.empty-state-actions {
+  margin-top: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
 .vb-tag-label {
   font-size: 10.5px;
   color: var(--text-muted);
@@ -782,6 +1050,15 @@ a.chip--co:hover {
   white-space: nowrap;
 }
 
+.delta-val--observed {
+  color: var(--teal);
+}
+
+.delta-val--total {
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
 .delta-val--event {
   font-size: 11px;
   padding: 2px 6px;
@@ -924,6 +1201,18 @@ a.chip--co:hover {
   border: 1px solid var(--hairline);
   background: var(--surface);
   font-size: 12px;
+}
+
+.vb-source-item.is-focused {
+  border-color: var(--accent-border);
+  background: var(--accent-bg);
+}
+
+.vb-source-item-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
 }
 
 .vb-source-item--btn {
@@ -1121,8 +1410,47 @@ a.chip--co:hover {
   flex-shrink: 0;
 }
 
+/* Discover View: Inspector behaves as slide-over drawer at all widths */
+.vb-shell--discover .vb-inspector {
+  display: none;
+  position: fixed;
+  top: 54px;
+  right: 0;
+  bottom: 0;
+  width: min(440px, 92vw);
+  max-height: none;
+  border-radius: 0;
+  border-right: none;
+  border-bottom: none;
+  z-index: 70;
+  background: var(--surface-solid);
+  box-shadow: -12px 0 36px rgba(0, 0, 0, 0.34);
+}
+
+.vb-shell--discover .vb-inspector.is-drawer-open {
+  display: flex;
+}
+
+.vb-shell--discover .vb-drawer-backdrop.is-open {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: 65;
+  background: rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+}
+
+.vb-shell--discover .vb-drawer-close {
+  display: inline-flex;
+}
+
 /* Responsive Breakpoints */
 @media (max-width: 1240px) {
+  .discover-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .vb-shell,
   .vb-shell--wide {
     grid-template-columns: minmax(0, 1fr);
@@ -1166,6 +1494,10 @@ a.chip--co:hover {
 @media (max-width: 960px) {
   .kpi-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .discover-grid {
+    grid-template-columns: 1fr;
   }
 
   .pkg-dual {

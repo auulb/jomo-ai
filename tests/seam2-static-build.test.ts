@@ -135,11 +135,17 @@ describe('Seam 2a: Real Astro SSG build & zero-external-assets guardrail', () =>
       );
     }
 
-    // Prerendered polish controls: search trigger & native sort controls
+    // Prerendered 发现 multi-column per-website Top 5 overview & search trigger (zero mixed cross-platform list)
     expect(html).toContain('全局检索');
-    expect(html).toContain('原生增量');
-    expect(html).toContain('当前总量');
-    expect(html).toContain('最新发布');
+    expect(html).toContain('discover-grid');
+    expect(html).toContain('discover-card');
+    expect(html).toContain('查看全部');
+    expect(html).toContain('GitHub Trending');
+    expect(html).toContain('HF Daily Papers');
+    expect(html).toContain('AlphaXiv');
+    expect(html).toContain('72,100★');
+    expect(html).toContain('上榜 1 天');
+    expect(html).not.toContain('vb-list-row');
 
     // Same-origin static monthly-only editions JSON assets copied into output (zero daily directory)
     const editionsIndexPath = path.join(outDir, 'editions/index.json');
@@ -164,6 +170,9 @@ describe('Seam 2a: Real Astro SSG build & zero-external-assets guardrail', () =>
     expect(allCss).toMatch(/max-width:\s*960px/);
     expect(allCss).toContain('is-drawer-open');
     expect(allCss).toContain('top-nav');
+    expect(allCss).toContain('discover-grid');
+    expect(allCss).toContain('vb-source-pills');
+    expect(allCss).toContain('vb-source-group');
     expect(allCss).not.toContain('vb-rail');
     expect(allCss).not.toContain('vb-mobile-sections');
     expect(allCss).not.toContain('site-footer');

@@ -3,6 +3,8 @@ import {
   CONTROLLED_TAGS,
   SECTIONS,
   SECTION_MAP,
+  getWebsiteSourceLabel,
+  resolveWebsiteSourceId,
   validateEdition,
   type ControlledTag,
   type Edition,
@@ -11,6 +13,18 @@ import {
   type SectionId,
   type Signal,
 } from '@shared/index';
+import {
+  buildDiscoverCards,
+  formatNum,
+  formatSignalMetric,
+  getDefaultSortForSlice,
+  getPrimarySourceId,
+  getSectionWebsiteSources,
+  getSignalsForSource,
+  groupSignalsByPrimarySource,
+  signalHasWebsiteSource,
+  type SortMode,
+} from '@src/lib/signals-view';
 import { JomoLogo, MoonIcon, SearchIcon, SunIcon } from './Icons';
 
 export interface WorkbenchProps {
@@ -20,73 +34,6 @@ export interface WorkbenchProps {
 }
 
 type ThemeMode = 'light' | 'dark';
-type SortMode = 'delta' | 'total' | 'recent';
-
-function sortSignals(signals: readonly Signal[], sortBy: SortMode): Signal[] {
-  const copy = [...signals];
-  if (sortBy === 'total') {
-    copy.sort(
-      (a, b) =>
-        b.primary_metric.current - a.primary_metric.current ||
-        b.primary_metric.delta_month - a.primary_metric.delta_month ||
-        a.id.localeCompare(b.id),
-    );
-  } else if (sortBy === 'recent') {
-    copy.sort((a, b) => {
-      const ta = Date.parse(a.published_at);
-      const tb = Date.parse(b.published_at);
-      if (!Number.isNaN(ta) && !Number.isNaN(tb) && tb !== ta) {
-        return tb - ta;
-      }
-      return (
-        b.published_at.localeCompare(a.published_at) ||
-        b.primary_metric.delta_month - a.primary_metric.delta_month
-      );
-    });
-  } else {
-    copy.sort(
-      (a, b) =>
-        b.primary_metric.delta_month - a.primary_metric.delta_month ||
-        b.primary_metric.current - a.primary_metric.current ||
-        a.id.localeCompare(b.id),
-    );
-  }
-  return copy;
-}
-
-function formatNum(value: number): string {
-  if (value >= 1_000_000) return `${(value / 1_000_000).toFixed(2)}M`;
-  if (value >= 100_000) return `${Math.round(value / 1000)}k`;
-  return value.toLocaleString('en-US');
-}
-
-function formatPrimaryDelta(sig: Signal) {
-  const m = sig.primary_metric;
-  if (
-    m.delta_kind === 'event' ||
-    m.kind === 'release' ||
-    m.kind === 'benchmark' ||
-    m.kind === 'post' ||
-    m.kind === 'event'
-  ) {
-    return {
-      main: m.badge || m.source,
-      sub: m.source,
-      interval: m.badge || m.source,
-      isEvent: true,
-    };
-  }
-  if (m.delta_kind === 'total_only') {
-    const main = `${formatNum(m.current)}${m.unit_label}`;
-    const sub = m.appearances ? `上榜 ${m.appearances} 天` : '观测总量';
-    return { main, sub, interval: `${main} · ${sub}`, isEvent: false };
-  }
-  const deltaVal = m.delta_month;
-  const prefix = deltaVal > 0 ? '+' : '';
-  const main = `${prefix}${formatNum(deltaVal)}${m.unit_label}`;
-  const interval = `${formatNum(m.baseline)} → ${formatNum(m.current)}${m.unit_label}`;
-  return { main, sub: interval, interval, isEvent: false };
-}
 
 function detectInitialTheme(): ThemeMode {
   if (typeof window === 'undefined') return 'light';
@@ -148,6 +95,9 @@ function resolveCoSourceUrl(sig: Signal, coBadge: string): string {
   } else if (lower.startsWith('hf papers')) {
     const url = findByKeys(['hf_daily_papers', 'huggingface_papers']);
     if (url) return url;
+  } else if (lower.startsWith('huggingface')) {
+    const url = findByKeys(['huggingface_models', 'hf_daily_papers', 'hf_spaces', 'hf_datasets']);
+    if (url) return url;
   } else if (lower.startsWith('arxiv')) {
     const url = findByKeys(['arxiv_rss', 'arxiv']);
     if (url) return url;
@@ -159,6 +109,22 @@ function resolveCoSourceUrl(sig: Signal, coBadge: string): string {
     }
   }
   return sig.url;
+}
+
+function coBadgeMatchesSource(coBadge: string, sourceId: string): boolean {
+  const lower = coBadge.toLowerCase();
+  const labelLower = getWebsiteSourceLabel(sourceId).toLowerCase();
+  if (lower.startsWith(labelLower)) return true;
+  if (sourceId === 'hf_daily_papers' && (lower.startsWith('hf papers') || lower.startsWith('hf daily'))) {
+    return true;
+  }
+  if (sourceId === 'huggingface_models' && lower.startsWith('huggingface')) {
+    return true;
+  }
+  if (sourceId === 'hacker_news' && lower.startsWith('hn')) {
+    return true;
+  }
+  return false;
 }
 
 function groupMonthsByYear(
@@ -199,6 +165,13 @@ function matchesSearchQuery(sig: Signal, query: string): boolean {
   return tokens.every((token) => haystack.includes(token));
 }
 
+function metricValueClass(tone: 'delta' | 'observed' | 'total' | 'event'): string {
+  if (tone === 'event') return 'delta-val delta-val--event';
+  if (tone === 'total') return 'delta-val delta-val--total';
+  if (tone === 'observed') return 'delta-val delta-val--observed';
+  return 'delta-val';
+}
+
 export function Workbench({ initialIndex, initialEdition, basePath }: WorkbenchProps) {
   const [theme, setTheme] = useState<ThemeMode>(detectInitialTheme);
   const [selectedMonth, setSelectedMonth] = useState<string>(
@@ -208,6 +181,8 @@ export function Workbench({ initialIndex, initialEdition, basePath }: WorkbenchP
   const [loadingEdition, setLoadingEdition] = useState<boolean>(false);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [activeSection, setActiveSection] = useState<'discover' | SectionId>('discover');
+  const [activeSourceId, setActiveSourceId] = useState<string | null>(null);
+  const [discoverInspectSourceId, setDiscoverInspectSourceId] = useState<string | null>(null);
   const [sortBy, setSortBy] = useState<SortMode>('delta');
   const [activeTag, setActiveTag] = useState<ControlledTag | null>(null);
   const [showAllTags, setShowAllTags] = useState<boolean>(false);
@@ -233,6 +208,24 @@ export function Workbench({ initialIndex, initialEdition, basePath }: WorkbenchP
   );
   const useYearGroupedSelect = initialIndex.months.length > 12;
 
+  const isDiscover = activeSection === 'discover';
+  const isPackagePulse = activeSection === 'package-pulse';
+
+  const applyLoadedEdition = (loaded: Edition) => {
+    setEdition(loaded);
+    setSelectedId((prev) =>
+      loaded.signals.some((s) => s.id === prev) ? prev : (loaded.signals[0]?.id ?? ''),
+    );
+    if (activeSection !== 'discover' && activeSection !== 'package-pulse' && activeSourceId) {
+      const hasSource = loaded.signals.some(
+        (s) => s.section === activeSection && signalHasWebsiteSource(s, activeSourceId),
+      );
+      if (!hasSource) {
+        setActiveSourceId(null);
+      }
+    }
+  };
+
   const loadEdition = async (key: string, relPath: string) => {
     const cacheKey = `monthly:${key}`;
     const cached = cacheRef.current.get(cacheKey);
@@ -240,10 +233,7 @@ export function Workbench({ initialIndex, initialEdition, basePath }: WorkbenchP
     setLoadError(null);
 
     if (cached) {
-      setEdition(cached);
-      setSelectedId((prev) =>
-        cached.signals.some((s) => s.id === prev) ? prev : (cached.signals[0]?.id ?? ''),
-      );
+      applyLoadedEdition(cached);
       return;
     }
 
@@ -264,12 +254,7 @@ export function Workbench({ initialIndex, initialEdition, basePath }: WorkbenchP
 
       cacheRef.current.set(cacheKey, validated.value);
       if (requestSeqRef.current === seq) {
-        setEdition(validated.value);
-        setSelectedId((prev) =>
-          validated.value!.signals.some((s) => s.id === prev)
-            ? prev
-            : (validated.value!.signals[0]?.id ?? ''),
-        );
+        applyLoadedEdition(validated.value);
       }
     } catch (err) {
       if (requestSeqRef.current === seq) {
@@ -288,39 +273,104 @@ export function Workbench({ initialIndex, initialEdition, basePath }: WorkbenchP
     void loadEdition(period, relPath);
   };
 
-  const isPackagePulse = activeSection === 'package-pulse';
+  const discoverCards = useMemo(() => {
+    if (!isDiscover) return [];
+    return buildDiscoverCards(edition.signals, 5);
+  }, [edition.signals, isDiscover]);
+
+  const discoverNavigableSignals = useMemo(() => {
+    if (!isDiscover) return [];
+    const seen = new Set<string>();
+    const list: Signal[] = [];
+    for (const card of discoverCards) {
+      for (const sig of card.signals) {
+        if (!seen.has(sig.id)) {
+          seen.add(sig.id);
+          list.push(sig);
+        }
+      }
+    }
+    return list;
+  }, [discoverCards, isDiscover]);
+
+  const sectionAllSignals = useMemo(() => {
+    if (isDiscover || isPackagePulse) return [];
+    return edition.signals.filter((s) => s.section === activeSection);
+  }, [edition.signals, activeSection, isDiscover, isPackagePulse]);
+
+  const sectionWebsiteSources = useMemo(() => {
+    if (isDiscover || isPackagePulse) return [];
+    return getSectionWebsiteSources(sectionAllSignals, activeSection);
+  }, [sectionAllSignals, activeSection, isDiscover, isPackagePulse]);
+
+  const effectiveActiveSourceId = useMemo(() => {
+    if (!activeSourceId) return null;
+    return sectionWebsiteSources.some((src) => src.sourceId === activeSourceId)
+      ? activeSourceId
+      : null;
+  }, [activeSourceId, sectionWebsiteSources]);
 
   const rankedTags = useMemo(() => {
+    const pool = sectionAllSignals.length > 0 ? sectionAllSignals : edition.signals;
     const freq = new Map<ControlledTag, number>();
-    for (const sig of edition.signals) {
+    for (const sig of pool) {
       for (const tag of sig.tags) {
         freq.set(tag, (freq.get(tag) ?? 0) + 1);
       }
     }
     return [...CONTROLLED_TAGS].sort((a, b) => (freq.get(b) ?? 0) - (freq.get(a) ?? 0));
-  }, [edition.signals]);
+  }, [sectionAllSignals, edition.signals]);
 
   const displayedTags = useMemo(() => {
     if (showAllTags) return [...CONTROLLED_TAGS];
     return rankedTags.slice(0, 8);
   }, [showAllTags, rankedTags]);
 
+  const sectionTagFilteredSignals = useMemo(() => {
+    if (isDiscover || isPackagePulse) return [];
+    return activeTag
+      ? sectionAllSignals.filter((s) => s.tags.includes(activeTag))
+      : sectionAllSignals;
+  }, [sectionAllSignals, activeTag, isDiscover, isPackagePulse]);
+
+  const sourceGroups = useMemo(() => {
+    if (isDiscover || isPackagePulse || effectiveActiveSourceId !== null) return [];
+    return groupSignalsByPrimarySource(sectionTagFilteredSignals, sortBy);
+  }, [sectionTagFilteredSignals, sortBy, isDiscover, isPackagePulse, effectiveActiveSourceId]);
+
+  const singleSourceSignals = useMemo(() => {
+    if (isDiscover || isPackagePulse || effectiveActiveSourceId === null) return [];
+    return getSignalsForSource(sectionTagFilteredSignals, effectiveActiveSourceId, sortBy);
+  }, [sectionTagFilteredSignals, effectiveActiveSourceId, sortBy, isDiscover, isPackagePulse]);
+
   const visibleSignals = useMemo(() => {
     if (isPackagePulse) return [];
-    const bySection =
-      activeSection === 'discover'
-        ? edition.signals
-        : edition.signals.filter((s) => s.section === activeSection);
-    const byTag = activeTag
-      ? bySection.filter((s) => s.tags.includes(activeTag))
-      : bySection;
-    return sortSignals(byTag, sortBy);
-  }, [edition.signals, activeSection, activeTag, sortBy, isPackagePulse]);
+    if (isDiscover) return discoverNavigableSignals;
+    if (effectiveActiveSourceId !== null) return singleSourceSignals;
+    return sourceGroups.flatMap((group) => group.signals);
+  }, [
+    isPackagePulse,
+    isDiscover,
+    discoverNavigableSignals,
+    effectiveActiveSourceId,
+    singleSourceSignals,
+    sourceGroups,
+  ]);
 
   const selectedSignal = useMemo(() => {
     if (isPackagePulse) return null;
+    if (isDiscover) {
+      return (
+        edition.signals.find((s) => s.id === selectedId) ??
+        discoverNavigableSignals[0] ??
+        edition.signals[0] ??
+        null
+      );
+    }
     return visibleSignals.find((s) => s.id === selectedId) ?? visibleSignals[0] ?? null;
-  }, [visibleSignals, selectedId, isPackagePulse]);
+  }, [isPackagePulse, isDiscover, edition.signals, discoverNavigableSignals, visibleSignals, selectedId]);
+
+  const inspectorSourceContext = isDiscover ? discoverInspectSourceId : effectiveActiveSourceId;
 
   const searchHits = useMemo(() => {
     if (!searchOpen) return [];
@@ -339,15 +389,43 @@ export function Workbench({ initialIndex, initialEdition, basePath }: WorkbenchP
     }
   }, [searchOpen]);
 
-  const handleSelectSection = (sectionId: 'discover' | SectionId) => {
+  const handleSelectSection = (
+    sectionId: 'discover' | SectionId,
+    targetSourceId: string | null = null,
+  ) => {
     setActiveSection(sectionId);
+    setActiveSourceId(targetSourceId);
+    setDiscoverInspectSourceId(null);
     setDrawerOpen(false);
+    if (sectionId !== 'discover' && sectionId !== 'package-pulse') {
+      const secSigs = edition.signals.filter((s) => s.section === sectionId);
+      const sliceSigs = targetSourceId
+        ? secSigs.filter((s) => signalHasWebsiteSource(s, targetSourceId))
+        : secSigs;
+      setSortBy(getDefaultSortForSlice(sliceSigs, targetSourceId));
+    }
+  };
+
+  const handleDrillDownFromDiscover = (sectionId: SectionId, sourceId: string) => {
+    setActiveTag(null);
+    handleSelectSection(sectionId, sourceId);
+  };
+
+  const handleSelectSourcePill = (sourceId: string | null) => {
+    setActiveSourceId(sourceId);
+    const sliceSigs = sourceId
+      ? sectionAllSignals.filter((s) => signalHasWebsiteSource(s, sourceId))
+      : sectionAllSignals;
+    setSortBy(getDefaultSortForSlice(sliceSigs, sourceId));
   };
 
   const handleSelectSearchHit = (sig: Signal) => {
-    if (activeSection !== 'discover' && activeSection !== sig.section) {
-      setActiveSection(sig.section);
-    }
+    const targetSection = sig.section;
+    setActiveSection(targetSection);
+    setActiveSourceId(null);
+    setDiscoverInspectSourceId(null);
+    const secSigs = edition.signals.filter((s) => s.section === targetSection);
+    setSortBy(getDefaultSortForSlice(secSigs, null));
     if (activeTag && !sig.tags.includes(activeTag)) {
       setActiveTag(null);
     }
@@ -428,7 +506,7 @@ export function Workbench({ initialIndex, initialEdition, basePath }: WorkbenchP
   const totalSourceCount =
     initialIndex.health_summary?.total_count ?? initialIndex.source_health.length;
   const hasHealthWarning = failedCount > 0 || degradedCount > 0 || healthyCount < totalSourceCount;
-  const activeSecMeta = activeSection === 'discover' ? null : SECTION_MAP[activeSection];
+  const activeSecMeta = isDiscover ? null : SECTION_MAP[activeSection];
 
   const isHistoricalView =
     edition.frozen || edition.period !== initialIndex.latest_month;
@@ -450,7 +528,7 @@ export function Workbench({ initialIndex, initialEdition, basePath }: WorkbenchP
     {
       label: '覆盖来源网站',
       value: `${edition.meta.stats.covered_sources}`,
-      sub: '真实原生指标 · 无合成评分',
+      sub: '按网站真实原生指标 · 无合成评分',
       tone: 'teal',
       healthDot: false,
       healthWarn: false,
@@ -484,7 +562,14 @@ export function Workbench({ initialIndex, initialEdition, basePath }: WorkbenchP
       .filter((s): s is Signal => Boolean(s));
   }, [selectedSignal, edition.signals]);
 
-  const selectedDelta = selectedSignal ? formatPrimaryDelta(selectedSignal) : null;
+  const selectedDelta = selectedSignal
+    ? formatSignalMetric(selectedSignal, inspectorSourceContext)
+    : null;
+
+  const activeSourceLabel = effectiveActiveSourceId
+    ? sectionWebsiteSources.find((s) => s.sourceId === effectiveActiveSourceId)?.label ??
+      getWebsiteSourceLabel(effectiveActiveSourceId)
+    : null;
 
   const periodPickerNode = (
     <div class="period-picker" aria-label="周期切换">
@@ -523,6 +608,131 @@ export function Workbench({ initialIndex, initialEdition, basePath }: WorkbenchP
     </div>
   );
 
+  const renderSignalRow = (sig: Signal, idx: number, sourceContext: string | null) => {
+    const metric = formatSignalMetric(sig, sourceContext);
+    const isSelected = selectedSignal?.id === sig.id;
+    const primarySourceLabel = sig.primary_metric.source;
+    const displayedCoSources = sourceContext
+      ? sig.co_sources.filter((co) => !coBadgeMatchesSource(co, sourceContext)).slice(0, 2)
+      : sig.co_sources.slice(0, 2);
+
+    return (
+      <div
+        key={sig.id}
+        class={`vb-list-row ${isSelected ? 'is-selected' : ''}`}
+        data-signal-id={sig.id}
+        onClick={() => {
+          setSelectedId(sig.id);
+          setDrawerOpen(true);
+        }}
+      >
+        <span class={`rank-num ${idx < 3 ? 'rank-num--top' : ''}`}>
+          {String(idx + 1).padStart(2, '0')}
+        </span>
+
+        <div class="vb-row-main">
+          <a
+            class="vb-row-title-link"
+            href={sig.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={(e) => {
+              e.stopPropagation();
+              setSelectedId(sig.id);
+            }}
+            title={`新标签页打开原文：${sig.title_en}`}
+          >
+            {sig.title_zh}
+          </a>
+          <div class={`vb-row-summary ${sig.summary_zh === null ? 'vb-row-summary--en' : ''}`}>
+            {sig.summary_zh ?? truncateEnglishSnippet(sig.raw_summary_en, 140)}
+          </div>
+          <div class="vb-row-meta">
+            <a
+              class="chip chip--link mono"
+              href={metric.sourceUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={(e) => {
+                e.stopPropagation();
+                setSelectedId(sig.id);
+              }}
+            >
+              {metric.sourceLabel} ↗
+            </a>
+            {metric.isRecalled && (
+              <a
+                class="chip chip--co"
+                href={sig.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setSelectedId(sig.id);
+                }}
+                title={`跨源共现 · 主来源：${primarySourceLabel}`}
+              >
+                共现 · {primarySourceLabel}
+              </a>
+            )}
+            {sig.is_newborn_month && <span class="chip chip--new">本月新发</span>}
+            {sig.translation_status === 'mt_fallback' && (
+              <span class="chip chip--warn" title="LLM 通道降级，仅机翻标题，不编造中文看点">
+                机翻标题
+              </span>
+            )}
+            {sig.translation_status === 'pending' && (
+              <span class="chip chip--warn" title="保留英文原文，待次日自动补译">
+                待译
+              </span>
+            )}
+            {sig.papers_cool_url && (
+              <a
+                class="chip chip--link"
+                href={sig.papers_cool_url}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setSelectedId(sig.id);
+                }}
+              >
+                Papers.cool 精读 ↗
+              </a>
+            )}
+            {displayedCoSources.map((co) => (
+              <a
+                key={co}
+                class="chip chip--co"
+                href={resolveCoSourceUrl(sig, co)}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setSelectedId(sig.id);
+                }}
+                title={`新标签页打开共现来源：${co}`}
+              >
+                {co}
+              </a>
+            ))}
+          </div>
+        </div>
+
+        <div class="vb-row-metric">
+          <div class={metricValueClass(metric.tone)}>{metric.main}</div>
+          <div class="delta-sub">{metric.sub}</div>
+        </div>
+      </div>
+    );
+  };
+
+  const shellClass = isPackagePulse
+    ? 'vb-shell vb-shell--wide'
+    : isDiscover
+      ? 'vb-shell vb-shell--wide vb-shell--discover'
+      : 'vb-shell';
+
   return (
     <div class="jomo-app">
       <header class="topbar">
@@ -545,8 +755,8 @@ export function Workbench({ initialIndex, initialEdition, basePath }: WorkbenchP
             <button
               type="button"
               data-section-id="discover"
-              class={`top-nav-tab ${activeSection === 'discover' ? 'is-active' : ''}`}
-              aria-current={activeSection === 'discover' ? 'page' : undefined}
+              class={`top-nav-tab ${isDiscover ? 'is-active' : ''}`}
+              aria-current={isDiscover ? 'page' : undefined}
               onClick={() => handleSelectSection('discover')}
             >
               发现
@@ -591,8 +801,8 @@ export function Workbench({ initialIndex, initialEdition, basePath }: WorkbenchP
         </div>
       </header>
 
-      <main class={`vb-shell ${isPackagePulse ? 'vb-shell--wide' : ''}`}>
-        {/* Main Column: Context Banner + 4-Col Corner-Bracket ┌ KPIs + Wide Signal Table */}
+      <main class={shellClass}>
+        {/* Main Column: Context Banner + 4-Col Corner-Bracket ┌ KPIs + Discover Grid / Section Table */}
         <section class="vb-center" aria-label="当期指标与信号列表">
           {loadError && (
             <div class="notice-strip notice-strip--frozen" role="alert">
@@ -635,7 +845,102 @@ export function Workbench({ initialIndex, initialEdition, basePath }: WorkbenchP
             ))}
           </div>
 
-          {isPackagePulse ? (
+          {isDiscover ? (
+            <div class="discover-section" aria-label="发现各来源网站榜单概览">
+              <div class="discover-header">
+                <div>
+                  <strong class="vb-toolbar-title">发现 · 核心来源网站 Top 5</strong>
+                  <span class="vb-toolbar-hint">
+                    按网站分列展示真实原生指标 · 点击标题或「查看全部」进入对应栏目
+                  </span>
+                </div>
+                <div class="vb-toolbar-controls">{periodPickerNode}</div>
+              </div>
+
+              {discoverCards.length === 0 ? (
+                <div class="vb-table-card">
+                  <div class="empty-state">当期暂未收录可展示的信号条目</div>
+                </div>
+              ) : (
+                <div class="discover-grid">
+                  {discoverCards.map((card) => (
+                    <article
+                      key={`${card.section}:${card.sourceId}`}
+                      class="discover-card bracket-box"
+                      data-discover-section={card.section}
+                      data-discover-source={card.sourceId}
+                    >
+                      <div class="discover-card-head">
+                        <button
+                          type="button"
+                          class="discover-card-title"
+                          onClick={() => handleDrillDownFromDiscover(card.section, card.sourceId)}
+                        >
+                          <span class="discover-card-name">{card.sourceLabel}</span>
+                          <span class="chip">{card.sectionName}</span>
+                          <span class="mono discover-card-count">{card.totalCount} 条</span>
+                        </button>
+                        <button
+                          type="button"
+                          class="discover-card-more"
+                          onClick={() => handleDrillDownFromDiscover(card.section, card.sourceId)}
+                        >
+                          查看全部 →
+                        </button>
+                      </div>
+
+                      <div class="discover-card-list">
+                        {card.signals.map((sig, idx) => {
+                          const metric = formatSignalMetric(sig, card.sourceId);
+                          const isSelected = selectedSignal?.id === sig.id && drawerOpen;
+                          return (
+                            <div
+                              key={sig.id}
+                              class={`discover-item ${isSelected ? 'is-selected' : ''}`}
+                              data-signal-id={sig.id}
+                              role="button"
+                              tabIndex={0}
+                              onClick={() => {
+                                setSelectedId(sig.id);
+                                setDiscoverInspectSourceId(card.sourceId);
+                                setDrawerOpen(true);
+                              }}
+                              onKeyDown={(e) => {
+                                if (e.key === 'Enter' || e.key === ' ') {
+                                  e.preventDefault();
+                                  setSelectedId(sig.id);
+                                  setDiscoverInspectSourceId(card.sourceId);
+                                  setDrawerOpen(true);
+                                }
+                              }}
+                            >
+                              <span class={`rank-num ${idx < 3 ? 'rank-num--top' : ''}`}>
+                                {String(idx + 1).padStart(2, '0')}
+                              </span>
+                              <div class="discover-item-main">
+                                <div class="discover-item-title" title={sig.title_en}>
+                                  {sig.title_zh}
+                                </div>
+                                <div class="discover-item-sub">
+                                  {sig.summary_zh ??
+                                    truncateEnglishSnippet(sig.raw_summary_en, 90) ??
+                                    sig.title_en}
+                                </div>
+                              </div>
+                              <div class="discover-item-metric">
+                                <div class={metricValueClass(metric.tone)}>{metric.main}</div>
+                                <div class="delta-sub">{metric.sub}</div>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              )}
+            </div>
+          ) : isPackagePulse ? (
             <div class="vb-table-card">
               <div class="vb-table-toolbar">
                 <div>
@@ -709,11 +1014,11 @@ export function Workbench({ initialIndex, initialEdition, basePath }: WorkbenchP
             <div class="vb-table-card">
               <div class="vb-table-toolbar">
                 <div>
-                  <strong class="vb-toolbar-title">
-                    {activeSection === 'discover' ? '发现' : activeSecMeta?.name}
-                  </strong>
+                  <strong class="vb-toolbar-title">{activeSecMeta?.name}</strong>
                   <span class="vb-toolbar-hint">
-                    共 {visibleSignals.length} 条 · 点标题新开原文，点行空白或 ↑/↓ 切右侧检视
+                    {effectiveActiveSourceId
+                      ? `${activeSourceLabel} · 共 ${visibleSignals.length} 条（含跨源共现召回）`
+                      : `共 ${visibleSignals.length} 条 · 分 ${sourceGroups.length} 个来源网站`}
                   </span>
                 </div>
                 <div class="vb-toolbar-controls">
@@ -746,6 +1051,35 @@ export function Workbench({ initialIndex, initialEdition, basePath }: WorkbenchP
                   </div>
                 </div>
               </div>
+
+              {sectionWebsiteSources.length > 0 && (
+                <div class="vb-source-pills" role="group" aria-label="来源网站筛选">
+                  <span class="mono vb-tag-label">SOURCE:</span>
+                  <button
+                    type="button"
+                    data-source-id="all"
+                    class={`source-pill ${effectiveActiveSourceId === null ? 'is-active' : ''}`}
+                    aria-pressed={effectiveActiveSourceId === null ? 'true' : 'false'}
+                    onClick={() => handleSelectSourcePill(null)}
+                  >
+                    全部网站（分块）
+                    <span class="source-pill-count mono">{sectionAllSignals.length}</span>
+                  </button>
+                  {sectionWebsiteSources.map((src) => (
+                    <button
+                      key={src.sourceId}
+                      type="button"
+                      data-source-id={src.sourceId}
+                      class={`source-pill ${effectiveActiveSourceId === src.sourceId ? 'is-active' : ''}`}
+                      aria-pressed={effectiveActiveSourceId === src.sourceId ? 'true' : 'false'}
+                      onClick={() => handleSelectSourcePill(src.sourceId)}
+                    >
+                      {src.label}
+                      <span class="source-pill-count mono">{src.count}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
 
               <div class="vb-tag-strip" aria-label="受控主题标签筛选">
                 <span class="mono vb-tag-label">TAG:</span>
@@ -782,136 +1116,73 @@ export function Workbench({ initialIndex, initialEdition, basePath }: WorkbenchP
                 {visibleSignals.length === 0 ? (
                   <div class="empty-state">
                     <span>当前筛选条件下暂未收录信号条目</span>
-                    {activeTag && (
-                      <button
-                        type="button"
-                        class="chip chip--link"
-                        onClick={() => setActiveTag(null)}
-                      >
-                        清除 Tag 筛选
-                      </button>
+                    <div class="empty-state-actions">
+                      {activeTag && (
+                        <button
+                          type="button"
+                          class="chip chip--link"
+                          onClick={() => setActiveTag(null)}
+                        >
+                          清除 Tag 筛选
+                        </button>
+                      )}
+                      {effectiveActiveSourceId && (
+                        <button
+                          type="button"
+                          class="chip chip--link"
+                          onClick={() => handleSelectSourcePill(null)}
+                        >
+                          查看全部网站（分块）
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                ) : effectiveActiveSourceId !== null ? (
+                  <div class="vb-single-source-list" data-active-source={effectiveActiveSourceId}>
+                    {singleSourceSignals.map((sig, idx) =>
+                      renderSignalRow(sig, idx, effectiveActiveSourceId),
                     )}
                   </div>
                 ) : (
-                  visibleSignals.map((sig, idx) => {
-                    const delta = formatPrimaryDelta(sig);
-                    const isSelected = selectedSignal?.id === sig.id;
-                    const secMeta = SECTION_MAP[sig.section];
-
-                    return (
-                      <div
-                        key={sig.id}
-                        class={`vb-list-row ${isSelected ? 'is-selected' : ''}`}
-                        data-signal-id={sig.id}
-                        onClick={() => {
-                          setSelectedId(sig.id);
-                          setDrawerOpen(true);
-                        }}
+                  <div class="vb-source-groups">
+                    {sourceGroups.map((group) => (
+                      <section
+                        key={group.sourceId}
+                        class="vb-source-group"
+                        data-source-group={group.sourceId}
+                        aria-label={`${group.label} 网站分块`}
                       >
-                        <span class={`rank-num ${idx < 3 ? 'rank-num--top' : ''}`}>
-                          {String(idx + 1).padStart(2, '0')}
-                        </span>
-
-                        <div class="vb-row-main">
-                          <a
-                            class="vb-row-title-link"
-                            href={sig.url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              setSelectedId(sig.id);
-                            }}
-                            title={`新标签页打开原文：${sig.title_en}`}
-                          >
-                            {sig.title_zh}
-                          </a>
-                          <div
-                            class={`vb-row-summary ${sig.summary_zh === null ? 'vb-row-summary--en' : ''}`}
-                          >
-                            {sig.summary_zh ?? truncateEnglishSnippet(sig.raw_summary_en, 140)}
+                        <div class="vb-source-group-head">
+                          <div class="vb-source-group-meta">
+                            <strong class="vb-source-group-name">{group.label}</strong>
+                            <span class="mono vb-source-group-count">
+                              {group.signals.length} 条
+                            </span>
+                            {group.isEventSource && (
+                              <span class="chip">按最新发布排序</span>
+                            )}
                           </div>
-                          <div class="vb-row-meta">
-                            <a
-                              class="chip chip--link mono"
-                              href={sig.url}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                setSelectedId(sig.id);
-                              }}
-                            >
-                              {sig.primary_metric.source} ↗
-                            </a>
-                            {activeSection === 'discover' && <span class="chip">{secMeta.name}</span>}
-                            {sig.is_newborn_month && (
-                              <span class="chip chip--new">本月新发</span>
-                            )}
-                            {sig.translation_status === 'mt_fallback' && (
-                              <span
-                                class="chip chip--warn"
-                                title="LLM 通道降级，仅机翻标题，不编造中文看点"
-                              >
-                                机翻标题
-                              </span>
-                            )}
-                            {sig.translation_status === 'pending' && (
-                              <span class="chip chip--warn" title="保留英文原文，待次日自动补译">
-                                待译
-                              </span>
-                            )}
-                            {sig.papers_cool_url && (
-                              <a
-                                class="chip chip--link"
-                                href={sig.papers_cool_url}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  setSelectedId(sig.id);
-                                }}
-                              >
-                                Papers.cool 精读 ↗
-                              </a>
-                            )}
-                            {sig.co_sources.slice(0, 2).map((co) => (
-                              <a
-                                key={co}
-                                class="chip chip--co"
-                                href={resolveCoSourceUrl(sig, co)}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  setSelectedId(sig.id);
-                                }}
-                                title={`新标签页打开共现来源：${co}`}
-                              >
-                                {co}
-                              </a>
-                            ))}
-                          </div>
+                          <button
+                            type="button"
+                            class="vb-source-group-focus"
+                            onClick={() => handleSelectSourcePill(group.sourceId)}
+                          >
+                            仅看此站 →
+                          </button>
                         </div>
-
-                        <div class="vb-row-metric">
-                          <div
-                            class={delta.isEvent ? 'delta-val delta-val--event' : 'delta-val'}
-                          >
-                            {delta.main}
-                          </div>
-                          <div class="delta-sub">{delta.sub}</div>
+                        <div>
+                          {group.signals.map((sig, idx) => renderSignalRow(sig, idx, null))}
                         </div>
-                      </div>
-                    );
-                  })
+                      </section>
+                    ))}
+                  </div>
                 )}
               </div>
             </div>
           )}
         </section>
 
-        {/* Right Column: Permanent Bilingual Inspector (> 1240px) / Slide-over Drawer (<= 1240px) */}
+        {/* Right Column: Permanent Bilingual Inspector (> 1240px in Sections) / Slide-over Drawer (Discover & <= 1240px) */}
         {!isPackagePulse && selectedSignal && selectedDelta && (
           <>
             <div
@@ -927,7 +1198,7 @@ export function Workbench({ initialIndex, initialEdition, basePath }: WorkbenchP
               <div class="vb-insp-head">
                 <div class="vb-insp-badges">
                   <span class="chip chip--co">{SECTION_MAP[selectedSignal.section].name}</span>
-                  <span class="chip mono">{selectedSignal.primary_metric.source}</span>
+                  <span class="chip mono">{selectedDelta.sourceLabel}</span>
                   {selectedSignal.is_newborn_month && <span class="chip chip--new">本月新发</span>}
                   {selectedSignal.translation_status === 'mt_fallback' && (
                     <span class="chip chip--warn" title="LLM 通道降级，仅机翻标题，不编造中文看点">
@@ -953,20 +1224,16 @@ export function Workbench({ initialIndex, initialEdition, basePath }: WorkbenchP
                 </div>
               </div>
 
-            <h2 class="vb-insp-title-zh">
-              <a
-                href={selectedSignal.url}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                {selectedSignal.title_zh} ↗
-              </a>
-            </h2>
+              <h2 class="vb-insp-title-zh">
+                <a href={selectedSignal.url} target="_blank" rel="noopener noreferrer">
+                  {selectedSignal.title_zh} ↗
+                </a>
+              </h2>
 
-            <div class="vb-insp-title-en">
-              <div class="vb-insp-en-label">ORIGINAL ENGLISH TITLE</div>
-              <div>{selectedSignal.title_en}</div>
-            </div>
+              <div class="vb-insp-title-en">
+                <div class="vb-insp-en-label">ORIGINAL ENGLISH TITLE</div>
+                <div>{selectedSignal.title_en}</div>
+              </div>
 
               <div class="vb-insp-badges">
                 {selectedSignal.tags.map((tag) => (
@@ -975,6 +1242,9 @@ export function Workbench({ initialIndex, initialEdition, basePath }: WorkbenchP
                     type="button"
                     class="chip chip--link"
                     onClick={() => {
+                      if (isDiscover) {
+                        handleSelectSection(selectedSignal.section, null);
+                      }
                       setActiveTag(tag);
                       setDrawerOpen(false);
                     }}
@@ -984,92 +1254,102 @@ export function Workbench({ initialIndex, initialEdition, basePath }: WorkbenchP
                 ))}
               </div>
 
-            <div>
-              <div class="vb-insp-section-label">核心看点 · WHY IT MATTERS</div>
-              <p class="vb-insp-summary">
-                {selectedSignal.summary_zh ?? selectedSignal.raw_summary_en ?? '暂无摘要'}
-              </p>
-            </div>
-
-            <div class="vb-metric-box">
-              <div class="vb-metric-row">
-                <strong>
-                  原生热度 · <span class="mono">{selectedSignal.primary_metric.source}</span>
-                </strong>
-                <span class={selectedDelta.isEvent ? 'delta-val delta-val--event' : 'delta-val'}>
-                  {selectedDelta.main}
-                </span>
+              <div>
+                <div class="vb-insp-section-label">核心看点 · WHY IT MATTERS</div>
+                <p class="vb-insp-summary">
+                  {selectedSignal.summary_zh ?? selectedSignal.raw_summary_en ?? '暂无摘要'}
+                </p>
               </div>
-              <div class="vb-metric-row">
-                <span>
-                  {selectedDelta.isEvent ? '事件类型：' : '观测区间：'}
-                  <strong class="mono">
-                    {selectedDelta.isEvent ? selectedDelta.sub : selectedDelta.interval}
+
+              <div class="vb-metric-box">
+                <div class="vb-metric-row">
+                  <strong>
+                    原生热度 · <span class="mono">{selectedDelta.sourceLabel}</span>
                   </strong>
-                </span>
-                {selectedSignal.co_sources.length > 0 && (
-                  <span class="mono delta-sub">
-                    共现 {selectedSignal.co_sources.length} 源
+                  <span class={metricValueClass(selectedDelta.tone)}>{selectedDelta.main}</span>
+                </div>
+                <div class="vb-metric-row">
+                  <span>
+                    {selectedDelta.kindLabel}：
+                    <strong class="mono">{selectedDelta.interval}</strong>
                   </span>
+                  {selectedSignal.co_sources.length > 0 && (
+                    <span class="mono delta-sub">共现 {selectedSignal.co_sources.length} 源</span>
+                  )}
+                </div>
+                {!selectedDelta.isRecalled && selectedSignal.primary_metric.appearances && (
+                  <div class="vb-metric-row">
+                    <span class="delta-sub">
+                      历史观测记录 · 上榜 {selectedSignal.primary_metric.appearances} 天
+                    </span>
+                  </div>
                 )}
               </div>
-              {selectedSignal.primary_metric.appearances && (
-                <div class="vb-metric-row">
-                  <span class="delta-sub">
-                    历史观测记录 · 上榜 {selectedSignal.primary_metric.appearances} 天
-                  </span>
+
+              <div>
+                <div class="vb-insp-section-label">多源共现与原始遥测</div>
+                <div class="vb-source-list">
+                  {Object.entries(selectedSignal.sources).map(([key, src]) => {
+                    const resolvedKey = resolveWebsiteSourceId(key, selectedSignal.id);
+                    const isFocused =
+                      inspectorSourceContext !== null && resolvedKey === inspectorSourceContext;
+                    const isPrimary = resolvedKey === getPrimarySourceId(selectedSignal);
+                    return (
+                      <div
+                        key={key}
+                        class={`vb-source-item ${isFocused ? 'is-focused' : ''}`}
+                      >
+                        <div class="vb-source-item-label">
+                          <strong>{src.label}</strong>
+                          {isPrimary && <span class="chip">主源</span>}
+                        </div>
+                        <span class="mono">
+                          {src.delta && src.delta !== src.value && src.delta !== `+${src.value}`
+                            ? `${src.delta} · ${src.value}`
+                            : (src.delta ?? src.value)}
+                        </span>
+                        {src.url ? (
+                          <a
+                            class="chip chip--link"
+                            href={src.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          >
+                            新标签打开 ↗
+                          </a>
+                        ) : (
+                          <span class="mono">{src.delta ?? ''}</span>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {relatedSignals.length > 0 && (
+                <div>
+                  <div class="vb-insp-section-label">关联实体（related_ids）</div>
+                  <div class="vb-source-list">
+                    {relatedSignals.map((rel) => (
+                      <button
+                        key={rel.id}
+                        type="button"
+                        class="vb-source-item vb-source-item--btn"
+                        onClick={() => {
+                          handleSelectSection(rel.section, null);
+                          if (activeTag && !rel.tags.includes(activeTag)) {
+                            setActiveTag(null);
+                          }
+                          setSelectedId(rel.id);
+                        }}
+                      >
+                        <span>{rel.title_zh}</span>
+                        <span class="mono">切换 →</span>
+                      </button>
+                    ))}
+                  </div>
                 </div>
               )}
-            </div>
-
-            <div>
-              <div class="vb-insp-section-label">多源共现与原始遥测</div>
-              <div class="vb-source-list">
-                {Object.entries(selectedSignal.sources).map(([key, src]) => (
-                  <div key={key} class="vb-source-item">
-                    <strong>{src.label}</strong>
-                    <span class="mono">{src.value}</span>
-                    {src.url ? (
-                      <a
-                        class="chip chip--link"
-                        href={src.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        新标签打开 ↗
-                      </a>
-                    ) : (
-                      <span class="mono">{src.delta ?? ''}</span>
-                    )}
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {relatedSignals.length > 0 && (
-              <div>
-                <div class="vb-insp-section-label">关联实体（related_ids）</div>
-                <div class="vb-source-list">
-                  {relatedSignals.map((rel) => (
-                    <button
-                      key={rel.id}
-                      type="button"
-                      class="vb-source-item vb-source-item--btn"
-                      onClick={() => {
-                        setActiveSection(rel.section);
-                        if (activeTag && !rel.tags.includes(activeTag)) {
-                          setActiveTag(null);
-                        }
-                        setSelectedId(rel.id);
-                      }}
-                    >
-                      <span>{rel.title_zh}</span>
-                      <span class="mono">切换 →</span>
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
 
               <div class="vb-insp-actions">
                 <a
@@ -1157,7 +1437,7 @@ export function Workbench({ initialIndex, initialEdition, basePath }: WorkbenchP
                 </div>
               ) : (
                 searchHits.map((sig, idx) => {
-                  const delta = formatPrimaryDelta(sig);
+                  const delta = formatSignalMetric(sig, null);
                   const secMeta = SECTION_MAP[sig.section];
                   const isActive = idx === searchActiveIdx;
                   return (
@@ -1180,9 +1460,7 @@ export function Workbench({ initialIndex, initialEdition, basePath }: WorkbenchP
                         </div>
                       </div>
                       <div class="modal-hit-right">
-                        <div class={delta.isEvent ? 'delta-val delta-val--event' : 'delta-val'}>
-                          {delta.main}
-                        </div>
+                        <div class={metricValueClass(delta.tone)}>{delta.main}</div>
                         <div class="delta-sub">定位检视 ↵</div>
                       </div>
                     </button>
