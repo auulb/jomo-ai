@@ -1,0 +1,16 @@
+# Native Per-Source Metrics, Website-Grouped Sections, and Monthly-Only Editions
+
+We abolish the synthetic cross-source `JOMO Score` and `Daily Edition` (`editions/daily/`) outputs: every **Section** sits in a top horizontal navigation bar (`dsh.so`-style), groups **Signals** by **Source** website, and ranks items strictly by each platform's real **Native Metric** and monthly **Heat Delta** (retaining cross-source appearances as informational badges without synthetic score weights), while date selection (`本月 / 上月 / 归档`) moves inside each **Section** and historical GitHub archives (`jwj330` + `todayJob`, `2025-12`–`2026-12`) are cleaned, AI-filtered, deduplicated before translation, and stored as standard frozen monthly **Editions** under `open-source`.
+
+## Considered Options
+
+- **Keep synthetic `JOMO Score` (0–100) for cross-platform mixed leaderboards**: We initially built this so GitHub Stars, HuggingFace Upvotes, and Hacker News Points could sit in one sorted list, and dropped it because normalized synthetic scores obscure real platform traction and mislead readers comparing fundamentally different metrics.
+- **Keep `Daily Edition` (`editions/daily/`) alongside `Monthly Edition`**: We initially built a 7-day daily feed with 3-day cooldowns, and dropped it from both UI and published artifacts because per-Section monthly views (`本月 / 上月 / 归档`) eliminate daily feed anxiety while daily **Snapshots** still run in the background to compute accurate monthly deltas.
+- **Show only primary-source items when filtering a single website**: Rejected for cross-source merged **Signals** (e.g., an arXiv paper featured on both HF Daily Papers and AlphaXiv); instead, the default "全部网站（分块）" view places each **Signal** in its primary **Source** block to avoid on-screen duplicates, while selecting an individual **Source** pill surfaces every **Signal** observed on that website using that website's own recorded **Native Metric**.
+- **Translate raw legacy repos before filtering, or fabricate deltas for `todayJob`**: Rejected because raw legacy repos contain thousands of non-AI entries and `todayJob` only captured total stars; we filter to AI-relevant repos first, deduplicate against `translation-cache.json` before spending LLM quota, compute real in-month diffs only when a repo appears on multiple days, and display honest total stars + appearance count for single-day entries.
+
+## Consequences
+
+- `0001-canonical-signal-merge-and-primary-section.md` remains authoritative for canonical IDs (`repo:`, `paper:`, `release:`) and single-**Section** ownership, except cross-source co-occurrence no longer adds a synthetic score boost.
+- `0002-orphan-data-branch-and-monthly-delta-baselines.md` remains authoritative for the orphan `data` branch, Top 60 per-**Section** monthly archives, newborn vs. existing baselines, and Day-4 history squash, except `editions/daily/` and `daily_dates` are no longer published.
+- The top-level "发现" tab replaces the old mixed leaderboard with a multi-column per-website Top 5 overview mirroring `dsh.so/zh/`'s domain rankings, and legacy months (`2025-12`–`2026-11`, excluding uncollected `2026-09`) populate `open-source` seamlessly without breaking non-GitHub **Sections** (which display only months where they have data).
