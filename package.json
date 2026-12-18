@@ -9,6 +9,7 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
+    "build:vercel": "node scripts/vercel-build.mjs",
     "preview": "astro preview",
     "lint": "node scripts/check-invariants.mjs",
     "typecheck": "astro check && tsc --noEmit",
