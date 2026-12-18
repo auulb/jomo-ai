@@ -1,6 +1,8 @@
 node_modules/
 dist/
 .astro/
+.vercel/
+.jomo-private-archives/
 coverage/
 data/
 .env

@@ -1,0 +1,898 @@
+import { neon } from '@neondatabase/serverless';
+import {
+  ANNUAL_DURATION_DAYS,
+  FOUNDER_LIFETIME_CAP,
+  UPGRADE_CREDIT_CNY,
+  UPGRADE_CREDIT_WINDOW_DAYS,
+  isSectionId,
+  normalizeEmail,
+  type AlertSubscription,
+  type OtpCodeRecord,
+  type RedeemCodeRecord,
+  type RedeemCodeStatus,
+  type SectionId,
+  type VipAccount,
+  type VipPlan,
+  type VipTier,
+  type WebhookChannel,
+} from '@shared/index';
+
+export interface MintCodesInput {
+  plan: VipPlan;
+  batch: string;
+  codes: string[];
+  nowIso: string;
+}
+
+export interface ClaimRedeemCodeInput {
+  email: string;
+  code: string;
+  nowIso: string;
+}
+
+export type ClaimRedeemCodeResult =
+  | {
+      ok: true;
+      account: VipAccount;
+      plan: VipPlan;
+      founderNo: number | null;
+      upgradeCreditCny: number;
+    }
+  | {
+      ok: false;
+      reason: 'invalid_code' | 'already_redeemed' | 'revoked';
+    };
+
+export interface ListRedeemCodesFilter {
+  batch?: string;
+  status?: RedeemCodeStatus;
+}
+
+export interface SaveOtpInput {
+  email: string;
+  codeHash: string;
+  expiresAt: string;
+  nowIso: string;
+}
+
+export type VerifyOtpResult =
+  | { ok: true }
+  | { ok: false; reason: 'not_found' | 'expired' | 'too_many_attempts' | 'invalid_code' | 'consumed' };
+
+export interface GrantPlanInput {
+  email: string;
+  plan: VipPlan;
+  nowIso: string;
+}
+
+export interface GrantPlanResult {
+  account: VipAccount;
+  founderNo: number | null;
+  upgradeCreditCny: number;
+}
+
+export interface VipStore {
+  getAccountByEmail(email: string): Promise<VipAccount | null>;
+  getAccountByApiTokenHash(tokenHash: string): Promise<VipAccount | null>;
+  upsertAccount(account: VipAccount): Promise<VipAccount>;
+  grantPlanToAccount(input: GrantPlanInput): Promise<GrantPlanResult>;
+  setApiTokenHash(email: string, tokenHash: string | null): Promise<VipAccount | null>;
+
+  mintRedeemCodes(input: MintCodesInput): Promise<RedeemCodeRecord[]>;
+  claimRedeemCode(input: ClaimRedeemCodeInput): Promise<ClaimRedeemCodeResult>;
+  listRedeemCodes(filter?: ListRedeemCodesFilter): Promise<RedeemCodeRecord[]>;
+  revokeRedeemCode(code: string, nowIso: string): Promise<RedeemCodeRecord | null>;
+
+  saveOtpCode(input: SaveOtpInput): Promise<void>;
+  verifyOtpCode(
+    email: string,
+    codeHash: string,
+    nowIso: string,
+    maxAttempts?: number,
+  ): Promise<VerifyOtpResult>;
+
+  getAlertSubscription(email: string): Promise<AlertSubscription | null>;
+  upsertAlertSubscription(sub: AlertSubscription): Promise<AlertSubscription>;
+  listEnabledAlertSubscriptions(): Promise<AlertSubscription[]>;
+  markAlertDispatched(email: string, dispatchedAt: string): Promise<void>;
+}
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+const DEFAULT_OTP_MAX_ATTEMPTS = 5;
+
+function normalizeCode(code: string): string {
+  return code.trim().toUpperCase();
+}
+
+function addDaysIso(baseIso: string, days: number): string {
+  const baseMs = Date.parse(baseIso);
+  const effectiveMs = Number.isFinite(baseMs) ? baseMs : Date.now();
+  return new Date(effectiveMs + days * DAY_MS).toISOString();
+}
+
+function isWithinUpgradeCreditWindow(existing: VipAccount | null, nowIso: string): boolean {
+  if (!existing || existing.tier !== 'pro_annual' || !existing.activatedAt) {
+    return false;
+  }
+  const activatedMs = Date.parse(existing.activatedAt);
+  const nowMs = Date.parse(nowIso);
+  if (!Number.isFinite(activatedMs) || !Number.isFinite(nowMs)) {
+    return false;
+  }
+  const elapsed = nowMs - activatedMs;
+  return elapsed >= 0 && elapsed <= UPGRADE_CREDIT_WINDOW_DAYS * DAY_MS;
+}
+
+function computeUpgradedAccount(
+  existing: VipAccount | null,
+  email: string,
+  plan: VipPlan,
+  nowIso: string,
+  allocateFounderNo: () => number | null,
+): GrantPlanResult {
+  const normalized = normalizeEmail(email);
+
+  if (plan === 'lifetime') {
+    const eligibleForCredit = isWithinUpgradeCreditWindow(existing, nowIso);
+    const upgradeCreditCny = eligibleForCredit ? UPGRADE_CREDIT_CNY : 0;
+    const founderNo = existing?.founderNo ?? allocateFounderNo();
+    const account: VipAccount = {
+      email: normalized,
+      tier: 'pro_lifetime',
+      founderNo,
+      activatedAt: existing?.tier === 'pro_lifetime' ? (existing.activatedAt ?? nowIso) : nowIso,
+      expiresAt: null,
+      apiTokenHash: existing?.apiTokenHash ?? null,
+      annualUpgradedFromAt: eligibleForCredit
+        ? (existing?.activatedAt ?? null)
+        : (existing?.annualUpgradedFromAt ?? null),
+      upgradeCreditCny: eligibleForCredit
+        ? UPGRADE_CREDIT_CNY
+        : (existing?.upgradeCreditCny ?? null),
+    };
+    return { account, founderNo, upgradeCreditCny };
+  }
+
+  // Annual plan: never downgrade an existing lifetime account
+  if (existing?.tier === 'pro_lifetime') {
+    return {
+      account: { ...existing },
+      founderNo: existing.founderNo,
+      upgradeCreditCny: 0,
+    };
+  }
+
+  const nowMs = Date.parse(nowIso);
+  const existingExpMs = existing?.expiresAt ? Date.parse(existing.expiresAt) : Number.NaN;
+  const extendBaseIso =
+    existing?.tier === 'pro_annual' &&
+    Number.isFinite(existingExpMs) &&
+    Number.isFinite(nowMs) &&
+    existingExpMs > nowMs
+      ? existing.expiresAt!
+      : nowIso;
+
+  const account: VipAccount = {
+    email: normalized,
+    tier: 'pro_annual',
+    founderNo: existing?.founderNo ?? null,
+    activatedAt:
+      existing?.tier === 'pro_annual' && existing.activatedAt ? existing.activatedAt : nowIso,
+    expiresAt: addDaysIso(extendBaseIso, ANNUAL_DURATION_DAYS),
+    apiTokenHash: existing?.apiTokenHash ?? null,
+    annualUpgradedFromAt: existing?.annualUpgradedFromAt ?? null,
+    upgradeCreditCny: existing?.upgradeCreditCny ?? null,
+  };
+  return { account, founderNo: account.founderNo, upgradeCreditCny: 0 };
+}
+
+function cloneAccount(account: VipAccount): VipAccount {
+  return { ...account };
+}
+
+function cloneRedeemCode(record: RedeemCodeRecord): RedeemCodeRecord {
+  return { ...record };
+}
+
+function cloneAlert(sub: AlertSubscription): AlertSubscription {
+  return { ...sub, sections: [...sub.sections] };
+}
+
+export class InMemoryVipStore implements VipStore {
+  private readonly accounts = new Map<string, VipAccount>();
+  private readonly redeemCodes = new Map<string, RedeemCodeRecord>();
+  private readonly otpCodes = new Map<string, OtpCodeRecord>();
+  private readonly alerts = new Map<string, AlertSubscription>();
+  private founderCounter = 0;
+
+  private allocateFounderNo(): number | null {
+    if (this.founderCounter >= FOUNDER_LIFETIME_CAP) {
+      return null;
+    }
+    this.founderCounter += 1;
+    return this.founderCounter;
+  }
+
+  async getAccountByEmail(email: string): Promise<VipAccount | null> {
+    const found = this.accounts.get(normalizeEmail(email));
+    return found ? cloneAccount(found) : null;
+  }
+
+  async getAccountByApiTokenHash(tokenHash: string): Promise<VipAccount | null> {
+    for (const account of this.accounts.values()) {
+      if (account.apiTokenHash && account.apiTokenHash === tokenHash) {
+        return cloneAccount(account);
+      }
+    }
+    return null;
+  }
+
+  async upsertAccount(account: VipAccount): Promise<VipAccount> {
+    const normalized: VipAccount = {
+      ...account,
+      email: normalizeEmail(account.email),
+    };
+    if (normalized.founderNo !== null && normalized.founderNo > this.founderCounter) {
+      this.founderCounter = normalized.founderNo;
+    }
+    this.accounts.set(normalized.email, cloneAccount(normalized));
+    return cloneAccount(normalized);
+  }
+
+  async grantPlanToAccount(input: GrantPlanInput): Promise<GrantPlanResult> {
+    const normalized = normalizeEmail(input.email);
+    const existing = this.accounts.get(normalized) ?? null;
+    const result = computeUpgradedAccount(
+      existing,
+      normalized,
+      input.plan,
+      input.nowIso,
+      () => this.allocateFounderNo(),
+    );
+    this.accounts.set(normalized, cloneAccount(result.account));
+    return {
+      account: cloneAccount(result.account),
+      founderNo: result.founderNo,
+      upgradeCreditCny: result.upgradeCreditCny,
+    };
+  }
+
+  async setApiTokenHash(email: string, tokenHash: string | null): Promise<VipAccount | null> {
+    const normalized = normalizeEmail(email);
+    const existing = this.accounts.get(normalized);
+    if (!existing) return null;
+    const updated: VipAccount = { ...existing, apiTokenHash: tokenHash };
+    this.accounts.set(normalized, cloneAccount(updated));
+    return cloneAccount(updated);
+  }
+
+  async mintRedeemCodes(input: MintCodesInput): Promise<RedeemCodeRecord[]> {
+    const created: RedeemCodeRecord[] = [];
+    for (const rawCode of input.codes) {
+      const code = normalizeCode(rawCode);
+      if (!code || this.redeemCodes.has(code)) {
+        continue;
+      }
+      const record: RedeemCodeRecord = {
+        code,
+        plan: input.plan,
+        batch: input.batch.trim() || 'default',
+        status: 'unused',
+        createdAt: input.nowIso,
+        redeemedBy: null,
+        redeemedAt: null,
+        revokedAt: null,
+      };
+      this.redeemCodes.set(code, record);
+      created.push(cloneRedeemCode(record));
+    }
+    return created;
+  }
+
+  async claimRedeemCode(input: ClaimRedeemCodeInput): Promise<ClaimRedeemCodeResult> {
+    const code = normalizeCode(input.code);
+    const email = normalizeEmail(input.email);
+    const existingCode = this.redeemCodes.get(code);
+    if (!existingCode) {
+      return { ok: false, reason: 'invalid_code' };
+    }
+    if (existingCode.status === 'redeemed') {
+      return { ok: false, reason: 'already_redeemed' };
+    }
+    if (existingCode.status === 'revoked') {
+      return { ok: false, reason: 'revoked' };
+    }
+
+    existingCode.status = 'redeemed';
+    existingCode.redeemedBy = email;
+    existingCode.redeemedAt = input.nowIso;
+
+    const granted = await this.grantPlanToAccount({
+      email,
+      plan: existingCode.plan,
+      nowIso: input.nowIso,
+    });
+
+    return {
+      ok: true,
+      account: granted.account,
+      plan: existingCode.plan,
+      founderNo: granted.founderNo,
+      upgradeCreditCny: granted.upgradeCreditCny,
+    };
+  }
+
+  async listRedeemCodes(filter?: ListRedeemCodesFilter): Promise<RedeemCodeRecord[]> {
+    const results: RedeemCodeRecord[] = [];
+    for (const rec of this.redeemCodes.values()) {
+      if (filter?.batch && rec.batch !== filter.batch) continue;
+      if (filter?.status && rec.status !== filter.status) continue;
+      results.push(cloneRedeemCode(rec));
+    }
+    return results.sort((a, b) => a.createdAt.localeCompare(b.createdAt) || a.code.localeCompare(b.code));
+  }
+
+  async revokeRedeemCode(code: string, nowIso: string): Promise<RedeemCodeRecord | null> {
+    const normalized = normalizeCode(code);
+    const rec = this.redeemCodes.get(normalized);
+    if (!rec) return null;
+    if (rec.status === 'unused') {
+      rec.status = 'revoked';
+      rec.revokedAt = nowIso;
+    }
+    return cloneRedeemCode(rec);
+  }
+
+  async saveOtpCode(input: SaveOtpInput): Promise<void> {
+    const email = normalizeEmail(input.email);
+    this.otpCodes.set(email, {
+      email,
+      codeHash: input.codeHash,
+      expiresAt: input.expiresAt,
+      attempts: 0,
+      consumedAt: null,
+      createdAt: input.nowIso,
+    });
+  }
+
+  async verifyOtpCode(
+    email: string,
+    codeHash: string,
+    nowIso: string,
+    maxAttempts = DEFAULT_OTP_MAX_ATTEMPTS,
+  ): Promise<VerifyOtpResult> {
+    const normalized = normalizeEmail(email);
+    const rec = this.otpCodes.get(normalized);
+    if (!rec) {
+      return { ok: false, reason: 'not_found' };
+    }
+    if (rec.consumedAt !== null) {
+      return { ok: false, reason: 'consumed' };
+    }
+    if (Date.parse(rec.expiresAt) <= Date.parse(nowIso)) {
+      return { ok: false, reason: 'expired' };
+    }
+    if (rec.attempts >= maxAttempts) {
+      return { ok: false, reason: 'too_many_attempts' };
+    }
+    if (rec.codeHash !== codeHash) {
+      rec.attempts += 1;
+      return { ok: false, reason: 'invalid_code' };
+    }
+    rec.consumedAt = nowIso;
+    return { ok: true };
+  }
+
+  async getAlertSubscription(email: string): Promise<AlertSubscription | null> {
+    const found = this.alerts.get(normalizeEmail(email));
+    return found ? cloneAlert(found) : null;
+  }
+
+  async upsertAlertSubscription(sub: AlertSubscription): Promise<AlertSubscription> {
+    const normalized: AlertSubscription = {
+      ...sub,
+      email: normalizeEmail(sub.email),
+      sections: [...sub.sections],
+    };
+    this.alerts.set(normalized.email, cloneAlert(normalized));
+    return cloneAlert(normalized);
+  }
+
+  async listEnabledAlertSubscriptions(): Promise<AlertSubscription[]> {
+    const results: AlertSubscription[] = [];
+    for (const sub of this.alerts.values()) {
+      if (sub.enabled) {
+        results.push(cloneAlert(sub));
+      }
+    }
+    return results;
+  }
+
+  async markAlertDispatched(email: string, dispatchedAt: string): Promise<void> {
+    const found = this.alerts.get(normalizeEmail(email));
+    if (found) {
+      found.lastDispatchedAt = dispatchedAt;
+    }
+  }
+}
+
+interface SqlAccountRow {
+  email: string;
+  tier: string;
+  founder_no: number | null;
+  activated_at: string | null;
+  expires_at: string | null;
+  api_token_hash: string | null;
+  annual_upgraded_from_at: string | null;
+  upgrade_credit_cny: number | null;
+}
+
+interface SqlRedeemCodeRow {
+  code: string;
+  plan: string;
+  batch: string;
+  status: string;
+  created_at: string;
+  redeemed_by: string | null;
+  redeemed_at: string | null;
+  revoked_at: string | null;
+}
+
+interface SqlOtpRow {
+  email: string;
+  code_hash: string;
+  expires_at: string;
+  attempts: number;
+  consumed_at: string | null;
+  created_at: string;
+}
+
+interface SqlAlertRow {
+  email: string;
+  enabled: boolean;
+  channel: string;
+  target: string;
+  sections: unknown;
+  last_dispatched_at: string | null;
+}
+
+function mapAccountRow(row: SqlAccountRow): VipAccount {
+  const tier: VipTier =
+    row.tier === 'pro_annual' || row.tier === 'pro_lifetime' ? row.tier : 'free';
+  return {
+    email: row.email,
+    tier,
+    founderNo: row.founder_no ?? null,
+    activatedAt: row.activated_at ?? null,
+    expiresAt: row.expires_at ?? null,
+    apiTokenHash: row.api_token_hash ?? null,
+    annualUpgradedFromAt: row.annual_upgraded_from_at ?? null,
+    upgradeCreditCny: row.upgrade_credit_cny ?? null,
+  };
+}
+
+function mapRedeemCodeRow(row: SqlRedeemCodeRow): RedeemCodeRecord {
+  const plan: VipPlan = row.plan === 'lifetime' ? 'lifetime' : 'annual';
+  const status: RedeemCodeStatus =
+    row.status === 'redeemed' || row.status === 'revoked' ? row.status : 'unused';
+  return {
+    code: row.code,
+    plan,
+    batch: row.batch,
+    status,
+    createdAt: row.created_at,
+    redeemedBy: row.redeemed_by ?? null,
+    redeemedAt: row.redeemed_at ?? null,
+    revokedAt: row.revoked_at ?? null,
+  };
+}
+
+function mapAlertRow(row: SqlAlertRow): AlertSubscription {
+  const channel: WebhookChannel =
+    row.channel === 'feishu' ||
+    row.channel === 'wecom' ||
+    row.channel === 'dingtalk' ||
+    row.channel === 'email'
+      ? row.channel
+      : 'feishu';
+  const parsedSections: SectionId[] = Array.isArray(row.sections)
+    ? row.sections.filter((item): item is SectionId => isSectionId(item))
+    : [];
+  return {
+    email: row.email,
+    enabled: Boolean(row.enabled),
+    channel,
+    target: row.target,
+    sections: parsedSections,
+    lastDispatchedAt: row.last_dispatched_at ?? null,
+  };
+}
+
+export class NeonVipStore implements VipStore {
+  private readonly sql: ReturnType<typeof neon>;
+  private schemaReadyPromise: Promise<void> | null = null;
+
+  constructor(databaseUrl: string) {
+    this.sql = neon(databaseUrl);
+  }
+
+  private async ensureSchema(): Promise<void> {
+    if (!this.schemaReadyPromise) {
+      this.schemaReadyPromise = (async () => {
+        await this.sql`
+          CREATE TABLE IF NOT EXISTS vip_accounts (
+            email TEXT PRIMARY KEY,
+            tier TEXT NOT NULL DEFAULT 'free',
+            founder_no INTEGER UNIQUE,
+            activated_at TEXT,
+            expires_at TEXT,
+            api_token_hash TEXT UNIQUE,
+            annual_upgraded_from_at TEXT,
+            upgrade_credit_cny INTEGER
+          )
+        `;
+        await this.sql`
+          CREATE TABLE IF NOT EXISTS vip_redeem_codes (
+            code TEXT PRIMARY KEY,
+            plan TEXT NOT NULL,
+            batch TEXT NOT NULL,
+            status TEXT NOT NULL DEFAULT 'unused',
+            created_at TEXT NOT NULL,
+            redeemed_by TEXT,
+            redeemed_at TEXT,
+            revoked_at TEXT
+          )
+        `;
+        await this.sql`
+          CREATE TABLE IF NOT EXISTS vip_otp_codes (
+            email TEXT PRIMARY KEY,
+            code_hash TEXT NOT NULL,
+            expires_at TEXT NOT NULL,
+            attempts INTEGER NOT NULL DEFAULT 0,
+            consumed_at TEXT,
+            created_at TEXT NOT NULL
+          )
+        `;
+        await this.sql`
+          CREATE TABLE IF NOT EXISTS vip_alert_subscriptions (
+            email TEXT PRIMARY KEY,
+            enabled BOOLEAN NOT NULL DEFAULT false,
+            channel TEXT NOT NULL,
+            target TEXT NOT NULL,
+            sections JSONB NOT NULL DEFAULT '[]'::jsonb,
+            last_dispatched_at TEXT
+          )
+        `;
+        await this.sql`
+          CREATE TABLE IF NOT EXISTS vip_counters (
+            name TEXT PRIMARY KEY,
+            current_val INTEGER NOT NULL DEFAULT 0
+          )
+        `;
+        await this.sql`
+          INSERT INTO vip_counters (name, current_val)
+          VALUES ('founder_no', 0)
+          ON CONFLICT (name) DO NOTHING
+        `;
+      })().catch((err) => {
+        this.schemaReadyPromise = null;
+        throw err;
+      });
+    }
+    await this.schemaReadyPromise;
+  }
+
+  private async allocateFounderNo(): Promise<number | null> {
+    const rows = (await this.sql`
+      UPDATE vip_counters
+      SET current_val = current_val + 1
+      WHERE name = 'founder_no' AND current_val < ${FOUNDER_LIFETIME_CAP}
+      RETURNING current_val
+    `) as Array<{ current_val: number }>;
+    return rows[0]?.current_val ?? null;
+  }
+
+  async getAccountByEmail(email: string): Promise<VipAccount | null> {
+    await this.ensureSchema();
+    const normalized = normalizeEmail(email);
+    const rows = (await this.sql`
+      SELECT email, tier, founder_no, activated_at, expires_at, api_token_hash, annual_upgraded_from_at, upgrade_credit_cny
+      FROM vip_accounts
+      WHERE email = ${normalized}
+      LIMIT 1
+    `) as SqlAccountRow[];
+    return rows[0] ? mapAccountRow(rows[0]) : null;
+  }
+
+  async getAccountByApiTokenHash(tokenHash: string): Promise<VipAccount | null> {
+    await this.ensureSchema();
+    const rows = (await this.sql`
+      SELECT email, tier, founder_no, activated_at, expires_at, api_token_hash, annual_upgraded_from_at, upgrade_credit_cny
+      FROM vip_accounts
+      WHERE api_token_hash = ${tokenHash}
+      LIMIT 1
+    `) as SqlAccountRow[];
+    return rows[0] ? mapAccountRow(rows[0]) : null;
+  }
+
+  async upsertAccount(account: VipAccount): Promise<VipAccount> {
+    await this.ensureSchema();
+    const normalized = normalizeEmail(account.email);
+    const rows = (await this.sql`
+      INSERT INTO vip_accounts (
+        email, tier, founder_no, activated_at, expires_at, api_token_hash, annual_upgraded_from_at, upgrade_credit_cny
+      )
+      VALUES (
+        ${normalized},
+        ${account.tier},
+        ${account.founderNo},
+        ${account.activatedAt},
+        ${account.expiresAt},
+        ${account.apiTokenHash},
+        ${account.annualUpgradedFromAt ?? null},
+        ${account.upgradeCreditCny ?? null}
+      )
+      ON CONFLICT (email) DO UPDATE SET
+        tier = EXCLUDED.tier,
+        founder_no = EXCLUDED.founder_no,
+        activated_at = EXCLUDED.activated_at,
+        expires_at = EXCLUDED.expires_at,
+        api_token_hash = EXCLUDED.api_token_hash,
+        annual_upgraded_from_at = EXCLUDED.annual_upgraded_from_at,
+        upgrade_credit_cny = EXCLUDED.upgrade_credit_cny
+      RETURNING email, tier, founder_no, activated_at, expires_at, api_token_hash, annual_upgraded_from_at, upgrade_credit_cny
+    `) as SqlAccountRow[];
+    return mapAccountRow(rows[0]!);
+  }
+
+  async grantPlanToAccount(input: GrantPlanInput): Promise<GrantPlanResult> {
+    await this.ensureSchema();
+    const normalized = normalizeEmail(input.email);
+    const existing = await this.getAccountByEmail(normalized);
+
+    let allocatedFounderNo: number | null = existing?.founderNo ?? null;
+    if (input.plan === 'lifetime' && allocatedFounderNo === null) {
+      allocatedFounderNo = await this.allocateFounderNo();
+    }
+
+    const result = computeUpgradedAccount(
+      existing,
+      normalized,
+      input.plan,
+      input.nowIso,
+      () => allocatedFounderNo,
+    );
+    const saved = await this.upsertAccount(result.account);
+    return {
+      account: saved,
+      founderNo: saved.founderNo,
+      upgradeCreditCny: result.upgradeCreditCny,
+    };
+  }
+
+  async setApiTokenHash(email: string, tokenHash: string | null): Promise<VipAccount | null> {
+    await this.ensureSchema();
+    const normalized = normalizeEmail(email);
+    const rows = (await this.sql`
+      UPDATE vip_accounts
+      SET api_token_hash = ${tokenHash}
+      WHERE email = ${normalized}
+      RETURNING email, tier, founder_no, activated_at, expires_at, api_token_hash, annual_upgraded_from_at, upgrade_credit_cny
+    `) as SqlAccountRow[];
+    return rows[0] ? mapAccountRow(rows[0]) : null;
+  }
+
+  async mintRedeemCodes(input: MintCodesInput): Promise<RedeemCodeRecord[]> {
+    await this.ensureSchema();
+    const created: RedeemCodeRecord[] = [];
+    const batch = input.batch.trim() || 'default';
+
+    for (const rawCode of input.codes) {
+      const code = normalizeCode(rawCode);
+      if (!code) continue;
+      const rows = (await this.sql`
+        INSERT INTO vip_redeem_codes (code, plan, batch, status, created_at)
+        VALUES (${code}, ${input.plan}, ${batch}, 'unused', ${input.nowIso})
+        ON CONFLICT (code) DO NOTHING
+        RETURNING code, plan, batch, status, created_at, redeemed_by, redeemed_at, revoked_at
+      `) as SqlRedeemCodeRow[];
+      if (rows[0]) {
+        created.push(mapRedeemCodeRow(rows[0]));
+      }
+    }
+    return created;
+  }
+
+  async claimRedeemCode(input: ClaimRedeemCodeInput): Promise<ClaimRedeemCodeResult> {
+    await this.ensureSchema();
+    const code = normalizeCode(input.code);
+    const email = normalizeEmail(input.email);
+
+    // Single atomic conditional UPDATE guarantees one-time claim under concurrency
+    const claimedRows = (await this.sql`
+      UPDATE vip_redeem_codes
+      SET status = 'redeemed',
+          redeemed_by = ${email},
+          redeemed_at = ${input.nowIso}
+      WHERE code = ${code} AND status = 'unused'
+      RETURNING code, plan, batch, status, created_at, redeemed_by, redeemed_at, revoked_at
+    `) as SqlRedeemCodeRow[];
+
+    if (!claimedRows[0]) {
+      const checkRows = (await this.sql`
+        SELECT status FROM vip_redeem_codes WHERE code = ${code} LIMIT 1
+      `) as Array<{ status: string }>;
+      if (!checkRows[0]) {
+        return { ok: false, reason: 'invalid_code' };
+      }
+      if (checkRows[0].status === 'revoked') {
+        return { ok: false, reason: 'revoked' };
+      }
+      return { ok: false, reason: 'already_redeemed' };
+    }
+
+    const plan: VipPlan = claimedRows[0].plan === 'lifetime' ? 'lifetime' : 'annual';
+    const granted = await this.grantPlanToAccount({
+      email,
+      plan,
+      nowIso: input.nowIso,
+    });
+
+    return {
+      ok: true,
+      account: granted.account,
+      plan,
+      founderNo: granted.founderNo,
+      upgradeCreditCny: granted.upgradeCreditCny,
+    };
+  }
+
+  async listRedeemCodes(filter?: ListRedeemCodesFilter): Promise<RedeemCodeRecord[]> {
+    await this.ensureSchema();
+    const batch = filter?.batch ?? null;
+    const status = filter?.status ?? null;
+    const rows = (await this.sql`
+      SELECT code, plan, batch, status, created_at, redeemed_by, redeemed_at, revoked_at
+      FROM vip_redeem_codes
+      WHERE (${batch}::text IS NULL OR batch = ${batch})
+        AND (${status}::text IS NULL OR status = ${status})
+      ORDER BY created_at ASC, code ASC
+    `) as SqlRedeemCodeRow[];
+    return rows.map(mapRedeemCodeRow);
+  }
+
+  async revokeRedeemCode(code: string, nowIso: string): Promise<RedeemCodeRecord | null> {
+    await this.ensureSchema();
+    const normalized = normalizeCode(code);
+    const updated = (await this.sql`
+      UPDATE vip_redeem_codes
+      SET status = 'revoked', revoked_at = ${nowIso}
+      WHERE code = ${normalized} AND status = 'unused'
+      RETURNING code, plan, batch, status, created_at, redeemed_by, redeemed_at, revoked_at
+    `) as SqlRedeemCodeRow[];
+    if (updated[0]) {
+      return mapRedeemCodeRow(updated[0]);
+    }
+    const existing = (await this.sql`
+      SELECT code, plan, batch, status, created_at, redeemed_by, redeemed_at, revoked_at
+      FROM vip_redeem_codes
+      WHERE code = ${normalized}
+      LIMIT 1
+    `) as SqlRedeemCodeRow[];
+    return existing[0] ? mapRedeemCodeRow(existing[0]) : null;
+  }
+
+  async saveOtpCode(input: SaveOtpInput): Promise<void> {
+    await this.ensureSchema();
+    const email = normalizeEmail(input.email);
+    await this.sql`
+      INSERT INTO vip_otp_codes (email, code_hash, expires_at, attempts, consumed_at, created_at)
+      VALUES (${email}, ${input.codeHash}, ${input.expiresAt}, 0, NULL, ${input.nowIso})
+      ON CONFLICT (email) DO UPDATE SET
+        code_hash = EXCLUDED.code_hash,
+        expires_at = EXCLUDED.expires_at,
+        attempts = 0,
+        consumed_at = NULL,
+        created_at = EXCLUDED.created_at
+    `;
+  }
+
+  async verifyOtpCode(
+    email: string,
+    codeHash: string,
+    nowIso: string,
+    maxAttempts = DEFAULT_OTP_MAX_ATTEMPTS,
+  ): Promise<VerifyOtpResult> {
+    await this.ensureSchema();
+    const normalized = normalizeEmail(email);
+    const rows = (await this.sql`
+      SELECT email, code_hash, expires_at, attempts, consumed_at, created_at
+      FROM vip_otp_codes
+      WHERE email = ${normalized}
+      LIMIT 1
+    `) as SqlOtpRow[];
+
+    const rec = rows[0];
+    if (!rec) {
+      return { ok: false, reason: 'not_found' };
+    }
+    if (rec.consumed_at !== null) {
+      return { ok: false, reason: 'consumed' };
+    }
+    if (Date.parse(rec.expires_at) <= Date.parse(nowIso)) {
+      return { ok: false, reason: 'expired' };
+    }
+    if (rec.attempts >= maxAttempts) {
+      return { ok: false, reason: 'too_many_attempts' };
+    }
+    if (rec.code_hash !== codeHash) {
+      await this.sql`
+        UPDATE vip_otp_codes
+        SET attempts = attempts + 1
+        WHERE email = ${normalized}
+      `;
+      return { ok: false, reason: 'invalid_code' };
+    }
+
+    const consumed = (await this.sql`
+      UPDATE vip_otp_codes
+      SET consumed_at = ${nowIso}
+      WHERE email = ${normalized} AND consumed_at IS NULL AND code_hash = ${codeHash}
+      RETURNING email
+    `) as Array<{ email: string }>;
+    if (!consumed[0]) {
+      return { ok: false, reason: 'consumed' };
+    }
+    return { ok: true };
+  }
+
+  async getAlertSubscription(email: string): Promise<AlertSubscription | null> {
+    await this.ensureSchema();
+    const normalized = normalizeEmail(email);
+    const rows = (await this.sql`
+      SELECT email, enabled, channel, target, sections, last_dispatched_at
+      FROM vip_alert_subscriptions
+      WHERE email = ${normalized}
+      LIMIT 1
+    `) as SqlAlertRow[];
+    return rows[0] ? mapAlertRow(rows[0]) : null;
+  }
+
+  async upsertAlertSubscription(sub: AlertSubscription): Promise<AlertSubscription> {
+    await this.ensureSchema();
+    const normalized = normalizeEmail(sub.email);
+    const sectionsJson = JSON.stringify(sub.sections);
+    const rows = (await this.sql`
+      INSERT INTO vip_alert_subscriptions (email, enabled, channel, target, sections, last_dispatched_at)
+      VALUES (${normalized}, ${sub.enabled}, ${sub.channel}, ${sub.target}, ${sectionsJson}::jsonb, ${sub.lastDispatchedAt})
+      ON CONFLICT (email) DO UPDATE SET
+        enabled = EXCLUDED.enabled,
+        channel = EXCLUDED.channel,
+        target = EXCLUDED.target,
+        sections = EXCLUDED.sections,
+        last_dispatched_at = EXCLUDED.last_dispatched_at
+      RETURNING email, enabled, channel, target, sections, last_dispatched_at
+    `) as SqlAlertRow[];
+    return mapAlertRow(rows[0]!);
+  }
+
+  async listEnabledAlertSubscriptions(): Promise<AlertSubscription[]> {
+    await this.ensureSchema();
+    const rows = (await this.sql`
+      SELECT email, enabled, channel, target, sections, last_dispatched_at
+      FROM vip_alert_subscriptions
+      WHERE enabled = true
+    `) as SqlAlertRow[];
+    return rows.map(mapAlertRow);
+  }
+
+  async markAlertDispatched(email: string, dispatchedAt: string): Promise<void> {
+    await this.ensureSchema();
+    const normalized = normalizeEmail(email);
+    await this.sql`
+      UPDATE vip_alert_subscriptions
+      SET last_dispatched_at = ${dispatchedAt}
+      WHERE email = ${normalized}
+    `;
+  }
+}

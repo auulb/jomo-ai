@@ -1,25 +1,65 @@
 import { defineConfig, passthroughImageService } from 'astro/config';
 import preact from '@astrojs/preact';
+import vercel from '@astrojs/vercel';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { resolveEditionsDir } from './shared/editions-dir.mjs';
+import {
+  PRIVATE_ARCHIVES_DIR_NAME,
+  copyPublicEditions,
+  isPublicArchivePeriod,
+  listRelativeFiles,
+  readLatestMonthFromEditionsDir,
+  resolveEditionsDir,
+  stagePrivateArchives,
+} from './shared/editions-dir.mjs';
 
 const ROOT_DIR = path.dirname(fileURLToPath(import.meta.url));
+const PRIVATE_ARCHIVES_DIR = path.resolve(ROOT_DIR, PRIVATE_ARCHIVES_DIR_NAME);
+const IS_VERCEL = process.env.JOMO_DEPLOY_TARGET === 'vercel' || process.env.VERCEL === '1';
+
 const SITE_URL = (process.env.JOMO_SITE_URL || 'https://auulb.github.io').trim();
-const rawSiteBase = (process.env.JOMO_SITE_BASE || '/jomo-ai').trim();
+const defaultBase = IS_VERCEL ? '/' : '/jomo-ai';
+const rawSiteBase = (process.env.JOMO_SITE_BASE || defaultBase).trim();
 const normalizedBase = rawSiteBase.startsWith('/') ? rawSiteBase : `/${rawSiteBase}`;
 const SITE_BASE = normalizedBase === '/' ? '/' : normalizedBase.replace(/\/+$/, '');
+
+const SERVER_API_ROUTES = [
+  { pattern: '/api/vip/me', entrypoint: './src/server/routes/vip-me.ts' },
+  { pattern: '/api/vip/redeem', entrypoint: './src/server/routes/vip-redeem.ts' },
+  { pattern: '/api/archive/[period]', entrypoint: './src/server/routes/archive-period.ts' },
+];
 
 function escapeRegex(value) {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
-function copyEditionsIntegration() {
-  const getSourceDir = () => resolveEditionsDir(ROOT_DIR, { allowFallbackWithoutIndex: true });
+function getSourceEditionsDir() {
+  return resolveEditionsDir(ROOT_DIR, { allowFallbackWithoutIndex: true });
+}
+
+function prepareVercelIncludeFiles() {
+  if (!IS_VERCEL) return [];
+  const sourceDir = getSourceEditionsDir();
+  stagePrivateArchives(sourceDir, PRIVATE_ARCHIVES_DIR);
+  return listRelativeFiles(PRIVATE_ARCHIVES_DIR, ROOT_DIR);
+}
+
+function jomoEditionsAndApiIntegration() {
   return {
-    name: 'jomo-copy-editions',
+    name: 'jomo-editions-and-api',
     hooks: {
+      'astro:config:setup': ({ command, injectRoute }) => {
+        if (IS_VERCEL || command === 'dev') {
+          for (const route of SERVER_API_ROUTES) {
+            injectRoute({
+              pattern: route.pattern,
+              entrypoint: route.entrypoint,
+              prerender: false,
+            });
+          }
+        }
+      },
       'astro:server:setup': ({ server }) => {
         const basePrefix = SITE_BASE === '/' ? '' : `(?:${escapeRegex(SITE_BASE.slice(1))}\\/)?`;
         const editionsPattern = new RegExp(`^\\/${basePrefix}editions\\/(.+?)(?:\\?.*)?$`);
@@ -30,11 +70,29 @@ function copyEditionsIntegration() {
             next();
             return;
           }
-          const relPath = decodeURIComponent(match[1]);
-          const sourceDir = getSourceDir();
+          const relPath = decodeURIComponent(match[1]).replace(/^\/+/, '');
+          const sourceDir = getSourceEditionsDir();
+
+          // Mirror production public/private archive tiering in local dev:
+          // allow ONLY index.json and public monthly/<latest|prev>.json
+          let allowed = relPath === 'index.json';
+          const monthMatch = relPath.match(/^monthly\/(\d{4}-\d{2})\.json$/);
+          if (monthMatch) {
+            const latestMonth = readLatestMonthFromEditionsDir(sourceDir);
+            allowed = isPublicArchivePeriod(monthMatch[1], latestMonth);
+          }
+
+          if (!allowed) {
+            res.statusCode = 404;
+            res.setHeader('Content-Type', 'application/json; charset=utf-8');
+            res.end(JSON.stringify({ error: 'Not found' }));
+            return;
+          }
+
           const fullPath = path.resolve(sourceDir, relPath);
           if (!fullPath.startsWith(sourceDir) || !fs.existsSync(fullPath)) {
             res.statusCode = 404;
+            res.setHeader('Content-Type', 'application/json; charset=utf-8');
             res.end(JSON.stringify({ error: 'Not found' }));
             return;
           }
@@ -42,26 +100,44 @@ function copyEditionsIntegration() {
           fs.createReadStream(fullPath).pipe(res);
         });
       },
+      'astro:build:start': () => {
+        if (IS_VERCEL) {
+          stagePrivateArchives(getSourceEditionsDir(), PRIVATE_ARCHIVES_DIR);
+        }
+      },
       'astro:build:done': ({ dir }) => {
-        const sourceDir = getSourceDir();
+        const sourceDir = getSourceEditionsDir();
         const outDir = fileURLToPath(dir);
-        const destDir = path.join(outDir, 'editions');
-        if (fs.existsSync(sourceDir)) {
-          fs.cpSync(sourceDir, destDir, { recursive: true, force: true });
+        copyPublicEditions(sourceDir, path.join(outDir, 'editions'));
+
+        if (IS_VERCEL) {
+          const vercelStaticDir = path.resolve(ROOT_DIR, '.vercel/output/static');
+          if (fs.existsSync(vercelStaticDir)) {
+            copyPublicEditions(sourceDir, path.join(vercelStaticDir, 'editions'));
+          }
         }
       },
     },
   };
 }
 
+const vercelIncludeFiles = prepareVercelIncludeFiles();
+
 export default defineConfig({
   site: SITE_URL,
   base: SITE_BASE,
   output: 'static',
+  ...(IS_VERCEL
+    ? {
+        adapter: vercel({
+          includeFiles: vercelIncludeFiles,
+        }),
+      }
+    : {}),
   image: {
     service: passthroughImageService(),
   },
-  integrations: [preact(), copyEditionsIntegration()],
+  integrations: [preact(), jomoEditionsAndApiIntegration()],
   vite: {
     resolve: {
       alias: {

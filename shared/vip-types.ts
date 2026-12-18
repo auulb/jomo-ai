@@ -1,0 +1,131 @@
+import type { SectionId } from './constants';
+import type { Edition, Signal } from './types';
+
+export type VipTier = 'free' | 'pro_annual' | 'pro_lifetime';
+export type VipPlan = 'annual' | 'lifetime';
+export type WebhookChannel = 'feishu' | 'wecom' | 'dingtalk' | 'email';
+export type RedeemCodeStatus = 'unused' | 'redeemed' | 'revoked';
+
+export const ARCHIVE_PREVIEW_LIMIT = 3;
+export const FOUNDER_LIFETIME_CAP = 500;
+export const ANNUAL_DURATION_DAYS = 365;
+export const UPGRADE_CREDIT_WINDOW_DAYS = 30;
+export const UPGRADE_CREDIT_CNY = 49;
+
+export interface VipAccount {
+  email: string;
+  tier: VipTier;
+  founderNo: number | null;
+  activatedAt: string | null;
+  expiresAt: string | null;
+  apiTokenHash: string | null;
+  annualUpgradedFromAt?: string | null;
+  upgradeCreditCny?: number | null;
+}
+
+export interface AlertSubscription {
+  email: string;
+  enabled: boolean;
+  channel: WebhookChannel;
+  target: string;
+  sections: SectionId[];
+  lastDispatchedAt: string | null;
+}
+
+export interface RedeemCodeRecord {
+  code: string;
+  plan: VipPlan;
+  batch: string;
+  status: RedeemCodeStatus;
+  createdAt: string;
+  redeemedBy: string | null;
+  redeemedAt: string | null;
+  revokedAt: string | null;
+}
+
+export interface OtpCodeRecord {
+  email: string;
+  codeHash: string;
+  expiresAt: string;
+  attempts: number;
+  consumedAt: string | null;
+  createdAt: string;
+}
+
+export interface VipAlertSummary {
+  enabled: boolean;
+  channel: WebhookChannel;
+  target: string;
+  sections: SectionId[];
+  lastDispatchedAt: string | null;
+}
+
+export interface VipMeResponse {
+  authenticated: boolean;
+  tier: VipTier;
+  isPro: boolean;
+  email: string | null;
+  maskedEmail: string | null;
+  founderNo: number | null;
+  activatedAt: string | null;
+  expiresAt: string | null;
+  hasApiToken: boolean;
+  alert: VipAlertSummary | null;
+}
+
+export interface RedeemResponse {
+  ok: true;
+  account: VipMeResponse;
+  plan: VipPlan;
+  founderNo: number | null;
+  upgradeCreditCny: number;
+}
+
+export interface ArchiveLockedResponse {
+  locked: true;
+  preview_limit: number;
+  total_in_section: number;
+  period: string;
+  label: string;
+  frozen: boolean;
+  section: SectionId | null;
+  preview_signals: Signal[];
+}
+
+export type ArchiveFullResponse = Edition & {
+  locked: false;
+  label?: string;
+};
+
+export type ArchiveApiResponse = ArchiveLockedResponse | ArchiveFullResponse;
+
+export interface VipErrorResponse {
+  error: string;
+  code?: string;
+}
+
+export function isProTier(tier: VipTier): boolean {
+  return tier === 'pro_annual' || tier === 'pro_lifetime';
+}
+
+export function normalizeEmail(email: string): string {
+  return email.trim().toLowerCase();
+}
+
+export function isValidEmail(email: string): boolean {
+  const normalized = normalizeEmail(email);
+  if (normalized.length < 5 || normalized.length > 254) return false;
+  return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(normalized);
+}
+
+export function maskEmail(email: string): string {
+  const normalized = normalizeEmail(email);
+  const atIndex = normalized.indexOf('@');
+  if (atIndex <= 0) return normalized;
+  const local = normalized.slice(0, atIndex);
+  const domain = normalized.slice(atIndex + 1);
+  if (local.length <= 2) {
+    return `${local[0] ?? '*'}***@${domain}`;
+  }
+  return `${local.slice(0, 2)}***@${domain}`;
+}

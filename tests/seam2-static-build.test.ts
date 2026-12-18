@@ -372,4 +372,183 @@ describe('Seam 2a: Real Astro SSG build & zero-external-assets guardrail', () =>
     expect(html).not.toContain('工具链发版');
     expect(html).not.toContain('vLLM v0.9.2 旧版发版条目');
   });
+
+  it('publishes ONLY index.json, latest_month, and prev_month into public dist/editions/ and omits older historical archives (2025-12..2026-10)', () => {
+    const multiMonthDataDir = makeTempDir('jomo-tiered-data-');
+    const outDir = makeTempDir('jomo-tiered-dist-');
+    fs.mkdirSync(path.join(multiMonthDataDir, 'editions/monthly'), { recursive: true });
+
+    const baseIndex = JSON.parse(
+      fs.readFileSync(path.join(ROOT_DIR, 'fixtures/editions/index.json'), 'utf-8'),
+    );
+    const dec2026 = JSON.parse(
+      fs.readFileSync(path.join(ROOT_DIR, 'fixtures/editions/monthly/2026-12.json'), 'utf-8'),
+    );
+    const nov2026 = JSON.parse(
+      fs.readFileSync(path.join(ROOT_DIR, 'fixtures/editions/monthly/2026-11.json'), 'utf-8'),
+    );
+
+    // Add older historical months (2026-10 and 2025-12) that MUST stay private
+    const oct2026 = { ...nov2026, period: '2026-10' };
+    const dec2025 = { ...nov2026, period: '2025-12' };
+    baseIndex.months.push(
+      {
+        ...baseIndex.months[1],
+        period: '2026-10',
+        label: '2026 年 10 月',
+        path: 'editions/monthly/2026-10.json',
+      },
+      {
+        ...baseIndex.months[1],
+        period: '2025-12',
+        label: '2025 年 12 月',
+        path: 'editions/monthly/2025-12.json',
+      },
+    );
+
+    fs.writeFileSync(
+      path.join(multiMonthDataDir, 'editions/index.json'),
+      JSON.stringify(baseIndex),
+    );
+    fs.writeFileSync(
+      path.join(multiMonthDataDir, 'editions/monthly/2026-12.json'),
+      JSON.stringify(dec2026),
+    );
+    fs.writeFileSync(
+      path.join(multiMonthDataDir, 'editions/monthly/2026-11.json'),
+      JSON.stringify(nov2026),
+    );
+    fs.writeFileSync(
+      path.join(multiMonthDataDir, 'editions/monthly/2026-10.json'),
+      JSON.stringify(oct2026),
+    );
+    fs.writeFileSync(
+      path.join(multiMonthDataDir, 'editions/monthly/2025-12.json'),
+      JSON.stringify(dec2025),
+    );
+
+    execFileSync(ASTRO_BIN, ['build', '--outDir', outDir], {
+      cwd: ROOT_DIR,
+      env: {
+        ...process.env,
+        JOMO_DATA_DIR: multiMonthDataDir,
+      },
+      stdio: 'pipe',
+    });
+
+    // Public static output MUST contain ONLY index.json, latest (2026-12), and prev (2026-11)
+    expect(fs.existsSync(path.join(outDir, 'editions/index.json'))).toBe(true);
+    expect(fs.existsSync(path.join(outDir, 'editions/monthly/2026-12.json'))).toBe(true);
+    expect(fs.existsSync(path.join(outDir, 'editions/monthly/2026-11.json'))).toBe(true);
+    expect(fs.existsSync(path.join(outDir, 'editions/monthly/2026-10.json'))).toBe(false);
+    expect(fs.existsSync(path.join(outDir, 'editions/monthly/2025-12.json'))).toBe(false);
+
+    const emittedMonthlyFiles = fs.readdirSync(path.join(outDir, 'editions/monthly')).sort();
+    expect(emittedMonthlyFiles).toEqual(['2026-11.json', '2026-12.json']);
+  });
+
+  it('builds Vercel hybrid output with public-only .vercel/output/static/editions, private server archives bundled inside _render.func, and zero forbidden external domains', () => {
+    const multiMonthDataDir = makeTempDir('jomo-vercel-data-');
+    fs.mkdirSync(path.join(multiMonthDataDir, 'editions/monthly'), { recursive: true });
+
+    const baseIndex = JSON.parse(
+      fs.readFileSync(path.join(ROOT_DIR, 'fixtures/editions/index.json'), 'utf-8'),
+    );
+    const dec2026 = JSON.parse(
+      fs.readFileSync(path.join(ROOT_DIR, 'fixtures/editions/monthly/2026-12.json'), 'utf-8'),
+    );
+    const nov2026 = JSON.parse(
+      fs.readFileSync(path.join(ROOT_DIR, 'fixtures/editions/monthly/2026-11.json'), 'utf-8'),
+    );
+
+    baseIndex.months.push(
+      {
+        ...baseIndex.months[1],
+        period: '2026-10',
+        label: '2026 年 10 月',
+        path: 'editions/monthly/2026-10.json',
+      },
+      {
+        ...baseIndex.months[1],
+        period: '2025-12',
+        label: '2025 年 12 月',
+        path: 'editions/monthly/2025-12.json',
+      },
+    );
+
+    fs.writeFileSync(path.join(multiMonthDataDir, 'editions/index.json'), JSON.stringify(baseIndex));
+    fs.writeFileSync(
+      path.join(multiMonthDataDir, 'editions/monthly/2026-12.json'),
+      JSON.stringify(dec2026),
+    );
+    fs.writeFileSync(
+      path.join(multiMonthDataDir, 'editions/monthly/2026-11.json'),
+      JSON.stringify(nov2026),
+    );
+    fs.writeFileSync(
+      path.join(multiMonthDataDir, 'editions/monthly/2026-10.json'),
+      JSON.stringify({ ...nov2026, period: '2026-10' }),
+    );
+    fs.writeFileSync(
+      path.join(multiMonthDataDir, 'editions/monthly/2025-12.json'),
+      JSON.stringify({ ...nov2026, period: '2025-12' }),
+    );
+
+    const vercelDir = path.join(ROOT_DIR, '.vercel');
+    const privateArchiveDir = path.join(ROOT_DIR, '.jomo-private-archives');
+
+    try {
+      execFileSync(ASTRO_BIN, ['build'], {
+        cwd: ROOT_DIR,
+        env: {
+          ...process.env,
+          JOMO_DEPLOY_TARGET: 'vercel',
+          JOMO_SITE_BASE: '/',
+          JOMO_DATA_DIR: multiMonthDataDir,
+        },
+        stdio: 'pipe',
+      });
+
+      const vercelStaticDir = path.join(vercelDir, 'output/static');
+      const vercelFuncDir = path.join(vercelDir, 'output/functions/_render.func');
+
+      expect(fs.existsSync(path.join(vercelStaticDir, 'index.html'))).toBe(true);
+      expect(fs.existsSync(path.join(vercelStaticDir, 'editions/index.json'))).toBe(true);
+      expect(fs.readdirSync(path.join(vercelStaticDir, 'editions/monthly')).sort()).toEqual([
+        '2026-11.json',
+        '2026-12.json',
+      ]);
+
+      // Private archive files bundled inside Vercel serverless function
+      const bundledPrivateDir = path.join(vercelFuncDir, '.jomo-private-archives');
+      expect(fs.existsSync(path.join(bundledPrivateDir, 'index.json'))).toBe(true);
+      expect(fs.readdirSync(path.join(bundledPrivateDir, 'monthly')).sort()).toEqual([
+        '2025-12.json',
+        '2026-10.json',
+        '2026-11.json',
+        '2026-12.json',
+      ]);
+
+      // Vercel config routes /api/* endpoints to _render function
+      const vercelConfig = fs.readFileSync(path.join(vercelDir, 'output/config.json'), 'utf-8');
+      expect(vercelConfig).toContain('/api/vip/me');
+      expect(vercelConfig).toContain('/api/vip/redeem');
+      expect(vercelConfig).toContain('/api/archive/');
+
+      // Zero forbidden external domains in Vercel static output
+      const staticAssets = walkFiles(vercelStaticDir).filter((f) =>
+        /\.(html|css|js|mjs)$/i.test(f),
+      );
+      expect(staticAssets.length).toBeGreaterThan(0);
+      for (const assetPath of staticAssets) {
+        const content = fs.readFileSync(assetPath, 'utf-8');
+        for (const domain of FORBIDDEN_EXTERNAL_DOMAINS) {
+          expect(content).not.toContain(domain);
+        }
+      }
+    } finally {
+      fs.rmSync(vercelDir, { recursive: true, force: true });
+      fs.rmSync(privateArchiveDir, { recursive: true, force: true });
+    }
+  });
 });
