@@ -43,6 +43,7 @@ import { VipToolsDrawer, type VipToolsTab } from './VipToolsDrawer';
 import { useEditionLoader } from './useEditionLoader';
 import { useVipSession } from './useVipSession';
 import { useWorkbenchKeyboard } from './useWorkbenchKeyboard';
+import { formatGithubAuthErrorMessage } from './vip-api-client';
 import {
   buildPackageArchiveMonths,
   buildWorkbenchKpis,
@@ -64,6 +65,7 @@ export function Workbench({ initialIndex, initialEdition, basePath }: WorkbenchP
   const [theme, setTheme] = useState<ThemeMode>(detectInitialTheme);
   const [dateTab, setDateTab] = useState<SectionDateTab>('current');
   const [vipModalTab, setVipModalTab] = useState<VipModalTab | null>(null);
+  const [oauthAuthError, setOauthAuthError] = useState<string | null>(null);
   const [toolsDrawerTab, setToolsDrawerTab] = useState<VipToolsTab | null>(null);
   const [activeSection, setActiveSection] = useState<'discover' | SectionId>('discover');
   const [activeSourceId, setActiveSourceId] = useState<string | null>(null);
@@ -150,6 +152,25 @@ export function Workbench({ initialIndex, initialEdition, basePath }: WorkbenchP
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
   }, [theme]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.location) return;
+    const params = new URLSearchParams(window.location.search);
+    const errorCode = params.get('vip_auth_error');
+    if (!errorCode) return;
+
+    setOauthAuthError(formatGithubAuthErrorMessage(errorCode));
+    setVipModalTab('login');
+
+    params.delete('vip_auth_error');
+    const nextSearch = params.toString();
+    const cleanedUrl = `${window.location.pathname}${nextSearch ? `?${nextSearch}` : ''}${window.location.hash}`;
+    try {
+      window.history.replaceState(window.history.state, '', cleanedUrl);
+    } catch {
+      // Ignore History API restrictions
+    }
+  }, []);
 
   const isDiscover = activeSection === 'discover';
   const isPackagePulse = activeSection === 'package-pulse';
@@ -808,10 +829,16 @@ export function Workbench({ initialIndex, initialEdition, basePath }: WorkbenchP
 
       {vipModalTab && (
         <VipPricingModal
+          basePath={basePath}
           initialTab={vipModalTab}
+          initialError={oauthAuthError}
           vipSession={vipSession}
           apiAvailable={apiAvailable}
-          onClose={() => setVipModalTab(null)}
+          onClose={() => {
+            setVipModalTab(null);
+            setOauthAuthError(null);
+          }}
+          onClearInitialError={() => setOauthAuthError(null)}
           onRedeem={redeem}
           onSendOtp={sendOtp}
           onVerifyOtp={verifyOtp}

@@ -29,6 +29,8 @@ const SERVER_API_ROUTES = [
   { pattern: '/api/vip/redeem', entrypoint: './src/server/routes/vip-redeem.ts' },
   { pattern: '/api/vip/auth/request-otp', entrypoint: './src/server/routes/vip-auth-request-otp.ts' },
   { pattern: '/api/vip/auth/verify-otp', entrypoint: './src/server/routes/vip-auth-verify-otp.ts' },
+  { pattern: '/api/vip/auth/github/start', entrypoint: './src/server/routes/vip-auth-github-start.ts' },
+  { pattern: '/api/vip/auth/github/callback', entrypoint: './src/server/routes/vip-auth-github-callback.ts' },
   { pattern: '/api/vip/logout', entrypoint: './src/server/routes/vip-logout.ts' },
   { pattern: '/api/vip/webhooks/afdian', entrypoint: './src/server/routes/vip-webhooks-afdian.ts' },
   { pattern: '/api/vip/token/rotate', entrypoint: './src/server/routes/vip-token-rotate.ts' },

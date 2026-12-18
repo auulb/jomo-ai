@@ -2097,6 +2097,59 @@ a.chip--co:hover {
   width: 100%;
 }
 
+.vip-oauth-box {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.vip-btn-github {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 9px 16px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  background: #24292f;
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  transition: background 120ms ease, transform 120ms ease;
+}
+
+.vip-btn-github:hover {
+  background: #1b1f24;
+  transform: translateY(-0.5px);
+}
+
+:root[data-theme="dark"] .vip-btn-github {
+  background: #f0f6fc;
+  color: #0d1117;
+  border-color: rgba(240, 246, 252, 0.18);
+}
+
+:root[data-theme="dark"] .vip-btn-github:hover {
+  background: #ffffff;
+}
+
+.vip-auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.vip-auth-divider::before,
+.vip-auth-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--hairline);
+}
+
 /* Discover Bottom Restrained Pro Promo Strip */
 .vip-discover-promo {
   display: flex;

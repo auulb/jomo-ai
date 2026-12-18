@@ -7,6 +7,7 @@ import { handleMcp } from './mcp';
 import { handleRss } from './rss';
 import { handleVipAlerts, handleVipAlertsTest } from './vip-alerts';
 import { handleVipLogout, handleVipRequestOtp, handleVipVerifyOtp } from './vip-auth';
+import { handleVipGithubCallback, handleVipGithubStart } from './vip-auth-github';
 import { handleVipMe } from './vip-me';
 import { handleVipRedeem } from './vip-redeem';
 import { handleVipTokenRotate } from './vip-token-rotate';
@@ -19,6 +20,7 @@ export { handleMcp } from './mcp';
 export { handleRss } from './rss';
 export { handleVipAlerts, handleVipAlertsTest } from './vip-alerts';
 export { handleVipLogout, handleVipRequestOtp, handleVipVerifyOtp } from './vip-auth';
+export { handleVipGithubCallback, handleVipGithubStart } from './vip-auth-github';
 export { handleVipMe } from './vip-me';
 export { handleVipRedeem } from './vip-redeem';
 export { handleVipTokenRotate } from './vip-token-rotate';
@@ -45,6 +47,12 @@ export async function handleVipApiRequest(request: Request, deps: VipApiDeps): P
   }
   if (apiPath === '/api/vip/auth/verify-otp') {
     return handleVipVerifyOtp(request, deps);
+  }
+  if (apiPath === '/api/vip/auth/github/start') {
+    return handleVipGithubStart(request, deps);
+  }
+  if (apiPath === '/api/vip/auth/github/callback') {
+    return handleVipGithubCallback(request, deps);
   }
   if (apiPath === '/api/vip/logout') {
     return handleVipLogout(request, deps);

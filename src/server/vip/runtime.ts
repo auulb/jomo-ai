@@ -26,6 +26,7 @@ export interface VipApiDeps {
   alertDispatchSecret?: string;
   siteUrl?: string;
   webhookFetch?: (url: string, init: RequestInit) => Promise<Response>;
+  oauthFetch?: (url: string, init?: RequestInit) => Promise<Response>;
   webhookTimeoutMs?: number;
   alertConcurrency?: number;
   dnsLookup?: (hostname: string) => Promise<string[]>;

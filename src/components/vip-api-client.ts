@@ -23,12 +23,48 @@ export const ANONYMOUS_VIP_ME: VipMeResponse = {
   expiresAt: null,
   hasApiToken: false,
   alert: null,
+  github_oauth_enabled: false,
 };
 
 export type ExportFormat = 'markdown' | 'llms' | 'json';
 
 export function buildApiUrl(basePath: string, apiPath: string): string {
   return buildEditionUrl(basePath, apiPath);
+}
+
+const GITHUB_AUTH_ERROR_MESSAGES: Record<string, string> = {
+  github_unverified_email:
+    'GitHub 账号缺少已验证的主邮箱，请先在 GitHub 邮箱设置中完成主邮箱验证，或改用下方邮箱验证码登录。',
+  github_access_denied: '您已取消 GitHub 授权登录，可随时重试或改用下方邮箱验证码登录。',
+  github_invalid_state: 'GitHub 登录状态校验未通过或已过期，请重新点击登录。',
+  github_missing_code: '未收到 GitHub 授权凭证，请重新发起登录。',
+  github_token_exchange_failed: 'GitHub 授权令牌交换失败，请稍后重试或使用邮箱验证码登录。',
+  github_email_fetch_failed: '暂时无法从 GitHub 读取已验证邮箱，请稍后重试或使用邮箱验证码登录。',
+  github_not_configured: '当前站点未启用 GitHub 登录，请使用邮箱验证码登录。',
+  github_auth_failed: 'GitHub 登录未完成，请稍后重试或使用邮箱验证码登录。',
+};
+
+export function formatGithubAuthErrorMessage(errorCode: string): string {
+  const key = errorCode.trim();
+  return GITHUB_AUTH_ERROR_MESSAGES[key] ?? GITHUB_AUTH_ERROR_MESSAGES.github_auth_failed!;
+}
+
+export function buildGithubOAuthStartUrl(basePath: string): string {
+  const endpoint = buildApiUrl(basePath, '/api/vip/auth/github/start');
+  let returnTo = basePath.trim() || '/';
+  if (!returnTo.startsWith('/')) {
+    returnTo = `/${returnTo}`;
+  }
+  if (typeof window !== 'undefined' && window.location) {
+    const params = new URLSearchParams(window.location.search);
+    params.delete('vip_auth_error');
+    const qs = params.toString();
+    const candidate = `${window.location.pathname || '/'}${qs ? `?${qs}` : ''}${window.location.hash || ''}`;
+    if (candidate.startsWith('/') && !candidate.startsWith('//')) {
+      returnTo = candidate;
+    }
+  }
+  return `${endpoint}?returnTo=${encodeURIComponent(returnTo)}`;
 }
 
 async function safeParseJson<T>(response: Response): Promise<T | null> {
@@ -62,6 +98,13 @@ function isVipMePayload(value: unknown): value is VipMeResponse {
   );
 }
 
+function normalizeVipMePayload(payload: VipMeResponse): VipMeResponse {
+  return {
+    ...payload,
+    github_oauth_enabled: Boolean(payload.github_oauth_enabled),
+  };
+}
+
 export async function fetchVipMe(
   basePath: string,
 ): Promise<{ available: boolean; session: VipMeResponse }> {
@@ -81,7 +124,7 @@ export async function fetchVipMe(
     if (!isVipMePayload(data)) {
       return { available: false, session: ANONYMOUS_VIP_ME };
     }
-    return { available: true, session: data };
+    return { available: true, session: normalizeVipMePayload(data) };
   } catch {
     return { available: false, session: ANONYMOUS_VIP_ME };
   }
@@ -120,7 +163,11 @@ export async function redeemVipCode(
       'account' in payload &&
       isVipMePayload((payload as { account?: unknown }).account)
     ) {
-      return { ok: true, data: payload as RedeemResponse };
+      const typed = payload as RedeemResponse;
+      return {
+        ok: true,
+        data: { ...typed, account: normalizeVipMePayload(typed.account) },
+      };
     }
     return { ok: false, error: '服务端返回数据格式异常，请稍后重试' };
   } catch {
@@ -187,10 +234,10 @@ export async function verifyVipOtp(
       };
     }
     if (payload && isVipMePayload(payload.account)) {
-      return { ok: true, session: payload.account };
+      return { ok: true, session: normalizeVipMePayload(payload.account) };
     }
     if (isVipMePayload(payload)) {
-      return { ok: true, session: payload };
+      return { ok: true, session: normalizeVipMePayload(payload) };
     }
     const refreshed = await fetchVipMe(basePath);
     return { ok: true, session: refreshed.session };

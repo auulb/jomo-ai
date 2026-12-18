@@ -184,7 +184,9 @@ export function buildVipMeResponse(
   account: VipAccount | null,
   nowIso: string,
   alert: AlertSubscription | null = null,
+  options: { githubOauthEnabled?: boolean } = {},
 ): VipMeResponse {
+  const githubOauthEnabled = Boolean(options.githubOauthEnabled);
   if (!account) {
     return {
       authenticated: false,
@@ -197,6 +199,7 @@ export function buildVipMeResponse(
       expiresAt: null,
       hasApiToken: false,
       alert: null,
+      github_oauth_enabled: githubOauthEnabled,
     };
   }
 
@@ -220,6 +223,7 @@ export function buildVipMeResponse(
           lastDispatchedAt: alert.lastDispatchedAt,
         }
       : null,
+    github_oauth_enabled: githubOauthEnabled,
   };
 }
 
