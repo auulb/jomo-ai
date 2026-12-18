@@ -129,3 +129,38 @@ export function maskEmail(email: string): string {
   }
   return `${local.slice(0, 2)}***@${domain}`;
 }
+
+export interface TokenRotateResponse {
+  ok: true;
+  token: string;
+  tokenPrefix: string;
+  rotatedAt: string;
+}
+
+export interface VipAlertConfigResponse {
+  alert: VipAlertSummary | null;
+  supportedChannels: WebhookChannel[];
+}
+
+export interface AlertTestResponse {
+  ok: true;
+  channel: WebhookChannel;
+  target: string;
+  sentAt: string;
+  signalCount: number;
+}
+
+export interface AlertDispatchErrorItem {
+  email: string;
+  channel: WebhookChannel;
+  error: string;
+}
+
+export interface AlertDispatchSummary {
+  ok: true;
+  period: string;
+  dispatched: number;
+  failed: number;
+  skipped: number;
+  errors: AlertDispatchErrorItem[];
+}

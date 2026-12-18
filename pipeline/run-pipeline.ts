@@ -76,7 +76,9 @@ import {
 } from './storage';
 import type {
   AdapterContext,
+  AlertDispatchResult,
   Clock,
+  HttpClient,
   PipelineOptions,
   PipelineResult,
   RawSourceItem,
@@ -656,6 +658,13 @@ export async function runPipeline(options: PipelineOptions): Promise<PipelineRes
     env,
   });
 
+  const alertDispatchResult = await triggerProAlertDispatch({
+    dateStr,
+    monthStr,
+    httpClient,
+    env,
+  });
+
   return {
     date: dateStr,
     month: monthStr,
@@ -670,7 +679,81 @@ export async function runPipeline(options: PipelineOptions): Promise<PipelineRes
     circuitBreakerTriggered: false,
     squashTriggered,
     alertResult,
+    alertDispatchResult,
   };
+}
+
+async function triggerProAlertDispatch(params: {
+  dateStr: string;
+  monthStr: string;
+  httpClient: HttpClient;
+  env: Record<string, string | undefined>;
+}): Promise<AlertDispatchResult> {
+  const dispatchUrl = params.env.JOMO_ALERT_DISPATCH_URL?.trim();
+  const dispatchSecret = params.env.ALERT_DISPATCH_SECRET?.trim();
+  if (!dispatchUrl || !dispatchSecret) {
+    return {
+      triggered: false,
+      ok: true,
+      reason: 'not_configured',
+    };
+  }
+
+  try {
+    const response = await params.httpClient.request({
+      url: dispatchUrl,
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${dispatchSecret}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        date: params.dateStr,
+        month: params.monthStr,
+      }),
+      timeoutMs: 15_000,
+    });
+
+    if (!response.ok) {
+      const errMsg = `Alert dispatch endpoint returned HTTP ${response.status}`;
+      console.warn(`[JOMO pipeline] Pro alert dispatch warning: ${errMsg}`);
+      return {
+        triggered: true,
+        ok: false,
+        status: response.status,
+        error: errMsg,
+      };
+    }
+
+    let dispatched: number | undefined;
+    let failed: number | undefined;
+    let skipped: number | undefined;
+    try {
+      const parsed = JSON.parse(response.text) as Record<string, unknown>;
+      if (typeof parsed.dispatched === 'number') dispatched = parsed.dispatched;
+      if (typeof parsed.failed === 'number') failed = parsed.failed;
+      if (typeof parsed.skipped === 'number') skipped = parsed.skipped;
+    } catch {
+      // Non-JSON 2xx response is still considered delivered
+    }
+
+    return {
+      triggered: true,
+      ok: true,
+      status: response.status,
+      ...(dispatched !== undefined ? { dispatched } : {}),
+      ...(failed !== undefined ? { failed } : {}),
+      ...(skipped !== undefined ? { skipped } : {}),
+    };
+  } catch (err) {
+    const errMsg = err instanceof Error ? err.message : String(err);
+    console.warn(`[JOMO pipeline] Pro alert dispatch warning (non-blocking): ${errMsg}`);
+    return {
+      triggered: true,
+      ok: false,
+      error: errMsg,
+    };
+  }
 }
 
 export interface SingleSourceDryRunOptions {

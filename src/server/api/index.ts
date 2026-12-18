@@ -1,12 +1,24 @@
 import type { VipApiDeps } from '@src/server/vip/runtime';
 import { handleArchivePeriod } from './archive';
+import { handleCronDispatchAlerts } from './cron-dispatch-alerts';
+import { handleExport } from './export';
 import { errorResponse } from './http';
+import { handleMcp } from './mcp';
+import { handleRss } from './rss';
+import { handleVipAlerts, handleVipAlertsTest } from './vip-alerts';
 import { handleVipMe } from './vip-me';
 import { handleVipRedeem } from './vip-redeem';
+import { handleVipTokenRotate } from './vip-token-rotate';
 
 export { handleArchivePeriod } from './archive';
+export { handleCronDispatchAlerts } from './cron-dispatch-alerts';
+export { handleExport } from './export';
+export { handleMcp } from './mcp';
+export { handleRss } from './rss';
+export { handleVipAlerts, handleVipAlertsTest } from './vip-alerts';
 export { handleVipMe } from './vip-me';
 export { handleVipRedeem } from './vip-redeem';
+export { handleVipTokenRotate } from './vip-token-rotate';
 
 function normalizeApiPath(pathname: string): string {
   const idx = pathname.indexOf('/api/');
@@ -23,6 +35,27 @@ export async function handleVipApiRequest(request: Request, deps: VipApiDeps): P
   }
   if (apiPath === '/api/vip/redeem') {
     return handleVipRedeem(request, deps);
+  }
+  if (apiPath === '/api/vip/token/rotate') {
+    return handleVipTokenRotate(request, deps);
+  }
+  if (apiPath === '/api/vip/alerts') {
+    return handleVipAlerts(request, deps);
+  }
+  if (apiPath === '/api/vip/alerts/test') {
+    return handleVipAlertsTest(request, deps);
+  }
+  if (apiPath === '/api/export') {
+    return handleExport(request, deps);
+  }
+  if (apiPath === '/api/rss') {
+    return handleRss(request, deps);
+  }
+  if (apiPath === '/api/mcp') {
+    return handleMcp(request, deps);
+  }
+  if (apiPath === '/api/cron/dispatch-alerts') {
+    return handleCronDispatchAlerts(request, deps);
   }
   const archiveMatch = apiPath.match(/^\/api\/archive\/([^/]+)$/);
   if (archiveMatch && archiveMatch[1]) {

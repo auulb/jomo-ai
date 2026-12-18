@@ -124,6 +124,17 @@ export interface HealthAlertResult {
   error?: string;
 }
 
+export interface AlertDispatchResult {
+  triggered: boolean;
+  ok: boolean;
+  status?: number;
+  dispatched?: number;
+  failed?: number;
+  skipped?: number;
+  reason?: string;
+  error?: string;
+}
+
 export interface PipelineResult {
   date: string;
   month: string;
@@ -138,4 +149,5 @@ export interface PipelineResult {
   circuitBreakerTriggered: boolean;
   squashTriggered: boolean;
   alertResult?: HealthAlertResult;
+  alertDispatchResult?: AlertDispatchResult;
 }

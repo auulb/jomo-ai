@@ -69,6 +69,7 @@ async function main(): Promise<void> {
     circuit_breaker_triggered: String(result.circuitBreakerTriggered),
     squash_triggered: String(result.squashTriggered),
     alert_action: result.alertResult?.action ?? 'none',
+    alert_dispatch_ok: String(result.alertDispatchResult?.ok ?? true),
   });
 
   console.log(
@@ -83,6 +84,7 @@ async function main(): Promise<void> {
         squashTriggered: result.squashTriggered,
         healthSummary: result.healthSummary,
         alertResult: result.alertResult,
+        alertDispatchResult: result.alertDispatchResult,
         sourceHealth: result.sourceHealth.map((h) => ({
           source_id: h.source_id,
           ok: h.ok,

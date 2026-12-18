@@ -27,7 +27,14 @@ const SITE_BASE = normalizedBase === '/' ? '/' : normalizedBase.replace(/\/+$/, 
 const SERVER_API_ROUTES = [
   { pattern: '/api/vip/me', entrypoint: './src/server/routes/vip-me.ts' },
   { pattern: '/api/vip/redeem', entrypoint: './src/server/routes/vip-redeem.ts' },
+  { pattern: '/api/vip/token/rotate', entrypoint: './src/server/routes/vip-token-rotate.ts' },
+  { pattern: '/api/vip/alerts', entrypoint: './src/server/routes/vip-alerts.ts' },
+  { pattern: '/api/vip/alerts/test', entrypoint: './src/server/routes/vip-alerts-test.ts' },
   { pattern: '/api/archive/[period]', entrypoint: './src/server/routes/archive-period.ts' },
+  { pattern: '/api/export', entrypoint: './src/server/routes/export.ts' },
+  { pattern: '/api/rss', entrypoint: './src/server/routes/rss.ts' },
+  { pattern: '/api/mcp', entrypoint: './src/server/routes/mcp.ts' },
+  { pattern: '/api/cron/dispatch-alerts', entrypoint: './src/server/routes/cron-dispatch-alerts.ts' },
 ];
 
 function escapeRegex(value) {
