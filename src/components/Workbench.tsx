@@ -66,6 +66,7 @@ export function Workbench({ initialIndex, initialEdition, basePath }: WorkbenchP
   const [dateTab, setDateTab] = useState<SectionDateTab>('current');
   const [vipModalTab, setVipModalTab] = useState<VipModalTab | null>(null);
   const [oauthAuthError, setOauthAuthError] = useState<string | null>(null);
+  const [accountNotice, setAccountNotice] = useState<string | null>(null);
   const [toolsDrawerTab, setToolsDrawerTab] = useState<VipToolsTab | null>(null);
   const [activeSection, setActiveSection] = useState<'discover' | SectionId>('discover');
   const [activeSourceId, setActiveSourceId] = useState<string | null>(null);
@@ -102,6 +103,7 @@ export function Workbench({ initialIndex, initialEdition, basePath }: WorkbenchP
     sendOtp,
     verifyOtp,
     logout,
+    deleteAccount,
     markHasApiToken,
     updateAlertSummary,
   } = useVipSession({
@@ -691,6 +693,19 @@ export function Workbench({ initialIndex, initialEdition, basePath }: WorkbenchP
 
       <main class={shellClass}>
         <section class="vb-center" aria-label="当期指标与信号列表">
+          {accountNotice && (
+            <div class="notice-strip notice-strip--frozen" role="status">
+              <span>{accountNotice}</span>
+              <button
+                type="button"
+                class="chip"
+                onClick={() => setAccountNotice(null)}
+              >
+                知道了
+              </button>
+            </div>
+          )}
+
           {loadError && (
             <div class="notice-strip notice-strip--frozen" role="alert">
               <span>{loadError}</span>
@@ -749,6 +764,7 @@ export function Workbench({ initialIndex, initialEdition, basePath }: WorkbenchP
             />
           ) : (
             <SectionSignalPanel
+              basePath={basePath}
               sectionName={activeSecMeta?.name ?? ''}
               dateTab={dateTab}
               latestMonth={latestMonth}
@@ -793,6 +809,7 @@ export function Workbench({ initialIndex, initialEdition, basePath }: WorkbenchP
 
         {!isPackagePulse && selectedSignal && selectedDelta && (
           <SignalInspector
+            basePath={basePath}
             signal={selectedSignal}
             metric={selectedDelta}
             selectedPeriod={selectedPeriod}
@@ -845,6 +862,15 @@ export function Workbench({ initialIndex, initialEdition, basePath }: WorkbenchP
           onLogout={async () => {
             setToolsDrawerTab(null);
             await logout();
+          }}
+          onDeleteAccount={async () => {
+            const res = await deleteAccount();
+            if (res.ok) {
+              setToolsDrawerTab(null);
+              evictPrivateArchives();
+              setAccountNotice('账号已注销，相关个人数据、推送配置与登录会话已彻底清除。');
+            }
+            return res;
           }}
         />
       )}

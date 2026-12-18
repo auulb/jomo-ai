@@ -1,0 +1,88 @@
+---
+export const prerender = true;
+
+import LegalLayout from '../../layouts/LegalLayout.astro';
+import { SITE_BASE_PATH } from '@shared/index';
+import {
+  LEGAL_OPERATOR_SIGNATURE,
+  buildPageUrl,
+  getLegalContactEmail,
+  resolveBuildBasePath,
+} from '../../lib/legal';
+
+const basePath = resolveBuildBasePath(import.meta.env.BASE_URL ?? SITE_BASE_PATH);
+const contactEmail = getLegalContactEmail();
+---
+
+<LegalLayout
+  activeSlug="terms"
+  heading="服务条款"
+  subtitle="适用于 JOMO 站点公开浏览、邮箱免密登录、GitHub OAuth 登录、兑换码激活及 JOMO Pro 会员服务。"
+  description="JOMO 服务条款：明确免费与 Pro 服务边界、账号规范、自助注销及争议处理方式。"
+>
+  <section>
+    <h2>一、站点定位与服务边界</h2>
+    <p>
+      JOMO 由 <strong>{LEGAL_OPERATOR_SIGNATURE}</strong> 独立维护，是一个面向计算机专业学生与 AI
+      开发者的<strong>零 UGC 只读公开技术动态聚合站</strong>。本站不提供用户发帖、评论、文件上传或社交传播功能。
+    </p>
+    <ul>
+      <li>
+        <strong>免费版（永久免费）</strong>：免注册即可浏览全站 8
+        大主栏目的「本月」与「上月」榜单、真实原生指标、双语详情检视台，以及历史「归档」每栏前 3
+        条真实预览。
+      </li>
+      <li>
+        <strong>JOMO Pro 会员</strong>：通过爱发电平台一次性买断并凭兑换码激活（详见
+        <a href={buildPageUrl(basePath, '/legal/vip')}>《Pro 会员与退款说明》</a>
+        ），解锁全部历史月份归档检索、Markdown / JSON / llms.txt 导出、个人只读 RSS / MCP API Token
+        以及每日异动 Webhook / 邮件推送。
+      </li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>二、账号使用与合理行为规范</h2>
+    <p>
+      本站采用免预先注册机制：当您通过邮箱 6 位一次性验证码、GitHub OAuth
+      已验证主邮箱或兑换码激活建立会话时，即视为您已完整阅读并同意本条款、
+      <a href={buildPageUrl(basePath, '/legal/privacy')}>《隐私政策》</a>、
+      <a href={buildPageUrl(basePath, '/legal/vip')}>《Pro 会员与退款说明》</a>与
+      <a href={buildPageUrl(basePath, '/legal/disclaimer')}>《数据来源与免责声明》</a>。
+    </p>
+    <ul>
+      <li>您应妥善保管个人邮箱、会话登录态及 Pro 个人只读 API Token，不得将其公开分享、出租或用于商业转售。</li>
+      <li>
+        禁止任何针对本站接口的自动化高频抓包、验证码发信轰炸、越权探测或破坏服务可用性的行为；本站已在服务端实施频控与安全隔离，保留对异常滥用行为临时限流或中止服务的权利。
+      </li>
+      <li>
+        如果您使用 Webhook 推送功能，仅允许配置您本人合法拥有或经授权的接收地址，禁止将本站作为中继向无关第三方发送骚扰信息。
+      </li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>三、自助注销账号与数据终止</h2>
+    <p>
+      您可随时在「会员」弹窗中通过<strong>自助注销账号</strong>功能终止账号使用。注销需经二次确认，完成后系统将在事务内即刻删除您的账户记录、Webhook
+      推送配置、登录验证码与个人 API Token，并清除浏览器 <code>HttpOnly</code> 会话 Cookie。
+    </p>
+    <p>
+      为防止已核销兑换码被二次冒用，已核销兑换码的「已使用」状态及订单台账将以不可逆哈希脱敏形式保留，不再与您的明文邮箱关联。
+      <strong>自助注销不可逆，未到期 Pro 权益将同步作废且不予退费</strong>；若您符合 7
+      天未导出全额退款条件，请务必先联系邮箱申请退款后再执行注销。
+    </p>
+  </section>
+
+  <section>
+    <h2>四、服务变更、免责与联系响应 SLA</h2>
+    <p>
+      鉴于上游公开平台接口调整、网络波动或个人运维资源限制，本站按「现状（As-Is）」尽力维持每日自动采集与稳定访问，但不对特定上游数据源的永久可用性作出绝对保证。
+    </p>
+    <p>
+      若您对本条款、账号安全或服务使用存在任何疑问、投诉或建议，请发送邮件至
+      <code class="legal-email mono">{contactEmail}</code>。{LEGAL_OPERATOR_SIGNATURE} 承诺在
+      <strong>15 个工作日</strong>内通过邮件向您回复处理进展或结果。
+    </p>
+  </section>
+</LegalLayout>

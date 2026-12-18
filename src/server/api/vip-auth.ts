@@ -1,6 +1,10 @@
 import { randomInt } from 'node:crypto';
 import {
   OTP_COOLDOWN_SECONDS,
+  OTP_EMAIL_HOURLY_LIMIT,
+  OTP_EMAIL_WINDOW_SECONDS,
+  OTP_IP_WINDOW_LIMIT,
+  OTP_IP_WINDOW_SECONDS,
   OTP_MAX_ATTEMPTS,
   OTP_TTL_SECONDS,
   isValidEmail,
@@ -38,6 +42,28 @@ function hashOtpCode(email: string, code: string): string {
   return hashSecretToken(`jomo-otp:${normalizeEmail(email)}:${code}`);
 }
 
+function extractClientIp(request: Request): string {
+  const forwarded = request.headers.get('x-forwarded-for');
+  if (forwarded) {
+    const firstHop = forwarded
+      .split(',')
+      .map((part) => part.trim())
+      .find((part) => part.length > 0);
+    if (firstHop) return firstHop.slice(0, 128);
+  }
+  const realIp = request.headers.get('x-real-ip')?.trim();
+  if (realIp) return realIp.slice(0, 128);
+  const vercelForwarded = request.headers.get('x-vercel-forwarded-for');
+  if (vercelForwarded) {
+    const first = vercelForwarded
+      .split(',')
+      .map((part) => part.trim())
+      .find((part) => part.length > 0);
+    if (first) return first.slice(0, 128);
+  }
+  return 'unknown';
+}
+
 export async function handleVipRequestOtp(
   request: Request,
   deps: VipApiDeps,
@@ -57,18 +83,26 @@ export async function handleVipRequestOtp(
   }
 
   const email = normalizeEmail(rawEmail);
+  const clientIp = extractClientIp(request);
   const nowDate = deps.clock.now();
   const nowMs = nowDate.getTime();
   const nowIso = nowDate.toISOString();
 
-  // Enforce per-email OTP send cooldown (60s) to prevent inbox flooding
-  const existingOtp = await deps.store.getOtpCode(email);
-  if (existingOtp) {
-    const createdMs = Date.parse(existingOtp.createdAt);
-    const elapsedMs = nowMs - createdMs;
-    const cooldownMs = OTP_COOLDOWN_SECONDS * 1000;
-    if (Number.isFinite(createdMs) && elapsedMs >= 0 && elapsedMs < cooldownMs) {
-      const retryAfterSeconds = Math.max(1, Math.ceil((cooldownMs - elapsedMs) / 1000));
+  // Enforce per-email 60s cooldown, 5/hour email cap, and per-IP sliding window rate limit
+  const rateLimit = await deps.store.recordOtpRequestAndCheckRateLimit({
+    email,
+    clientIp,
+    nowIso,
+    cooldownSeconds: OTP_COOLDOWN_SECONDS,
+    emailWindowSeconds: OTP_EMAIL_WINDOW_SECONDS,
+    emailWindowLimit: OTP_EMAIL_HOURLY_LIMIT,
+    ipWindowSeconds: OTP_IP_WINDOW_SECONDS,
+    ipWindowLimit: OTP_IP_WINDOW_LIMIT,
+  });
+
+  if (!rateLimit.ok) {
+    const retryAfterSeconds = Math.max(1, rateLimit.retryAfterSeconds);
+    if (rateLimit.reason === 'email_cooldown') {
       return errorResponse(
         429,
         `验证码发送过于频繁，请 ${retryAfterSeconds} 秒后再试`,
@@ -77,6 +111,24 @@ export async function handleVipRequestOtp(
         { 'Retry-After': String(retryAfterSeconds) },
       );
     }
+    if (rateLimit.reason === 'email_hourly_limit') {
+      const retryMinutes = Math.max(1, Math.ceil(retryAfterSeconds / 60));
+      return errorResponse(
+        429,
+        `该邮箱 1 小时内验证码请求已达上限，请约 ${retryMinutes} 分钟后再试`,
+        'OTP_EMAIL_HOURLY_LIMIT',
+        { retryAfterSeconds },
+        { 'Retry-After': String(retryAfterSeconds) },
+      );
+    }
+    const retryMinutes = Math.max(1, Math.ceil(retryAfterSeconds / 60));
+    return errorResponse(
+      429,
+      `当前网络请求验证码过于频繁，请约 ${retryMinutes} 分钟后再试`,
+      'OTP_IP_RATE_LIMITED',
+      { retryAfterSeconds },
+      { 'Retry-After': String(retryAfterSeconds) },
+    );
   }
 
   const expiresAt = new Date(nowMs + OTP_TTL_SECONDS * 1000).toISOString();
@@ -107,8 +159,9 @@ export async function handleVipRequestOtp(
   }
 
   if (!sendResult.ok) {
-    // Roll back persisted OTP so failed sends never leave lingering codes or trigger cooldown
+    // Roll back persisted OTP and rate-limit record so failed sends never trigger cooldown or consume quota
     await deps.store.deleteOtpCode(email);
+    await deps.store.deleteOtpRateLimitRecord(rateLimit.recordId);
     return errorResponse(
       502,
       '验证码邮件发送失败，请稍后重试',

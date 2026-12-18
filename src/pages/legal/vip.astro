@@ -1,0 +1,103 @@
+---
+export const prerender = true;
+
+import LegalLayout from '../../layouts/LegalLayout.astro';
+import {
+  ANNUAL_DURATION_DAYS,
+  ANNUAL_ORIGINAL_PRICE_CNY,
+  ANNUAL_PRICE_CNY,
+  FOUNDER_LIFETIME_CAP,
+  LIFETIME_ORIGINAL_PRICE_CNY,
+  LIFETIME_PRICE_CNY,
+  SITE_BASE_PATH,
+  UPGRADE_CREDIT_CNY,
+  UPGRADE_CREDIT_WINDOW_DAYS,
+} from '@shared/index';
+import {
+  LEGAL_OPERATOR_SIGNATURE,
+  buildPageUrl,
+  getLegalContactEmail,
+  resolveBuildBasePath,
+} from '../../lib/legal';
+
+const basePath = resolveBuildBasePath(import.meta.env.BASE_URL ?? SITE_BASE_PATH);
+const contactEmail = getLegalContactEmail();
+---
+
+<LegalLayout
+  activeSlug="vip"
+  heading="Pro 会员与退款说明"
+  subtitle="一次性买断、无自动续费、前置坦诚说明开票限制、30 天年付升终身抵扣及 7 天未导出全额退款规则。"
+  description="JOMO Pro 会员定价、一次性买断无自动续费说明、暂不支持开票提示、年付升终身抵扣与 7 天退款规则。"
+>
+  <section>
+    <h2>一、方案定价与一次性买断承诺（无自动续费）</h2>
+    <p>
+      JOMO 全站 8 栏目的「本月」与「上月」榜单永久免费。JOMO Pro
+      所有付费方案均采用<strong>一次性买断模式，绝不设置任何自动续费、连续包年或静默扣款</strong>：
+    </p>
+    <ul>
+      <li>
+        <strong>Pro 年付</strong>：早鸟价 <strong>¥{ANNUAL_PRICE_CNY}</strong>（原价 ¥{ANNUAL_ORIGINAL_PRICE_CNY}），自兑换码激活起有效期
+        {ANNUAL_DURATION_DAYS} 天，到期后自动恢复为免费版，不会自动扣费。
+      </li>
+      <li>
+        <strong>终身早鸟版</strong>：早鸟价 <strong>¥{LIFETIME_PRICE_CNY}</strong>（原价 ¥{LIFETIME_ORIGINAL_PRICE_CNY}），前
+        {FOUNDER_LIFETIME_CAP} 名享有专属创始编号徽章，一次买断永久有效，包含本站后续新增的所有历史归档月份。
+      </li>
+      <li>
+        <strong>开通方式</strong>：由爱发电平台代收（支持微信 / 支付宝）并发放一次性兑换码；回到 JOMO
+        填写常用邮箱与兑换码即可一步激活，无需预先注册。
+      </li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>二、前置开票说明（暂不支持开票）</h2>
+    <p>
+      <strong>重要提示：本站由 {LEGAL_OPERATOR_SIGNATURE} 个人运营维护，当前暂不支持开具增值税普通发票或专用发票（暂不支持开票）。</strong>
+      如您所在单位或学校需要正式税务发票用于财务报销，请在下单前审慎评估，确认接受无发票说明后再行购买。
+    </p>
+  </section>
+
+  <section>
+    <h2>三、{UPGRADE_CREDIT_WINDOW_DAYS} 天内年付升级终身全额抵扣 ¥{UPGRADE_CREDIT_CNY}</h2>
+    <p>
+      如果您先开通了 Pro 年付，并在<strong>自年付激活起 {UPGRADE_CREDIT_WINDOW_DAYS} 个自然日内</strong>决定升级为终身早鸟版，已支付的年付费用
+      <strong>¥{UPGRADE_CREDIT_CNY} 可全额抵扣</strong>（仅需补足差价即可升级终身并获配创始编号，具体差价升级通道或补差核销请按购买说明操作，或发送邮箱与订单号至
+      <code class="legal-email mono">{contactEmail}</code> 协助办理）。
+    </p>
+  </section>
+
+  <section>
+    <h2>四、7 天未导出无理由全额退款规则</h2>
+    <p>
+      鉴于数字资料包与 API 导出服务一经批量下载即具备可复制性，我们为审慎体验提供透明、公平的退款保障：
+    </p>
+    <ul>
+      <li>
+        <strong>适用条件</strong>：自兑换码激活之日起 <strong>7 个自然日内</strong>，且您的账号尚未使用过 Pro
+        批量导出（Markdown / JSON / llms.txt）以及个人只读 API Token（RSS / MCP）功能，可申请<strong>无理由全额退款</strong>。
+      </li>
+      <li>
+        <strong>申请方式</strong>：请使用绑定邮箱发送邮件至
+        <code class="legal-email mono">{contactEmail}</code>，注明「JOMO Pro 退款申请」、绑定邮箱与爱发电订单号。
+      </li>
+      <li>
+        <strong>处理时效（SLA）</strong>：{LEGAL_OPERATOR_SIGNATURE} 将在
+        <strong>15 个工作日</strong>内完成核验并原路退回款项，同时回收该次会员权益与对应兑换码状态。
+      </li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>五、自助注销账号与会员权益特别提示</h2>
+    <p>
+      如您在会员有效期内主动执行「注销账号」操作，您的账号及全部关联数据将被立即且不可逆地删除，<strong>未到期 Pro 会员权益将同步作废且不予退费</strong>。
+      若您仍处于 7 天未导出全额退款窗口内，<strong>请务必先联系 <code class="legal-email mono">{contactEmail}</code> 完成退款</strong>，切勿在退款前自行注销账号。
+      其余账号与数据规则请同时参阅
+      <a href={buildPageUrl(basePath, '/legal/terms')}>《服务条款》</a>与
+      <a href={buildPageUrl(basePath, '/legal/privacy')}>《隐私政策》</a>。
+    </p>
+  </section>
+</LegalLayout>

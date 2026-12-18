@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
 import type { RedeemResponse, VipAlertSummary, VipMeResponse } from '@shared/index';
 import {
   ANONYMOUS_VIP_ME,
+  deleteVipAccount,
   fetchVipMe,
   logoutVipSession,
   redeemVipCode,
@@ -89,6 +90,17 @@ export function useVipSession({ basePath, onProStatusChange }: UseVipSessionPara
     });
   }, [basePath, applySession]);
 
+  const deleteAccount = useCallback(async (): Promise<{ ok: true } | { ok: false; error: string }> => {
+    const result = await deleteVipAccount(basePath);
+    if (result.ok) {
+      applySession({
+        ...ANONYMOUS_VIP_ME,
+        github_oauth_enabled: githubOauthEnabledRef.current,
+      });
+    }
+    return result;
+  }, [basePath, applySession]);
+
   const markHasApiToken = useCallback(() => {
     setVipSession((prev) => (prev.hasApiToken ? prev : { ...prev, hasApiToken: true }));
   }, []);
@@ -105,6 +117,7 @@ export function useVipSession({ basePath, onProStatusChange }: UseVipSessionPara
     sendOtp,
     verifyOtp,
     logout,
+    deleteAccount,
     markHasApiToken,
     updateAlertSummary,
   };

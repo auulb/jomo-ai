@@ -2616,6 +2616,11 @@ describe('Seam 2b: Variant B Workbench DOM interactions', () => {
     fireEvent.click(within(dialog).getByRole('tab', { name: '兑换码激活' }));
     const emailInput = within(dialog).getByLabelText('绑定邮箱') as HTMLInputElement;
     const codeInput = within(dialog).getByLabelText('Pro 兑换码') as HTMLInputElement;
+    const redeemConsentBox = dialog.querySelector(
+      '.vip-legal-consent input[type="checkbox"]',
+    ) as HTMLInputElement;
+    expect(redeemConsentBox.checked).toBe(false);
+    fireEvent.click(redeemConsentBox);
     fireEvent.input(emailInput, { target: { value: 'founder@qq.com' } });
     fireEvent.input(codeInput, { target: { value: 'BAD-CODE' } });
     fireEvent.submit(emailInput.closest('form')!);
@@ -2652,6 +2657,11 @@ describe('Seam 2b: Variant B Workbench DOM interactions', () => {
     // 4. Click 登录 -> opens directly on 邮箱登录 tab -> 2-step OTP restores Pro session
     fireEvent.click(within(header).getByRole('button', { name: '登录' }));
     const loginDialog = screen.getByRole('dialog', { name: 'JOMO Pro 会员与登录' });
+    const loginConsentBox = loginDialog.querySelector(
+      '.vip-legal-consent input[type="checkbox"]',
+    ) as HTMLInputElement;
+    expect(loginConsentBox.checked).toBe(false);
+    fireEvent.click(loginConsentBox);
     const loginEmailInput = within(loginDialog).getByLabelText('会员邮箱') as HTMLInputElement;
     fireEvent.input(loginEmailInput, { target: { value: 'founder@qq.com' } });
     fireEvent.submit(loginEmailInput.closest('form')!);
@@ -2867,6 +2877,9 @@ describe('Seam 2b: Variant B Workbench DOM interactions', () => {
     const quickForm = gate.querySelector('form.vip-quick-redeem') as HTMLFormElement;
     const quickEmail = quickForm.querySelector('input[type="email"]') as HTMLInputElement;
     const quickCode = quickForm.querySelector('input[type="text"]') as HTMLInputElement;
+    const quickConsentBox = quickForm.querySelector('input[type="checkbox"]') as HTMLInputElement;
+    expect(quickConsentBox.checked).toBe(false);
+    fireEvent.click(quickConsentBox);
     fireEvent.input(quickEmail, { target: { value: 'student@edu.cn' } });
     fireEvent.input(quickCode, { target: { value: 'JOMO-A-1111-2222' } });
     fireEvent.submit(quickForm);
@@ -3449,5 +3462,269 @@ describe('Seam 2b: Variant B Workbench DOM interactions', () => {
 
     viewEnabled.unmount();
     window.history.replaceState({}, '', '/');
+  });
+
+  it('enforces unchecked-by-default legal consent across Pricing/Redeem/OTP/GitHub OAuth/Archive quick-redeem, renders inspector disclaimer, supports self-service account deletion with secondary confirmation, and keeps semantic h1 on all tabs', async () => {
+    let isDeleted = false;
+    let isLoggedIn = false;
+    const calledEndpoints: string[] = [];
+
+    const fetchMock = vi.fn(async (input: string | URL | Request, init?: RequestInit) => {
+      const url = String(input);
+      calledEndpoints.push(`${init?.method ?? 'GET'} ${url}`);
+      if (url.endsWith('/api/vip/me')) {
+        return new Response(
+          JSON.stringify(
+            isLoggedIn && !isDeleted
+              ? {
+                  authenticated: true,
+                  tier: 'pro_annual',
+                  isPro: true,
+                  email: 'member@edu.cn',
+                  maskedEmail: 'me***@edu.cn',
+                  founderNo: null,
+                  activatedAt: '2026-12-18T00:00:00Z',
+                  expiresAt: '2027-12-18T00:00:00Z',
+                  hasApiToken: false,
+                  alert: null,
+                  github_oauth_enabled: true,
+                }
+              : {
+                  authenticated: false,
+                  tier: 'free',
+                  isPro: false,
+                  email: null,
+                  maskedEmail: null,
+                  founderNo: null,
+                  activatedAt: null,
+                  expiresAt: null,
+                  hasApiToken: false,
+                  alert: null,
+                  github_oauth_enabled: true,
+                },
+          ),
+          { status: 200 },
+        );
+      }
+      if (url.endsWith('/editions/monthly/2026-11.json')) {
+        return new Response(JSON.stringify(SAMPLE_FROZEN_MONTHLY), { status: 200 });
+      }
+      if (url.includes('/api/archive/2026-10')) {
+        return new Response(
+          JSON.stringify({
+            locked: true,
+            preview_limit: 3,
+            total_in_section: 5,
+            period: '2026-10',
+            label: '2026 年 10 月',
+            frozen: true,
+            section: 'open-source',
+            preview_signals: SAMPLE_FROZEN_MONTHLY.signals.slice(0, 2),
+          }),
+          { status: 200 },
+        );
+      }
+      if (url.endsWith('/api/vip/redeem') && init?.method === 'POST') {
+        isLoggedIn = true;
+        return new Response(
+          JSON.stringify({
+            ok: true,
+            plan: 'annual',
+            founderNo: null,
+            upgradeCreditCny: 0,
+            account: {
+              authenticated: true,
+              tier: 'pro_annual',
+              isPro: true,
+              email: 'member@edu.cn',
+              maskedEmail: 'me***@edu.cn',
+              founderNo: null,
+              activatedAt: '2026-12-18T00:00:00Z',
+              expiresAt: '2027-12-18T00:00:00Z',
+              hasApiToken: false,
+              alert: null,
+              github_oauth_enabled: true,
+            },
+          }),
+          { status: 200 },
+        );
+      }
+      if (url.endsWith('/api/vip/auth/request-otp') && init?.method === 'POST') {
+        return new Response(JSON.stringify({ ok: true, message: '验证码已发送' }), { status: 200 });
+      }
+      if (url.endsWith('/api/vip/account/delete') && init?.method === 'POST') {
+        isDeleted = true;
+        isLoggedIn = false;
+        return new Response(JSON.stringify({ ok: true, deleted: true }), { status: 200 });
+      }
+      return new Response('Not Found', { status: 404 });
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    const multiIndex: EditionIndex = {
+      ...SAMPLE_INDEX,
+      months: [
+        SAMPLE_INDEX.months[0]!,
+        SAMPLE_INDEX.months[1]!,
+        {
+          period: '2026-10',
+          label: '2026 年 10 月',
+          frozen: true,
+          total_signals: 5,
+          path: 'editions/monthly/2026-10.json',
+          section_counts: { 'open-source': 5 },
+        },
+      ],
+    };
+
+    render(
+      <Workbench initialIndex={multiIndex} initialEdition={SAMPLE_MONTHLY} basePath="/jomo-ai" />,
+    );
+
+    // 1. Inspector renders lightweight disclaimer note + basePath-safe /legal/disclaimer link
+    const topNav = screen.getByRole('navigation', { name: '主栏目导航' });
+    fireEvent.click(topNav.querySelector('[data-section-id="open-source"]') as HTMLElement);
+    expect(document.querySelector('h1.vb-toolbar-title')?.textContent).toBe('开源飙升');
+
+    const inspector = screen.getByLabelText('双语详情检视台');
+    expect(inspector.textContent).toContain('元数据源自公开平台');
+    expect(inspector.textContent).toContain('AI 辅助译介仅供参考');
+    const disclaimerLink = within(inspector).getByRole('link', {
+      name: '版权/纠错联系',
+    }) as HTMLAnchorElement;
+    expect(disclaimerLink.getAttribute('href')).toBe('/jomo-ai/legal/disclaimer');
+    expect(disclaimerLink.getAttribute('target')).toBe('_blank');
+
+    // 风向标 also renders semantic h1
+    fireEvent.click(topNav.querySelector('[data-section-id="package-pulse"]') as HTMLElement);
+    expect(document.querySelector('h1.vb-toolbar-title')?.textContent).toContain('风向标');
+
+    // 2. Archive quick-redeem gate has unchecked consent box -> blocks submit with ZERO fetch
+    fireEvent.click(topNav.querySelector('[data-section-id="open-source"]') as HTMLElement);
+    fireEvent.click(
+      screen.getByLabelText('栏目日期切换').querySelector('button[data-date-tab="archive"]')!,
+    );
+    await waitFor(() => {
+      expect(document.querySelector('[data-vip-gate="A"]')).toBeTruthy();
+    });
+    const gate = document.querySelector('[data-vip-gate="A"]') as HTMLElement;
+    const quickForm = gate.querySelector('form.vip-quick-redeem') as HTMLFormElement;
+    const quickConsent = quickForm.querySelector('input[type="checkbox"]') as HTMLInputElement;
+    expect(quickConsent).toBeTruthy();
+    expect(quickConsent.checked).toBe(false);
+    fireEvent.input(quickForm.querySelector('input[type="email"]')!, {
+      target: { value: 'member@edu.cn' },
+    });
+    fireEvent.input(quickForm.querySelector('input[type="text"]')!, {
+      target: { value: 'JOMO-A-TEST-0001' },
+    });
+    fireEvent.submit(quickForm);
+    expect(calledEndpoints.some((e) => e.includes('/api/vip/redeem'))).toBe(false);
+    expect(quickForm.textContent).toContain('请先阅读并勾选同意');
+
+    // 3. Pricing modal: unchecked consent blocks upgrade CTA, redeem submit, OTP submit, AND GitHub OAuth click
+    const header = document.querySelector('header.topbar') as HTMLElement;
+    fireEvent.click(within(header).getByRole('button', { name: '获取 Pro' }));
+    const dialog = screen.getByRole('dialog', { name: 'JOMO Pro 会员与登录' });
+
+    // Upgrade tab
+    const upgradeConsent = dialog.querySelector(
+      '.vip-legal-consent input[type="checkbox"]',
+    ) as HTMLInputElement;
+    expect(upgradeConsent).toBeTruthy();
+    expect(upgradeConsent.checked).toBe(false);
+    expect(dialog.querySelector('a[href="/jomo-ai/legal/terms"]')).toBeTruthy();
+    expect(dialog.querySelector('a[href="/jomo-ai/legal/privacy"]')).toBeTruthy();
+    expect(dialog.querySelector('a[href="/jomo-ai/legal/vip"]')).toBeTruthy();
+    expect(dialog.querySelector('a[href="/jomo-ai/legal/disclaimer"]')).toBeTruthy();
+
+    fireEvent.click(within(dialog).getByRole('button', { name: /凭兑换码激活年付/ }));
+    expect(within(dialog).getByRole('tab', { name: /开通 Pro/ }).getAttribute('aria-selected')).toBe(
+      'true',
+    );
+    expect(dialog.textContent).toContain('请先阅读并勾选同意');
+
+    // Login tab -> GitHub OAuth click while unchecked MUST be defaultPrevented; OTP submit MUST make 0 fetch
+    fireEvent.click(within(dialog).getByRole('tab', { name: '邮箱登录' }));
+    const loginConsent = dialog.querySelector(
+      '.vip-legal-consent input[type="checkbox"]',
+    ) as HTMLInputElement;
+    expect(loginConsent.checked).toBe(false);
+
+    const ghLink = (await waitFor(() =>
+      within(dialog).getByRole('link', { name: /使用 GitHub 一键登录/ }),
+    )) as HTMLAnchorElement;
+    const blockedGhEvent = new MouseEvent('click', { bubbles: true, cancelable: true });
+    fireEvent(ghLink, blockedGhEvent);
+    expect(blockedGhEvent.defaultPrevented).toBe(true);
+    expect(dialog.textContent).toContain('请先阅读并勾选同意');
+
+    const loginEmailInput = within(dialog).getByLabelText('会员邮箱') as HTMLInputElement;
+    fireEvent.input(loginEmailInput, { target: { value: 'member@edu.cn' } });
+    fireEvent.submit(loginEmailInput.closest('form')!);
+    expect(calledEndpoints.some((e) => e.includes('/api/vip/auth/request-otp'))).toBe(false);
+
+    // Once checked, GitHub OAuth click is NOT blocked (defaultPrevented === false)
+    fireEvent.click(loginConsent);
+    expect(loginConsent.checked).toBe(true);
+    const allowedGhEvent = new MouseEvent('click', { bubbles: true, cancelable: true });
+    fireEvent(ghLink, allowedGhEvent);
+    expect(allowedGhEvent.defaultPrevented).toBe(false);
+
+    // Switch to Redeem tab -> unchecked blocks fetch; checking enables submit & logs in!
+    fireEvent.click(within(dialog).getByRole('tab', { name: '兑换码激活' }));
+    const redeemConsent = dialog.querySelector(
+      '.vip-legal-consent input[type="checkbox"]',
+    ) as HTMLInputElement;
+    expect(redeemConsent.checked).toBe(false);
+    fireEvent.input(within(dialog).getByLabelText('绑定邮箱'), {
+      target: { value: 'member@edu.cn' },
+    });
+    fireEvent.input(within(dialog).getByLabelText('Pro 兑换码'), {
+      target: { value: 'JOMO-A-TEST-0001' },
+    });
+    fireEvent.submit(within(dialog).getByLabelText('绑定邮箱').closest('form')!);
+    expect(calledEndpoints.some((e) => e.includes('/api/vip/redeem'))).toBe(false);
+
+    // Check consent and submit -> succeeds!
+    fireEvent.click(redeemConsent);
+    expect(redeemConsent.checked).toBe(true);
+    fireEvent.submit(within(dialog).getByLabelText('绑定邮箱').closest('form')!);
+
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog', { name: 'JOMO Pro 会员与登录' })).toBeNull();
+      expect(within(header).getByRole('button', { name: '会员' })).toBeTruthy();
+    });
+
+    // 4. Member panel -> 注销账号 secondary confirmation -> calls POST /api/vip/account/delete and resets to Free
+    fireEvent.click(within(header).getByRole('button', { name: '会员' }));
+    const memberDialog = screen.getByRole('dialog', { name: 'JOMO Pro 会员与登录' });
+    fireEvent.click(within(memberDialog).getByRole('button', { name: '注销账号' }));
+
+    const confirmRegion = within(memberDialog).getByRole('region', { name: '注销账号二次确认' });
+    expect(confirmRegion.textContent).toContain('不可逆');
+    expect(confirmRegion.textContent).toContain('作废');
+    expect(confirmRegion.textContent).toContain('7 天');
+    expect(confirmRegion.querySelector('a[href="/jomo-ai/legal/vip"]')).toBeTruthy();
+
+    const confirmDeleteBtn = within(confirmRegion).getByRole('button', {
+      name: '确认永久注销',
+    }) as HTMLButtonElement;
+    expect(confirmDeleteBtn.disabled).toBe(true);
+
+    const ackCheckbox = within(confirmRegion).getByRole('checkbox') as HTMLInputElement;
+    expect(ackCheckbox.checked).toBe(false);
+    fireEvent.click(ackCheckbox);
+    expect(confirmDeleteBtn.disabled).toBe(false);
+
+    fireEvent.click(confirmDeleteBtn);
+
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog', { name: 'JOMO Pro 会员与登录' })).toBeNull();
+      expect(within(header).getByRole('button', { name: '登录' })).toBeTruthy();
+      expect(within(header).getByRole('button', { name: '获取 Pro' })).toBeTruthy();
+    });
+    expect(calledEndpoints).toContain('POST /jomo-ai/api/vip/account/delete');
+    expect(document.body.textContent).toContain('账号已注销');
   });
 });

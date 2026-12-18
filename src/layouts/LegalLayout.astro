@@ -1,0 +1,101 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import { JomoLogo } from '../components/Icons';
+import { SITE_BASE_PATH } from '@shared/index';
+import {
+  LEGAL_EFFECTIVE_DATE,
+  LEGAL_OPERATOR_SIGNATURE,
+  LEGAL_PAGES,
+  buildPageUrl,
+  getLegalContactEmail,
+  resolveBuildBasePath,
+  type LegalPageSlug,
+} from '../lib/legal';
+
+export interface Props {
+  activeSlug: LegalPageSlug;
+  heading: string;
+  subtitle: string;
+  description: string;
+}
+
+const { activeSlug, heading, subtitle, description } = Astro.props;
+const basePath = resolveBuildBasePath(import.meta.env.BASE_URL ?? SITE_BASE_PATH);
+const homeUrl = buildPageUrl(basePath, '/');
+const contactEmail = getLegalContactEmail();
+---
+
+<BaseLayout title={`${heading} · JOMO`} description={description}>
+  <div class="legal-page">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a class="brand" href={homeUrl}>
+          <JomoLogo />
+          <span class="brand-name">JOMO</span>
+        </a>
+
+        <nav class="top-nav legal-top-nav" aria-label="法律文档导航">
+          {
+            LEGAL_PAGES.map((page) => {
+              const isActive = page.slug === activeSlug;
+              return (
+                <a
+                  href={buildPageUrl(basePath, page.path)}
+                  class={`top-nav-tab ${isActive ? 'is-active' : ''}`}
+                  aria-current={isActive ? 'page' : undefined}
+                >
+                  {page.shortLabel}
+                </a>
+              );
+            })
+          }
+        </nav>
+
+        <div class="topbar-actions">
+          <a class="icon-btn" href={homeUrl}>
+            ← 返回首页
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main class="legal-main">
+      <div class="legal-shell bracket-box">
+        <div class="legal-head">
+          <p class="legal-eyebrow mono">JOMO COMPLIANCE · 100% SAME-ORIGIN</p>
+          <h1 class="legal-title">{heading}</h1>
+          <p class="legal-subtitle">{subtitle}</p>
+          <div class="legal-meta">
+            <span>运营维护主体：{LEGAL_OPERATOR_SIGNATURE}</span>
+            <span>生效与更新日期：{LEGAL_EFFECTIVE_DATE}</span>
+            <span>
+              联系邮箱：<code class="legal-email mono">{contactEmail}</code>
+            </span>
+          </div>
+        </div>
+
+        <article class="legal-article">
+          <slot />
+        </article>
+
+        <nav class="legal-cross-links" aria-label="相关合规文档">
+          <span class="legal-cross-label">全部合规文档：</span>
+          {
+            LEGAL_PAGES.map((page) => (
+              <a
+                href={buildPageUrl(basePath, page.path)}
+                class={`chip ${page.slug === activeSlug ? 'chip--co' : 'chip--link'}`}
+                aria-current={page.slug === activeSlug ? 'page' : undefined}
+              >
+                {page.shortLabel}
+              </a>
+            ))
+          }
+          <a href={homeUrl} class="chip chip--link">
+            返回 JOMO 工作台
+          </a>
+        </nav>
+      </div>
+    </main>
+  </div>
+</BaseLayout>

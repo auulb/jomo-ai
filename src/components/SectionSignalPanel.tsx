@@ -20,6 +20,7 @@ import type { VipModalTab } from './VipPricingModal';
 import type { VipToolsTab } from './VipToolsDrawer';
 
 export interface SectionSignalPanelProps {
+  basePath: string;
   sectionName: string;
   dateTab: SectionDateTab;
   latestMonth: string;
@@ -64,6 +65,7 @@ export interface SectionSignalPanelProps {
 }
 
 export function SectionSignalPanel({
+  basePath,
   sectionName,
   dateTab,
   latestMonth,
@@ -123,7 +125,7 @@ export function SectionSignalPanel({
     <div class="vb-table-card">
       <div class="vb-table-toolbar">
         <div>
-          <strong class="vb-toolbar-title">{sectionName}</strong>
+          <h1 class="vb-toolbar-title">{sectionName}</h1>
           <span class="vb-toolbar-hint">
             {isArchiveMode
               ? showArchivePaywall
@@ -309,6 +311,7 @@ export function SectionSignalPanel({
                 )}
 
                 <VipArchiveGate
+                  basePath={basePath}
                   sectionName={sectionName}
                   totalMonths={availableMonths.length}
                   totalItems={gateTotalItems}

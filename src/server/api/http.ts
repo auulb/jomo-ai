@@ -27,10 +27,36 @@ export function parseSectionParam(
   };
 }
 
+export function isPreviewEnvironment(env?: Record<string, string | undefined>): boolean {
+  const raw = env !== undefined ? env.VERCEL_ENV : process.env.VERCEL_ENV;
+  return (raw ?? '').trim().toLowerCase() === 'preview';
+}
+
+export function withPreviewRobotsHeader(
+  response: Response,
+  env?: Record<string, string | undefined>,
+): Response {
+  if (!isPreviewEnvironment(env)) {
+    return response;
+  }
+  const headers = new Headers(response.headers);
+  if (!headers.has('X-Robots-Tag')) {
+    headers.set('X-Robots-Tag', 'noindex, nofollow');
+  }
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
+  });
+}
+
 export function jsonResponse(body: unknown, init: ResponseInit = {}): Response {
   const headers = new Headers(init.headers);
   if (!headers.has('Content-Type')) {
     headers.set('Content-Type', 'application/json; charset=utf-8');
+  }
+  if (isPreviewEnvironment() && !headers.has('X-Robots-Tag')) {
+    headers.set('X-Robots-Tag', 'noindex, nofollow');
   }
   return new Response(JSON.stringify(body), {
     ...init,

@@ -41,6 +41,7 @@
 | `RESEND_API_KEY` | **推荐** | **Resend** 免费层 API Key（每月 3,000 封 / 每日 100 封），用于发送 6 位免密登录验证码与 Pro 每日邮件推送 |
 | `RESEND_FROM_EMAIL` | **推荐** | 已在 Resend 验证的发信地址，如 `JOMO <no-reply@your-domain.com>`（默认 `JOMO <no-reply@jomo.dev>`） |
 | `JOMO_SITE_URL` | **推荐** | 自有生产域名（如 `https://jomo.your-domain.com`），用于生成的个人 RSS / MCP 链接与 canonical URL |
+| `JOMO_CONTACT_EMAIL` | **推荐** | 构建期注入到 4 份同源法律页（`/legal/terms`、`/legal/privacy`、`/legal/vip`、`/legal/disclaimer`）的联系/退款/版权纠错邮箱（未配置时默认占位 `hello@jomo-ai.dev`） |
 | `ALERT_DISPATCH_SECRET` | **推送必填** | 共享 Bearer 密钥（需与 GitHub Actions 同名 Secret 一致），保护 `POST /api/cron/dispatch-alerts` |
 | `AFDIAN_WEBHOOK_SECRET` | 可选 | 若启用爱发电订单 Webhook 自动开通（`POST /api/vip/webhooks/afdian`），用于校验请求签名/密钥 |
 | `AFDIAN_ANNUAL_PLAN_ID` / `AFDIAN_LIFETIME_PLAN_ID` | 可选 | 爱发电年付/终身商品 `plan_id` 精确映射（未设时按订单金额自动识别） |

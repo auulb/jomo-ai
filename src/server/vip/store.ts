@@ -1,3 +1,4 @@
+import { createHash, randomUUID } from 'node:crypto';
 import { neon } from '@neondatabase/serverless';
 import {
   ANNUAL_DURATION_DAYS,
@@ -78,6 +79,30 @@ export interface ClaimPaymentOrderResult {
   record: PaymentLedgerRecord;
 }
 
+export interface OtpRateLimitInput {
+  email: string;
+  clientIp: string;
+  nowIso: string;
+  cooldownSeconds: number;
+  emailWindowSeconds: number;
+  emailWindowLimit: number;
+  ipWindowSeconds: number;
+  ipWindowLimit: number;
+}
+
+export type OtpRateLimitResult =
+  | { ok: true; recordId: string }
+  | {
+      ok: false;
+      reason: 'email_cooldown' | 'email_hourly_limit' | 'ip_rate_limited';
+      retryAfterSeconds: number;
+    };
+
+export interface DeleteAccountResult {
+  deleted: boolean;
+  anonymizedId: string;
+}
+
 export interface VipStore {
   getAccountByEmail(email: string): Promise<VipAccount | null>;
   getAccountByApiTokenHash(tokenHash: string): Promise<VipAccount | null>;
@@ -85,6 +110,7 @@ export interface VipStore {
   upsertAccount(account: VipAccount): Promise<VipAccount>;
   grantPlanToAccount(input: GrantPlanInput): Promise<GrantPlanResult>;
   setApiTokenHash(email: string, tokenHash: string | null): Promise<VipAccount | null>;
+  deleteAccountAndAnonymize(email: string, nowIso: string): Promise<DeleteAccountResult>;
 
   mintRedeemCodes(input: MintCodesInput): Promise<RedeemCodeRecord[]>;
   claimRedeemCode(input: ClaimRedeemCodeInput): Promise<ClaimRedeemCodeResult>;
@@ -100,6 +126,8 @@ export interface VipStore {
     nowIso: string,
     maxAttempts?: number,
   ): Promise<VerifyOtpResult>;
+  recordOtpRequestAndCheckRateLimit(input: OtpRateLimitInput): Promise<OtpRateLimitResult>;
+  deleteOtpRateLimitRecord(recordId: string): Promise<void>;
 
   getAlertSubscription(email: string): Promise<AlertSubscription | null>;
   upsertAlertSubscription(sub: AlertSubscription): Promise<AlertSubscription>;
@@ -116,6 +144,15 @@ export interface VipStore {
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const DEFAULT_OTP_MAX_ATTEMPTS = 5;
+
+function buildDeletedAnonymizedId(email: string): string {
+  const digest = createHash('sha256').update(`deleted:${normalizeEmail(email)}`).digest('hex');
+  return `deleted:${digest.slice(0, 16)}`;
+}
+
+function hashRateLimitKey(scope: 'email' | 'ip', value: string): string {
+  return createHash('sha256').update(`otp-rl:${scope}:${value}`).digest('hex');
+}
 
 function normalizeCode(code: string): string {
   return code.trim().toUpperCase();
@@ -217,12 +254,20 @@ function clonePaymentOrder(order: PaymentLedgerRecord): PaymentLedgerRecord {
   return { ...order };
 }
 
+interface InMemoryOtpRateLimitEntry {
+  id: string;
+  emailHash: string;
+  ipHash: string;
+  createdAtMs: number;
+}
+
 export class InMemoryVipStore implements VipStore {
   private readonly accounts = new Map<string, VipAccount>();
   private readonly redeemCodes = new Map<string, RedeemCodeRecord>();
   private readonly otpCodes = new Map<string, OtpCodeRecord>();
   private readonly alerts = new Map<string, AlertSubscription>();
   private readonly paymentOrders = new Map<string, PaymentLedgerRecord>();
+  private readonly otpRateLimits: InMemoryOtpRateLimitEntry[] = [];
   private founderCounter = 0;
 
   private allocateFounderNo(): number | null {
@@ -302,6 +347,26 @@ export class InMemoryVipStore implements VipStore {
     const updated: VipAccount = { ...existing, apiTokenHash: tokenHash };
     this.accounts.set(normalized, cloneAccount(updated));
     return cloneAccount(updated);
+  }
+
+  async deleteAccountAndAnonymize(email: string, _nowIso: string): Promise<DeleteAccountResult> {
+    const normalized = normalizeEmail(email);
+    const anonymizedId = buildDeletedAnonymizedId(normalized);
+    const deleted = this.accounts.delete(normalized);
+    this.alerts.delete(normalized);
+    this.otpCodes.delete(normalized);
+
+    for (const rec of this.redeemCodes.values()) {
+      if (rec.redeemedBy === normalized) {
+        rec.redeemedBy = anonymizedId;
+      }
+    }
+    for (const order of this.paymentOrders.values()) {
+      if (order.email === normalized) {
+        order.email = anonymizedId;
+      }
+    }
+    return { deleted, anonymizedId };
   }
 
   async mintRedeemCodes(input: MintCodesInput): Promise<RedeemCodeRecord[]> {
@@ -428,6 +493,78 @@ export class InMemoryVipStore implements VipStore {
     }
     rec.consumedAt = nowIso;
     return { ok: true };
+  }
+
+  async recordOtpRequestAndCheckRateLimit(input: OtpRateLimitInput): Promise<OtpRateLimitResult> {
+    const nowMs = Date.parse(input.nowIso);
+    const emailHash = hashRateLimitKey('email', normalizeEmail(input.email));
+    const ipHash = hashRateLimitKey('ip', input.clientIp.trim().toLowerCase() || 'unknown');
+    const maxWindowMs = Math.max(input.emailWindowSeconds, input.ipWindowSeconds, input.cooldownSeconds) * 1000;
+
+    // Prune stale entries outside all active windows
+    for (let i = this.otpRateLimits.length - 1; i >= 0; i -= 1) {
+      if (nowMs - this.otpRateLimits[i]!.createdAtMs >= maxWindowMs) {
+        this.otpRateLimits.splice(i, 1);
+      }
+    }
+
+    // 1. Per-email cooldown check (e.g. 60s)
+    const cooldownMs = input.cooldownSeconds * 1000;
+    const emailWindowMs = input.emailWindowSeconds * 1000;
+    const ipWindowMs = input.ipWindowSeconds * 1000;
+
+    const recentEmailEntries = this.otpRateLimits
+      .filter((entry) => entry.emailHash === emailHash && nowMs - entry.createdAtMs < emailWindowMs)
+      .sort((a, b) => a.createdAtMs - b.createdAtMs);
+
+    const latestEmailEntry = recentEmailEntries[recentEmailEntries.length - 1];
+    if (latestEmailEntry && nowMs - latestEmailEntry.createdAtMs < cooldownMs) {
+      const retryAfterSeconds = Math.max(
+        1,
+        Math.ceil((latestEmailEntry.createdAtMs + cooldownMs - nowMs) / 1000),
+      );
+      return { ok: false, reason: 'email_cooldown', retryAfterSeconds };
+    }
+
+    // 2. Per-email rolling hourly cap (e.g. 5/hour)
+    if (recentEmailEntries.length >= input.emailWindowLimit) {
+      const oldest = recentEmailEntries[0]!;
+      const retryAfterSeconds = Math.max(
+        1,
+        Math.ceil((oldest.createdAtMs + emailWindowMs - nowMs) / 1000),
+      );
+      return { ok: false, reason: 'email_hourly_limit', retryAfterSeconds };
+    }
+
+    // 3. Per-IP sliding window cap (e.g. 10/15min)
+    const recentIpEntries = this.otpRateLimits
+      .filter((entry) => entry.ipHash === ipHash && nowMs - entry.createdAtMs < ipWindowMs)
+      .sort((a, b) => a.createdAtMs - b.createdAtMs);
+
+    if (recentIpEntries.length >= input.ipWindowLimit) {
+      const oldest = recentIpEntries[0]!;
+      const retryAfterSeconds = Math.max(
+        1,
+        Math.ceil((oldest.createdAtMs + ipWindowMs - nowMs) / 1000),
+      );
+      return { ok: false, reason: 'ip_rate_limited', retryAfterSeconds };
+    }
+
+    const recordId = randomUUID();
+    this.otpRateLimits.push({
+      id: recordId,
+      emailHash,
+      ipHash,
+      createdAtMs: nowMs,
+    });
+    return { ok: true, recordId };
+  }
+
+  async deleteOtpRateLimitRecord(recordId: string): Promise<void> {
+    const idx = this.otpRateLimits.findIndex((entry) => entry.id === recordId);
+    if (idx >= 0) {
+      this.otpRateLimits.splice(idx, 1);
+    }
   }
 
   async getAlertSubscription(email: string): Promise<AlertSubscription | null> {
@@ -721,6 +858,22 @@ export class NeonVipStore implements VipStore {
             external_order_id TEXT,
             created_at TEXT NOT NULL
           )
+        `;
+        await this.sql`
+          CREATE TABLE IF NOT EXISTS vip_otp_rate_limits (
+            id TEXT PRIMARY KEY,
+            email_hash TEXT NOT NULL,
+            ip_hash TEXT NOT NULL,
+            created_at TEXT NOT NULL
+          )
+        `;
+        await this.sql`
+          CREATE INDEX IF NOT EXISTS idx_vip_otp_rl_email_created
+          ON vip_otp_rate_limits (email_hash, created_at)
+        `;
+        await this.sql`
+          CREATE INDEX IF NOT EXISTS idx_vip_otp_rl_ip_created
+          ON vip_otp_rate_limits (ip_hash, created_at)
         `;
       })().catch((err) => {
         this.schemaReadyPromise = null;
@@ -1407,5 +1560,97 @@ export class NeonVipStore implements VipStore {
       ORDER BY created_at ASC, order_id ASC
     `) as SqlPaymentOrderRow[];
     return rows.map(mapPaymentOrderRow);
+  }
+
+  async deleteAccountAndAnonymize(email: string, _nowIso: string): Promise<DeleteAccountResult> {
+    await this.ensureSchema();
+    const normalized = normalizeEmail(email);
+    const anonymizedId = buildDeletedAnonymizedId(normalized);
+
+    const [, , , , deletedRows] = await this.sql.transaction((txn) => [
+      txn`DELETE FROM vip_alert_subscriptions WHERE email = ${normalized}`,
+      txn`DELETE FROM vip_otp_codes WHERE email = ${normalized}`,
+      txn`UPDATE vip_redeem_codes SET redeemed_by = ${anonymizedId} WHERE redeemed_by = ${normalized}`,
+      txn`UPDATE vip_payment_orders SET email = ${anonymizedId} WHERE email = ${normalized}`,
+      txn`DELETE FROM vip_accounts WHERE email = ${normalized} RETURNING email`,
+    ]);
+
+    const rows = deletedRows as Array<{ email: string }>;
+    return { deleted: rows.length > 0, anonymizedId };
+  }
+
+  async recordOtpRequestAndCheckRateLimit(input: OtpRateLimitInput): Promise<OtpRateLimitResult> {
+    await this.ensureSchema();
+    const nowMs = Date.parse(input.nowIso);
+    const emailHash = hashRateLimitKey('email', normalizeEmail(input.email));
+    const ipHash = hashRateLimitKey('ip', input.clientIp.trim().toLowerCase() || 'unknown');
+
+    const cooldownMs = input.cooldownSeconds * 1000;
+    const emailWindowMs = input.emailWindowSeconds * 1000;
+    const ipWindowMs = input.ipWindowSeconds * 1000;
+    const maxWindowMs = Math.max(cooldownMs, emailWindowMs, ipWindowMs);
+
+    const pruneBeforeIso = new Date(nowMs - maxWindowMs).toISOString();
+    const emailCutoffIso = new Date(nowMs - emailWindowMs).toISOString();
+    const ipCutoffIso = new Date(nowMs - ipWindowMs).toISOString();
+
+    await this.sql`
+      DELETE FROM vip_otp_rate_limits
+      WHERE created_at::timestamptz <= ${pruneBeforeIso}::timestamptz
+    `;
+
+    const emailRows = (await this.sql`
+      SELECT created_at
+      FROM vip_otp_rate_limits
+      WHERE email_hash = ${emailHash}
+        AND created_at::timestamptz > ${emailCutoffIso}::timestamptz
+      ORDER BY created_at ASC
+    `) as Array<{ created_at: string }>;
+
+    if (emailRows.length > 0) {
+      const latestMs = Date.parse(emailRows[emailRows.length - 1]!.created_at);
+      if (Number.isFinite(latestMs) && nowMs - latestMs < cooldownMs) {
+        const retryAfterSeconds = Math.max(1, Math.ceil((latestMs + cooldownMs - nowMs) / 1000));
+        return { ok: false, reason: 'email_cooldown', retryAfterSeconds };
+      }
+      if (emailRows.length >= input.emailWindowLimit) {
+        const oldestMs = Date.parse(emailRows[0]!.created_at);
+        const retryAfterSeconds = Number.isFinite(oldestMs)
+          ? Math.max(1, Math.ceil((oldestMs + emailWindowMs - nowMs) / 1000))
+          : input.emailWindowSeconds;
+        return { ok: false, reason: 'email_hourly_limit', retryAfterSeconds };
+      }
+    }
+
+    const ipRows = (await this.sql`
+      SELECT created_at
+      FROM vip_otp_rate_limits
+      WHERE ip_hash = ${ipHash}
+        AND created_at::timestamptz > ${ipCutoffIso}::timestamptz
+      ORDER BY created_at ASC
+    `) as Array<{ created_at: string }>;
+
+    if (ipRows.length >= input.ipWindowLimit) {
+      const oldestMs = Date.parse(ipRows[0]!.created_at);
+      const retryAfterSeconds = Number.isFinite(oldestMs)
+        ? Math.max(1, Math.ceil((oldestMs + ipWindowMs - nowMs) / 1000))
+        : input.ipWindowSeconds;
+      return { ok: false, reason: 'ip_rate_limited', retryAfterSeconds };
+    }
+
+    const recordId = randomUUID();
+    await this.sql`
+      INSERT INTO vip_otp_rate_limits (id, email_hash, ip_hash, created_at)
+      VALUES (${recordId}, ${emailHash}, ${ipHash}, ${input.nowIso})
+    `;
+    return { ok: true, recordId };
+  }
+
+  async deleteOtpRateLimitRecord(recordId: string): Promise<void> {
+    await this.ensureSchema();
+    await this.sql`
+      DELETE FROM vip_otp_rate_limits
+      WHERE id = ${recordId}
+    `;
   }
 }

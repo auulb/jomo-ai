@@ -2,9 +2,10 @@ import type { VipApiDeps } from '@src/server/vip/runtime';
 import { handleArchivePeriod } from './archive';
 import { handleCronDispatchAlerts } from './cron-dispatch-alerts';
 import { handleExport } from './export';
-import { errorResponse } from './http';
+import { errorResponse, withPreviewRobotsHeader } from './http';
 import { handleMcp } from './mcp';
 import { handleRss } from './rss';
+import { handleVipAccountDelete } from './vip-account-delete';
 import { handleVipAlerts, handleVipAlertsTest } from './vip-alerts';
 import { handleVipLogout, handleVipRequestOtp, handleVipVerifyOtp } from './vip-auth';
 import { handleVipGithubCallback, handleVipGithubStart } from './vip-auth-github';
@@ -18,6 +19,7 @@ export { handleCronDispatchAlerts } from './cron-dispatch-alerts';
 export { handleExport } from './export';
 export { handleMcp } from './mcp';
 export { handleRss } from './rss';
+export { handleVipAccountDelete } from './vip-account-delete';
 export { handleVipAlerts, handleVipAlertsTest } from './vip-alerts';
 export { handleVipLogout, handleVipRequestOtp, handleVipVerifyOtp } from './vip-auth';
 export { handleVipGithubCallback, handleVipGithubStart } from './vip-auth-github';
@@ -32,7 +34,7 @@ function normalizeApiPath(pathname: string): string {
   return apiPath.length > 1 ? apiPath.replace(/\/+$/, '') : apiPath;
 }
 
-export async function handleVipApiRequest(request: Request, deps: VipApiDeps): Promise<Response> {
+async function dispatchVipApiRequest(request: Request, deps: VipApiDeps): Promise<Response> {
   const url = new URL(request.url);
   const apiPath = normalizeApiPath(url.pathname);
 
@@ -56,6 +58,9 @@ export async function handleVipApiRequest(request: Request, deps: VipApiDeps): P
   }
   if (apiPath === '/api/vip/logout') {
     return handleVipLogout(request, deps);
+  }
+  if (apiPath === '/api/vip/account/delete') {
+    return handleVipAccountDelete(request, deps);
   }
   if (apiPath === '/api/vip/webhooks/afdian') {
     return handleAfdianWebhook(request, deps);
@@ -93,4 +98,9 @@ export async function handleVipApiRequest(request: Request, deps: VipApiDeps): P
   }
 
   return errorResponse(404, `Unknown API route: ${apiPath}`, 'NOT_FOUND');
+}
+
+export async function handleVipApiRequest(request: Request, deps: VipApiDeps): Promise<Response> {
+  const response = await dispatchVipApiRequest(request, deps);
+  return withPreviewRobotsHeader(response, deps.env);
 }

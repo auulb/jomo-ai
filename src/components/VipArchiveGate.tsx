@@ -4,10 +4,15 @@ import {
   LIFETIME_PRICE_CNY,
   type RedeemResponse,
 } from '@shared/index';
+import {
+  LEGAL_CONSENT_REQUIRED_MESSAGE,
+  LegalConsentCheckbox,
+} from './LegalConsentCheckbox';
 import type { VipModalTab } from './VipPricingModal';
 import { CrownIcon } from './VipProButton';
 
 export interface VipArchiveGateProps {
+  basePath: string;
   sectionName: string;
   totalMonths: number;
   totalItems: number;
@@ -20,6 +25,7 @@ export interface VipArchiveGateProps {
 }
 
 export function VipArchiveGate({
+  basePath,
   sectionName,
   totalMonths,
   totalItems,
@@ -29,12 +35,19 @@ export function VipArchiveGate({
 }: VipArchiveGateProps) {
   const [quickEmail, setQuickEmail] = useState('');
   const [quickCode, setQuickCode] = useState('');
+  const [quickConsent, setQuickConsent] = useState(false);
+  const [consentError, setConsentError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [quickMsg, setQuickMsg] = useState<{ text: string; isError: boolean } | null>(null);
 
   const handleQuickRedeem = async (e: Event) => {
     e.preventDefault();
     if (submitting) return;
+    if (!quickConsent) {
+      setConsentError(LEGAL_CONSENT_REQUIRED_MESSAGE);
+      return;
+    }
+    setConsentError(null);
     setSubmitting(true);
     setQuickMsg(null);
     const result = await onRedeem(quickEmail, quickCode);
@@ -103,6 +116,16 @@ export function VipArchiveGate({
           <button type="submit" class="vip-inline-submit" disabled={submitting}>
             {submitting ? '激活中…' : '激活'}
           </button>
+          <LegalConsentCheckbox
+            basePath={basePath}
+            compact
+            checked={quickConsent}
+            error={consentError}
+            onChange={(next) => {
+              setQuickConsent(next);
+              if (next) setConsentError(null);
+            }}
+          />
           {!apiAvailable && !quickMsg && (
             <span class="vip-quick-msg">当前为纯静态免费镜像，请前往主站激活 Pro</span>
           )}
