@@ -124,6 +124,9 @@ describe('Seam 2a: Real Astro SSG build & zero-external-assets guardrail', () =>
       'JOMO Score',
       'JOMO 飙升分',
       'vb-score-bar-track',
+      'period-picker',
+      'period-select',
+      '选择历史自然月',
       'href="https://github.com/trending"',
       'href="https://modelscope.cn/models"',
       'href="https://huggingface.co/papers"',
@@ -173,6 +176,11 @@ describe('Seam 2a: Real Astro SSG build & zero-external-assets guardrail', () =>
     expect(allCss).toContain('discover-grid');
     expect(allCss).toContain('vb-source-pills');
     expect(allCss).toContain('vb-source-group');
+    expect(allCss).toContain('date-tabs');
+    expect(allCss).toContain('archive-anchor-bar');
+    expect(allCss).toContain('archive-month-group');
+    expect(allCss).not.toContain('period-picker');
+    expect(allCss).not.toContain('period-select');
     expect(allCss).not.toContain('vb-rail');
     expect(allCss).not.toContain('vb-mobile-sections');
     expect(allCss).not.toContain('site-footer');

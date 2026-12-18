@@ -255,76 +255,109 @@ describe('Seam 2b: Variant B Workbench DOM interactions', () => {
     expect(screen.queryByRole('status')).toBeNull();
   });
 
-  it('loads frozen historical Monthly archive with readonly banner and groups months by year when >12 months exist', async () => {
+  it('moves date tabs (本月 / 上月 / 归档) inside all 9 Sections with zero global/dropdown period switcher, resets to 本月 on Section switch, and skips fetching empty 上月 with earliest-month hint', async () => {
     const fetchMock = vi.fn(async (input: string | URL | Request) => {
       const url = String(input);
       if (url.endsWith('/jomo-ai/editions/monthly/2026-11.json')) {
         return new Response(JSON.stringify(SAMPLE_FROZEN_MONTHLY), { status: 200 });
       }
-      if (url.endsWith('/jomo-ai/editions/monthly/2025-11.json')) {
-        return new Response(
-          JSON.stringify({ ...SAMPLE_FROZEN_MONTHLY, period: '2025-11' }),
-          { status: 200 },
-        );
-      }
       return new Response('Not Found', { status: 404 });
     });
     vi.stubGlobal('fetch', fetchMock);
 
-    // 1. Standard <=12 months: click historical month pill 2026-11
-    const { unmount } = render(
-      <Workbench
-        initialIndex={SAMPLE_INDEX}
-        initialEdition={SAMPLE_MONTHLY}
-        basePath="/jomo-ai"
-      />,
-    );
-
-    const novBtn = screen.getByRole('button', { name: /2026-11/ });
-    fireEvent.click(novBtn);
-
-    await waitFor(() => {
-      expect(screen.getByText(/已冻结只读归档/)).toBeTruthy();
-    });
-    expect(screen.getAllByText(/MCP Registry v1/).length).toBeGreaterThan(0);
-
-    unmount();
-
-    // 2. >12 months spanning 2026 & 2025: renders year-grouped <optgroup> selector
-    const fourteenMonths = Array.from({ length: 14 }, (_, idx) => {
-      const totalMonths = 2026 * 12 + 11 - idx; // 2026-12 down to 2025-11
-      const y = Math.floor(totalMonths / 12);
-      const m = (totalMonths % 12) + 1;
-      const period = `${y}-${String(m).padStart(2, '0')}`;
-      return {
-        period,
-        label: `${y} 年 ${m} 月`,
-        frozen: idx > 0,
-        total_signals: 100 + idx,
-        path: `editions/monthly/${period}.json`,
-        section_counts: { 'open-source': 100 + idx },
-      };
-    });
+    // Index where open-source has 2026-12 & 2026-11, while papers only started in 2026-12
+    const partialHistoryIndex: EditionIndex = {
+      ...SAMPLE_INDEX,
+      months: [
+        SAMPLE_INDEX.months[0]!,
+        {
+          ...SAMPLE_INDEX.months[1]!,
+          section_counts: {
+            'open-source': 1,
+            'agent-ecosystem': 1,
+            papers: 0,
+            'package-pulse': 0,
+          },
+        },
+      ],
+    };
 
     render(
       <Workbench
-        initialIndex={{ ...SAMPLE_INDEX, months: fourteenMonths }}
+        initialIndex={partialHistoryIndex}
         initialEdition={SAMPLE_MONTHLY}
         basePath="/jomo-ai"
       />,
     );
 
-    const select = screen.getByLabelText('选择历史自然月') as HTMLSelectElement;
-    const groups = select.querySelectorAll('optgroup');
-    expect(groups).toHaveLength(2);
-    expect(groups[0]?.getAttribute('label')).toBe('2026 年');
-    expect(groups[1]?.getAttribute('label')).toBe('2025 年');
+    // 1. Zero global period switcher in topbar or 发现 overview, and zero legacy <select> dropdown
+    const header = document.querySelector('header.topbar') as HTMLElement;
+    expect(within(header).queryByLabelText('周期切换')).toBeNull();
+    expect(within(header).queryByLabelText('栏目日期切换')).toBeNull();
+    expect(screen.queryByLabelText('选择历史自然月')).toBeNull();
+    expect(document.querySelector('select.period-select')).toBeNull();
+    expect(screen.queryByLabelText('栏目日期切换')).toBeNull();
 
-    fireEvent.change(select, { target: { value: '2025-11' } });
+    const topNav = screen.getByRole('navigation', { name: '主栏目导航' });
+
+    // 2. Enter 开源飙升 -> renders 3 concise per-Section date tabs: 本月 (2026-12), 上月 (2026-11), 归档
+    fireEvent.click(topNav.querySelector('[data-section-id="open-source"]') as HTMLElement);
+    const dateTabs = screen.getByLabelText('栏目日期切换');
+    const tabBtns = [...dateTabs.querySelectorAll<HTMLButtonElement>('button[data-date-tab]')];
+    expect(tabBtns.map((b) => b.getAttribute('data-date-tab'))).toEqual([
+      'current',
+      'previous',
+      'archive',
+    ]);
+    expect(tabBtns.map((b) => b.textContent?.trim())).toEqual([
+      '本月 (2026-12)',
+      '上月 (2026-11)',
+      '归档',
+    ]);
+    expect(tabBtns[0]?.getAttribute('aria-pressed')).toBe('true');
+
+    // 3. Click 上月 (2026-11) on open-source -> fetches 2026-11.json once and renders frozen banner + 2026-11 open-source signal
+    fireEvent.click(tabBtns[1]!);
     await waitFor(() => {
-      expect(fetchMock).toHaveBeenCalledWith('/jomo-ai/editions/monthly/2025-11.json');
       expect(screen.getByText(/已冻结只读归档/)).toBeTruthy();
     });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(fetchMock).toHaveBeenCalledWith('/jomo-ai/editions/monthly/2026-11.json');
+    expect(screen.getAllByText(/MCP TypeScript SDK/).length).toBeGreaterThan(0);
+
+    // 4. Switch from 开源飙升 (on 上月) to 前沿论文 -> date tab MUST reset back to 本月 (2026-12)
+    fireEvent.click(topNav.querySelector('[data-section-id="papers"]') as HTMLElement);
+    const papersDateTabs = screen.getByLabelText('栏目日期切换');
+    const papersCurrentBtn = papersDateTabs.querySelector(
+      'button[data-date-tab="current"]',
+    ) as HTMLButtonElement;
+    const papersPrevBtn = papersDateTabs.querySelector(
+      'button[data-date-tab="previous"]',
+    ) as HTMLButtonElement;
+    expect(papersCurrentBtn.getAttribute('aria-pressed')).toBe('true');
+    expect(screen.queryByText(/已冻结只读归档/)).toBeNull();
+    expect(document.querySelectorAll('.vb-list-row')).toHaveLength(3);
+
+    // 5. Click 上月 (2026-11) on 前沿论文 (section_counts.papers === 0) -> ZERO extra fetch calls & clear earliest-month empty state
+    const fetchCountBefore = fetchMock.mock.calls.length;
+    fireEvent.click(papersPrevBtn);
+    expect(papersPrevBtn.getAttribute('aria-pressed')).toBe('true');
+    expect(fetchMock.mock.calls.length).toBe(fetchCountBefore);
+    expect(document.querySelectorAll('.vb-list-row')).toHaveLength(0);
+    expect(screen.getByText(/本栏自 2026-12 起开始收录，2026-11 暂无历史记录/)).toBeTruthy();
+
+    // 6. Verify all 9 Sections (including 风向标) expose the 3 per-Section date tabs
+    for (const sec of SECTIONS) {
+      fireEvent.click(topNav.querySelector(`[data-section-id="${sec.id}"]`) as HTMLElement);
+      const secTabs = screen.getByLabelText('栏目日期切换');
+      const secBtns = [...secTabs.querySelectorAll<HTMLButtonElement>('button[data-date-tab]')];
+      expect(secBtns.map((b) => b.getAttribute('data-date-tab'))).toEqual([
+        'current',
+        'previous',
+        'archive',
+      ]);
+      expect(secBtns[0]?.getAttribute('aria-pressed')).toBe('true');
+    }
   });
 
   it('jumps across sections when clicking related_ids in right bilingual inspector and renders native telemetry baseline interval & appearances', () => {
@@ -1334,5 +1367,505 @@ describe('Seam 2b: Variant B Workbench DOM interactions', () => {
     ) as HTMLElement;
     expect(releaseRow.querySelector('.vb-row-metric')?.textContent).toContain('v0.9.2');
     expect(releaseRow.querySelector('.vb-row-metric')?.textContent).toContain('2026-12-16');
+  });
+
+  it('fetches only uncached non-empty months in parallel for 归档, renders a continuous descending vertical list with top anchor bar while skipping missing months, reuses in-memory cache with zero duplicate fetches, and shows starting-month notice without fetches when no earlier history exists', async () => {
+    const octEdition: Edition = {
+      ...SAMPLE_FROZEN_MONTHLY,
+      period: '2026-10',
+      generated_at: '2026-11-01T06:20:00+08:00',
+      signals: [
+        {
+          ...SAMPLE_FROZEN_MONTHLY.signals[1]!,
+          id: 'repo:oct-lab/agent-router',
+          title_en: 'oct-lab/agent-router — Deterministic LLM router',
+          title_zh: 'Agent Router：确定性多模型路由引擎',
+          summary_zh: '2026-10 开源飙升代表项目。',
+          tags: ['Agent', '推理优化'],
+          published_at: '2026-10-12T00:00:00Z',
+          primary_metric: {
+            ...SAMPLE_FROZEN_MONTHLY.signals[1]!.primary_metric,
+            source: 'GitHub 历史归档',
+            source_id: 'github_archive',
+            baseline: 1000,
+            current: 4600,
+            delta_month: 3600,
+            delta_kind: 'observed_diff',
+            appearances: 5,
+          },
+          sources: {
+            github_archive: {
+              label: 'GitHub 历史归档',
+              value: '4,600★',
+              delta: '+3,600★',
+              url: 'https://github.com/oct-lab/agent-router',
+              raw_value: 4600,
+              raw_delta: 3600,
+            },
+          },
+        },
+      ],
+    };
+
+    const augEdition: Edition = {
+      ...SAMPLE_FROZEN_MONTHLY,
+      period: '2026-08',
+      generated_at: '2026-09-01T06:20:00+08:00',
+      signals: [
+        {
+          ...SAMPLE_FROZEN_MONTHLY.signals[1]!,
+          id: 'repo:aug-lab/sparse-kv',
+          title_en: 'aug-lab/sparse-kv — Sparse KV cache engine',
+          title_zh: 'Sparse KV：超长上下文稀疏 KV 缓存引擎',
+          summary_zh: '2026-08 开源飙升代表项目。',
+          tags: ['长上下文', '推理优化'],
+          published_at: '2026-08-19T00:00:00Z',
+          primary_metric: {
+            ...SAMPLE_FROZEN_MONTHLY.signals[1]!.primary_metric,
+            source: 'GitHub 历史归档',
+            source_id: 'github_archive',
+            baseline: 0,
+            current: 2800,
+            delta_month: 2800,
+            delta_kind: 'monthly',
+          },
+          sources: {
+            github_archive: {
+              label: 'GitHub 历史归档',
+              value: '2,800★',
+              delta: '+2,800★',
+              url: 'https://github.com/aug-lab/sparse-kv',
+              raw_value: 2800,
+              raw_delta: 2800,
+            },
+          },
+        },
+      ],
+    };
+
+    // Multi-month index: 2026-12, 2026-11, 2026-10, 2026-08 (2026-09 missing!)
+    // Also includes 2026-07 where open-source count is 0 (must NOT be fetched!)
+    // papers only has data in 2026-12 (0 in all older months)
+    const multiMonthIndex: EditionIndex = {
+      ...SAMPLE_INDEX,
+      months: [
+        SAMPLE_INDEX.months[0]!,
+        {
+          ...SAMPLE_INDEX.months[1]!,
+          section_counts: { 'open-source': 1, 'agent-ecosystem': 1, papers: 0 },
+        },
+        {
+          period: '2026-10',
+          label: '2026 年 10 月',
+          frozen: true,
+          total_signals: 1,
+          path: 'editions/monthly/2026-10.json',
+          section_counts: { 'open-source': 1, papers: 0 },
+        },
+        {
+          period: '2026-08',
+          label: '2026 年 8 月',
+          frozen: true,
+          total_signals: 1,
+          path: 'editions/monthly/2026-08.json',
+          section_counts: { 'open-source': 1, papers: 0 },
+        },
+        {
+          period: '2026-07',
+          label: '2026 年 7 月',
+          frozen: true,
+          total_signals: 5,
+          path: 'editions/monthly/2026-07.json',
+          section_counts: { 'open-source': 0, papers: 0, community: 5 },
+        },
+      ],
+    };
+
+    const fetchedUrls: string[] = [];
+    const fetchMock = vi.fn(async (input: string | URL | Request) => {
+      const url = String(input);
+      fetchedUrls.push(url);
+      if (url.endsWith('/jomo-ai/editions/monthly/2026-11.json')) {
+        return new Response(JSON.stringify(SAMPLE_FROZEN_MONTHLY), { status: 200 });
+      }
+      if (url.endsWith('/jomo-ai/editions/monthly/2026-10.json')) {
+        return new Response(JSON.stringify(octEdition), { status: 200 });
+      }
+      if (url.endsWith('/jomo-ai/editions/monthly/2026-08.json')) {
+        return new Response(JSON.stringify(augEdition), { status: 200 });
+      }
+      return new Response('Not Found', { status: 404 });
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    render(
+      <Workbench
+        initialIndex={multiMonthIndex}
+        initialEdition={SAMPLE_MONTHLY}
+        basePath="/jomo-ai"
+      />,
+    );
+
+    const topNav = screen.getByRole('navigation', { name: '主栏目导航' });
+
+    // 1. Enter 开源飙升 -> click 归档 -> fetches ONLY uncached non-empty months (2026-11, 2026-10, 2026-08), NEVER 2026-12, 2026-09, or 2026-07
+    fireEvent.click(topNav.querySelector('[data-section-id="open-source"]') as HTMLElement);
+    const archiveBtn = screen
+      .getByLabelText('栏目日期切换')
+      .querySelector('button[data-date-tab="archive"]') as HTMLButtonElement;
+    fireEvent.click(archiveBtn);
+
+    await waitFor(() => {
+      const monthGroups = document.querySelectorAll('.archive-month-group');
+      expect(monthGroups).toHaveLength(4);
+    });
+
+    expect(fetchedUrls.sort()).toEqual([
+      '/jomo-ai/editions/monthly/2026-08.json',
+      '/jomo-ai/editions/monthly/2026-10.json',
+      '/jomo-ai/editions/monthly/2026-11.json',
+    ]);
+
+    // 2. Continuous vertical list renders all 4 collected months strictly descending with YYYY-MM headers & counts
+    const monthGroups = [...document.querySelectorAll<HTMLElement>('.archive-month-group')];
+    expect(monthGroups.map((g) => g.getAttribute('data-archive-month'))).toEqual([
+      '2026-12',
+      '2026-11',
+      '2026-10',
+      '2026-08',
+    ]);
+    expect(monthGroups[0]?.id).toBe('archive-month-2026-12');
+    expect(monthGroups[0]?.querySelector('.archive-month-head')?.textContent).toContain('2026-12');
+    expect(monthGroups[0]?.querySelector('.archive-month-head')?.textContent).toContain('5 条');
+    expect(monthGroups[1]?.querySelector('.archive-month-head')?.textContent).toContain('2026-11');
+    expect(monthGroups[1]?.querySelector('.archive-month-head')?.textContent).toContain('1 条');
+    expect(monthGroups[2]?.textContent).toContain('Agent Router');
+    expect(monthGroups[3]?.textContent).toContain('Sparse KV');
+
+    // 3. Top quick-jump anchor bar contains descending YYYY-MM anchor links pointing to each month group id
+    const anchorBar = screen.getByRole('navigation', { name: '归档月份快捷跳转' });
+    const anchors = [...anchorBar.querySelectorAll<HTMLAnchorElement>('a[data-archive-anchor]')];
+    expect(anchors.map((a) => a.getAttribute('data-archive-anchor'))).toEqual([
+      '2026-12',
+      '2026-11',
+      '2026-10',
+      '2026-08',
+    ]);
+    expect(anchors[3]?.getAttribute('href')).toBe('#archive-month-2026-08');
+
+    // 4. Switch to 本月, switch to 前沿论文, switch back to 开源飙升 -> 归档: ZERO duplicate network fetches!
+    const callCountAfterInitialArchive = fetchMock.mock.calls.length;
+    fireEvent.click(
+      screen.getByLabelText('栏目日期切换').querySelector('button[data-date-tab="current"]')!,
+    );
+    fireEvent.click(topNav.querySelector('[data-section-id="papers"]') as HTMLElement);
+
+    // 5. On 前沿论文 (only collected starting 2026-12), clicking 归档 makes ZERO fetches and shows starting-month notice + 2026-12 entries
+    fireEvent.click(
+      screen.getByLabelText('栏目日期切换').querySelector('button[data-date-tab="archive"]')!,
+    );
+    expect(fetchMock.mock.calls.length).toBe(callCountAfterInitialArchive);
+    expect(screen.getByText(/本栏自 2026-12 起开始收录，暂未积累更早历史月份/)).toBeTruthy();
+    const paperArchiveGroups = [...document.querySelectorAll<HTMLElement>('.archive-month-group')];
+    expect(paperArchiveGroups.map((g) => g.getAttribute('data-archive-month'))).toEqual(['2026-12']);
+
+    // 6. Return to 开源飙升 and reopen 归档 -> all 4 months load instantly from cache with ZERO duplicate fetches
+    fireEvent.click(topNav.querySelector('[data-section-id="open-source"]') as HTMLElement);
+    fireEvent.click(
+      screen.getByLabelText('栏目日期切换').querySelector('button[data-date-tab="archive"]')!,
+    );
+    expect(fetchMock.mock.calls.length).toBe(callCountAfterInitialArchive);
+    expect(document.querySelectorAll('.archive-month-group')).toHaveLength(4);
+  });
+
+  it('supports composite (month, id) selection across duplicate cross-month repos, ArrowUp/ArrowDown across months, Tag/Source filtering with auto-hidden empty months, real sorting, and archive KPI statistics', async () => {
+    // 2026-03 contains the SAME canonical repo id `repo:deepseek-ai/flash-mla-v3` as 2026-12, with distinct 2026-03 metrics!
+    const marEdition: Edition = {
+      ...SAMPLE_FROZEN_MONTHLY,
+      period: '2026-03',
+      generated_at: '2026-04-01T06:20:00+08:00',
+      signals: [
+        {
+          ...SAMPLE_MONTHLY.signals[1]!, // repo:deepseek-ai/flash-mla-v3
+          title_zh: 'FlashMLA v3（2026-03 历史快照）',
+          summary_zh: '2026 年 3 月历史增量快照：初版稀疏注意力内核发布。',
+          tags: ['推理优化', '算力与硬件'],
+          primary_metric: {
+            ...SAMPLE_MONTHLY.signals[1]!.primary_metric,
+            source: 'GitHub 历史归档',
+            source_id: 'github_archive',
+            baseline: 2000,
+            current: 3234,
+            delta_month: 1234,
+            delta_kind: 'monthly',
+          },
+          sources: {
+            github_archive: {
+              label: 'GitHub 历史归档',
+              value: '3,234★',
+              delta: '+1,234★',
+              url: 'https://github.com/deepseek-ai/flash-mla-v3',
+              raw_value: 3234,
+              raw_delta: 1234,
+            },
+          },
+        },
+        {
+          ...SAMPLE_MONTHLY.signals[2]!, // repo:ggml-org/llama.cpp
+          id: 'repo:mar-only/tiny-rag',
+          title_en: 'mar-only/tiny-rag — Compact RAG toolkit',
+          title_zh: 'Tiny RAG：轻量检索增强工具包',
+          summary_zh: '2026-03 独有条目。',
+          tags: ['RAG / 检索'],
+          primary_metric: {
+            ...SAMPLE_MONTHLY.signals[2]!.primary_metric,
+            source: 'GitHub 历史归档',
+            source_id: 'github_archive',
+            baseline: 100,
+            current: 95000,
+            delta_month: 500,
+            delta_kind: 'monthly',
+          },
+          sources: {
+            github_archive: {
+              label: 'GitHub 历史归档',
+              value: '95,000★',
+              delta: '+500★',
+              url: 'https://github.com/mar-only/tiny-rag',
+              raw_value: 95000,
+              raw_delta: 500,
+            },
+          },
+        },
+      ],
+    };
+
+    const archiveIndex: EditionIndex = {
+      ...SAMPLE_INDEX,
+      months: [
+        SAMPLE_INDEX.months[0]!,
+        {
+          ...SAMPLE_INDEX.months[1]!,
+          section_counts: { 'open-source': 1, 'agent-ecosystem': 1 },
+        },
+        {
+          period: '2026-03',
+          label: '2026 年 3 月',
+          frozen: true,
+          total_signals: 2,
+          path: 'editions/monthly/2026-03.json',
+          section_counts: { 'open-source': 2 },
+        },
+      ],
+    };
+
+    const fetchMock = vi.fn(async (input: string | URL | Request) => {
+      const url = String(input);
+      if (url.endsWith('/jomo-ai/editions/monthly/2026-11.json')) {
+        return new Response(JSON.stringify(SAMPLE_FROZEN_MONTHLY), { status: 200 });
+      }
+      if (url.endsWith('/jomo-ai/editions/monthly/2026-03.json')) {
+        return new Response(JSON.stringify(marEdition), { status: 200 });
+      }
+      return new Response('Not Found', { status: 404 });
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    render(
+      <Workbench
+        initialIndex={archiveIndex}
+        initialEdition={SAMPLE_MONTHLY}
+        basePath="/jomo-ai"
+      />,
+    );
+
+    const topNav = screen.getByRole('navigation', { name: '主栏目导航' });
+    fireEvent.click(topNav.querySelector('[data-section-id="open-source"]') as HTMLElement);
+    fireEvent.click(
+      screen.getByLabelText('栏目日期切换').querySelector('button[data-date-tab="archive"]')!,
+    );
+
+    await waitFor(() => {
+      expect(document.querySelectorAll('.archive-month-group')).toHaveLength(3);
+    });
+
+    // 1. Archive KPI cards show real archive statistics: 3 months, 8 cross-month items (5 + 1 + 2), span 2026-03 — 2026-12
+    const kpiCards = document.querySelectorAll('.kpi-card');
+    expect(kpiCards).toHaveLength(4);
+    expect(kpiCards[0]?.textContent).toContain('已归档月份');
+    expect(kpiCards[0]?.textContent).toContain('3 个月');
+    expect(kpiCards[1]?.textContent).toContain('跨月收录总数');
+    expect(kpiCards[1]?.textContent).toContain('8');
+    expect(kpiCards[2]?.textContent).toContain('归档时间跨度');
+    expect(kpiCards[2]?.textContent).toContain('2026-03 — 2026-12');
+
+    // 2. Duplicate canonical ID (`repo:deepseek-ai/flash-mla-v3`) in 2026-12 AND 2026-03:
+    // Clicking the 2026-03 row MUST select ONLY the 2026-03 row and display 2026-03 metrics (+1,234★) in right inspector!
+    const decFlashRow = document.querySelector(
+      '.vb-list-row[data-signal-period="2026-12"][data-signal-id="repo:deepseek-ai/flash-mla-v3"]',
+    ) as HTMLElement;
+    const marFlashRow = document.querySelector(
+      '.vb-list-row[data-signal-period="2026-03"][data-signal-id="repo:deepseek-ai/flash-mla-v3"]',
+    ) as HTMLElement;
+    expect(decFlashRow).toBeTruthy();
+    expect(marFlashRow).toBeTruthy();
+
+    fireEvent.click(marFlashRow);
+    expect(marFlashRow.classList.contains('is-selected')).toBe(true);
+    expect(decFlashRow.classList.contains('is-selected')).toBe(false);
+
+    const inspector = screen.getByLabelText('双语详情检视台');
+    expect(inspector.querySelector('[data-inspector-period="2026-03"]')).toBeTruthy();
+    expect(within(inspector).getByText('+1,234★')).toBeTruthy();
+    expect(within(inspector).getByText(/2026 年 3 月历史增量快照/)).toBeTruthy();
+
+    // 3. Keyboard ArrowUp steps cleanly from 2026-03 back across month boundary into 2026-11 (MCP TypeScript SDK)
+    fireEvent.keyDown(document.body, { key: 'ArrowUp' });
+    expect(inspector.querySelector('[data-inspector-period="2026-11"]')).toBeTruthy();
+    expect(within(inspector).getByText(/MCP TypeScript SDK/)).toBeTruthy();
+    // ArrowDown returns to 2026-03 FlashMLA, another ArrowDown moves to Tiny RAG in 2026-03
+    fireEvent.keyDown(document.body, { key: 'ArrowDown' });
+    expect(inspector.querySelector('[data-inspector-period="2026-03"]')).toBeTruthy();
+    fireEvent.keyDown(document.body, { key: 'ArrowDown' });
+    expect(within(inspector).getByText(/Tiny RAG/)).toBeTruthy();
+
+    // 4. Real sorting inside archive months: sort by 当前总量 puts Tiny RAG (95,000★) above FlashMLA (3,234★) inside 2026-03
+    const sortGroup = screen.getByRole('group', { name: '排序方式' });
+    fireEvent.click(within(sortGroup).getByRole('button', { name: '当前总量' }));
+    const marGroup = document.querySelector('.archive-month-group[data-archive-month="2026-03"]') as HTMLElement;
+    const marRowIds = [...marGroup.querySelectorAll('.vb-list-row')].map((r) =>
+      r.getAttribute('data-signal-id'),
+    );
+    expect(marRowIds).toEqual(['repo:mar-only/tiny-rag', 'repo:deepseek-ai/flash-mla-v3']);
+
+    // 5. Tag filter in archive mode: selecting "推理优化" auto-hides 2026-11 (0 matching items) from BOTH month groups AND top anchor bar!
+    const tagBar = screen.getByLabelText('受控主题标签筛选');
+    fireEvent.click(within(tagBar).getByRole('button', { name: '推理优化' }));
+    const visibleMonthsAfterTag = [...document.querySelectorAll('.archive-month-group')].map((g) =>
+      g.getAttribute('data-archive-month'),
+    );
+    expect(visibleMonthsAfterTag).toEqual(['2026-12', '2026-03']);
+    const anchorsAfterTag = [
+      ...screen
+        .getByRole('navigation', { name: '归档月份快捷跳转' })
+        .querySelectorAll('a[data-archive-anchor]'),
+    ].map((a) => a.getAttribute('data-archive-anchor'));
+    expect(anchorsAfterTag).toEqual(['2026-12', '2026-03']);
+
+    // 6. Reset Tag & filter by Website Source pill ("github_archive") -> auto-hides 2026-11 (which only has github_trending)
+    fireEvent.click(within(tagBar).getByRole('button', { name: '全部' }));
+    const sourceBar = screen.getByLabelText('来源网站筛选');
+    fireEvent.click(sourceBar.querySelector('[data-source-id="github_archive"]') as HTMLElement);
+    const visibleMonthsAfterSource = [...document.querySelectorAll('.archive-month-group')].map((g) =>
+      g.getAttribute('data-archive-month'),
+    );
+    expect(visibleMonthsAfterSource).toEqual(['2026-12', '2026-03']);
+  });
+
+  it('supports per-Section date tabs (本月 / 上月 / 归档) inside 风向标 with honest zero-fetch empty states when no historical package data exists, multi-month package archive tables when available, and Jan->Dec year rollover', async () => {
+    const fetchMock = vi.fn(async (input: string | URL | Request) => {
+      const url = String(input);
+      if (url.endsWith('/jomo-ai/editions/monthly/2026-11.json')) {
+        return new Response(JSON.stringify(SAMPLE_FROZEN_MONTHLY), { status: 200 });
+      }
+      return new Response('Not Found', { status: 404 });
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    // Part A: 风向标 with NO historical data (only 2026-12)
+    const noPkgHistoryIndex: EditionIndex = {
+      ...SAMPLE_INDEX,
+      months: [
+        SAMPLE_INDEX.months[0]!,
+        {
+          ...SAMPLE_INDEX.months[1]!,
+          section_counts: { 'open-source': 1, 'package-pulse': 0 },
+        },
+      ],
+    };
+
+    const first = render(
+      <Workbench
+        initialIndex={noPkgHistoryIndex}
+        initialEdition={SAMPLE_MONTHLY}
+        basePath="/jomo-ai"
+      />,
+    );
+
+    const topNavA = screen.getByRole('navigation', { name: '主栏目导航' });
+    fireEvent.click(topNavA.querySelector('[data-section-id="package-pulse"]') as HTMLElement);
+
+    // 本月 shows PyPI & npm dual-column tables
+    expect(document.querySelectorAll('.pkg-dual .pkg-row')).toHaveLength(16);
+
+    // 上月 (2026-11) -> ZERO fetch calls & clear starting-month empty state
+    const tabsA = screen.getByLabelText('栏目日期切换');
+    fireEvent.click(tabsA.querySelector('button[data-date-tab="previous"]') as HTMLButtonElement);
+    expect(fetchMock).toHaveBeenCalledTimes(0);
+    expect(screen.getByText(/本栏自 2026-12 起开始收录，2026-11 暂无历史记录/)).toBeTruthy();
+
+    // 归档 -> ZERO fetch calls, clear starting-month notice & renders 2026-12 package-pulse block
+    fireEvent.click(tabsA.querySelector('button[data-date-tab="archive"]') as HTMLButtonElement);
+    expect(fetchMock).toHaveBeenCalledTimes(0);
+    expect(screen.getByText(/本栏自 2026-12 起开始收录，暂未积累更早历史月份/)).toBeTruthy();
+    const singlePkgGroups = [...document.querySelectorAll('.archive-month-group')];
+    expect(singlePkgGroups.map((g) => g.getAttribute('data-archive-month'))).toEqual(['2026-12']);
+    expect(singlePkgGroups[0]?.querySelectorAll('a.pkg-row')).toHaveLength(16);
+
+    first.unmount();
+
+    // Part B: 风向标 WITH multi-month data (2026-12 & 2026-11) -> 归档 renders continuous 2-month PyPI & npm archive tables
+    const second = render(
+      <Workbench
+        initialIndex={SAMPLE_INDEX}
+        initialEdition={SAMPLE_MONTHLY}
+        basePath="/jomo-ai"
+      />,
+    );
+
+    const topNavB = screen.getByRole('navigation', { name: '主栏目导航' });
+    fireEvent.click(topNavB.querySelector('[data-section-id="package-pulse"]') as HTMLElement);
+    fireEvent.click(
+      screen.getByLabelText('栏目日期切换').querySelector('button[data-date-tab="archive"]')!,
+    );
+
+    await waitFor(() => {
+      expect(document.querySelectorAll('.archive-month-group')).toHaveLength(2);
+    });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const pkgArchiveGroups = [...document.querySelectorAll<HTMLElement>('.archive-month-group')];
+    expect(pkgArchiveGroups.map((g) => g.getAttribute('data-archive-month'))).toEqual([
+      '2026-12',
+      '2026-11',
+    ]);
+    expect(pkgArchiveGroups[0]?.querySelectorAll('a.pkg-row')).toHaveLength(16);
+    expect(pkgArchiveGroups[1]?.querySelectorAll('a.pkg-row')).toHaveLength(2);
+    expect(pkgArchiveGroups[1]?.textContent).toContain('+39.2%');
+    expect(pkgArchiveGroups[1]?.textContent).toContain('+44.5%');
+
+    second.unmount();
+
+    // Part C: January rollover -> latest_month 2026-01 yields 上月 (2025-12)
+    const janEdition: Edition = { ...SAMPLE_MONTHLY, period: '2026-01' };
+    const janIndex: EditionIndex = {
+      ...SAMPLE_INDEX,
+      latest_month: '2026-01',
+      months: [{ ...SAMPLE_INDEX.months[0]!, period: '2026-01', label: '2026 年 1 月' }],
+    };
+    render(
+      <Workbench initialIndex={janIndex} initialEdition={janEdition} basePath="/jomo-ai" />,
+    );
+    fireEvent.click(
+      screen
+        .getByRole('navigation', { name: '主栏目导航' })
+        .querySelector('[data-section-id="open-source"]') as HTMLElement,
+    );
+    const janTabs = screen.getByLabelText('栏目日期切换');
+    expect(
+      janTabs.querySelector('button[data-date-tab="current"]')?.textContent?.trim(),
+    ).toBe('本月 (2026-01)');
+    expect(
+      janTabs.querySelector('button[data-date-tab="previous"]')?.textContent?.trim(),
+    ).toBe('上月 (2025-12)');
   });
 });
