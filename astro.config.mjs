@@ -31,7 +31,14 @@ const SERVER_API_ROUTES = [
   { pattern: '/api/vip/auth/verify-otp', entrypoint: './src/server/routes/vip-auth-verify-otp.ts' },
   { pattern: '/api/vip/logout', entrypoint: './src/server/routes/vip-logout.ts' },
   { pattern: '/api/vip/webhooks/afdian', entrypoint: './src/server/routes/vip-webhooks-afdian.ts' },
+  { pattern: '/api/vip/token/rotate', entrypoint: './src/server/routes/vip-token-rotate.ts' },
+  { pattern: '/api/vip/alerts', entrypoint: './src/server/routes/vip-alerts.ts' },
+  { pattern: '/api/vip/alerts/test', entrypoint: './src/server/routes/vip-alerts-test.ts' },
   { pattern: '/api/archive/[period]', entrypoint: './src/server/routes/archive-period.ts' },
+  { pattern: '/api/export', entrypoint: './src/server/routes/export.ts' },
+  { pattern: '/api/rss', entrypoint: './src/server/routes/rss.ts' },
+  { pattern: '/api/mcp', entrypoint: './src/server/routes/mcp.ts' },
+  { pattern: '/api/cron/dispatch-alerts', entrypoint: './src/server/routes/cron-dispatch-alerts.ts' },
 ];
 
 function escapeRegex(value) {

@@ -23,6 +23,11 @@ export interface VipApiDeps {
   isProduction?: boolean;
   emailSender?: EmailSender;
   env?: Record<string, string | undefined>;
+  alertDispatchSecret?: string;
+  siteUrl?: string;
+  webhookFetch?: (url: string, init: RequestInit) => Promise<Response>;
+  webhookTimeoutMs?: number;
+  alertConcurrency?: number;
 }
 
 const LOCAL_DEV_FALLBACK_SECRET = 'jomo-local-dev-session-secret-change-in-production';
@@ -88,5 +93,7 @@ export function createDefaultVipApiDeps(options: {
     isProduction,
     emailSender,
     env,
+    alertDispatchSecret: env.ALERT_DISPATCH_SECRET?.trim() || undefined,
+    siteUrl: env.JOMO_SITE_URL?.trim() || undefined,
   };
 }
