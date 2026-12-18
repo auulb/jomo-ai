@@ -6,16 +6,16 @@
   "frozen": false,
   "meta": {
     "stats": {
-      "total_signals": 12,
-      "published_signals": 12,
-      "covered_sources": 13,
+      "total_signals": 16,
+      "published_signals": 16,
+      "covered_sources": 15,
       "healthy_sources": 4,
       "total_sources": 4,
       "section_counts": {
-        "open-source": 3,
+        "open-source": 5,
         "releases": 2,
         "models-benchmarks": 2,
-        "papers": 1,
+        "papers": 3,
         "agent-ecosystem": 1,
         "spaces-datasets": 1,
         "creators-labs": 1,
@@ -139,6 +139,80 @@
         }
       },
       "co_sources": ["HN +390"],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:open-webui/open-webui-agent",
+      "section": "open-source",
+      "title_en": "open-webui/open-webui-agent — Local-first multimodal agent workspace with MCP plugins",
+      "title_zh": "open-webui-agent：支持 MCP 插件的本地优先多模态 Agent 工作台",
+      "summary_zh": "集成多模型路由与本地工具沙盒，本月多日登上 AI Search 榜单，呈现稳定观测区间增长。",
+      "tags": ["Agent", "MCP / Skill", "本地与端侧部署"],
+      "translation_status": "llm_ok",
+      "url": "https://github.com/open-webui/open-webui-agent",
+      "published_at": "2026-12-08T11:00:00Z",
+      "first_seen_at": "2026-12-08",
+      "last_seen_at": "2026-12-16",
+      "primary_metric": {
+        "source": "GitHub AI Search",
+        "source_id": "github_search",
+        "kind": "stars",
+        "baseline": 12100,
+        "current": 13550,
+        "delta_24h": 310,
+        "delta_month": 1450,
+        "delta_kind": "observed_diff",
+        "appearances": 4,
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_search": {
+          "label": "GitHub AI Search",
+          "value": "13,550★",
+          "delta": "+1,450★",
+          "url": "https://github.com/open-webui/open-webui-agent",
+          "raw_value": 13550,
+          "raw_delta": 1450
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
+      "is_newborn_month": false
+    },
+    {
+      "id": "repo:langchain-ai/deep-agents-legacy",
+      "section": "open-source",
+      "title_en": "langchain-ai/deep-agents-legacy — Long-horizon planning harness snapshot archive",
+      "title_zh": "deep-agents-legacy：长周期任务规划 Agent 编排脚手架（单日上榜归档）",
+      "summary_zh": "历史榜单单日收录条目，仅记录观测当日总 Star 与上榜天数，不编造月度增量。",
+      "tags": ["Agent", "工程实践"],
+      "translation_status": "llm_ok",
+      "url": "https://github.com/langchain-ai/deep-agents-legacy",
+      "published_at": "2026-12-02T07:00:00Z",
+      "first_seen_at": "2026-12-02",
+      "last_seen_at": "2026-12-02",
+      "primary_metric": {
+        "source": "GitHub 历史归档",
+        "source_id": "github_archive",
+        "kind": "stars",
+        "baseline": 72100,
+        "current": 72100,
+        "delta_24h": 0,
+        "delta_month": 0,
+        "delta_kind": "total_only",
+        "appearances": 1,
+        "unit_label": "★"
+      },
+      "sources": {
+        "github_archive": {
+          "label": "GitHub 历史归档",
+          "value": "72,100★",
+          "url": "https://github.com/langchain-ai/deep-agents-legacy",
+          "raw_value": 72100
+        }
+      },
+      "co_sources": [],
       "related_ids": [],
       "is_newborn_month": false
     },
@@ -332,12 +406,98 @@
         "alphaxiv": {
           "label": "AlphaXiv",
           "value": "194 votes",
+          "delta": "+194 votes",
           "url": "https://www.alphaxiv.org/abs/2612.04192",
-          "raw_value": 194
+          "raw_value": 194,
+          "raw_delta": 194
         }
       },
       "co_sources": ["AlphaXiv +194"],
       "related_ids": ["repo:deepseek-ai/flash-mla-v3"],
+      "is_newborn_month": true
+    },
+    {
+      "id": "paper:2612.05510",
+      "section": "papers",
+      "title_en": "Test-Time Verifier Scaling for Autonomous Multi-Repo Code Synthesis",
+      "title_zh": "面向跨仓库自主代码合成的测试时验证器扩展定律",
+      "summary_zh": "系统比较执行反馈验证与奖励模型重排在多仓库代码修复上的扩展收益，AlphaXiv 社区讨论热度居首位。",
+      "tags": ["Coding Agent", "推理模型", "评测基准"],
+      "translation_status": "llm_ok",
+      "url": "https://arxiv.org/abs/2612.05510",
+      "papers_cool_url": "https://papers.cool/arxiv/2612.05510",
+      "published_at": "2026-12-13T14:00:00Z",
+      "first_seen_at": "2026-12-13",
+      "last_seen_at": "2026-12-17",
+      "primary_metric": {
+        "source": "AlphaXiv",
+        "source_id": "alphaxiv",
+        "kind": "votes",
+        "baseline": 0,
+        "current": 260,
+        "delta_24h": 42,
+        "delta_month": 260,
+        "delta_kind": "monthly",
+        "unit_label": " votes"
+      },
+      "sources": {
+        "alphaxiv": {
+          "label": "AlphaXiv",
+          "value": "260 votes",
+          "delta": "+260 votes",
+          "url": "https://www.alphaxiv.org/abs/2612.05510",
+          "raw_value": 260,
+          "raw_delta": 260
+        },
+        "hf_daily_papers": {
+          "label": "HF Daily Papers",
+          "value": "120▲",
+          "delta": "+120▲",
+          "url": "https://huggingface.co/papers/2612.05510",
+          "raw_value": 120,
+          "raw_delta": 120
+        }
+      },
+      "co_sources": ["HF Papers +120"],
+      "related_ids": [],
+      "is_newborn_month": true
+    },
+    {
+      "id": "paper:2612.06104",
+      "section": "papers",
+      "title_en": "Deterministic Tool-Use Distillation for Small Language Models",
+      "title_zh": "面向小参数语言模型的确定性工具调用蒸馏框架",
+      "summary_zh": "通过受限语法解码与合成工具轨迹蒸馏，让 4B 端侧模型在函数调用基准上达到 32B 级准确率。",
+      "tags": ["训练与微调", "本地与端侧部署", "Agent"],
+      "translation_status": "llm_ok",
+      "url": "https://arxiv.org/abs/2612.06104",
+      "papers_cool_url": "https://papers.cool/arxiv/2612.06104",
+      "published_at": "2026-12-15T10:00:00Z",
+      "first_seen_at": "2026-12-15",
+      "last_seen_at": "2026-12-17",
+      "primary_metric": {
+        "source": "AlphaXiv",
+        "source_id": "alphaxiv",
+        "kind": "votes",
+        "baseline": 0,
+        "current": 140,
+        "delta_24h": 25,
+        "delta_month": 140,
+        "delta_kind": "monthly",
+        "unit_label": " votes"
+      },
+      "sources": {
+        "alphaxiv": {
+          "label": "AlphaXiv",
+          "value": "140 votes",
+          "delta": "+140 votes",
+          "url": "https://www.alphaxiv.org/abs/2612.06104",
+          "raw_value": 140,
+          "raw_delta": 140
+        }
+      },
+      "co_sources": [],
+      "related_ids": [],
       "is_newborn_month": true
     },
     {

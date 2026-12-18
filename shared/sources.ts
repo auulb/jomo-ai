@@ -1,3 +1,5 @@
+import type { SectionId } from './constants';
+
 /**
  * Canonical website-level Source identifiers and display labels.
  * Splits multi-label adapters (HF Spaces/Datasets, ModelScope Studios/Datasets,
@@ -38,6 +40,57 @@ export const WEBSITE_SOURCE_LABELS: Readonly<Record<string, string>> = {
   hacker_news: 'Hacker News',
   lobsters: 'Lobste.rs',
 };
+
+/**
+ * Canonical owning Section for each website-level Source ID.
+ * Used to keep per-Section website filter pills focused on websites belonging
+ * to that Section (while excluding cross-Section community badges like HN
+ * from polluting non-community Section pills).
+ */
+export const WEBSITE_SOURCE_SECTION: Readonly<Record<string, SectionId>> = {
+  github_trending: 'open-source',
+  github_search: 'open-source',
+  github_archive: 'open-source',
+  github_releases: 'releases',
+  cursor_changelog: 'releases',
+  huggingface_models: 'models-benchmarks',
+  modelscope_models: 'models-benchmarks',
+  ollama_library: 'models-benchmarks',
+  openrouter_models: 'models-benchmarks',
+  bench_swebench: 'models-benchmarks',
+  bench_aider: 'models-benchmarks',
+  bench_lmarena: 'models-benchmarks',
+  bench_epoch: 'models-benchmarks',
+  benchmarks: 'models-benchmarks',
+  hf_daily_papers: 'papers',
+  alphaxiv: 'papers',
+  arxiv_rss: 'papers',
+  skills_sh: 'agent-ecosystem',
+  clawhub: 'agent-ecosystem',
+  mcp_registry: 'agent-ecosystem',
+  awesome_mcp: 'agent-ecosystem',
+  hf_spaces: 'spaces-datasets',
+  hf_datasets: 'spaces-datasets',
+  modelscope_studios: 'spaces-datasets',
+  modelscope_datasets: 'spaces-datasets',
+  creators_youtube: 'creators-labs',
+  creators_blogs: 'creators-labs',
+  creators_podcasts: 'creators-labs',
+  creators_bluesky: 'creators-labs',
+  creators_labs: 'creators-labs',
+  hacker_news: 'community',
+  lobsters: 'community',
+};
+
+export const WEBSITE_SOURCE_ORDER: readonly string[] = Object.keys(WEBSITE_SOURCE_LABELS);
+
+const WEBSITE_SOURCE_ORDER_INDEX: ReadonlyMap<string, number> = new Map(
+  WEBSITE_SOURCE_ORDER.map((id, idx) => [id, idx]),
+);
+
+export function getWebsiteSourceOrder(sourceId: string): number {
+  return WEBSITE_SOURCE_ORDER_INDEX.get(sourceId.trim().toLowerCase()) ?? Number.MAX_SAFE_INTEGER;
+}
 
 /**
  * Resolves a raw adapter/source identifier and optional canonical Signal ID
