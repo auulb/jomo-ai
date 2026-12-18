@@ -97,7 +97,7 @@ describe('Seam 1 (Ticket 08): Per-source fault tolerance, circuit breaker, rolli
     const crashingAdapter: SourceAdapter = {
       id: 'src_crash',
       name: 'Always Failing Source',
-      section: 'releases',
+      section: 'models-benchmarks',
       async fetch() {
         crashingAttempts += 1;
         throw new Error('Upstream schema broken');

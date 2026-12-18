@@ -9,15 +9,6 @@ import {
   parseGitHubSearchResponse,
 } from '@pipeline/adapters/github-search';
 import {
-  githubReleasesAdapter,
-  parseGitHubReleaseLatestJson,
-  parseGitHubReleasesAtom,
-} from '@pipeline/adapters/github-releases';
-import {
-  cursorChangelogAdapter,
-  parseCursorChangelogRss,
-} from '@pipeline/adapters/cursor-changelog';
-import {
   hfDailyPapersAdapter,
   parseHfDailyPapersResponse,
 } from '@pipeline/adapters/hf-daily-papers';
@@ -46,18 +37,6 @@ const TRENDING_WEEKLY_HTML = fs.readFileSync(
 );
 const GITHUB_SEARCH_JSON = fs.readFileSync(
   path.join(RAW_DIR, 'github-search-response.json'),
-  'utf-8',
-);
-const GITHUB_RELEASE_LATEST_JSON = fs.readFileSync(
-  path.join(RAW_DIR, 'github-release-latest.json'),
-  'utf-8',
-);
-const GITHUB_RELEASES_CODEX_ATOM = fs.readFileSync(
-  path.join(RAW_DIR, 'github-releases-codex.atom'),
-  'utf-8',
-);
-const CURSOR_CHANGELOG_XML = fs.readFileSync(
-  path.join(RAW_DIR, 'cursor-changelog.xml'),
   'utf-8',
 );
 const HF_DAILY_PAPERS_JSON = fs.readFileSync(
@@ -112,39 +91,6 @@ describe('Ticket 03 — Pure recorded fixture parsers', () => {
     });
   });
 
-  it('parses recorded GitHub Releases REST JSON, Atom feed, and Cursor Changelog RSS payloads', () => {
-    const latest = parseGitHubReleaseLatestJson(
-      GITHUB_RELEASE_LATEST_JSON,
-      'anthropics/claude-code',
-    );
-    expect(latest).toMatchObject({
-      repoSlug: 'anthropics/claude-code',
-      tagName: 'v3.0.0',
-      htmlUrl: 'https://github.com/anthropics/claude-code/releases/tag/v3.0.0',
-      publishedAt: '2026-12-16T23:15:14Z',
-      prerelease: false,
-      draft: false,
-    });
-
-    const codexAtom = parseGitHubReleasesAtom(GITHUB_RELEASES_CODEX_ATOM, 'openai/codex');
-    expect(codexAtom).toHaveLength(3);
-    expect(codexAtom[0]?.tagName).toBe('rust-v0.179.0-alpha.5.1');
-    expect(codexAtom[2]).toMatchObject({
-      repoSlug: 'openai/codex',
-      tagName: 'rust-v0.178.0',
-      htmlUrl: 'https://github.com/openai/codex/releases/tag/rust-v0.178.0',
-    });
-
-    const cursorEntries = parseCursorChangelogRss(CURSOR_CHANGELOG_XML);
-    expect(cursorEntries).toHaveLength(2);
-    expect(cursorEntries[0]).toMatchObject({
-      title: 'Cursor 2.4 — Background Agent Sandboxing & Multi-Repo Context',
-      link: 'https://cursor.com/changelog#2-4',
-    });
-    expect(cursorEntries[0]?.publishedAt.startsWith('2026-12-16')).toBe(true);
-    expect(cursorEntries[0]?.summary).toContain('Isolated cloud sandboxes');
-  });
-
   it('parses recorded HF Daily Papers, AlphaXiv Feed v3, arXiv RSS, and arXiv Query Atom payloads', () => {
     const hfPapers = parseHfDailyPapersResponse(HF_DAILY_PAPERS_JSON);
     expect(hfPapers).toHaveLength(2);
@@ -185,7 +131,7 @@ describe('Ticket 03 — Pure recorded fixture parsers', () => {
   });
 });
 
-describe('Ticket 03 — Seam 1 E2E: open-source, releases, papers', () => {
+describe('Ticket 03 — Seam 1 E2E: open-source and papers (8-section model without releases)', () => {
   const tempDirs: string[] = [];
 
   function makeTempDataDir(): string {
@@ -297,218 +243,6 @@ describe('Ticket 03 — Seam 1 E2E: open-source, releases, papers', () => {
     // 5. Forked & low-star search noise filtered out
     expect(byId.has('repo:noise-org/tiny-agent-fork')).toBe(false);
     expect(byId.has('repo:noise-org/low-star-mcp')).toBe(false);
-  });
-
-  it('tracks 18 configured GitHub Releases (ETag/304, Atom route for heavy repos, prerelease filtering, major/minor/patch priors) and Cursor Changelog RSS', async () => {
-    const dataDir = makeTempDataDir();
-    const day1Requests: HttpRequest[] = [];
-    const day2Requests: HttpRequest[] = [];
-    let isDay2 = false;
-
-    const httpClient = createStubHttpClient((req): HttpResponse => {
-      (isDay2 ? day2Requests : day1Requests).push(req);
-
-      // Cursor Changelog RSS
-      if (req.url === 'https://cursor.com/changelog/rss.xml') {
-        return {
-          status: 200,
-          ok: true,
-          headers: { 'content-type': 'application/rss+xml' },
-          text: CURSOR_CHANGELOG_XML,
-        };
-      }
-
-      // Heavy-asset repo openai/codex -> Atom feed directly
-      if (req.url === 'https://github.com/openai/codex/releases.atom') {
-        if (isDay2 && req.headers?.['If-None-Match'] === '"codex-atom-etag-1"') {
-          return { status: 304, ok: false, headers: { etag: '"codex-atom-etag-1"' }, text: '' };
-        }
-        return {
-          status: 200,
-          ok: true,
-          headers: { etag: '"codex-atom-etag-1"' },
-          text: GITHUB_RELEASES_CODEX_ATOM,
-        };
-      }
-
-      // anthropics/claude-code -> Major release v3.0.0 via /releases/latest with ETag
-      if (req.url === 'https://api.github.com/repos/anthropics/claude-code/releases/latest') {
-        if (isDay2 && req.headers?.['If-None-Match'] === '"claude-etag-v3"') {
-          return { status: 304, ok: false, headers: { etag: '"claude-etag-v3"' }, text: '' };
-        }
-        return {
-          status: 200,
-          ok: true,
-          headers: { etag: '"claude-etag-v3"' },
-          text: GITHUB_RELEASE_LATEST_JSON,
-        };
-      }
-
-      // langchain-ai/langgraph -> Patch release 1.3.4 via /releases/latest
-      if (req.url === 'https://api.github.com/repos/langchain-ai/langgraph/releases/latest') {
-        return {
-          status: 200,
-          ok: true,
-          headers: { etag: '"lg-etag-1"' },
-          text: JSON.stringify({
-            tag_name: '1.3.4',
-            name: 'langgraph==1.3.4',
-            html_url: 'https://github.com/langchain-ai/langgraph/releases/tag/1.3.4',
-            published_at: '2026-12-16T17:53:02Z',
-            prerelease: false,
-            draft: false,
-            body: 'Bug fixes for checkpoint serializer.',
-          }),
-        };
-      }
-
-      // vllm-project/vllm -> Canary prerelease MUST be filtered out!
-      if (req.url === 'https://api.github.com/repos/vllm-project/vllm/releases/latest') {
-        return {
-          status: 200,
-          ok: true,
-          headers: {},
-          text: JSON.stringify({
-            tag_name: 'v0.10.0-canary.3',
-            name: 'v0.10.0-canary.3',
-            html_url: 'https://github.com/vllm-project/vllm/releases/tag/v0.10.0-canary.3',
-            published_at: '2026-12-16T20:00:00Z',
-            prerelease: false,
-            draft: false,
-            body: 'Canary build.',
-          }),
-        };
-      }
-
-      // cline/cline -> Beta prerelease MUST be filtered out!
-      if (req.url === 'https://api.github.com/repos/cline/cline/releases/latest') {
-        return {
-          status: 200,
-          ok: true,
-          headers: {},
-          text: JSON.stringify({
-            tag_name: 'v4.0.0-beta.1',
-            name: 'v4.0.0-beta.1',
-            html_url: 'https://github.com/cline/cline/releases/tag/v4.0.0-beta.1',
-            published_at: '2026-12-16T19:00:00Z',
-            prerelease: true,
-            draft: false,
-            body: 'Beta build.',
-          }),
-        };
-      }
-
-      // All other configured repos return 404 (not released recently)
-      return { status: 404, ok: false, headers: {}, text: 'Not Found' };
-    });
-
-    // Day 1: fresh fetch
-    const day1Result = await runPipeline({
-      dataDir,
-      configDir: CONFIG_DIR,
-      httpClient,
-      clock: createFixedClock('2026-12-17T06:17:00+08:00'),
-      env: { GITHUB_TOKEN: 'ghs_release_token' },
-      sleep: async () => {},
-      adapters: [githubReleasesAdapter, cursorChangelogAdapter],
-    });
-    expect(day1Result.aborted).toBe(false);
-
-    // Must NOT call bloated REST endpoint for openai/codex; uses Atom directly
-    expect(
-      day1Requests.some((r) => r.url === 'https://github.com/openai/codex/releases.atom'),
-    ).toBe(true);
-    expect(
-      day1Requests.some(
-        (r) => r.url === 'https://api.github.com/repos/openai/codex/releases/latest',
-      ),
-    ).toBe(false);
-    // Must check all 18 configured repos
-    const releaseRepoHits = new Set(
-      day1Requests
-        .map((r) => {
-          const m = r.url.match(/(?:api\.github\.com\/repos|github\.com)\/([^/]+\/[^/]+)\/releases/);
-          return m?.[1]?.toLowerCase();
-        })
-        .filter(Boolean),
-    );
-    expect(releaseRepoHits.size).toBe(18);
-
-    const day1Monthly = JSON.parse(
-      fs.readFileSync(path.join(dataDir, 'editions/monthly/2026-12.json'), 'utf-8'),
-    );
-    expect(validateEdition(day1Monthly).ok).toBe(true);
-    const byId = new Map<string, (typeof day1Monthly.signals)[number]>(
-      day1Monthly.signals.map((s: { id: string }) => [s.id, s]),
-    );
-
-    // Formal releases kept; alpha/beta/rc/canary prereleases rejected
-    const claudeMajor = byId.get('release:anthropics/claude-code@v3.0.0');
-    const codexMinor = byId.get('release:openai/codex@rust-v0.178.0');
-    const langgraphPatch = byId.get('release:langchain-ai/langgraph@1.3.4');
-    const cursorRecent = byId.get('changelog:cursor@2026-12-16');
-
-    expect(claudeMajor).toBeDefined();
-    expect(codexMinor).toBeDefined();
-    expect(langgraphPatch).toBeDefined();
-    expect(cursorRecent).toBeDefined();
-
-    expect(byId.has('release:openai/codex@rust-v0.179.0-alpha.5.1')).toBe(false);
-    expect(byId.has('release:openai/codex@rust-v0.178.0-rc.2')).toBe(false);
-    expect(byId.has('release:vllm-project/vllm@v0.10.0-canary.3')).toBe(false);
-    expect(byId.has('release:cline/cline@v4.0.0-beta.1')).toBe(false);
-    // Old Cursor changelog entry (> 30 days) excluded
-    expect(byId.has('changelog:cursor@2026-11-01')).toBe(false);
-
-    // Event-driven releases/changelog carry native delta_kind: 'event' and website source_ids
-    expect(claudeMajor.primary_metric).toMatchObject({
-      source_id: 'github_releases',
-      delta_kind: 'event',
-      badge: 'v3.0.0',
-    });
-    expect(cursorRecent.primary_metric).toMatchObject({
-      source_id: 'cursor_changelog',
-      delta_kind: 'event',
-    });
-    expect(codexMinor.primary_metric.delta_kind).toBe('event');
-    expect(langgraphPatch.primary_metric.delta_kind).toBe('event');
-
-    // Day 2: ETag / If-None-Match conditional request returns 304 -> zero re-emission in Day 2 Snapshot while Monthly retains release
-    isDay2 = true;
-    const day2Result = await runPipeline({
-      dataDir,
-      configDir: CONFIG_DIR,
-      httpClient,
-      clock: createFixedClock('2026-12-18T06:17:00+08:00'),
-      env: { GITHUB_TOKEN: 'ghs_release_token' },
-      sleep: async () => {},
-      adapters: [githubReleasesAdapter],
-    });
-    expect(day2Result.aborted).toBe(false);
-
-    const claudeDay2Req = day2Requests.find(
-      (r) => r.url === 'https://api.github.com/repos/anthropics/claude-code/releases/latest',
-    );
-    expect(claudeDay2Req?.headers?.['If-None-Match']).toBe('"claude-etag-v3"');
-
-    const day2Snapshot = JSON.parse(
-      fs.readFileSync(path.join(dataDir, 'state/snapshots/2026-12-18.json'), 'utf-8'),
-    );
-    const day2Monthly = JSON.parse(
-      fs.readFileSync(path.join(dataDir, 'editions/monthly/2026-12.json'), 'utf-8'),
-    );
-    // 304 Not Modified did not re-emit unchanged release into Day 2 Snapshot
-    expect(
-      day2Snapshot.signals.some(
-        (s: { id: string }) => s.id === 'release:anthropics/claude-code@v3.0.0',
-      ),
-    ).toBe(false);
-    // Monthly archive still preserves Day 1's release!
-    expect(
-      day2Monthly.signals.some(
-        (s: { id: string }) => s.id === 'release:anthropics/claude-code@v3.0.0',
-      ),
-    ).toBe(true);
   });
 
   it('merges HF Daily Papers, AlphaXiv v3 (pageNum=0 & arXiv only), arXiv RSS + paced Query API (>=3s), links GitHub repos bidirectionally without swallowing, and computes multi-day paper deltas', async () => {
@@ -653,10 +387,12 @@ describe('Ticket 03 — Seam 1 E2E: open-source, releases, papers', () => {
     });
   });
 
-  it('runs all 7 Ticket 03 sources via default REGISTERED_ADAPTERS and config/sources.yaml across open-source, releases, and papers', async () => {
+  it('runs all 5 open-source and papers sources via default REGISTERED_ADAPTERS and config/sources.yaml without fetching releases or cursor_changelog', async () => {
     const dataDir = makeTempDataDir();
+    const requestedUrls: string[] = [];
 
     const httpClient = createStubHttpClient((req): HttpResponse => {
+      requestedUrls.push(req.url);
       if (req.url === 'https://github.com/trending?since=daily') {
         return { status: 200, ok: true, headers: {}, text: TRENDING_DAILY_HTML };
       }
@@ -665,25 +401,6 @@ describe('Ticket 03 — Seam 1 E2E: open-source, releases, papers', () => {
       }
       if (req.url.startsWith('https://api.github.com/search/repositories')) {
         return { status: 200, ok: true, headers: {}, text: GITHUB_SEARCH_JSON };
-      }
-      if (req.url === 'https://api.github.com/repos/anthropics/claude-code/releases/latest') {
-        return {
-          status: 200,
-          ok: true,
-          headers: { etag: '"claude-v3"' },
-          text: GITHUB_RELEASE_LATEST_JSON,
-        };
-      }
-      if (req.url === 'https://github.com/openai/codex/releases.atom') {
-        return {
-          status: 200,
-          ok: true,
-          headers: { etag: '"codex-atom"' },
-          text: GITHUB_RELEASES_CODEX_ATOM,
-        };
-      }
-      if (req.url === 'https://cursor.com/changelog/rss.xml') {
-        return { status: 200, ok: true, headers: {}, text: CURSOR_CHANGELOG_XML };
       }
       if (req.url.startsWith('https://huggingface.co/api/daily_papers')) {
         return { status: 200, ok: true, headers: {}, text: HF_DAILY_PAPERS_JSON };
@@ -696,6 +413,12 @@ describe('Ticket 03 — Seam 1 E2E: open-source, releases, papers', () => {
       }
       if (req.url.startsWith('https://export.arxiv.org/api/query')) {
         return { status: 200, ok: true, headers: {}, text: ARXIV_QUERY_ATOM_XML };
+      }
+      if (req.url.startsWith('https://hn.algolia.com/api/v1/')) {
+        return { status: 200, ok: true, headers: {}, text: JSON.stringify({ hits: [] }) };
+      }
+      if (req.url.startsWith('https://lobste.rs/t/')) {
+        return { status: 200, ok: true, headers: {}, text: JSON.stringify([]) };
       }
       return { status: 404, ok: false, headers: {}, text: 'Not Found' };
     });
@@ -712,13 +435,19 @@ describe('Ticket 03 — Seam 1 E2E: open-source, releases, papers', () => {
 
     expect(result.aborted).toBe(false);
 
+    // Zero release or cursor changelog requests ever made
+    expect(requestedUrls.some((u) => u.includes('/releases/') || u.includes('releases.atom'))).toBe(false);
+    expect(requestedUrls.some((u) => u.includes('cursor.com/changelog'))).toBe(false);
+
+    const allSourceIds = result.sourceHealth.map((h) => h.source_id);
+    expect(allSourceIds).not.toContain('github_releases');
+    expect(allSourceIds).not.toContain('cursor_changelog');
+
     const healthyIds = result.sourceHealth.filter((h) => h.ok).map((h) => h.source_id);
     expect(healthyIds).toEqual(
       expect.arrayContaining([
         'github_trending',
         'github_search',
-        'github_releases',
-        'cursor_changelog',
         'hf_daily_papers',
         'alphaxiv',
         'arxiv_rss',
@@ -730,7 +459,7 @@ describe('Ticket 03 — Seam 1 E2E: open-source, releases, papers', () => {
     );
     expect(validateEdition(monthly).ok).toBe(true);
     expect(monthly.meta.stats.section_counts['open-source']).toBeGreaterThanOrEqual(6);
-    expect(monthly.meta.stats.section_counts.releases).toBeGreaterThanOrEqual(3);
+    expect('releases' in monthly.meta.stats.section_counts).toBe(false);
     expect(monthly.meta.stats.section_counts.papers).toBeGreaterThanOrEqual(4);
   });
 });

@@ -119,7 +119,7 @@ describe('Ticket 05 Config Integrity & Banned Source Guardrails', () => {
     expect(cfg.sources.lobsters?.tags).not.toContain('t/ml');
   });
 
-  it('loads production config/creators.yaml with all 15 independent creators, 2 watch ai_filter creators, 8 labs (Cursor Changelog owned by releases), 4 podcasts, and 6 Bluesky handles', () => {
+  it('loads production config/creators.yaml with all 15 independent creators, 2 watch ai_filter creators, 8 labs, 4 podcasts, and 6 Bluesky handles', () => {
     const cfg = loadCreatorsConfig(CONFIG_DIR);
 
     const coreCreators = cfg.creators.filter((c) => c.kind === 'creator' && c.tier === 'core');
@@ -151,7 +151,7 @@ describe('Ticket 05 Config Integrity & Banned Source Guardrails', () => {
     const anthropicBlogs = (anthropic?.blogs ?? []).map((b) => (typeof b === 'string' ? b : b.url));
     expect(anthropicBlogs.some((u) => u.includes('Olshansk/rss-feeds'))).toBe(true);
 
-    // Cursor Changelog is exclusively owned by releases (cursor_changelog adapter), not duplicated in creators.yaml
+    // Cursor Changelog is not declared in creators.yaml
     expect(labs.find((l) => l.id === 'cursor-changelog')).toBeUndefined();
 
     // Matt Pocock Total TypeScript blog carries per-blog ai_filter: true
@@ -192,10 +192,10 @@ describe('Ticket 05 Config Integrity & Banned Source Guardrails', () => {
       'openvsx',
     ]) {
       const injected = `${baseSourcesYaml}\n  ${banned}:\n    enabled: true\n    name: ${banned}\n    section: community\n`;
-      // Insert right under `sources:` by appending before `github_releases_repos:`
+      // Insert right under `sources:` by appending before `package_pulse:`
       const withBanned = baseSourcesYaml.replace(
-        '\ngithub_releases_repos:',
-        `\n  ${banned}:\n    enabled: true\n    name: ${banned}\n    section: community\n\ngithub_releases_repos:`,
+        '\npackage_pulse:',
+        `\n  ${banned}:\n    enabled: true\n    name: ${banned}\n    section: community\n\npackage_pulse:`,
       );
       expect(withBanned).not.toBe(injected);
       fs.writeFileSync(path.join(tmpDir, 'sources.yaml'), withBanned);

@@ -3,6 +3,7 @@ import path from 'node:path';
 import {
   getPreviousMonthPeriod,
   resolveWebsiteSourceId,
+  stripLegacySectionsFromEdition,
   type Edition,
   type SourcesConfig,
 } from '@shared/index';
@@ -258,7 +259,9 @@ export async function localizeRollupAndBackfill(
 
   if (isWithinCrossMonthGraceWindow(dateStr) && fs.existsSync(prevMonthlyPath)) {
     try {
-      prevMonthlyEdition = JSON.parse(fs.readFileSync(prevMonthlyPath, 'utf-8')) as Edition;
+      prevMonthlyEdition = stripLegacySectionsFromEdition(
+        JSON.parse(fs.readFileSync(prevMonthlyPath, 'utf-8')),
+      ) as Edition;
       prevRollup = loadMonthlyRollup(dataDir, prevMonthStr);
 
       const currentIds = new Set<string>([

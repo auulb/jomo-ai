@@ -58,10 +58,18 @@ const sourcesCfg = parseYaml(sourcesRaw);
 const creatorsCfg = parseYaml(creatorsRaw);
 
 const sectionOwnedFeeds = new Map();
-// Cursor Changelog is owned exclusively by releases (cursor_changelog adapter)
-if (sourcesCfg?.sources?.cursor_changelog?.enabled) {
-  sectionOwnedFeeds.set('https://cursor.com/changelog/rss.xml', 'sources.yaml:cursor_changelog');
-  sectionOwnedFeeds.set('https://cursor.com/changelog', 'sources.yaml:cursor_changelog');
+
+// Guard against retired `releases` Section re-appearing in config/sources.yaml
+if (
+  sourcesCfg?.sources?.github_releases ||
+  sourcesCfg?.sources?.cursor_changelog ||
+  'github_releases_repos' in (sourcesCfg ?? {}) ||
+  'github_releases_atom_repos' in (sourcesCfg ?? {}) ||
+  Object.values(sourcesCfg?.sources ?? {}).some((entry) => entry?.section === 'releases')
+) {
+  errors.push(
+    '[8-section-simplification] config/sources.yaml must not declare retired releases section, github_releases, cursor_changelog, or github_releases_repos.',
+  );
 }
 
 const seenCreatorFeeds = new Map();
@@ -181,6 +189,9 @@ if (fs.existsSync(fixtureIndexPath)) {
   if (!Array.isArray(idx.months) || idx.months.some((m) => !m || typeof m.section_counts !== 'object')) {
     errors.push('[adr-0004-monthly-native] fixtures/editions/index.json months[] entries must include section_counts.');
   }
+  if (Array.isArray(idx.months) && idx.months.some((m) => m?.section_counts && 'releases' in m.section_counts)) {
+    errors.push('[8-section-simplification] fixtures/editions/index.json must not contain retired section_counts.releases.');
+  }
 }
 
 const fixtureMonthlyFiles = walkFiles(path.join(ROOT, 'fixtures/editions/monthly'), ['.json']);
@@ -191,6 +202,16 @@ for (const file of fixtureMonthlyFiles) {
     if (re.test(content)) {
       errors.push(`[adr-0004-monthly-native] ${rel} contains deprecated field (${re.source}).`);
     }
+  }
+  const parsed = JSON.parse(content);
+  if (
+    parsed?.meta?.stats?.section_counts &&
+    'releases' in parsed.meta.stats.section_counts
+  ) {
+    errors.push(`[8-section-simplification] ${rel} must not contain retired section_counts.releases.`);
+  }
+  if (Array.isArray(parsed?.signals) && parsed.signals.some((s) => s?.section === 'releases')) {
+    errors.push(`[8-section-simplification] ${rel} must not contain retired releases signals.`);
   }
 }
 

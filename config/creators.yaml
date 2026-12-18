@@ -156,7 +156,7 @@ creators:
     youtube_handle: "@t3dotgg"
     youtube_channel_id: "UCIftlCAyhF8R1WnsgPPjI6Q"
 
-  # --- 8 组官方工程源（Cursor Changelog 归属 releases 栏目独立采集） ---
+  # --- 8 组官方工程源 ---
   - id: anthropic-engineering
     name: Anthropic Engineering
     tier: core

@@ -287,7 +287,7 @@ describe('Seam 1: Top-level daily pipeline end-to-end', () => {
     expect(preservedMonthly).toBe(day1Monthly);
   });
 
-  it('merges cross-source observations across all 9 canonical namespaces with carrier precedence, bidirectional related_ids, and package-pulse isolation', async () => {
+  it('merges cross-source observations across all 8 canonical sections with carrier precedence, bidirectional related_ids, and package-pulse isolation', async () => {
     const dataDir = makeTempDataDir();
 
     const makeAdapter = (
@@ -395,50 +395,6 @@ describe('Seam 1: Top-level daily pipeline end-to-end', () => {
             url: 'https://github.com/anthropics/claude-code',
             raw_value: 32000,
             raw_delta: 650,
-          },
-        },
-      ]),
-      makeAdapter('github_releases', 'GitHub Releases', 'releases', [
-        {
-          canonicalId: 'release:anthropics/claude-code@v2.4.0',
-          section: 'releases',
-          sourceId: 'github_releases',
-          sourceLabel: 'GitHub Releases',
-          titleEn: 'anthropics/claude-code v2.4.0',
-          rawSummaryEn: 'Worktree subagents and MCP permission hooks.',
-          url: 'https://github.com/anthropics/claude-code/releases/tag/v2.4.0',
-          publishedAt: '2026-12-16T20:00:00Z',
-          metricKind: 'release',
-          metricValue: 1,
-          nativeDelta24h: 1,
-          unitLabel: '版本',
-          badge: 'v2.4.0',
-          isEventSource: true,
-          sourceEntry: {
-            label: 'GitHub Releases',
-            value: 'v2.4.0',
-            url: 'https://github.com/anthropics/claude-code/releases/tag/v2.4.0',
-          },
-        },
-        {
-          canonicalId: 'changelog:cursor@2026-12-16',
-          section: 'releases',
-          sourceId: 'cursor_changelog',
-          sourceLabel: 'Cursor Changelog',
-          titleEn: 'Cursor Changelog 2026-12-16 — Background Agent sandboxing',
-          rawSummaryEn: 'Updated background agent execution.',
-          url: 'https://cursor.com/changelog',
-          publishedAt: '2026-12-16T12:00:00Z',
-          metricKind: 'release',
-          metricValue: 1,
-          nativeDelta24h: 1,
-          unitLabel: '更新',
-          badge: 'Changelog',
-          isEventSource: true,
-          sourceEntry: {
-            label: 'Cursor Changelog',
-            value: '2026-12-16',
-            url: 'https://cursor.com/changelog',
           },
         },
       ]),
@@ -804,15 +760,11 @@ describe('Seam 1: Top-level daily pipeline end-to-end', () => {
     expect(repo.section).toBe('open-source');
     expect(repo.related_ids).toContain('paper:2612.04192');
 
-    // 2. Repo and Release stay independent and link bidirectionally via related_ids
+    // 2. Repo stays cleanly in open-source with zero releases signals in the edition
     const claudeRepo = byId.get('repo:anthropics/claude-code');
-    const claudeRelease = byId.get('release:anthropics/claude-code@v2.4.0');
     expect(claudeRepo).toBeDefined();
-    expect(claudeRelease).toBeDefined();
     expect(claudeRepo.section).toBe('open-source');
-    expect(claudeRelease.section).toBe('releases');
-    expect(claudeRepo.related_ids).toContain('release:anthropics/claude-code@v2.4.0');
-    expect(claudeRelease.related_ids).toContain('repo:anthropics/claude-code');
+    expect('releases' in monthly.meta.stats.section_counts).toBe(false);
 
     // 3. HN discussion of Anthropic post merged into creators-labs post, NOT duplicated in community
     const post = byId.get(
@@ -828,7 +780,6 @@ describe('Seam 1: Top-level daily pipeline end-to-end', () => {
     expect(byId.get('community:hn:900003')?.section).toBe('community');
 
     // 5. All remaining namespaces present in their exact primary sections
-    expect(byId.get('changelog:cursor@2026-12-16')?.section).toBe('releases');
     expect(byId.get('model:hf:deepseek-ai/deepseek-v4.1-flash')?.section).toBe('models-benchmarks');
     expect(byId.get('bench:swebench:verified-2026-12')?.section).toBe('models-benchmarks');
     expect(byId.get('skill:skillssh:anthropics/tdd-vertical-slice')?.section).toBe(

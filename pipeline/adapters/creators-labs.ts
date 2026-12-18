@@ -442,7 +442,7 @@ export function parseBlueskyAuthorFeed(
 export function createCreatorsLabsAdapter(options: CreatorsLabsAdapterOptions = {}): SourceAdapter {
   return {
     id: 'creators_labs',
-    name: '博主与官方工程（YouTube / 博客 / 播客 / Bluesky）',
+    name: 'YouTube / 博客（YouTube / 博客 / 播客 / Bluesky）',
     section: 'creators-labs',
     timeoutMs: 120_000,
 

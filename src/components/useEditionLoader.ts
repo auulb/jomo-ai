@@ -1,5 +1,6 @@
 import { useRef, useState } from 'preact/hooks';
 import {
+  stripLegacySectionsFromEdition,
   validateEdition,
   type Edition,
   type EditionIndex,
@@ -57,7 +58,7 @@ export function useEditionLoader({
       if (!response.ok) {
         throw new Error(`HTTP ${response.status}`);
       }
-      const raw = await response.json();
+      const raw = stripLegacySectionsFromEdition(await response.json());
       const validated = validateEdition(raw);
       if (!validated.ok || !validated.value) {
         throw new Error(validated.errors.join('; ') || 'Invalid edition payload');

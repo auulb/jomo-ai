@@ -7,11 +7,10 @@
       "period": "2026-12",
       "label": "2026 年 12 月",
       "frozen": false,
-      "total_signals": 16,
+      "total_signals": 14,
       "path": "editions/monthly/2026-12.json",
       "section_counts": {
         "open-source": 5,
-        "releases": 2,
         "models-benchmarks": 2,
         "papers": 3,
         "agent-ecosystem": 1,
@@ -29,7 +28,6 @@
       "path": "editions/monthly/2026-11.json",
       "section_counts": {
         "open-source": 120,
-        "releases": 28,
         "models-benchmarks": 46,
         "papers": 64,
         "agent-ecosystem": 38,

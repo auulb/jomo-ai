@@ -3,7 +3,6 @@ import os from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createCreatorsLabsAdapter, creatorsLabsAdapter } from '@pipeline/adapters/creators-labs';
-import { githubReleasesAdapter } from '@pipeline/adapters/github-releases';
 import { packagePulseAdapter } from '@pipeline/adapters/package-pulse';
 import { modelScopeModelsAdapter } from '@pipeline/adapters/modelscope-models';
 import { modelScopeStudiosDatasetsAdapter } from '@pipeline/adapters/modelscope-studios-datasets';
@@ -12,7 +11,6 @@ import { hackerNewsAdapter } from '@pipeline/adapters/community';
 import { benchmarksAdapter } from '@pipeline/adapters/benchmarks';
 import { githubSearchAdapter } from '@pipeline/adapters/github-search';
 import { loadCreatorsConfig } from '@pipeline/config-loader';
-import { cursorChangelogAdapter } from '@pipeline/adapters/cursor-changelog';
 import { createFetchHttpClient } from '@pipeline/http';
 import { backfillYouTubeChannelIds } from '../scripts/resolve-youtube-channels';
 import { runPipeline, runSingleSourceDryRun } from '@pipeline/run-pipeline';
@@ -151,7 +149,6 @@ describe('Seam 1 (Review Fixes): Timeout budgets, AbortSignal & Seam discipline'
 
   it('declares multi-request wall-clock timeoutMs budgets on multi-request adapters and uses <=10s primary timeout on ModelScope .ai before .cn fallback', async () => {
     expect(creatorsLabsAdapter.timeoutMs).toBeGreaterThanOrEqual(120_000);
-    expect(githubReleasesAdapter.timeoutMs).toBeGreaterThanOrEqual(60_000);
     expect(packagePulseAdapter.timeoutMs).toBeGreaterThanOrEqual(60_000);
     expect(hackerNewsAdapter.timeoutMs).toBeGreaterThanOrEqual(60_000);
     expect(modelScopeModelsAdapter.timeoutMs).toBeGreaterThanOrEqual(30_000);
@@ -236,25 +233,20 @@ describe('Seam 1 (Review Fixes): Cursor Changelog deduplication, Bluesky handle 
     }
   });
 
-  it('removes cursor-changelog from config/creators.yaml and merges HN links to cursor.com/changelog into releases', async () => {
+  it('keeps cursor-changelog out of config/creators.yaml and does not route cursor.com/changelog links into a removed releases section', async () => {
     const creatorsCfg = loadCreatorsConfig(CONFIG_DIR);
     expect(creatorsCfg.creators.some((c) => c.id === 'cursor-changelog')).toBe(false);
 
     const dataDir = makeTempDir();
-    const cursorXml = fs.readFileSync(path.join(RAW_DIR, 'cursor-changelog.xml'), 'utf-8');
-
     const result = await runPipeline({
       dataDir,
       configDir: CONFIG_DIR,
       clock: createFixedClock('2026-12-17T06:17:00+08:00'),
-      adapters: [cursorChangelogAdapter, hackerNewsAdapter],
+      adapters: [hackerNewsAdapter],
       sleep: async () => {},
       env: {},
       httpClient: {
         async request(req) {
-          if (req.url === 'https://cursor.com/changelog/rss.xml') {
-            return { status: 200, ok: true, headers: {}, text: cursorXml };
-          }
           if (req.url.startsWith('https://hn.algolia.com/api/v1/search?')) {
             return {
               status: 200,
@@ -269,14 +261,6 @@ describe('Seam 1 (Review Fixes): Cursor Changelog deduplication, Bluesky handle 
                     points: 320,
                     num_comments: 140,
                     created_at: '2026-12-16T20:00:00Z',
-                  },
-                  {
-                    objectID: '900102',
-                    title: 'Cursor Changelog 2026-12-10 AI Update',
-                    url: 'https://cursor.com/changelog/2026-12-10',
-                    points: 180,
-                    num_comments: 60,
-                    created_at: '2026-12-16T21:00:00Z',
                   },
                 ],
               }),
@@ -294,21 +278,8 @@ describe('Seam 1 (Review Fixes): Cursor Changelog deduplication, Bluesky handle 
     const monthly = JSON.parse(
       fs.readFileSync(path.join(dataDir, 'editions/monthly/2026-12.json'), 'utf-8'),
     );
-
-    // Zero items leaked into community or creators-labs
-    expect(monthly.signals.filter((s: { section: string }) => s.section === 'community')).toHaveLength(0);
-    expect(monthly.signals.filter((s: { section: string }) => s.section === 'creators-labs')).toHaveLength(0);
-
-    // Cursor 2.4 merged with HN into a single releases Signal carrying HN co-occurrence
-    const cursor24 = monthly.signals.find((s: { id: string }) => s.id === 'changelog:cursor@2026-12-16');
-    expect(cursor24).toBeDefined();
-    expect(cursor24.section).toBe('releases');
-    expect(cursor24.co_sources).toContain('HN +320');
-
-    // Standalone HN link to cursor.com/changelog/2026-12-10 also routes to releases
-    const cursor10 = monthly.signals.find((s: { id: string }) => s.id === 'changelog:cursor@2026-12-10');
-    expect(cursor10).toBeDefined();
-    expect(cursor10.section).toBe('releases');
+    expect(monthly.signals.some((s: { section: string }) => s.section === 'releases')).toBe(false);
+    expect(monthly.signals.find((s: { id: string }) => s.id === 'community:hn:900101')?.section).toBe('community');
   });
 
   it('aligns Bluesky canonical IDs to lowercase handle/rkey across creators_labs and HN URLs and lowercases model/space/dataset/bsky IDs', async () => {
@@ -951,67 +922,147 @@ describe('Seam 1 (Review Fixes): Benchmarks same-rank wording & GitHub Releases 
     expect(sig.summary_zh).not.toContain('排名由第 1 名升至第 1 名');
   });
 
-  it('suppresses re-emitting an already-seen GitHub release tag on HTTP 200 REST response when release notes are edited', async () => {
-    const dataDir = makeTempDir();
-    let day = 1;
+  it('tolerantly strips legacy releases entries from existing index, prior monthly edition, and monthly rollup during runPipeline without crashing', async () => {
+    const dataDir = makeTempDir('jomo-legacy-releases-');
+    fs.mkdirSync(path.join(dataDir, 'editions/monthly'), { recursive: true });
+    fs.mkdirSync(path.join(dataDir, 'state/monthly-rollup'), { recursive: true });
 
-    const httpClient: HttpClient = {
-      async request(req): Promise<HttpResponse> {
-        if (req.url === 'https://api.github.com/repos/anthropics/claude-code/releases/latest') {
-          return {
-            status: 200,
+    // Seed legacy index.json containing releases section_counts and source_health
+    fs.writeFileSync(
+      path.join(dataDir, 'editions/index.json'),
+      JSON.stringify({
+        schema_version: 1,
+        updated_at: '2026-12-16T06:20:00+08:00',
+        latest_month: '2026-12',
+        months: [
+          {
+            period: '2026-12',
+            label: '2026 年 12 月',
+            frozen: false,
+            total_signals: 12,
+            path: 'editions/monthly/2026-12.json',
+            section_counts: { 'open-source': 10, releases: 2 },
+          },
+          {
+            period: '2026-11',
+            label: '2026 年 11 月',
+            frozen: true,
+            total_signals: 20,
+            path: 'editions/monthly/2026-11.json',
+            section_counts: { 'open-source': 15, releases: 5 },
+          },
+        ],
+        source_health: [
+          {
+            source_id: 'github_releases',
+            name: 'GitHub Releases',
+            section: 'releases',
             ok: true,
-            headers: { etag: day === 1 ? '"etag-v1"' : '"etag-v2-notes-edited"' },
-            text: JSON.stringify({
-              tag_name: 'v3.0.0',
-              name: 'Claude Code v3.0.0',
-              html_url: 'https://github.com/anthropics/claude-code/releases/tag/v3.0.0',
-              published_at: '2026-12-16T10:00:00Z',
-              prerelease: false,
-              draft: false,
-              body: day === 1 ? 'Initial release notes.' : 'Edited typo in release notes.',
-            }),
-          };
-        }
-        return { status: 404, ok: false, headers: {}, text: 'Not Found' };
+            item_count: 2,
+            latency_ms: 100,
+            checked_at: '2026-12-16T06:20:00+08:00',
+            consecutive_failures: 0,
+          },
+        ],
+      }),
+    );
+
+    // Seed legacy monthly rollup containing a stale releases record
+    fs.writeFileSync(
+      path.join(dataDir, 'state/monthly-rollup/2026-12.json'),
+      JSON.stringify({
+        schema_version: 1,
+        month: '2026-12',
+        updated_at: '2026-12-16T06:20:00+08:00',
+        frozen: false,
+        signals: {
+          'release:anthropics/claude-code@v2.4.0': {
+            id: 'release:anthropics/claude-code@v2.4.0',
+            section: 'releases',
+            primary_source_id: 'github_releases',
+            primary_source_label: 'GitHub Releases',
+            title_en: 'claude-code v2.4.0',
+            title_zh: 'claude-code v2.4.0',
+            summary_zh: null,
+            raw_summary_en: 'Release notes',
+            tags: ['Coding Agent'],
+            translation_status: 'llm_ok',
+            url: 'https://github.com/anthropics/claude-code/releases/tag/v2.4.0',
+            published_at: '2026-12-15T00:00:00Z',
+            first_seen_at: '2026-12-15',
+            last_seen_at: '2026-12-16',
+            metric_kind: 'release',
+            unit_label: '版本',
+            baseline: 0,
+            current: 1,
+            max_seen_value: 1,
+            max_delta_month: 1,
+            last_delta_24h: 1,
+            delta_kind: 'event',
+            is_newborn_month: true,
+            is_event_source: true,
+            sources: {},
+            co_sources: [],
+            related_ids: [],
+            recent_valid: [],
+          },
+        },
+        packages: { pypi: {}, npm: {} },
+      }),
+    );
+
+    const stubAdapter: SourceAdapter = {
+      id: 'hacker_news',
+      name: 'Hacker News',
+      section: 'community',
+      async fetch() {
+        return [
+          {
+            canonicalId: 'community:hn:999001',
+            section: 'community',
+            sourceId: 'hacker_news',
+            sourceLabel: 'Hacker News',
+            titleEn: 'Show HN: Fast local LLM profiler',
+            rawSummaryEn: 'Open-source profiler for local LLM inference.',
+            url: 'https://news.ycombinator.com/item?id=999001',
+            publishedAt: '2026-12-17T01:00:00Z',
+            metricKind: 'points',
+            metricValue: 180,
+            nativeDelta24h: 180,
+            unitLabel: 'pts',
+            sourceEntry: {
+              label: 'Hacker News',
+              value: '180 pts',
+              url: 'https://news.ycombinator.com/item?id=999001',
+              raw_value: 180,
+            },
+          },
+        ];
       },
     };
 
-    await runPipeline({
-      dataDir,
-      configDir: CONFIG_DIR,
-      clock: createFixedClock('2026-12-16T06:17:00+08:00'),
-      adapters: [githubReleasesAdapter],
-      httpClient,
-      sleep: async () => {},
-      env: {},
-    });
-
-    const snap1 = JSON.parse(
-      fs.readFileSync(path.join(dataDir, 'state/snapshots/2026-12-16.json'), 'utf-8'),
-    );
-    expect(
-      snap1.signals.some((s: { id: string }) => s.id === 'release:anthropics/claude-code@v3.0.0'),
-    ).toBe(true);
-
-    // Day 2: HTTP 200 with changed ETag (edited notes), same tag_name v3.0.0 -> MUST NOT re-emit!
-    day = 2;
-    await runPipeline({
+    const result = await runPipeline({
       dataDir,
       configDir: CONFIG_DIR,
       clock: createFixedClock('2026-12-17T06:17:00+08:00'),
-      adapters: [githubReleasesAdapter],
-      httpClient,
+      adapters: [stubAdapter],
       sleep: async () => {},
       env: {},
     });
 
-    const snap2 = JSON.parse(
-      fs.readFileSync(path.join(dataDir, 'state/snapshots/2026-12-17.json'), 'utf-8'),
+    expect(result.aborted).toBe(false);
+    const updatedIndex = JSON.parse(
+      fs.readFileSync(path.join(dataDir, 'editions/index.json'), 'utf-8'),
     );
-    expect(
-      snap2.signals.some((s: { id: string }) => s.id === 'release:anthropics/claude-code@v3.0.0'),
-    ).toBe(false);
+    const updatedMonthly = JSON.parse(
+      fs.readFileSync(path.join(dataDir, 'editions/monthly/2026-12.json'), 'utf-8'),
+    );
+    expect(updatedMonthly.signals.some((s: { section: string }) => s.section === 'releases')).toBe(false);
+    expect('releases' in updatedMonthly.meta.stats.section_counts).toBe(false);
+    for (const m of updatedIndex.months) {
+      expect('releases' in m.section_counts).toBe(false);
+    }
+    expect(updatedIndex.source_health.some((h: { section: string }) => h.section === 'releases')).toBe(false);
   });
 });
 

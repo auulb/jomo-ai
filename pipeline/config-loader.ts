@@ -61,9 +61,6 @@ export function loadSourcesConfig(configDir: string): SourcesConfig {
     }
   }
 
-  if (!Array.isArray(parsed.github_releases_repos)) {
-    throw new Error('sources.yaml requires github_releases_repos array');
-  }
   if (
     !parsed.package_pulse ||
     !Array.isArray(parsed.package_pulse.pypi) ||

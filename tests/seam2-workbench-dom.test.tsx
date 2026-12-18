@@ -29,7 +29,7 @@ describe('Seam 2b: Variant B Workbench DOM interactions', () => {
     vi.restoreAllMocks();
   });
 
-  it('renders inline SVG JomoLogo, pure JOMO brand, single-row dsh.so horizontal nav (发现 + 9 concise Sections), 4 KPIs, two-column bilingual inspector, and zero deprecated noise', () => {
+  it('renders inline SVG JomoLogo, pure JOMO brand, single-row dsh.so horizontal nav (发现 + 8 concise Sections), 4 KPIs, two-column bilingual inspector, and zero deprecated noise', () => {
     render(
       <Workbench
         initialIndex={SAMPLE_INDEX}
@@ -68,31 +68,29 @@ describe('Seam 2b: Variant B Workbench DOM interactions', () => {
       expect(document.body.textContent).not.toContain(forbidden);
     }
 
-    // Single-row horizontal nav: 发现 + 9 exact shortened Section labels, pure buttons with zero external links
+    // Single-row horizontal nav: 发现 + 8 exact shortened Section labels, pure buttons with zero external links
     const topNav = screen.getByRole('navigation', { name: '主栏目导航' });
     const navButtons = within(topNav).getAllByRole('button');
     expect(navButtons.map((b) => b.textContent?.trim())).toEqual([
       '发现',
       '开源飙升',
-      '工具链发版',
       '大模型评测',
       '前沿论文',
       'Agent/Skill',
       '空间与数据集',
-      '博主与官方工程',
-      '硬核社区热议',
+      'YouTube / 博客',
+      '社区',
       '风向标',
     ]);
     expect(within(topNav).queryAllByRole('link')).toHaveLength(0);
     expect(SECTIONS.map((s) => s.name)).toEqual([
       '开源飙升',
-      '工具链发版',
       '大模型评测',
       '前沿论文',
       'Agent/Skill',
       '空间与数据集',
-      '博主与官方工程',
-      '硬核社区热议',
+      'YouTube / 博客',
+      '社区',
       '风向标',
     ]);
 
@@ -255,7 +253,7 @@ describe('Seam 2b: Variant B Workbench DOM interactions', () => {
     expect(screen.queryByRole('status')).toBeNull();
   });
 
-  it('moves date tabs (本月 / 上月 / 归档) inside all 9 Sections with zero global/dropdown period switcher, resets to 本月 on Section switch, and skips fetching empty 上月 with earliest-month hint', async () => {
+  it('moves date tabs (本月 / 上月 / 归档) inside all 8 Sections with zero global/dropdown period switcher, resets to 本月 on Section switch, and skips fetching empty 上月 with earliest-month hint', async () => {
     const fetchMock = vi.fn(async (input: string | URL | Request) => {
       const url = String(input);
       if (url.endsWith('/jomo-ai/editions/monthly/2026-11.json')) {
@@ -655,14 +653,14 @@ describe('Seam 2b: Variant B Workbench DOM interactions', () => {
     fireEvent.input(input, { target: { value: '宿主机越权风险' } });
     expect(within(searchDialog).getByText(/零配置轻量级 Coding Agent 微虚拟机沙盒/)).toBeTruthy();
 
-    // Match by Tag ("推理优化") -> multiple hits (flash-mla-v3, paper:2612.04192, llama.cpp, vllm)
+    // Match by Tag ("推理优化") -> multiple hits (flash-mla-v3, paper:2612.04192, llama.cpp)
     fireEvent.input(input, { target: { value: '推理优化' } });
     const hits = searchDialog.querySelectorAll('[data-search-hit-id]');
-    expect(hits.length).toBeGreaterThanOrEqual(4);
+    expect(hits.length).toBeGreaterThanOrEqual(3);
 
-    // Match by title_en ("Disaggregated prefill-decode")
-    fireEvent.input(input, { target: { value: 'Disaggregated prefill-decode' } });
-    expect(within(searchDialog).getByText(/vLLM v0\.9\.2 正式版/)).toBeTruthy();
+    // Match by title_en ("Effective Context Engineering")
+    fireEvent.input(input, { target: { value: 'Effective Context Engineering' } });
+    expect(within(searchDialog).getByText(/Anthropic 工程实践/)).toBeTruthy();
 
     // Match by title_zh ("多模态") -> multiple hits (DeepSeek-V4.1-Flash, llama.cpp), use ArrowDown + Enter to select second hit
     fireEvent.input(input, { target: { value: '多模态' } });
@@ -751,17 +749,17 @@ describe('Seam 2b: Variant B Workbench DOM interactions', () => {
       'repo:ggml-org/llama.cpp',
     ]);
 
-    // 4. Event-type Section (工具链发版) automatically defaults to 最新发布 (v0.9.2 Dec 16 > v2.4.0 Dec 15)
-    fireEvent.click(topNav.querySelector('[data-section-id="releases"]') as HTMLElement);
-    const releaseSortGroup = screen.getByRole('group', { name: '排序方式' });
+    // 4. Event-type Section (YouTube / 博客) automatically defaults to 最新发布
+    fireEvent.click(topNav.querySelector('[data-section-id="creators-labs"]') as HTMLElement);
+    const creatorsSortGroup = screen.getByRole('group', { name: '排序方式' });
     expect(
-      within(releaseSortGroup).getByRole('button', { name: '最新发布' }).getAttribute('aria-pressed'),
+      within(creatorsSortGroup).getByRole('button', { name: '最新发布' }).getAttribute('aria-pressed'),
     ).toBe('true');
     expect(
       [...document.querySelectorAll('.vb-list-row')].map((el) =>
         el.getAttribute('data-signal-id'),
       ),
-    ).toEqual(['release:vllm-project/vllm@v0.9.2', 'release:anthropics/claude-code@v2.4.0']);
+    ).toEqual(['post:https://www.anthropic.com/engineering/effective-context-engineering']);
 
     // 5. Event-type Source pill (SWE-bench inside 大模型评测) also defaults to 最新发布; zero section-level jump strips
     fireEvent.click(topNav.querySelector('[data-section-id="models-benchmarks"]') as HTMLElement);
@@ -1386,13 +1384,13 @@ describe('Seam 2b: Variant B Workbench DOM interactions', () => {
     expect(within(inspector).getByText(/观测总量（未编造增量）/)).toBeTruthy();
     expect(within(inspector).getByText(/历史观测记录 · 上榜 1 天/)).toBeTruthy();
 
-    // 4. event: version badge + release date (v0.9.2 + 2026-12-16)
-    fireEvent.click(topNav.querySelector('[data-section-id="releases"]') as HTMLElement);
-    const releaseRow = document.querySelector(
-      '.vb-list-row[data-signal-id="release:vllm-project/vllm@v0.9.2"]',
+    // 4. event: editorial badge + publish date (官方工程 + 2026-12-11)
+    fireEvent.click(topNav.querySelector('[data-section-id="creators-labs"]') as HTMLElement);
+    const postRow = document.querySelector(
+      '.vb-list-row[data-signal-id="post:https://www.anthropic.com/engineering/effective-context-engineering"]',
     ) as HTMLElement;
-    expect(releaseRow.querySelector('.vb-row-metric')?.textContent).toContain('v0.9.2');
-    expect(releaseRow.querySelector('.vb-row-metric')?.textContent).toContain('2026-12-16');
+    expect(postRow.querySelector('.vb-row-metric')?.textContent).toContain('官方工程');
+    expect(postRow.querySelector('.vb-row-metric')?.textContent).toContain('2026-12-11');
   });
 
   it('fetches only uncached non-empty months in parallel for 归档, renders a continuous descending vertical list with top anchor bar while skipping missing months, reuses in-memory cache with zero duplicate fetches, and shows starting-month notice without fetches when no earlier history exists', async () => {
@@ -2258,8 +2256,8 @@ describe('Seam 2b: Variant B Workbench DOM interactions', () => {
     const deltaMatches = sourceItem.textContent?.match(/\+140▲/g) ?? [];
     expect(deltaMatches).toHaveLength(1);
 
-    // 3. Switch to 硬核社区热议 -> empty 上月 (2026-11, section_counts.community === 0),
-    // then open ⌘K and select a 2026-12 硬核社区热议 hit -> MUST switch off empty 上月 to 本月 (2026-12)!
+    // 3. Switch to 社区 -> empty 上月 (2026-11, section_counts.community === 0),
+    // then open ⌘K and select a 2026-12 社区 hit -> MUST switch off empty 上月 to 本月 (2026-12)!
     fireEvent.click(topNav.querySelector('[data-section-id="community"]') as HTMLElement);
     fireEvent.click(
       screen.getByLabelText('栏目日期切换').querySelector('button[data-date-tab="previous"]')!,
@@ -2286,5 +2284,88 @@ describe('Seam 2b: Variant B Workbench DOM interactions', () => {
       document.querySelector('.vb-list-row[data-signal-id="community:hn:77001"]'),
     ).toBeTruthy();
     expect(within(inspector).getByText('Fallback English Title For Discover Card')).toBeTruthy();
+  });
+
+  it('tolerantly strips legacy releases signals and section_counts when fetching an older monthly JSON snapshot', async () => {
+    const legacyFrozenPayload = {
+      ...SAMPLE_FROZEN_MONTHLY,
+      meta: {
+        stats: {
+          ...SAMPLE_FROZEN_MONTHLY.meta.stats,
+          section_counts: {
+            ...SAMPLE_FROZEN_MONTHLY.meta.stats.section_counts,
+            releases: 1,
+          },
+        },
+      },
+      signals: [
+        ...SAMPLE_FROZEN_MONTHLY.signals,
+        {
+          id: 'release:vllm-project/vllm@v0.8.0',
+          section: 'releases',
+          title_en: 'vllm v0.8.0 legacy release',
+          title_zh: 'vLLM v0.8.0 旧版发版条目',
+          summary_zh: '旧快照中的发版记录。',
+          tags: ['推理优化'],
+          translation_status: 'llm_ok',
+          url: 'https://github.com/vllm-project/vllm/releases/tag/v0.8.0',
+          published_at: '2026-11-15T12:00:00Z',
+          first_seen_at: '2026-11-15',
+          last_seen_at: '2026-11-30',
+          primary_metric: {
+            source: 'GitHub Releases',
+            source_id: 'github_releases',
+            kind: 'release',
+            baseline: 0,
+            current: 1,
+            delta_24h: 1,
+            delta_month: 1,
+            delta_kind: 'event',
+            unit_label: '版本',
+            badge: 'v0.8.0',
+          },
+          sources: {
+            github_releases: {
+              label: 'GitHub Releases',
+              value: 'v0.8.0',
+            },
+          },
+          co_sources: [],
+          related_ids: [],
+          is_newborn_month: true,
+        },
+      ],
+    };
+
+    const fetchMock = vi.fn(async () => ({
+      ok: true,
+      status: 200,
+      json: async () => legacyFrozenPayload,
+    })) as unknown as typeof fetch;
+    vi.stubGlobal('fetch', fetchMock);
+
+    render(
+      <Workbench
+        initialIndex={SAMPLE_INDEX}
+        initialEdition={SAMPLE_MONTHLY}
+        basePath="/jomo-ai"
+      />,
+    );
+
+    const topNav = screen.getByRole('navigation', { name: '主栏目导航' });
+    fireEvent.click(topNav.querySelector('[data-section-id="agent-ecosystem"]') as HTMLElement);
+    fireEvent.click(
+      screen.getByLabelText('栏目日期切换').querySelector('button[data-date-tab="previous"]')!,
+    );
+
+    await waitFor(() => {
+      expect(
+        document.querySelector(
+          '.vb-list-row[data-signal-id="mcp:modelcontextprotocol/registry-v1"]',
+        ),
+      ).toBeTruthy();
+    });
+    expect(document.body.textContent).not.toContain('加载 2026-11 榜单失败');
+    expect(document.body.textContent).not.toContain('vLLM v0.8.0 旧版发版条目');
   });
 });

@@ -73,20 +73,19 @@ describe('Seam 2a: Real Astro SSG build & zero-external-assets guardrail', () =>
     expect(headHtml).toContain("localStorage.getItem('jomo-theme')");
     expect(headHtml).toContain('prefers-color-scheme: dark');
 
-    // Prerendered inline SVG JomoLogo + pure JOMO brand + dsh.so horizontal nav (发现 + 9 concise Sections)
+    // Prerendered inline SVG JomoLogo + pure JOMO brand + dsh.so horizontal nav (发现 + 8 concise Sections)
     expect(html).toContain('data-brand-logo="jomo"');
     expect(html).toContain('<svg');
     expect(html).toContain('主栏目导航');
     for (const label of [
       '发现',
       '开源飙升',
-      '工具链发版',
       '大模型评测',
       '前沿论文',
       'Agent/Skill',
       '空间与数据集',
-      '博主与官方工程',
-      '硬核社区热议',
+      'YouTube / 博客',
+      '社区',
       '风向标',
     ]) {
       expect(html).toContain(label);
@@ -101,8 +100,11 @@ describe('Seam 2a: Real Astro SSG build & zero-external-assets guardrail', () =>
     // Respects /jomo-ai base path
     expect(html).toContain('/jomo-ai/');
 
-    // Complete denoising: zero deprecated slogan, topbar GitHub CTA, footer, left rail, mobile strip, section jump strip, or JOMO Score / Daily copy
+    // Complete denoising: zero deprecated slogan, topbar GitHub CTA, footer, left rail, mobile strip, section jump strip, retired releases/old section names, or JOMO Score / Daily copy
     for (const removed of [
+      '工具链发版',
+      '博主与官方工程',
+      '硬核社区热议',
       '错过AI不焦虑',
       '$0/月静态追踪',
       '高校校园网 IPv6 直连更佳',
@@ -287,5 +289,87 @@ describe('Seam 2a: Real Astro SSG build & zero-external-assets guardrail', () =>
       'utf-8',
     );
     expect(deployYml).toContain('JOMO_SITE_BASE=/');
+  });
+
+  it('tolerantly strips legacy releases signals and section_counts when building against a pre-8-section JOMO_DATA_DIR snapshot', () => {
+    const legacyDataDir = makeTempDir('jomo-legacy-data-');
+    const outDir = makeTempDir('jomo-legacy-dist-');
+    fs.mkdirSync(path.join(legacyDataDir, 'editions/monthly'), { recursive: true });
+
+    const cleanIndex = JSON.parse(
+      fs.readFileSync(path.join(ROOT_DIR, 'fixtures/editions/index.json'), 'utf-8'),
+    );
+    const cleanMonthly = JSON.parse(
+      fs.readFileSync(path.join(ROOT_DIR, 'fixtures/editions/monthly/2026-12.json'), 'utf-8'),
+    );
+
+    // Inject legacy releases entries into index.json and 2026-12.json
+    cleanIndex.months[0].section_counts.releases = 1;
+    cleanIndex.source_health.push({
+      source_id: 'github_releases',
+      name: 'GitHub Releases',
+      section: 'releases',
+      ok: true,
+      item_count: 1,
+      latency_ms: 120,
+      checked_at: '2026-12-17T06:18:10+08:00',
+      consecutive_failures: 0,
+    });
+    cleanMonthly.meta.stats.section_counts.releases = 1;
+    cleanMonthly.signals.push({
+      id: 'release:vllm-project/vllm@v0.9.2',
+      section: 'releases',
+      title_en: 'vllm-project/vllm v0.9.2 — Legacy release',
+      title_zh: 'vLLM v0.9.2 旧版发版条目',
+      summary_zh: '旧数据中残留的发版信号。',
+      tags: ['推理优化'],
+      translation_status: 'llm_ok',
+      url: 'https://github.com/vllm-project/vllm/releases/tag/v0.9.2',
+      published_at: '2026-12-16T12:00:00Z',
+      first_seen_at: '2026-12-16',
+      last_seen_at: '2026-12-17',
+      primary_metric: {
+        source: 'GitHub Releases',
+        source_id: 'github_releases',
+        kind: 'release',
+        baseline: 0,
+        current: 1,
+        delta_24h: 1,
+        delta_month: 1,
+        delta_kind: 'event',
+        unit_label: '版本',
+        badge: 'v0.9.2',
+      },
+      sources: {
+        github_releases: {
+          label: 'GitHub Releases',
+          value: 'v0.9.2',
+          url: 'https://github.com/vllm-project/vllm/releases/tag/v0.9.2',
+        },
+      },
+      co_sources: [],
+      related_ids: [],
+      is_newborn_month: true,
+    });
+
+    fs.writeFileSync(path.join(legacyDataDir, 'editions/index.json'), JSON.stringify(cleanIndex));
+    fs.writeFileSync(
+      path.join(legacyDataDir, 'editions/monthly/2026-12.json'),
+      JSON.stringify(cleanMonthly),
+    );
+
+    execFileSync(ASTRO_BIN, ['build', '--outDir', outDir], {
+      cwd: ROOT_DIR,
+      env: {
+        ...process.env,
+        JOMO_DATA_DIR: legacyDataDir,
+      },
+      stdio: 'pipe',
+    });
+
+    const html = fs.readFileSync(path.join(outDir, 'index.html'), 'utf-8');
+    expect(html).toContain('YouTube / 博客');
+    expect(html).not.toContain('工具链发版');
+    expect(html).not.toContain('vLLM v0.9.2 旧版发版条目');
   });
 });
