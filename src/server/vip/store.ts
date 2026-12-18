@@ -8,6 +8,8 @@ import {
   normalizeEmail,
   type AlertSubscription,
   type OtpCodeRecord,
+  type PaymentLedgerRecord,
+  type PaymentProviderId,
   type RedeemCodeRecord,
   type RedeemCodeStatus,
   type SectionId,
@@ -95,6 +97,10 @@ export interface VipStore {
   upsertAlertSubscription(sub: AlertSubscription): Promise<AlertSubscription>;
   listEnabledAlertSubscriptions(): Promise<AlertSubscription[]>;
   markAlertDispatched(email: string, dispatchedAt: string): Promise<void>;
+
+  recordPaymentOrder(record: PaymentLedgerRecord): Promise<PaymentLedgerRecord>;
+  getPaymentOrderById(orderId: string): Promise<PaymentLedgerRecord | null>;
+  listPaymentOrders(email?: string): Promise<PaymentLedgerRecord[]>;
 }
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -198,11 +204,16 @@ function cloneAlert(sub: AlertSubscription): AlertSubscription {
   return { ...sub, sections: [...sub.sections] };
 }
 
+function clonePaymentOrder(order: PaymentLedgerRecord): PaymentLedgerRecord {
+  return { ...order };
+}
+
 export class InMemoryVipStore implements VipStore {
   private readonly accounts = new Map<string, VipAccount>();
   private readonly redeemCodes = new Map<string, RedeemCodeRecord>();
   private readonly otpCodes = new Map<string, OtpCodeRecord>();
   private readonly alerts = new Map<string, AlertSubscription>();
+  private readonly paymentOrders = new Map<string, PaymentLedgerRecord>();
   private founderCounter = 0;
 
   private allocateFounderNo(): number | null {
@@ -414,6 +425,36 @@ export class InMemoryVipStore implements VipStore {
       found.lastDispatchedAt = dispatchedAt;
     }
   }
+
+  async recordPaymentOrder(record: PaymentLedgerRecord): Promise<PaymentLedgerRecord> {
+    const existing = this.paymentOrders.get(record.orderId);
+    if (existing) {
+      return clonePaymentOrder(existing);
+    }
+    const normalized: PaymentLedgerRecord = {
+      ...record,
+      email: normalizeEmail(record.email),
+    };
+    this.paymentOrders.set(normalized.orderId, clonePaymentOrder(normalized));
+    return clonePaymentOrder(normalized);
+  }
+
+  async getPaymentOrderById(orderId: string): Promise<PaymentLedgerRecord | null> {
+    const found = this.paymentOrders.get(orderId);
+    return found ? clonePaymentOrder(found) : null;
+  }
+
+  async listPaymentOrders(email?: string): Promise<PaymentLedgerRecord[]> {
+    const targetEmail = email ? normalizeEmail(email) : null;
+    const results: PaymentLedgerRecord[] = [];
+    for (const order of this.paymentOrders.values()) {
+      if (targetEmail && order.email !== targetEmail) continue;
+      results.push(clonePaymentOrder(order));
+    }
+    return results.sort(
+      (a, b) => a.createdAt.localeCompare(b.createdAt) || a.orderId.localeCompare(b.orderId),
+    );
+  }
 }
 
 interface SqlAccountRow {
@@ -454,6 +495,20 @@ interface SqlAlertRow {
   target: string;
   sections: unknown;
   last_dispatched_at: string | null;
+}
+
+interface SqlPaymentOrderRow {
+  order_id: string;
+  provider: string;
+  email: string;
+  plan: string;
+  gross_amount_cny: number;
+  upgrade_credit_cny: number;
+  net_amount_cny: number;
+  founder_no: number | null;
+  redeem_code: string | null;
+  external_order_id: string | null;
+  created_at: string;
 }
 
 function mapAccountRow(row: SqlAccountRow): VipAccount {
@@ -505,6 +560,30 @@ function mapAlertRow(row: SqlAlertRow): AlertSubscription {
     target: row.target,
     sections: parsedSections,
     lastDispatchedAt: row.last_dispatched_at ?? null,
+  };
+}
+
+function mapPaymentOrderRow(row: SqlPaymentOrderRow): PaymentLedgerRecord {
+  const provider: PaymentProviderId =
+    row.provider === 'afdian_redeem' ||
+    row.provider === 'afdian_webhook' ||
+    row.provider === 'stripe' ||
+    row.provider === 'creem'
+      ? row.provider
+      : 'afdian_redeem';
+  const plan: VipPlan = row.plan === 'lifetime' ? 'lifetime' : 'annual';
+  return {
+    orderId: row.order_id,
+    provider,
+    email: row.email,
+    plan,
+    grossAmountCny: Number(row.gross_amount_cny),
+    upgradeCreditCny: Number(row.upgrade_credit_cny),
+    netAmountCny: Number(row.net_amount_cny),
+    founderNo: row.founder_no ?? null,
+    redeemCode: row.redeem_code ?? null,
+    externalOrderId: row.external_order_id ?? null,
+    createdAt: row.created_at,
   };
 }
 
@@ -573,6 +652,21 @@ export class NeonVipStore implements VipStore {
           INSERT INTO vip_counters (name, current_val)
           VALUES ('founder_no', 0)
           ON CONFLICT (name) DO NOTHING
+        `;
+        await this.sql`
+          CREATE TABLE IF NOT EXISTS vip_payment_orders (
+            order_id TEXT PRIMARY KEY,
+            provider TEXT NOT NULL,
+            email TEXT NOT NULL,
+            plan TEXT NOT NULL,
+            gross_amount_cny INTEGER NOT NULL,
+            upgrade_credit_cny INTEGER NOT NULL DEFAULT 0,
+            net_amount_cny INTEGER NOT NULL,
+            founder_no INTEGER,
+            redeem_code TEXT,
+            external_order_id TEXT,
+            created_at TEXT NOT NULL
+          )
         `;
       })().catch((err) => {
         this.schemaReadyPromise = null;
@@ -894,5 +988,66 @@ export class NeonVipStore implements VipStore {
       SET last_dispatched_at = ${dispatchedAt}
       WHERE email = ${normalized}
     `;
+  }
+
+  async recordPaymentOrder(record: PaymentLedgerRecord): Promise<PaymentLedgerRecord> {
+    await this.ensureSchema();
+    const normalizedEmail = normalizeEmail(record.email);
+    const inserted = (await this.sql`
+      INSERT INTO vip_payment_orders (
+        order_id, provider, email, plan, gross_amount_cny, upgrade_credit_cny, net_amount_cny,
+        founder_no, redeem_code, external_order_id, created_at
+      )
+      VALUES (
+        ${record.orderId},
+        ${record.provider},
+        ${normalizedEmail},
+        ${record.plan},
+        ${record.grossAmountCny},
+        ${record.upgradeCreditCny},
+        ${record.netAmountCny},
+        ${record.founderNo},
+        ${record.redeemCode},
+        ${record.externalOrderId},
+        ${record.createdAt}
+      )
+      ON CONFLICT (order_id) DO NOTHING
+      RETURNING order_id, provider, email, plan, gross_amount_cny, upgrade_credit_cny, net_amount_cny,
+                founder_no, redeem_code, external_order_id, created_at
+    `) as SqlPaymentOrderRow[];
+
+    if (inserted[0]) {
+      return mapPaymentOrderRow(inserted[0]);
+    }
+    const existing = await this.getPaymentOrderById(record.orderId);
+    if (!existing) {
+      throw new Error(`Failed to persist payment order ${record.orderId}`);
+    }
+    return existing;
+  }
+
+  async getPaymentOrderById(orderId: string): Promise<PaymentLedgerRecord | null> {
+    await this.ensureSchema();
+    const rows = (await this.sql`
+      SELECT order_id, provider, email, plan, gross_amount_cny, upgrade_credit_cny, net_amount_cny,
+             founder_no, redeem_code, external_order_id, created_at
+      FROM vip_payment_orders
+      WHERE order_id = ${orderId}
+      LIMIT 1
+    `) as SqlPaymentOrderRow[];
+    return rows[0] ? mapPaymentOrderRow(rows[0]) : null;
+  }
+
+  async listPaymentOrders(email?: string): Promise<PaymentLedgerRecord[]> {
+    await this.ensureSchema();
+    const targetEmail = email ? normalizeEmail(email) : null;
+    const rows = (await this.sql`
+      SELECT order_id, provider, email, plan, gross_amount_cny, upgrade_credit_cny, net_amount_cny,
+             founder_no, redeem_code, external_order_id, created_at
+      FROM vip_payment_orders
+      WHERE (${targetEmail}::text IS NULL OR email = ${targetEmail})
+      ORDER BY created_at ASC, order_id ASC
+    `) as SqlPaymentOrderRow[];
+    return rows.map(mapPaymentOrderRow);
   }
 }
