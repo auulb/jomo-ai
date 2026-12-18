@@ -3352,4 +3352,102 @@ describe('Seam 2b: Variant B Workbench DOM interactions', () => {
     });
     expect(screen.queryByRole('dialog', { name: 'Pro 工作流控制台' })).toBeNull();
   });
+
+  it('conditionally renders GitHub OAuth one-click login button with inline SVG only when github_oauth_enabled is true, and surfaces + cleans ?vip_auth_error URL parameter on mount', async () => {
+    // 1. github_oauth_enabled: false -> button MUST be hidden
+    const disabledFetch = vi.fn(async (input: string | URL | Request) => {
+      const url = String(input);
+      if (url === '/api/vip/me') {
+        return new Response(
+          JSON.stringify({
+            authenticated: false,
+            tier: 'free',
+            isPro: false,
+            email: null,
+            maskedEmail: null,
+            founderNo: null,
+            activatedAt: null,
+            expiresAt: null,
+            hasApiToken: false,
+            alert: null,
+            github_oauth_enabled: false,
+          }),
+          { status: 200 },
+        );
+      }
+      return new Response('Not Found', { status: 404 });
+    });
+    vi.stubGlobal('fetch', disabledFetch);
+
+    const viewDisabled = render(
+      <Workbench initialIndex={SAMPLE_INDEX} initialEdition={SAMPLE_MONTHLY} basePath="/" />,
+    );
+    await waitFor(() => {
+      expect(disabledFetch).toHaveBeenCalledWith(
+        '/api/vip/me',
+        expect.objectContaining({ method: 'GET' }),
+      );
+    });
+    fireEvent.click(
+      within(document.querySelector('header.topbar') as HTMLElement).getByRole('button', {
+        name: '登录',
+      }),
+    );
+    const disabledDialog = screen.getByRole('dialog', { name: 'JOMO Pro 会员与登录' });
+    expect(within(disabledDialog).queryByRole('link', { name: /使用 GitHub 一键登录/ })).toBeNull();
+    viewDisabled.unmount();
+
+    // 2. github_oauth_enabled: true -> button rendered with inline SVG and same-origin start href + returnTo
+    const enabledFetch = vi.fn(async (input: string | URL | Request) => {
+      const url = String(input);
+      if (url === '/api/vip/me') {
+        return new Response(
+          JSON.stringify({
+            authenticated: false,
+            tier: 'free',
+            isPro: false,
+            email: null,
+            maskedEmail: null,
+            founderNo: null,
+            activatedAt: null,
+            expiresAt: null,
+            hasApiToken: false,
+            alert: null,
+            github_oauth_enabled: true,
+          }),
+          { status: 200 },
+        );
+      }
+      return new Response('Not Found', { status: 404 });
+    });
+    vi.stubGlobal('fetch', enabledFetch);
+
+    window.history.replaceState({}, '', '/?foo=bar&vip_auth_error=github_unverified_email#sec');
+    const viewEnabled = render(
+      <Workbench initialIndex={SAMPLE_INDEX} initialEdition={SAMPLE_MONTHLY} basePath="/" />,
+    );
+
+    // Automatically opens login modal on mount with friendly Chinese message AND strips vip_auth_error from URL
+    const oauthDialog = await waitFor(() =>
+      screen.getByRole('dialog', { name: 'JOMO Pro 会员与登录' }),
+    );
+    expect(within(oauthDialog).getByRole('tab', { name: '邮箱登录' }).getAttribute('aria-selected')).toBe(
+      'true',
+    );
+    expect(oauthDialog.textContent).toContain('GitHub 账号缺少已验证的主邮箱');
+    expect(window.location.search).toBe('?foo=bar');
+    expect(window.location.hash).toBe('#sec');
+
+    const ghLink = (await waitFor(() =>
+      within(oauthDialog).getByRole('link', { name: /使用 GitHub 一键登录/ }),
+    )) as HTMLAnchorElement;
+    expect(ghLink.getAttribute('href')).toBe(
+      '/api/vip/auth/github/start?returnTo=%2F%3Ffoo%3Dbar%23sec',
+    );
+    expect(ghLink.querySelector('svg')).toBeTruthy();
+    expect(ghLink.querySelector('img')).toBeNull();
+
+    viewEnabled.unmount();
+    window.history.replaceState({}, '', '/');
+  });
 });

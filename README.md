@@ -44,6 +44,7 @@
 | `ALERT_DISPATCH_SECRET` | **推送必填** | 共享 Bearer 密钥（需与 GitHub Actions 同名 Secret 一致），保护 `POST /api/cron/dispatch-alerts` |
 | `AFDIAN_WEBHOOK_SECRET` | 可选 | 若启用爱发电订单 Webhook 自动开通（`POST /api/vip/webhooks/afdian`），用于校验请求签名/密钥 |
 | `AFDIAN_ANNUAL_PLAN_ID` / `AFDIAN_LIFETIME_PLAN_ID` | 可选 | 爱发电年付/终身商品 `plan_id` 精确映射（未设时按订单金额自动识别） |
+| `GITHUB_OAUTH_CLIENT_ID` / `GITHUB_OAUTH_CLIENT_SECRET` | 可选 | 启用 GitHub OAuth 一键登录（仅当两项均非空时 `/api/vip/me` 返回 `github_oauth_enabled: true` 并在登录弹窗显示按钮）；在 GitHub OAuth App 中将回调地址配置为 `<SITE_URL>/api/vip/auth/github/callback`（也可按需用 `GITHUB_OAUTH_REDIRECT_URI` 显式覆写） |
 | `JOMO_DATA_REPO_URL` | 可选 | 自定义 orphan `data` 分支拉取地址（默认从 Vercel Git 元数据自动推导当前仓库） |
 
 ### 2. GitHub Actions 每日联动 Secret（Repository Settings → Secrets → Actions）

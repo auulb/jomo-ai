@@ -1,3 +1,4 @@
+import { isGithubOAuthEnabled } from '@src/server/vip/github-oauth';
 import { AfdianWebhookPaymentProvider, processPaymentWebhook } from '@src/server/vip/payment';
 import type { VipApiDeps } from '@src/server/vip/runtime';
 import { buildVipMeResponse } from '@src/server/vip/session';
@@ -38,7 +39,9 @@ export async function handleAfdianWebhook(
       founderNo: fulfilled.founderNo,
       upgradeCreditCny: fulfilled.upgradeCreditCny,
       netAmountCny: fulfilled.ledger.netAmountCny,
-      account: buildVipMeResponse(fulfilled.account, nowIso, alert),
+      account: buildVipMeResponse(fulfilled.account, nowIso, alert, {
+        githubOauthEnabled: isGithubOAuthEnabled(deps),
+      }),
     },
     {
       status: 200,

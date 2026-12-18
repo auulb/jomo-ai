@@ -19,6 +19,17 @@ export const LIFETIME_ORIGINAL_PRICE_CNY = 199;
 export const OTP_TTL_SECONDS = 15 * 60;
 export const OTP_COOLDOWN_SECONDS = 60;
 export const OTP_MAX_ATTEMPTS = 5;
+export const GITHUB_OAUTH_STATE_TTL_SECONDS = 10 * 60;
+
+export type GithubAuthErrorCode =
+  | 'github_not_configured'
+  | 'github_access_denied'
+  | 'github_invalid_state'
+  | 'github_missing_code'
+  | 'github_token_exchange_failed'
+  | 'github_email_fetch_failed'
+  | 'github_unverified_email'
+  | 'github_auth_failed';
 
 export interface VipAccount {
   email: string;
@@ -93,6 +104,7 @@ export interface VipMeResponse {
   expiresAt: string | null;
   hasApiToken: boolean;
   alert: VipAlertSummary | null;
+  github_oauth_enabled: boolean;
 }
 
 export interface RedeemResponse {

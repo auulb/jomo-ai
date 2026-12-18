@@ -558,6 +558,8 @@ describe('Seam 2a: Real Astro SSG build & zero-external-assets guardrail', () =>
       const vercelConfig = fs.readFileSync(path.join(vercelDir, 'output/config.json'), 'utf-8');
       expect(vercelConfig).toContain('/api/vip/me');
       expect(vercelConfig).toContain('/api/vip/redeem');
+      expect(vercelConfig).toContain('/api/vip/auth/github/start');
+      expect(vercelConfig).toContain('/api/vip/auth/github/callback');
       expect(vercelConfig).toContain('/api/archive/');
 
       // Zero forbidden external domains in Vercel static output

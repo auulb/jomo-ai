@@ -1,4 +1,5 @@
 import { isValidEmail, normalizeEmail, type RedeemResponse } from '@shared/index';
+import { isGithubOAuthEnabled } from '@src/server/vip/github-oauth';
 import { redeemCodeOrder } from '@src/server/vip/payment';
 import type { VipApiDeps } from '@src/server/vip/runtime';
 import {
@@ -79,7 +80,9 @@ export async function handleVipRedeem(request: Request, deps: VipApiDeps): Promi
 
   const payload: RedeemResponse = {
     ok: true,
-    account: buildVipMeResponse(claimed.account, nowIso, alert),
+    account: buildVipMeResponse(claimed.account, nowIso, alert, {
+      githubOauthEnabled: isGithubOAuthEnabled(deps),
+    }),
     plan: claimed.plan,
     founderNo: claimed.founderNo,
     upgradeCreditCny: claimed.upgradeCreditCny,

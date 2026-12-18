@@ -10,6 +10,7 @@ import {
   type OtpRequestResponse,
 } from '@shared/index';
 import { InMemoryEmailSender, UnconfiguredEmailSender } from '@src/server/vip/email';
+import { isGithubOAuthEnabled } from '@src/server/vip/github-oauth';
 import type { VipApiDeps } from '@src/server/vip/runtime';
 import {
   buildClearSessionCookieHeader,
@@ -184,13 +185,18 @@ export async function handleVipVerifyOtp(
     secure: Boolean(deps.isProduction),
   });
 
-  return jsonResponse(buildVipMeResponse(account, nowIso, alert), {
-    status: 200,
-    headers: {
-      'Set-Cookie': setCookie,
-      'Cache-Control': 'no-store',
+  return jsonResponse(
+    buildVipMeResponse(account, nowIso, alert, {
+      githubOauthEnabled: isGithubOAuthEnabled(deps),
+    }),
+    {
+      status: 200,
+      headers: {
+        'Set-Cookie': setCookie,
+        'Cache-Control': 'no-store',
+      },
     },
-  });
+  );
 }
 
 export async function handleVipLogout(

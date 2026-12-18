@@ -20,12 +20,14 @@ export function useVipSession({ basePath, onProStatusChange }: UseVipSessionPara
   const [sessionLoaded, setSessionLoaded] = useState<boolean>(false);
 
   const isProRef = useRef<boolean>(false);
+  const githubOauthEnabledRef = useRef<boolean>(false);
   const onChangeRef = useRef(onProStatusChange);
   onChangeRef.current = onProStatusChange;
 
   const applySession = useCallback((nextSession: VipMeResponse) => {
     const prevIsPro = isProRef.current;
     isProRef.current = nextSession.isPro;
+    githubOauthEnabledRef.current = nextSession.github_oauth_enabled;
     setVipSession(nextSession);
     if (prevIsPro !== nextSession.isPro) {
       onChangeRef.current?.(nextSession, prevIsPro);
@@ -81,7 +83,10 @@ export function useVipSession({ basePath, onProStatusChange }: UseVipSessionPara
 
   const logout = useCallback(async () => {
     await logoutVipSession(basePath);
-    applySession(ANONYMOUS_VIP_ME);
+    applySession({
+      ...ANONYMOUS_VIP_ME,
+      github_oauth_enabled: githubOauthEnabledRef.current,
+    });
   }, [basePath, applySession]);
 
   const markHasApiToken = useCallback(() => {

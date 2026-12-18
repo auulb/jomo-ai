@@ -10,15 +10,20 @@ import {
   type RedeemResponse,
   type VipMeResponse,
 } from '@shared/index';
+import { GitHubIcon } from './Icons';
 import { CrownIcon } from './VipProButton';
+import { buildGithubOAuthStartUrl } from './vip-api-client';
 
 export type VipModalTab = 'upgrade' | 'redeem' | 'login';
 
 export interface VipPricingModalProps {
+  basePath: string;
   initialTab: VipModalTab;
+  initialError?: string | null;
   vipSession: VipMeResponse;
   apiAvailable: boolean;
   onClose: () => void;
+  onClearInitialError?: () => void;
   onRedeem: (
     email: string,
     code: string,
@@ -39,10 +44,13 @@ function formatFounderNo(founderNo: number | null): string | null {
 }
 
 export function VipPricingModal({
+  basePath,
   initialTab,
+  initialError = null,
   vipSession,
   apiAvailable,
   onClose,
+  onClearInitialError,
   onRedeem,
   onSendOtp,
   onVerifyOtp,
@@ -54,12 +62,14 @@ export function VipPricingModal({
   const [otpCode, setOtpCode] = useState('');
   const [otpSent, setOtpSent] = useState(false);
   const [submitting, setSubmitting] = useState(false);
-  const [statusMsg, setStatusMsg] = useState<{ text: string; isError: boolean } | null>(null);
+  const [statusMsg, setStatusMsg] = useState<{ text: string; isError: boolean } | null>(() =>
+    initialError ? { text: initialError, isError: true } : null,
+  );
 
   useEffect(() => {
     setTab(initialTab);
-    setStatusMsg(null);
-  }, [initialTab]);
+    setStatusMsg(initialError ? { text: initialError, isError: true } : null);
+  }, [initialTab, initialError]);
 
   useEffect(() => {
     const handleKey = (e: KeyboardEvent) => {
@@ -150,6 +160,7 @@ export function VipPricingModal({
               onClick={() => {
                 setTab('upgrade');
                 setStatusMsg(null);
+                onClearInitialError?.();
               }}
             >
               <CrownIcon /> 开通 Pro
@@ -162,6 +173,7 @@ export function VipPricingModal({
               onClick={() => {
                 setTab('redeem');
                 setStatusMsg(null);
+                onClearInitialError?.();
               }}
             >
               兑换码激活
@@ -174,6 +186,7 @@ export function VipPricingModal({
               onClick={() => {
                 setTab('login');
                 setStatusMsg(null);
+                onClearInitialError?.();
               }}
             >
               邮箱登录
@@ -347,6 +360,20 @@ export function VipPricingModal({
             {!apiAvailable && (
               <div class="vip-form-msg is-error" role="status">
                 当前站点运行在纯静态只读镜像环境（无在线登录后端）；如需登录会员，请访问 Vercel 主站。
+              </div>
+            )}
+            {apiAvailable && vipSession.github_oauth_enabled === true && (
+              <div class="vip-oauth-box">
+                <a
+                  class="vip-btn-github vip-btn-block"
+                  href={buildGithubOAuthStartUrl(basePath)}
+                >
+                  <GitHubIcon />
+                  <span>使用 GitHub 一键登录</span>
+                </a>
+                <div class="vip-auth-divider" aria-hidden="true">
+                  <span>或使用邮箱验证码登录</span>
+                </div>
               </div>
             )}
             <label class="vip-field">
