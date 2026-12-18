@@ -135,7 +135,6 @@ export interface PipelineResult {
   snapshotPath: string;
   indexPath: string;
   monthlyEditionPath: string;
-  dailyEditionPath: string;
   sourceHealth: SourceHealth[];
   healthSummary: SourceHealthSummary;
   totalSignals: number;

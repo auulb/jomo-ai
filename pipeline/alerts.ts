@@ -52,7 +52,7 @@ function formatAlertMarkdown(params: {
 
   if (circuitBreakerTriggered) {
     lines.push(
-      `- **全盘熔断**：已触发（超过 70% 核心 Source 同时失败），已中止覆写线上 \`editions/daily/latest.json\` 与当月月榜，保留前一日完整静态站点。`,
+      `- **全盘熔断**：已触发（超过 70% 核心 Source 同时失败），已中止覆写线上 \`editions/index.json\` 与当月月榜，保留前一日完整静态站点。`,
     );
   }
 

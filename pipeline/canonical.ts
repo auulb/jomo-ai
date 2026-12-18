@@ -1,4 +1,10 @@
-import type { ControlledTag, SectionId, SourceMetricEntry, TranslationStatus } from '@shared/index';
+import {
+  resolveWebsiteSourceId,
+  type ControlledTag,
+  type SectionId,
+  type SourceMetricEntry,
+  type TranslationStatus,
+} from '@shared/index';
 import type { EventPriorTier, PackagePulseObservation, RawSourceItem } from './types';
 
 export interface MergedObservation {
@@ -363,7 +369,7 @@ export function resolveCarrierFromUrl(
  */
 export function getSourcePlatformGroup(sourceId: string): string {
   const lower = sourceId.toLowerCase();
-  if (lower === 'github_trending' || lower === 'github_search' || lower === 'github') {
+  if (lower === 'github_trending' || lower === 'github_search' || lower === 'github' || lower === 'github_archive') {
     return 'github';
   }
   if (lower === 'hacker_news' || lower === 'hn') return 'hacker_news';
@@ -371,8 +377,24 @@ export function getSourcePlatformGroup(sourceId: string): string {
   if (lower === 'hf_daily_papers' || lower === 'huggingface_papers') return 'hf_daily_papers';
   if (lower === 'alphaxiv') return 'alphaxiv';
   if (lower === 'arxiv_rss' || lower === 'arxiv') return 'arxiv';
-  if (lower === 'huggingface_models' || lower === 'huggingface_spaces_datasets') return 'huggingface';
-  if (lower === 'modelscope_models' || lower === 'modelscope_studios_datasets') return 'modelscope';
+  if (
+    lower === 'huggingface_models' ||
+    lower === 'huggingface_spaces_datasets' ||
+    lower === 'hf_spaces' ||
+    lower === 'hf_datasets'
+  ) {
+    return 'huggingface';
+  }
+  if (
+    lower === 'modelscope_models' ||
+    lower === 'modelscope_studios_datasets' ||
+    lower === 'modelscope_studios' ||
+    lower === 'modelscope_datasets'
+  ) {
+    return 'modelscope';
+  }
+  if (lower === 'benchmarks' || lower.startsWith('bench_')) return 'benchmarks';
+  if (lower === 'creators_labs' || lower.startsWith('creators_')) return 'creators_labs';
   return lower;
 }
 
@@ -395,6 +417,7 @@ export function getSourcePriority(sourceId: string, section: SectionId): number 
   if (section === 'open-source') {
     if (lower === 'github_trending') return 100;
     if (lower === 'github_search') return 90;
+    if (lower === 'github_archive') return 80;
   }
   if (section === 'releases') {
     if (lower === 'github_releases' || lower === 'cursor_changelog') return 100;
@@ -402,7 +425,7 @@ export function getSourcePriority(sourceId: string, section: SectionId): number 
   if (section === 'models-benchmarks') {
     if (lower === 'huggingface_models') return 100;
     if (lower === 'modelscope_models') return 95;
-    if (lower === 'benchmarks') return 90;
+    if (lower === 'benchmarks' || lower.startsWith('bench_')) return 90;
     if (lower === 'openrouter_models' || lower === 'ollama_library') return 85;
   }
   if (section === 'agent-ecosystem') {
@@ -412,11 +435,19 @@ export function getSourcePriority(sourceId: string, section: SectionId): number 
     if (lower === 'awesome_mcp') return 70;
   }
   if (section === 'spaces-datasets') {
-    if (lower === 'huggingface_spaces_datasets') return 100;
-    if (lower === 'modelscope_studios_datasets') return 90;
+    if (lower === 'huggingface_spaces_datasets' || lower === 'hf_spaces' || lower === 'hf_datasets') {
+      return 100;
+    }
+    if (
+      lower === 'modelscope_studios_datasets' ||
+      lower === 'modelscope_studios' ||
+      lower === 'modelscope_datasets'
+    ) {
+      return 90;
+    }
   }
   if (section === 'creators-labs') {
-    if (lower === 'creators_labs') return 100;
+    if (lower === 'creators_labs' || lower.startsWith('creators_')) return 100;
   }
   return 50;
 }
@@ -593,25 +624,43 @@ export function mergeCanonicalObservations(
     let aiFilterApplied = primary.aiFilterRequired;
 
     for (const { item } of sortedEntries) {
-      // Preserve highest-value source entry if same sourceId appears twice
-      const normalizedSourceEntry: SourceMetricEntry = item.sourceEntry.url
-        ? {
-            ...item.sourceEntry,
-            url: item.sourceEntry.url.replace(/^https?:\/\/(?:www\.)?modelscope\.ai\//i, 'https://modelscope.cn/'),
-          }
-        : item.sourceEntry;
-      const existingEntry = sources[item.sourceId];
+      // Preserve highest-value source entry keyed by canonical website source_id
+      const websiteSourceKey = resolveWebsiteSourceId(item.sourceId, canonicalId);
+      const itemIsEvent =
+        item.isEventSource ??
+        (item.metricKind === 'release' ||
+          item.metricKind === 'benchmark' ||
+          item.metricKind === 'post' ||
+          item.metricKind === 'event');
+      const normalizedSourceEntry: SourceMetricEntry = {
+        ...item.sourceEntry,
+        ...(item.sourceEntry.url
+          ? {
+              url: item.sourceEntry.url.replace(
+                /^https?:\/\/(?:www\.)?modelscope\.ai\//i,
+                'https://modelscope.cn/',
+              ),
+            }
+          : {}),
+        ...(item.sourceEntry.raw_value === undefined && !itemIsEvent && item.metricValue > 0
+          ? { raw_value: item.metricValue }
+          : {}),
+        ...(item.sourceEntry.raw_delta === undefined && !itemIsEvent && item.nativeDelta24h > 0
+          ? { raw_delta: item.nativeDelta24h }
+          : {}),
+      };
+      const existingEntry = sources[websiteSourceKey];
       if (
         !existingEntry ||
         (normalizedSourceEntry.raw_value ?? 0) >= (existingEntry.raw_value ?? 0)
       ) {
-        sources[item.sourceId] = normalizedSourceEntry;
+        sources[websiteSourceKey] = normalizedSourceEntry;
       }
 
-      const group = getSourcePlatformGroup(item.sourceId);
+      const group = getSourcePlatformGroup(websiteSourceKey);
       if (!seenCoGroups.has(group)) {
         seenCoGroups.add(group);
-        coSources.push(formatCoSourceBadge(item.sourceId, item.sourceEntry));
+        coSources.push(formatCoSourceBadge(websiteSourceKey, normalizedSourceEntry));
       }
 
       if (item.relatedIds) {

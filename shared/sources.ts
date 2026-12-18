@@ -1,0 +1,89 @@
+/**
+ * Canonical website-level Source identifiers and display labels.
+ * Splits multi-label adapters (HF Spaces/Datasets, ModelScope Studios/Datasets,
+ * Benchmarks, Creators & Labs) into stable per-website grouping keys so both
+ * pipeline capping and frontend website filters operate on a single contract.
+ */
+export const WEBSITE_SOURCE_LABELS: Readonly<Record<string, string>> = {
+  github_trending: 'GitHub Trending',
+  github_search: 'GitHub AI Search',
+  github_archive: 'GitHub 历史归档',
+  github_releases: 'GitHub Releases',
+  cursor_changelog: 'Cursor Changelog',
+  huggingface_models: 'HuggingFace Models',
+  modelscope_models: '魔搭 ModelScope',
+  ollama_library: 'Ollama Library',
+  openrouter_models: 'OpenRouter',
+  bench_swebench: 'SWE-bench',
+  bench_aider: 'Aider Polyglot',
+  bench_lmarena: 'LMArena',
+  bench_epoch: 'Epoch AI',
+  benchmarks: '权威评测榜',
+  hf_daily_papers: 'HF Daily Papers',
+  alphaxiv: 'AlphaXiv',
+  arxiv_rss: 'arXiv',
+  skills_sh: 'skills.sh',
+  clawhub: 'ClawHub',
+  mcp_registry: 'Official MCP Registry',
+  awesome_mcp: 'Awesome MCP',
+  hf_spaces: 'HF Spaces',
+  hf_datasets: 'HF Datasets',
+  modelscope_studios: '魔搭创空间',
+  modelscope_datasets: '魔搭数据集',
+  creators_youtube: 'YouTube',
+  creators_blogs: '官方工程与博客',
+  creators_podcasts: '深度播客',
+  creators_bluesky: 'Bluesky',
+  creators_labs: '博主与官方工程',
+  hacker_news: 'Hacker News',
+  lobsters: 'Lobste.rs',
+};
+
+/**
+ * Resolves a raw adapter/source identifier and optional canonical Signal ID
+ * into a canonical website-level `source_id` used in `primary_metric.source_id`
+ * and as keys of `signal.sources`.
+ */
+export function resolveWebsiteSourceId(rawSourceId: string, canonicalId?: string): string {
+  const lower = rawSourceId.trim().toLowerCase();
+  const idLower = canonicalId?.trim().toLowerCase() ?? '';
+
+  if (lower === 'hn' || lower === 'hacker_news') return 'hacker_news';
+  if (lower === 'huggingface_papers' || lower === 'hf_daily_papers') return 'hf_daily_papers';
+  if (lower === 'arxiv' || lower === 'arxiv_rss') return 'arxiv_rss';
+
+  if (lower === 'huggingface_spaces_datasets') {
+    if (idLower.startsWith('space:')) return 'hf_spaces';
+    if (idLower.startsWith('dataset:')) return 'hf_datasets';
+    return lower;
+  }
+
+  if (lower === 'modelscope_studios_datasets') {
+    if (idLower.startsWith('space:')) return 'modelscope_studios';
+    if (idLower.startsWith('dataset:')) return 'modelscope_datasets';
+    return lower;
+  }
+
+  if (lower === 'benchmarks') {
+    if (idLower.startsWith('bench:swebench:')) return 'bench_swebench';
+    if (idLower.startsWith('bench:aider:')) return 'bench_aider';
+    if (idLower.startsWith('bench:lmarena:')) return 'bench_lmarena';
+    if (idLower.startsWith('bench:epoch:')) return 'bench_epoch';
+    return lower;
+  }
+
+  if (lower === 'creators_labs') {
+    if (idLower.startsWith('video:')) return 'creators_youtube';
+    if (idLower.startsWith('post:')) return 'creators_blogs';
+    if (idLower.startsWith('podcast:')) return 'creators_podcasts';
+    if (idLower.startsWith('bsky:')) return 'creators_bluesky';
+    return lower;
+  }
+
+  return lower;
+}
+
+export function getWebsiteSourceLabel(sourceId: string, fallback?: string): string {
+  const normalized = sourceId.trim().toLowerCase();
+  return WEBSITE_SOURCE_LABELS[normalized] ?? fallback ?? sourceId;
+}

@@ -2,33 +2,42 @@
   "schema_version": 1,
   "updated_at": "2026-12-17T06:28:00+08:00",
   "latest_month": "2026-12",
-  "latest_daily": "2026-12-17",
   "months": [
     {
       "period": "2026-12",
       "label": "2026 年 12 月",
       "frozen": false,
       "total_signals": 12,
-      "path": "editions/monthly/2026-12.json"
+      "path": "editions/monthly/2026-12.json",
+      "section_counts": {
+        "open-source": 3,
+        "releases": 2,
+        "models-benchmarks": 2,
+        "papers": 1,
+        "agent-ecosystem": 1,
+        "spaces-datasets": 1,
+        "creators-labs": 1,
+        "community": 1,
+        "package-pulse": 16
+      }
     },
     {
       "period": "2026-11",
       "label": "2026 年 11 月",
       "frozen": true,
       "total_signals": 342,
-      "path": "editions/monthly/2026-11.json"
-    }
-  ],
-  "daily_dates": [
-    {
-      "date": "2026-12-17",
-      "total_signals": 2,
-      "path": "editions/daily/2026-12-17.json"
-    },
-    {
-      "date": "2026-12-16",
-      "total_signals": 2,
-      "path": "editions/daily/2026-12-16.json"
+      "path": "editions/monthly/2026-11.json",
+      "section_counts": {
+        "open-source": 120,
+        "releases": 28,
+        "models-benchmarks": 46,
+        "papers": 64,
+        "agent-ecosystem": 38,
+        "spaces-datasets": 18,
+        "creators-labs": 16,
+        "community": 12,
+        "package-pulse": 16
+      }
     }
   ],
   "source_health": [

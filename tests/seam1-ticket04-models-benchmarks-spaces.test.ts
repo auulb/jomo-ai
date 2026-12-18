@@ -437,10 +437,6 @@ describe('Seam 1 (Ticket 04): Models, Benchmarks, and Spaces/Datasets End-to-End
       path.join(dataDir, 'editions/monthly/2026-12.json'),
       'utf-8',
     );
-    const dailyRawText = fs.readFileSync(
-      path.join(dataDir, 'editions/daily/2026-12-17.json'),
-      'utf-8',
-    );
     const snapshotRaw = JSON.parse(
       fs.readFileSync(path.join(dataDir, 'state/snapshots/2026-12-17.json'), 'utf-8'),
     );
@@ -448,14 +444,11 @@ describe('Seam 1 (Ticket 04): Models, Benchmarks, and Spaces/Datasets End-to-End
 
     // ZERO modelscope.ai and ZERO raw.githubusercontent.com leaks in published editions!
     expect(monthlyRawText).not.toContain('modelscope.ai');
-    expect(dailyRawText).not.toContain('modelscope.ai');
     expect(monthlyRawText).not.toContain('raw.githubusercontent.com');
-    expect(dailyRawText).not.toContain('raw.githubusercontent.com');
+    expect(fs.existsSync(path.join(dataDir, 'editions/daily'))).toBe(false);
 
     const monthly = JSON.parse(monthlyRawText) as Edition;
-    const daily = JSON.parse(dailyRawText) as Edition;
     expect(validateEdition(monthly).ok).toBe(true);
-    expect(validateEdition(daily).ok).toBe(true);
 
     const byId = new Map(monthly.signals.map((s) => [s.id, s]));
 
@@ -575,12 +568,15 @@ describe('Seam 1 (Ticket 04): Models, Benchmarks, and Spaces/Datasets End-to-End
     });
     expect(day2.aborted).toBe(false);
 
-    const day2Daily = JSON.parse(
-      fs.readFileSync(path.join(dataDir, 'editions/daily/2026-12-18.json'), 'utf-8'),
+    const day2Monthly = JSON.parse(
+      fs.readFileSync(path.join(dataDir, 'editions/monthly/2026-12.json'), 'utf-8'),
     ) as Edition;
-    expect(validateEdition(day2Daily).ok).toBe(true);
-
-    const day2ById = new Map(day2Daily.signals.map((s) => [s.id, s]));
+    expect(validateEdition(day2Monthly).ok).toBe(true);
+    const day2Snap = JSON.parse(
+      fs.readFileSync(path.join(dataDir, 'state/snapshots/2026-12-18.json'), 'utf-8'),
+    );
+    const day2SnapIds = new Set(day2Snap.signals.map((s: { id: string }) => s.id));
+    const day2ById = new Map(day2Monthly.signals.map((s) => [s.id, s]));
 
     // 1. OpenRouter new model diff (and :free duplicate suppressed)
     const orNew = day2ById.get('model:or:google/gemini-3.5-flash-lite');
@@ -592,11 +588,14 @@ describe('Seam 1 (Ticket 04): Models, Benchmarks, and Spaces/Datasets End-to-End
     });
     expect(orNew?.title_zh).toContain('Gemini 3.5 Flash Lite');
     expect(orNew?.summary_zh).toContain('1M');
+    expect(day2SnapIds.has('model:or:google/gemini-3.5-flash-lite')).toBe(true);
     expect(day2ById.has('model:or:google/gemini-3.5-flash-lite:free')).toBe(false);
-    expect(day2ById.has('model:or:anthropic/claude-4.5-sonnet')).toBe(false);
+    expect(day2SnapIds.has('model:or:anthropic/claude-4.5-sonnet')).toBe(false);
 
     // 2. SWE-bench Verified #1 Top-5 refresh
-    const sweRefresh = day2Daily.signals.find((s) => s.id.startsWith('bench:swebench:'));
+    const sweRefresh = day2Monthly.signals.find(
+      (s) => s.id.startsWith('bench:swebench:') && day2SnapIds.has(s.id),
+    );
     expect(sweRefresh).toBeDefined();
     expect(sweRefresh?.section).toBe('models-benchmarks');
     expect(sweRefresh?.translation_status).toBe('llm_ok');
@@ -606,7 +605,9 @@ describe('Seam 1 (Ticket 04): Models, Benchmarks, and Spaces/Datasets End-to-End
     expect(sweRefresh?.url).toBe('https://www.swebench.com/');
 
     // 3. Aider Polyglot Top-5 new entrant (#2)
-    const aiderRefresh = day2Daily.signals.find((s) => s.id.startsWith('bench:aider:'));
+    const aiderRefresh = day2Monthly.signals.find(
+      (s) => s.id.startsWith('bench:aider:') && day2SnapIds.has(s.id),
+    );
     expect(aiderRefresh).toBeDefined();
     expect(aiderRefresh?.translation_status).toBe('llm_ok');
     expect(aiderRefresh?.title_zh).toContain('Aider Polyglot');
@@ -614,7 +615,9 @@ describe('Seam 1 (Ticket 04): Models, Benchmarks, and Spaces/Datasets End-to-End
     expect(aiderRefresh?.summary_zh).toContain('$2.35');
 
     // 4. LMArena Top-5 #1 refresh
-    const lmarenaRefresh = day2Daily.signals.find((s) => s.id.startsWith('bench:lmarena:'));
+    const lmarenaRefresh = day2Monthly.signals.find(
+      (s) => s.id.startsWith('bench:lmarena:') && day2SnapIds.has(s.id),
+    );
     expect(lmarenaRefresh).toBeDefined();
     expect(lmarenaRefresh?.translation_status).toBe('llm_ok');
     expect(lmarenaRefresh?.title_zh).toContain('LMArena');
@@ -627,7 +630,7 @@ describe('Seam 1 (Ticket 04): Models, Benchmarks, and Spaces/Datasets End-to-End
     expect(epochNew?.title_zh).toContain('Epoch AI');
     expect(epochNew?.summary_zh).toContain('6.2e25 FLOP');
 
-    // Day 3: unchanged payloads -> 0 new diff events emitted!
+    // Day 3: unchanged payloads -> 0 new diff events emitted in Day 3 Snapshot!
     const day3 = await runPipeline({
       dataDir,
       configDir: CONFIG_DIR,
@@ -637,10 +640,10 @@ describe('Seam 1 (Ticket 04): Models, Benchmarks, and Spaces/Datasets End-to-End
     });
     expect(day3.aborted).toBe(false);
 
-    const day3Daily = JSON.parse(
-      fs.readFileSync(path.join(dataDir, 'editions/daily/2026-12-19.json'), 'utf-8'),
-    ) as Edition;
-    expect(day3Daily.signals).toHaveLength(0);
+    const day3Snap = JSON.parse(
+      fs.readFileSync(path.join(dataDir, 'state/snapshots/2026-12-19.json'), 'utf-8'),
+    );
+    expect(day3Snap.signals).toHaveLength(0);
 
     // Monthly Edition still preserves all Day 2 diff events
     const monthEd = JSON.parse(
@@ -664,12 +667,12 @@ describe('Seam 1 (Ticket 04): Models, Benchmarks, and Spaces/Datasets End-to-End
     expect(res.aborted).toBe(false);
     expect(res.sourceHealth[0]).toMatchObject({ source_id: 'benchmarks', ok: true });
 
-    const daily = JSON.parse(
-      fs.readFileSync(path.join(dataDir, 'editions/daily/2026-12-17.json'), 'utf-8'),
+    const monthly = JSON.parse(
+      fs.readFileSync(path.join(dataDir, 'editions/monthly/2026-12.json'), 'utf-8'),
     ) as Edition;
-    expect(daily.signals.some((s) => s.id.startsWith('bench:swebench:'))).toBe(true);
-    expect(daily.signals.some((s) => s.id.startsWith('bench:aider:'))).toBe(true);
-    expect(daily.signals.some((s) => s.id.startsWith('bench:epoch:'))).toBe(true);
-    expect(daily.signals.some((s) => s.id.startsWith('bench:lmarena:'))).toBe(false);
+    expect(monthly.signals.some((s) => s.id.startsWith('bench:swebench:'))).toBe(true);
+    expect(monthly.signals.some((s) => s.id.startsWith('bench:aider:'))).toBe(true);
+    expect(monthly.signals.some((s) => s.id.startsWith('bench:epoch:'))).toBe(true);
+    expect(monthly.signals.some((s) => s.id.startsWith('bench:lmarena:'))).toBe(false);
   });
 });

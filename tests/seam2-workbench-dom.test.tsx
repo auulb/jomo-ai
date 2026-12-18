@@ -16,12 +16,6 @@ const SAMPLE_MONTHLY = JSON.parse(
 const SAMPLE_FROZEN_MONTHLY = JSON.parse(
   fs.readFileSync(path.join(FIXTURES_DIR, 'monthly/2026-11.json'), 'utf-8'),
 ) as Edition;
-const SAMPLE_DAILY_17 = JSON.parse(
-  fs.readFileSync(path.join(FIXTURES_DIR, 'daily/2026-12-17.json'), 'utf-8'),
-) as Edition;
-const SAMPLE_DAILY_16 = JSON.parse(
-  fs.readFileSync(path.join(FIXTURES_DIR, 'daily/2026-12-16.json'), 'utf-8'),
-) as Edition;
 
 describe('Seam 2b: Variant B Workbench DOM interactions', () => {
   beforeEach(() => {
@@ -72,7 +66,8 @@ describe('Seam 2b: Variant B Workbench DOM interactions', () => {
     expect(
       within(inspector).getByText(/Zero-config microVM sandbox for autonomous coding agents/),
     ).toBeTruthy();
-    expect(within(inspector).getByText(/Base 72 \+ 共现 \+25/)).toBeTruthy();
+    expect(within(inspector).getByText(/原生热度/)).toBeTruthy();
+    expect(within(inspector).queryByText(/JOMO 飙升分/)).toBeNull();
 
     const directLink = within(inspector).getByRole('link', { name: /原文直达/ }) as HTMLAnchorElement;
     expect(directLink.href).toBe('https://github.com/anthropics/claude-agent-sandbox');
@@ -105,15 +100,11 @@ describe('Seam 2b: Variant B Workbench DOM interactions', () => {
       within(inspector).getByText(/Open-source FP8 sparse attention CUDA kernels/),
     ).toBeTruthy();
 
-    // Keyboard ArrowDown moves selection to third row (paper:2612.04192)
+    // Keyboard ArrowDown moves selection to third row (repo:ggml-org/llama.cpp by native delta_month)
     fireEvent.keyDown(document.body, { key: 'ArrowDown' });
     expect(
-      within(inspector).getByText(/Native Sparse Decoding with FP8 Block-Quantized KV-Cache/),
+      within(inspector).getByText(/LLM inference in C\/C\+\+ with native multimodal/),
     ).toBeTruthy();
-    const papersCool = within(inspector).getByRole('link', {
-      name: /Papers\.cool 精读/,
-    }) as HTMLAnchorElement;
-    expect(papersCool.href).toBe('https://papers.cool/arxiv/2612.04192');
 
     // Keyboard ArrowUp moves selection back to second row
     fireEvent.keyDown(document.body, { key: 'ArrowUp' });
@@ -165,19 +156,7 @@ describe('Seam 2b: Variant B Workbench DOM interactions', () => {
     expect(window.localStorage.getItem('jomo-theme')).toBe(toggledTheme);
   });
 
-  it('switches between Monthly and Daily editions via same-origin fetch, displays cooldown banner & 1.5x break badge, and navigates 7-day dailies', async () => {
-    const fetchMock = vi.fn(async (input: string | URL | Request) => {
-      const url = String(input);
-      if (url.endsWith('/jomo-ai/editions/daily/2026-12-17.json')) {
-        return new Response(JSON.stringify(SAMPLE_DAILY_17), { status: 200 });
-      }
-      if (url.endsWith('/jomo-ai/editions/daily/2026-12-16.json')) {
-        return new Response(JSON.stringify(SAMPLE_DAILY_16), { status: 200 });
-      }
-      return new Response('Not Found', { status: 404 });
-    });
-    vi.stubGlobal('fetch', fetchMock);
-
+  it('renders monthly-only navigation with zero Daily Edition tab or cooldown banner', () => {
     render(
       <Workbench
         initialIndex={SAMPLE_INDEX}
@@ -186,32 +165,9 @@ describe('Seam 2b: Variant B Workbench DOM interactions', () => {
       />,
     );
 
-    // Click "今日新增" tab in topbar
-    const dailyTab = screen.getByRole('button', { name: '今日新增' });
-    fireEvent.click(dailyTab);
-
-    await waitFor(() => {
-      expect(screen.getByRole('status').textContent).toContain('已折叠 3 条冷却期持续热门项');
-    });
-    expect(fetchMock).toHaveBeenCalledWith('/jomo-ai/editions/daily/2026-12-17.json');
-
-    // Cooldown break badge shown on surging row
-    expect(screen.getByText(/⚡ 1\.5x 破冷却爆发/)).toBeTruthy();
-
-    // Switch to previous daily date (2026-12-16)
-    const prevDayBtn = screen.getByRole('button', { name: /12-16/ });
-    fireEvent.click(prevDayBtn);
-
-    await waitFor(() => {
-      expect(screen.getByRole('status').textContent).toContain('已折叠 5 条冷却期持续热门项');
-    });
-    expect(fetchMock).toHaveBeenCalledWith('/jomo-ai/editions/daily/2026-12-16.json');
-
-    // Switch back to Monthly Edition via tab
-    fireEvent.click(screen.getByRole('button', { name: '本月增长榜' }));
-    await waitFor(() => {
-      expect(screen.queryByRole('status')).toBeNull();
-    });
+    expect(screen.getByRole('button', { name: '本月增长榜' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: '今日新增' })).toBeNull();
+    expect(screen.queryByRole('status')).toBeNull();
   });
 
   it('loads frozen historical Monthly archive with readonly banner and groups months by year when >12 months exist', async () => {
@@ -261,6 +217,7 @@ describe('Seam 2b: Variant B Workbench DOM interactions', () => {
         frozen: idx > 0,
         total_signals: 100 + idx,
         path: `editions/monthly/${period}.json`,
+        section_counts: { 'open-source': 100 + idx },
       };
     });
 
@@ -285,7 +242,7 @@ describe('Seam 2b: Variant B Workbench DOM interactions', () => {
     });
   });
 
-  it('jumps across sections when clicking related_ids in right bilingual inspector and renders score breakdown bar + baseline interval', () => {
+  it('jumps across sections when clicking related_ids in right bilingual inspector and renders native telemetry baseline interval', () => {
     render(
       <Workbench
         initialIndex={SAMPLE_INDEX}
@@ -299,7 +256,7 @@ describe('Seam 2b: Variant B Workbench DOM interactions', () => {
     fireEvent.click(rail.querySelector('[data-section-id="papers"]') as HTMLElement);
 
     const inspector = screen.getByLabelText('双语详情检视台');
-    expect(within(inspector).getByText(/Base 72 \+ 共现 \+19/)).toBeTruthy();
+    expect(within(inspector).getByText(/原生热度/)).toBeTruthy();
     expect(within(inspector).getByText(/0 → 286▲/)).toBeTruthy();
 
     // Click related repo (repo:deepseek-ai/flash-mla-v3) inside inspector
@@ -312,7 +269,7 @@ describe('Seam 2b: Variant B Workbench DOM interactions', () => {
     expect(
       within(inspector).getByText(/Open-source FP8 sparse attention CUDA kernels/),
     ).toBeTruthy();
-    expect(within(inspector).getByText(/Base 71 \+ 共现 \+23/)).toBeTruthy();
+    expect(within(inspector).getByText(/0 → 8,940★/)).toBeTruthy();
   });
 
   it('auto-collapses right inspector and expands full-width PyPI + npm dual-column table when clicking 生态风向标, with every row opening package page in a new tab', () => {
@@ -613,16 +570,7 @@ describe('Seam 2b: Variant B Workbench DOM interactions', () => {
     expect(screen.queryByRole('dialog', { name: '全局检索' })).toBeNull();
   });
 
-  it('reorders list in real time by JOMO 分 / 原生增量 / 最新发布 and renders flat clickable crawled-website capsules inside each specific Section', async () => {
-    const fetchMock = vi.fn(async (input: string | URL | Request) => {
-      const url = String(input);
-      if (url.endsWith('/jomo-ai/editions/daily/2026-12-17.json')) {
-        return new Response(JSON.stringify(SAMPLE_DAILY_17), { status: 200 });
-      }
-      return new Response('Not Found', { status: 404 });
-    });
-    vi.stubGlobal('fetch', fetchMock);
-
+  it('reorders list in real time by 原生增量 / 当前总量 / 最新发布 and renders flat clickable crawled-website capsules inside each specific Section', () => {
     render(
       <Workbench
         initialIndex={SAMPLE_INDEX}
@@ -636,23 +584,13 @@ describe('Seam 2b: Variant B Workbench DOM interactions', () => {
         el.getAttribute('data-signal-id'),
       );
 
-    // 1. Default sort: JOMO 分
+    // 1. Default sort: 原生增量 (Monthly delta_month desc: 11420 > 8940 > 5740 > 3368 > 2840)
     const sortGroup = screen.getByRole('group', { name: '排序方式' });
-    const scoreBtn = within(sortGroup).getByRole('button', { name: 'JOMO 分' });
     const deltaBtn = within(sortGroup).getByRole('button', { name: '原生增量' });
+    const totalBtn = within(sortGroup).getByRole('button', { name: '当前总量' });
     const recentBtn = within(sortGroup).getByRole('button', { name: '最新发布' });
+    expect(within(sortGroup).queryByRole('button', { name: 'JOMO 分' })).toBeNull();
 
-    expect(scoreBtn.getAttribute('aria-pressed')).toBe('true');
-    expect(getRowIds().slice(0, 5)).toEqual([
-      'repo:anthropics/claude-agent-sandbox',
-      'repo:deepseek-ai/flash-mla-v3',
-      'paper:2612.04192',
-      'model:ms:deepseek-ai/DeepSeek-V4.1-Flash-1214',
-      'repo:ggml-org/llama.cpp',
-    ]);
-
-    // 2. Sort by 原生增量 (Monthly delta_month desc: 11420 > 8940 > 5740 > 3368 > 2840)
-    fireEvent.click(deltaBtn);
     expect(deltaBtn.getAttribute('aria-pressed')).toBe('true');
     expect(getRowIds().slice(0, 5)).toEqual([
       'repo:anthropics/claude-agent-sandbox',
@@ -660,6 +598,15 @@ describe('Seam 2b: Variant B Workbench DOM interactions', () => {
       'repo:ggml-org/llama.cpp',
       'model:ms:deepseek-ai/DeepSeek-V4.1-Flash-1214',
       'skill:skillssh:anthropics/tdd-vertical-slice',
+    ]);
+
+    // 2. Sort by 当前总量 (current desc: llama.cpp 94860 > claude-agent-sandbox 11420 > flash-mla-v3 8940)
+    fireEvent.click(totalBtn);
+    expect(totalBtn.getAttribute('aria-pressed')).toBe('true');
+    expect(getRowIds().slice(0, 3)).toEqual([
+      'repo:ggml-org/llama.cpp',
+      'repo:anthropics/claude-agent-sandbox',
+      'repo:deepseek-ai/flash-mla-v3',
     ]);
 
     // 3. Sort by 最新发布 (published_at desc)
@@ -671,27 +618,7 @@ describe('Seam 2b: Variant B Workbench DOM interactions', () => {
       'release:anthropics/claude-code@v2.4.0',
     ]);
 
-    // 4. Switch to Daily mode & sort by 原生增量 -> uses delta_24h desc
-    fireEvent.click(deltaBtn);
-    fireEvent.click(screen.getByRole('button', { name: '今日新增' }));
-    await waitFor(() => {
-      expect(screen.getByRole('status').textContent).toContain('今日新增');
-    });
-    const expectedDailyByDelta = [...SAMPLE_DAILY_17.signals]
-      .sort(
-        (a, b) =>
-          b.primary_metric.delta_24h - a.primary_metric.delta_24h || b.jomo_score - a.jomo_score,
-      )
-      .map((s) => s.id);
-    expect(getRowIds()).toEqual(expectedDailyByDelta);
-
-    // Switch back to Monthly
-    fireEvent.click(screen.getByRole('button', { name: '本月增长榜' }));
-    await waitFor(() => {
-      expect(screen.queryByRole('status')).toBeNull();
-    });
-
-    // 5. Flat crawled-website capsules: hidden on 'all', visible on specific Section (incl. models-benchmarks & package-pulse)
+    // 4. Flat crawled-website capsules: hidden on 'all', visible on specific Section (incl. models-benchmarks & package-pulse)
     expect(document.querySelector('.vb-source-strip')).toBeNull();
 
     const rail = screen.getByLabelText('栏目与来源站点导航');
@@ -742,7 +669,7 @@ describe('Seam 2b: Variant B Workbench DOM interactions', () => {
     fireEvent.click(rows[2]!);
     expect(inspector.classList.contains('is-drawer-open')).toBe(true);
     expect(backdrop.classList.contains('is-open')).toBe(true);
-    expect(within(inspector).getByText(/Native Sparse Decoding/)).toBeTruthy();
+    expect(within(inspector).getByText(/LLM inference in C\/C\+\+ with native multimodal/)).toBeTruthy();
 
     // 2. Clicking backdrop closes drawer
     fireEvent.click(backdrop);

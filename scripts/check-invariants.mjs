@@ -136,6 +136,64 @@ if (!fs.existsSync(forbiddenJsonPath)) {
   }
 }
 
+// 5. ADR 0004: Monthly-only Editions & zero synthetic JOMO Score in production code and fixtures
+const DEPRECATED_CONTRACT_PATTERNS = [
+  /\bjomo_score\b/,
+  /\bscore_breakdown\b/,
+  /\btop_jomo_score\b/,
+  /\bcooldown_hidden_count\b/,
+  /\bcooldown_break\b/,
+  /\blatest_daily\b/,
+  /\bdaily_dates\b/,
+  /editions\/daily/,
+];
+
+for (const dirName of ['pipeline', 'src', 'shared']) {
+  const files = walkFiles(path.join(ROOT, dirName), ['.ts', '.tsx', '.astro', '.mjs', '.js']);
+  for (const file of files) {
+    const rel = path.relative(ROOT, file);
+    // shared/validators.ts intentionally enumerates deprecated field names to reject them at runtime
+    if (rel === 'shared/validators.ts') continue;
+    const lines = fs.readFileSync(file, 'utf-8').split('\n');
+    lines.forEach((line, idx) => {
+      if (line.trim().startsWith('//') || line.trim().startsWith('*')) return;
+      for (const re of DEPRECATED_CONTRACT_PATTERNS) {
+        if (re.test(line)) {
+          errors.push(
+            `[adr-0004-monthly-native] ${rel}:${idx + 1} references deprecated synthetic-score/daily field (${re.source}).`,
+          );
+        }
+      }
+    });
+  }
+}
+
+if (fs.existsSync(path.join(ROOT, 'fixtures/editions/daily'))) {
+  errors.push('[adr-0004-monthly-native] Deprecated fixtures/editions/daily directory must be removed.');
+}
+
+const fixtureIndexPath = path.join(ROOT, 'fixtures/editions/index.json');
+if (fs.existsSync(fixtureIndexPath)) {
+  const idx = JSON.parse(fs.readFileSync(fixtureIndexPath, 'utf-8'));
+  if ('latest_daily' in idx || 'daily_dates' in idx) {
+    errors.push('[adr-0004-monthly-native] fixtures/editions/index.json must not contain latest_daily or daily_dates.');
+  }
+  if (!Array.isArray(idx.months) || idx.months.some((m) => !m || typeof m.section_counts !== 'object')) {
+    errors.push('[adr-0004-monthly-native] fixtures/editions/index.json months[] entries must include section_counts.');
+  }
+}
+
+const fixtureMonthlyFiles = walkFiles(path.join(ROOT, 'fixtures/editions/monthly'), ['.json']);
+for (const file of fixtureMonthlyFiles) {
+  const rel = path.relative(ROOT, file);
+  const content = fs.readFileSync(file, 'utf-8');
+  for (const re of DEPRECATED_CONTRACT_PATTERNS) {
+    if (re.test(content)) {
+      errors.push(`[adr-0004-monthly-native] ${rel} contains deprecated field (${re.source}).`);
+    }
+  }
+}
+
 if (errors.length > 0) {
   console.error(`Static invariant check FAILED (${errors.length} issue(s)):\n`);
   for (const err of errors) {

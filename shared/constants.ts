@@ -160,7 +160,7 @@ export const SECTIONS: readonly SectionMetadata[] = [
     id: 'package-pulse',
     name: '生态风向标',
     en: 'PYPI & NPM PULSE',
-    desc: '16 个核心 AI SDK / CLI 包日均下载量与周期环比增速（不参与 JOMO Score 混排）',
+    desc: '16 个核心 AI SDK / CLI 包日均下载量与周期环比增速',
     defaultTag: '生态与工具链',
     sites: [
       { name: 'PyPI', url: 'https://pypistats.org/' },

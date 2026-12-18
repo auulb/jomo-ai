@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {
   SECTION_IDS,
+  resolveWebsiteSourceId,
   validateEdition,
   validateEditionIndex,
   validateSnapshot,
@@ -13,7 +14,7 @@ import {
   type Snapshot,
   type SnapshotSignal,
   type SourceHealth,
-  type SourcesConfig,
+  type SourceMetricEntry,
 } from '@shared/index';
 import {
   awesomeMcpAdapter,
@@ -37,10 +38,10 @@ import {
   mergeCanonicalObservations,
 } from './canonical';
 import { loadCreatorsConfig, loadSourcesConfig } from './config-loader';
-import { applyDailyCooldown, loadCooldownState } from './cooldown';
 import { formatDateInShanghai } from './date-utils';
 import { createFetchHttpClient } from './http';
 import { localizeRollupAndBackfill } from './localization/index';
+import { countCoveredSources } from './ranking';
 import {
   DEFAULT_SOURCE_MAX_RETRIES,
   DEFAULT_SOURCE_RETRY_BASE_DELAY_MS,
@@ -58,18 +59,14 @@ import {
   loadMonthlyRollup,
   loadRecentSnapshotObservations,
   updateMonthlyRollup,
-  type DailyComputedSignal,
   type MonthlyRollup,
   type RollupSignalRecord,
 } from './rollup';
-import { scoreSignalForWindow } from './scoring';
 import {
   capSignalsPerSection,
-  DAILY_EDITION_RETENTION_COUNT,
   freezePriorMonths,
   MONTHLY_SECTION_CAP,
   pruneExpiredMonthlyRollups,
-  pruneOldDailyEditions,
   pruneOldSnapshots,
   writeJsonAtomic,
 } from './storage';
@@ -109,24 +106,21 @@ function formatMonthLabel(monthStr: string): string {
 function buildValidatedMonthlyEditionFromRollup(
   rollup: MonthlyRollup,
   monthStr: string,
-  dateStr: string,
   isoStr: string,
   sourceHealth: SourceHealth[],
-  sourcesConfig: SourcesConfig,
   label: string,
 ): { edition: Edition; packages: { pypi: PackagePulseItem[]; npm: PackagePulseItem[] } } {
   const packages = buildPackagePulseFromRollup(rollup);
   const monthlySignals = Object.values(rollup.signals).map((rec) =>
-    rollupRecordToMonthlySignal(rec, dateStr, sourcesConfig),
+    rollupRecordToMonthlySignal(rec),
   );
   const edition = buildEdition(
-    'monthly',
     monthStr,
     isoStr,
     monthlySignals,
     sourceHealth,
     packages,
-    { cooldownHiddenCount: 0, frozen: false },
+    { frozen: false },
   );
   const validation = validateEdition(edition);
   if (!validation.ok) {
@@ -135,14 +129,34 @@ function buildValidatedMonthlyEditionFromRollup(
   return { edition, packages };
 }
 
+function readMonthSectionCountsFromDisk(
+  dataDir: string,
+  period: string,
+): Partial<Record<SectionId, number>> {
+  const monthlyPath = path.join(dataDir, 'editions/monthly', `${period}.json`);
+  if (!fs.existsSync(monthlyPath)) return {};
+  try {
+    const parsed = JSON.parse(fs.readFileSync(monthlyPath, 'utf-8')) as Partial<Edition>;
+    return parsed.meta?.stats?.section_counts ?? {};
+  } catch {
+    return {};
+  }
+}
+
 function buildMergedMonthsIndex(
+  dataDir: string,
   previousIndex: EditionIndex | null,
   monthStr: string,
   totalSignals: number,
+  sectionCounts: Partial<Record<SectionId, number>>,
 ): EditionIndex['months'] {
   const existingMonths = (previousIndex?.months ?? [])
     .filter((m) => m.period !== monthStr)
-    .map((m) => (m.period < monthStr ? { ...m, frozen: true } : m));
+    .map((m) => ({
+      ...m,
+      frozen: m.period < monthStr ? true : m.frozen,
+      section_counts: m.section_counts ?? readMonthSectionCountsFromDisk(dataDir, m.period),
+    }));
   return [
     {
       period: monthStr,
@@ -150,6 +164,7 @@ function buildMergedMonthsIndex(
       frozen: false,
       total_signals: totalSignals,
       path: `editions/monthly/${monthStr}.json`,
+      section_counts: sectionCounts,
     },
     ...existingMonths,
   ].sort((a, b) => b.period.localeCompare(a.period));
@@ -157,7 +172,6 @@ function buildMergedMonthsIndex(
 
 function pruneDataRetention(dataDir: string, dateStr: string, monthStr: string): void {
   pruneOldSnapshots(dataDir, dateStr);
-  pruneOldDailyEditions(dataDir, DAILY_EDITION_RETENTION_COUNT);
   pruneExpiredMonthlyRollups(dataDir, monthStr);
 }
 
@@ -183,47 +197,34 @@ function buildSectionCounts(signals: readonly Signal[]): Partial<Record<SectionI
 }
 
 function buildEdition(
-  type: 'monthly' | 'daily',
   period: string,
   generatedAt: string,
   signals: Signal[],
   sourceHealth: SourceHealth[],
   packages: { pypi: PackagePulseItem[]; npm: PackagePulseItem[] },
   options: {
-    cooldownHiddenCount?: number;
     frozen?: boolean;
   } = {},
 ): Edition {
-  const sorted = [...signals].sort(
-    (a, b) =>
-      b.jomo_score - a.jomo_score ||
-      (type === 'monthly'
-        ? b.primary_metric.delta_month - a.primary_metric.delta_month
-        : b.primary_metric.delta_24h - a.primary_metric.delta_24h) ||
-      a.id.localeCompare(b.id),
-  );
-  const publishedSignals =
-    type === 'monthly' ? capSignalsPerSection(sorted, MONTHLY_SECTION_CAP) : sorted;
-  const topSignal = publishedSignals[0] ?? sorted[0];
+  const publishedSignals = capSignalsPerSection(signals, MONTHLY_SECTION_CAP);
   const healthySources = sourceHealth.filter((h) => h.ok).length;
-  const sectionCounts = buildSectionCounts(sorted);
+  const coveredSources = countCoveredSources(publishedSignals, packages);
+  const sectionCounts = buildSectionCounts(signals);
   sectionCounts['package-pulse'] = packages.pypi.length + packages.npm.length;
 
   return {
     schema_version: 1,
-    type,
+    type: 'monthly',
     period,
     generated_at: generatedAt,
     frozen: options.frozen ?? false,
     meta: {
       stats: {
-        total_signals: sorted.length,
+        total_signals: signals.length,
         published_signals: publishedSignals.length,
-        top_jomo_score: topSignal?.jomo_score ?? 0,
-        top_signal_title: topSignal?.title_zh ?? '',
+        covered_sources: coveredSources,
         healthy_sources: healthySources,
         total_sources: sourceHealth.length,
-        cooldown_hidden_count: options.cooldownHiddenCount ?? 0,
         section_counts: sectionCounts,
       },
     },
@@ -232,29 +233,26 @@ function buildEdition(
   };
 }
 
-function rollupRecordToMonthlySignal(
-  rec: RollupSignalRecord,
-  dateStr: string,
-  sourcesConfig: SourcesConfig,
-): Signal {
-  const { score, breakdown } = scoreSignalForWindow(
-    {
-      id: rec.id,
-      section: rec.section,
-      primarySourceId: rec.primary_source_id,
-      metricKind: rec.metric_kind,
-      ...(rec.badge ? { badge: rec.badge } : {}),
-      delta: rec.max_delta_month,
-      isEventSource: rec.is_event_source,
-      ...(rec.event_prior_tier ? { eventPriorTier: rec.event_prior_tier } : {}),
-      ...(rec.event_prior_score !== undefined ? { eventPriorScore: rec.event_prior_score } : {}),
-      publishedAt: rec.published_at,
-      sources: rec.sources,
-    },
-    'monthly',
-    dateStr,
-    sourcesConfig,
-  );
+function rollupRecordToMonthlySignal(rec: RollupSignalRecord): Signal {
+  const primaryWebsiteId = resolveWebsiteSourceId(rec.primary_source_id, rec.id);
+  const normalizedSources: Record<string, SourceMetricEntry> = {};
+
+  for (const [key, entry] of Object.entries(rec.sources)) {
+    const resolvedKey = resolveWebsiteSourceId(key, rec.id);
+    const prev = normalizedSources[resolvedKey];
+    if (!prev || (entry.raw_value ?? 0) >= (prev.raw_value ?? 0)) {
+      normalizedSources[resolvedKey] = { ...entry };
+    }
+  }
+
+  const primaryEntry = normalizedSources[primaryWebsiteId];
+  if (primaryEntry && !rec.is_event_source) {
+    normalizedSources[primaryWebsiteId] = {
+      ...primaryEntry,
+      raw_value: rec.max_seen_value,
+      raw_delta: rec.max_delta_month,
+    };
+  }
 
   return {
     id: rec.id,
@@ -270,82 +268,22 @@ function rollupRecordToMonthlySignal(
     published_at: rec.published_at,
     first_seen_at: rec.first_seen_at,
     last_seen_at: rec.last_seen_at,
-    jomo_score: score,
-    score_breakdown: breakdown,
     primary_metric: {
       source: rec.primary_source_label,
+      source_id: primaryWebsiteId,
       kind: rec.metric_kind,
       baseline: rec.baseline,
       current: rec.max_seen_value,
       delta_24h: rec.last_delta_24h,
       delta_month: rec.max_delta_month,
+      delta_kind: rec.is_event_source ? 'event' : 'monthly',
       unit_label: rec.unit_label,
       ...(rec.badge ? { badge: rec.badge } : {}),
     },
-    sources: rec.sources,
+    sources: normalizedSources,
     co_sources: rec.co_sources,
     related_ids: rec.related_ids,
     is_newborn_month: rec.is_newborn_month,
-    cooldown_break: false,
-  };
-}
-
-function dailyComputedToSignal(
-  item: DailyComputedSignal,
-  dateStr: string,
-  sourcesConfig: SourcesConfig,
-): Signal {
-  const rec = item.record;
-  const { score, breakdown } = scoreSignalForWindow(
-    {
-      id: rec.id,
-      section: rec.section,
-      primarySourceId: rec.primary_source_id,
-      metricKind: rec.metric_kind,
-      ...(rec.badge ? { badge: rec.badge } : {}),
-      delta: item.delta24h,
-      isEventSource: rec.is_event_source,
-      ...(rec.event_prior_tier ? { eventPriorTier: rec.event_prior_tier } : {}),
-      ...(rec.event_prior_score !== undefined ? { eventPriorScore: rec.event_prior_score } : {}),
-      publishedAt: rec.published_at,
-      sources: item.todaySources,
-    },
-    'daily',
-    dateStr,
-    sourcesConfig,
-  );
-
-  return {
-    id: rec.id,
-    section: rec.section,
-    title_en: rec.title_en,
-    title_zh: rec.title_zh,
-    summary_zh: rec.summary_zh,
-    raw_summary_en: rec.raw_summary_en,
-    tags: rec.tags,
-    translation_status: rec.translation_status,
-    url: rec.url,
-    ...(rec.papers_cool_url ? { papers_cool_url: rec.papers_cool_url } : {}),
-    published_at: rec.published_at,
-    first_seen_at: rec.first_seen_at,
-    last_seen_at: rec.last_seen_at,
-    jomo_score: score,
-    score_breakdown: breakdown,
-    primary_metric: {
-      source: rec.primary_source_label,
-      kind: rec.metric_kind,
-      baseline: rec.baseline,
-      current: item.effectiveCurrent,
-      delta_24h: item.delta24h,
-      delta_month: rec.max_delta_month,
-      unit_label: rec.unit_label,
-      ...(rec.badge ? { badge: rec.badge } : {}),
-    },
-    sources: item.todaySources,
-    co_sources: item.todayCoSources,
-    related_ids: rec.related_ids,
-    is_newborn_month: rec.is_newborn_month,
-    cooldown_break: false,
   };
 }
 
@@ -367,11 +305,9 @@ export async function runPipeline(options: PipelineOptions): Promise<PipelineRes
   const snapshotPath = path.join(options.dataDir, 'state/snapshots', `${dateStr}.json`);
   const indexPath = path.join(options.dataDir, 'editions/index.json');
   const monthlyEditionPath = path.join(options.dataDir, 'editions/monthly', `${monthStr}.json`);
-  const dailyEditionPath = path.join(options.dataDir, 'editions/daily', `${dateStr}.json`);
-  const latestDailyPath = path.join(options.dataDir, 'editions/daily/latest.json');
 
   // Backfill-only mode: skip adapter fetching, backfill degraded items in current month
-  // and (days 1..3) just-frozen prior month archive, then refresh published editions.
+  // and (days 1..3) just-frozen prior month archive, then refresh published Monthly Edition.
   if (mode === 'backfill-only') {
     freezePriorMonths(options.dataDir, monthStr);
 
@@ -404,47 +340,12 @@ export async function runPipeline(options: PipelineOptions): Promise<PipelineRes
       const { edition: monthlyEdition } = buildValidatedMonthlyEditionFromRollup(
         existingRollup,
         monthStr,
-        dateStr,
         isoStr,
         sourceHealth,
-        sourcesConfig,
         'Backfilled Monthly Edition',
       );
       writeJsonAtomic(monthlyEditionPath, monthlyEdition);
       totalPublished = monthlyEdition.signals.length;
-
-      // Also patch existing latest daily edition if present so upgraded translations reflect immediately
-      const dailyCandidates = [
-        latestDailyPath,
-        ...(previousIndex?.latest_daily
-          ? [path.join(options.dataDir, 'editions/daily', `${previousIndex.latest_daily}.json`)]
-          : []),
-      ];
-      for (const dPath of new Set(dailyCandidates)) {
-        if (!fs.existsSync(dPath)) continue;
-        try {
-          const dailyEd = JSON.parse(fs.readFileSync(dPath, 'utf-8')) as Edition;
-          let patched = false;
-          for (const sig of dailyEd.signals) {
-            const rec = existingRollup.signals[sig.id];
-            if (rec && rec.translation_status === 'llm_ok' && sig.translation_status !== 'llm_ok') {
-              sig.title_zh = rec.title_zh;
-              sig.summary_zh = rec.summary_zh;
-              sig.tags = rec.tags;
-              sig.translation_status = rec.translation_status;
-              patched = true;
-            }
-          }
-          if (patched) {
-            if (dailyEd.signals[0]) {
-              dailyEd.meta.stats.top_signal_title = dailyEd.signals[0].title_zh;
-            }
-            writeJsonAtomic(dPath, dailyEd);
-          }
-        } catch {
-          // Ignore corrupt daily files during backfill patch
-        }
-      }
     }
 
     return {
@@ -454,7 +355,6 @@ export async function runPipeline(options: PipelineOptions): Promise<PipelineRes
       snapshotPath,
       indexPath,
       monthlyEditionPath,
-      dailyEditionPath,
       sourceHealth,
       healthSummary: summarizeSourceHealth(sourceHealth),
       totalSignals: totalPublished,
@@ -476,27 +376,25 @@ export async function runPipeline(options: PipelineOptions): Promise<PipelineRes
     const { edition: monthlyEdition } = buildValidatedMonthlyEditionFromRollup(
       existingRollup,
       monthStr,
-      dateStr,
       isoStr,
       sourceHealth,
-      sourcesConfig,
       'Rebuilt Monthly Edition',
     );
     writeJsonAtomic(monthlyEditionPath, monthlyEdition);
 
     const months = buildMergedMonthsIndex(
+      options.dataDir,
       previousIndex,
       monthStr,
       monthlyEdition.meta.stats.total_signals,
+      monthlyEdition.meta.stats.section_counts,
     );
 
     const editionIndex: EditionIndex = {
       schema_version: 1,
       updated_at: isoStr,
       latest_month: monthStr,
-      latest_daily: previousIndex?.latest_daily ?? dateStr,
       months,
-      daily_dates: previousIndex?.daily_dates ?? [],
       source_health: sourceHealth,
       health_summary: healthSummary,
     };
@@ -517,7 +415,6 @@ export async function runPipeline(options: PipelineOptions): Promise<PipelineRes
       snapshotPath,
       indexPath,
       monthlyEditionPath,
-      dailyEditionPath,
       sourceHealth,
       healthSummary,
       totalSignals: monthlyEdition.signals.length,
@@ -601,7 +498,6 @@ export async function runPipeline(options: PipelineOptions): Promise<PipelineRes
       snapshotPath,
       indexPath,
       monthlyEditionPath,
-      dailyEditionPath,
       sourceHealth,
       healthSummary,
       totalSignals: 0,
@@ -626,8 +522,8 @@ export async function runPipeline(options: PipelineOptions): Promise<PipelineRes
     knownPostIds,
   );
 
-  // Update internal full 100% monthly rollup ledger first so JOMO Scores are known before localization
-  const { rollup, dailyComputed: rawDailyComputed } = updateMonthlyRollup(
+  // Update internal full 100% monthly rollup ledger first so native monthly deltas are known before localization
+  const { rollup } = updateMonthlyRollup(
     existingRollup,
     observations,
     packageObservations,
@@ -658,16 +554,12 @@ export async function runPipeline(options: PipelineOptions): Promise<PipelineRes
   });
 
   const droppedIds = locOutcome.droppedIds;
-  const dailyComputed =
-    droppedIds.size > 0
-      ? rawDailyComputed.filter((item) => !droppedIds.has(item.record.id))
-      : rawDailyComputed;
   const keptObservations =
     droppedIds.size > 0
       ? observations.filter((item) => !droppedIds.has(item.canonicalId))
       : observations;
 
-  // Persist Snapshot (excluding items dropped by one-way ai_filter)
+  // Persist daily Snapshot (excluding items dropped by one-way ai_filter) for baseline delta tracking
   const snapshotSignals: SnapshotSignal[] = keptObservations.map((item) => ({
     id: item.canonicalId,
     section: item.section,
@@ -704,76 +596,34 @@ export async function runPipeline(options: PipelineOptions): Promise<PipelineRes
   const rollupPath = path.join(options.dataDir, 'state/monthly-rollup', `${monthStr}.json`);
   writeJsonAtomic(rollupPath, rollup);
 
-  // Build Monthly & Daily Editions (apply 3-day cooldown ONLY to Daily Edition)
-  const { edition: monthlyEdition, packages } = buildValidatedMonthlyEditionFromRollup(
+  // Build and persist Monthly Edition (monthly-only per ADR 0004)
+  const { edition: monthlyEdition } = buildValidatedMonthlyEditionFromRollup(
     rollup,
     monthStr,
-    dateStr,
     isoStr,
     sourceHealth,
-    sourcesConfig,
     'Generated Monthly Edition',
   );
-  const rawDailySignals = dailyComputed.map((item) =>
-    dailyComputedToSignal(item, dateStr, sourcesConfig),
-  );
-
-  const prevCooldownState = loadCooldownState(options.dataDir, isoStr);
-  const { visibleSignals: dailySignals, cooldownHiddenCount, nextState: nextCooldownState } =
-    applyDailyCooldown(rawDailySignals, prevCooldownState, dateStr, isoStr);
-  const cooldownsPath = path.join(options.dataDir, 'state/cooldowns.json');
-  writeJsonAtomic(cooldownsPath, nextCooldownState);
-
-  const dailyEdition = buildEdition(
-    'daily',
-    dateStr,
-    isoStr,
-    dailySignals,
-    sourceHealth,
-    packages,
-    { cooldownHiddenCount, frozen: false },
-  );
-  const dailyValidation = validateEdition(dailyEdition);
-  if (!dailyValidation.ok) {
-    throw new Error(
-      `Generated Daily Edition failed validation: ${dailyValidation.errors.join('; ')}`,
-    );
-  }
-
   writeJsonAtomic(monthlyEditionPath, monthlyEdition);
-  writeJsonAtomic(dailyEditionPath, dailyEdition);
-  writeJsonAtomic(latestDailyPath, dailyEdition);
 
   // Enforce ADR 0002 month rollover freezing & tiered storage retention pruning
   freezePriorMonths(options.dataDir, monthStr);
   pruneDataRetention(options.dataDir, dateStr, monthStr);
 
-  // Merge and persist global EditionIndex
+  // Merge and persist global monthly-only EditionIndex with per-month section_counts
   const months = buildMergedMonthsIndex(
+    options.dataDir,
     previousIndex,
     monthStr,
     monthlyEdition.meta.stats.total_signals,
+    monthlyEdition.meta.stats.section_counts,
   );
-
-  const existingDailies = (previousIndex?.daily_dates ?? []).filter((d) => d.date !== dateStr);
-  const dailyDates = [
-    {
-      date: dateStr,
-      total_signals: dailyEdition.meta.stats.total_signals,
-      path: `editions/daily/${dateStr}.json`,
-    },
-    ...existingDailies,
-  ]
-    .sort((a, b) => b.date.localeCompare(a.date))
-    .slice(0, DAILY_EDITION_RETENTION_COUNT);
 
   const editionIndex: EditionIndex = {
     schema_version: 1,
     updated_at: isoStr,
     latest_month: monthStr,
-    latest_daily: dateStr,
     months,
-    daily_dates: dailyDates,
     source_health: sourceHealth,
     health_summary: healthSummary,
   };
@@ -804,7 +654,6 @@ export async function runPipeline(options: PipelineOptions): Promise<PipelineRes
     snapshotPath,
     indexPath,
     monthlyEditionPath,
-    dailyEditionPath,
     sourceHealth,
     healthSummary,
     totalSignals: monthlyEdition.signals.length,

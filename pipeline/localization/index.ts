@@ -1,12 +1,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import type { Edition, SourcesConfig } from '@shared/index';
+import { resolveWebsiteSourceId, type Edition, type SourcesConfig } from '@shared/index';
 import {
   loadMonthlyRollup,
   type MonthlyRollup,
   type RollupSignalRecord,
 } from '../rollup';
-import { scoreSignalForWindow } from '../scoring';
 import { writeJsonAtomic } from '../storage';
 import type { HttpClient } from '../types';
 import { requiresAiFilter } from './ai-filter';
@@ -40,29 +39,48 @@ export function isWithinCrossMonthGraceWindow(dateStr: string): boolean {
   return day >= 1 && day <= CROSS_MONTH_GRACE_DAYS;
 }
 
-function scoreRecordForPriority(
-  rec: RollupSignalRecord,
-  dateStr: string,
-  sourcesConfig: SourcesConfig,
-): number {
-  return scoreSignalForWindow(
-    {
-      id: rec.id,
-      section: rec.section,
-      primarySourceId: rec.primary_source_id,
-      metricKind: rec.metric_kind,
-      ...(rec.badge ? { badge: rec.badge } : {}),
-      delta: rec.max_delta_month,
-      isEventSource: rec.is_event_source,
-      ...(rec.event_prior_tier ? { eventPriorTier: rec.event_prior_tier } : {}),
-      ...(rec.event_prior_score !== undefined ? { eventPriorScore: rec.event_prior_score } : {}),
-      publishedAt: rec.published_at,
-      sources: rec.sources,
-    },
-    'monthly',
-    dateStr,
-    sourcesConfig,
-  ).score;
+function computeNativePriorityMetric(rec: RollupSignalRecord): number {
+  if (rec.is_event_source) {
+    const ts = Date.parse(rec.published_at);
+    return Number.isNaN(ts) ? 0 : ts;
+  }
+  return rec.max_delta_month > 0 ? rec.max_delta_month : rec.max_seen_value;
+}
+
+/**
+ * Orders localization candidates by per-Source native metric rank (round-robin interleaving
+ * across websites so top items from every website enter Batch 1 without cross-source starvation).
+ */
+function orderCandidatesByPerSourceNativePriority(
+  candidates: readonly LocalizationCandidate[],
+): LocalizationCandidate[] {
+  const buckets = new Map<string, LocalizationCandidate[]>();
+  for (const cand of candidates) {
+    const key = resolveWebsiteSourceId(cand.primarySourceId, cand.id);
+    const list = buckets.get(key);
+    if (list) {
+      list.push(cand);
+    } else {
+      buckets.set(key, [cand]);
+    }
+  }
+
+  const orderedKeys = [...buckets.keys()].sort();
+  let maxLen = 0;
+  for (const key of orderedKeys) {
+    const list = buckets.get(key)!;
+    list.sort((a, b) => b.priorityMetric - a.priorityMetric || a.id.localeCompare(b.id));
+    if (list.length > maxLen) maxLen = list.length;
+  }
+
+  const interleaved: LocalizationCandidate[] = [];
+  for (let rank = 0; rank < maxLen; rank += 1) {
+    for (const key of orderedKeys) {
+      const item = buckets.get(key)![rank];
+      if (item) interleaved.push(item);
+    }
+  }
+  return interleaved;
 }
 
 function applyResultToRollupRecord(rec: RollupSignalRecord, res: LocalizedItemResult): void {
@@ -119,11 +137,11 @@ export interface LocalizeRollupOutcome {
 /**
  * Orchestrates Ticket 06 localization across:
  * 1. 60-day SHA-256 content-hash cache (zero-LLM reuse when hash unchanged & llm_ok)
- * 2. Fresh/updated current-month signals (ordered by JOMO Score desc, processed first)
+ * 2. Fresh/updated current-month signals (ordered by per-Source native metric priority first)
  * 3. Backfill queue of historical degraded (mt_fallback / pending) signals from current month
  *    AND (during days 1..3 of a new month) the just-frozen prior month archive,
  *    strictly capped at 50/day after current-day fresh items.
- * 4. One-way `ai_filter` drops applied cleanly to rollup & dailyComputed.
+ * 4. One-way `ai_filter` drops applied cleanly to rollup & snapshots.
  */
 export async function localizeRollupAndBackfill(
   options: LocalizeRollupOptions,
@@ -180,7 +198,7 @@ export async function localizeRollupAndBackfill(
         metricValue: rec.max_seen_value,
         unitLabel: rec.unit_label,
         ...(rec.badge ? { badge: rec.badge } : {}),
-        jomoScore: scoreRecordForPriority(rec, dateStr, sourcesConfig),
+        priorityMetric: computeNativePriorityMetric(rec),
         requiresAiFilter: requiresAiFilter(rec.primary_source_id, rec.ai_filter_applied, sourcesConfig),
         contentHash,
       });
@@ -216,7 +234,7 @@ export async function localizeRollupAndBackfill(
       metricValue: rec.max_seen_value,
       unitLabel: rec.unit_label,
       ...(rec.badge ? { badge: rec.badge } : {}),
-      jomoScore: scoreRecordForPriority(rec, dateStr, sourcesConfig),
+      priorityMetric: computeNativePriorityMetric(rec),
       requiresAiFilter: requiresAiFilter(rec.primary_source_id, rec.ai_filter_applied, sourcesConfig),
       contentHash,
     };
@@ -279,14 +297,20 @@ export async function localizeRollupAndBackfill(
         priorMonthBackfillCandidates.push({
           id: sig.id,
           section: sig.section,
-          primarySourceId: prevRollup?.signals[sig.id]?.primary_source_id ?? sig.primary_metric.source,
+          primarySourceId:
+            prevRollup?.signals[sig.id]?.primary_source_id ??
+            sig.primary_metric.source_id ??
+            sig.primary_metric.source,
           primarySourceLabel: sig.primary_metric.source,
           titleEn: sig.title_en,
           rawSummaryEn: rawSummary,
           metricValue: sig.primary_metric.current,
           unitLabel: sig.primary_metric.unit_label,
           ...(sig.primary_metric.badge ? { badge: sig.primary_metric.badge } : {}),
-          jomoScore: sig.jomo_score,
+          priorityMetric:
+            sig.primary_metric.delta_month > 0
+              ? sig.primary_metric.delta_month
+              : sig.primary_metric.current,
           requiresAiFilter: false, // Already published in prior month; never drop during backfill
           contentHash,
         });
@@ -297,16 +321,14 @@ export async function localizeRollupAndBackfill(
     }
   }
 
-  // 3. Order queues: Fresh high-JOMO items FIRST, followed by Backfill queue capped at 50/day
-  const sortByScoreDesc = (a: LocalizationCandidate, b: LocalizationCandidate) =>
-    b.jomoScore - a.jomoScore || a.id.localeCompare(b.id);
+  // 3. Order queues: Fresh per-Source top items FIRST, followed by Backfill queue capped at 50/day
+  const orderedFresh = orderCandidatesByPerSourceNativePriority(freshCandidates);
+  const combinedBackfill = orderCandidatesByPerSourceNativePriority([
+    ...currentMonthBackfillCandidates,
+    ...priorMonthBackfillCandidates,
+  ]).slice(0, MAX_DAILY_BACKFILL);
 
-  freshCandidates.sort(sortByScoreDesc);
-  const combinedBackfill = [...currentMonthBackfillCandidates, ...priorMonthBackfillCandidates]
-    .sort(sortByScoreDesc)
-    .slice(0, MAX_DAILY_BACKFILL);
-
-  const orderedQueue = [...freshCandidates, ...combinedBackfill];
+  const orderedQueue = [...orderedFresh, ...combinedBackfill];
 
   // 4. Execute 4-tier waterfall
   const results =
@@ -383,10 +405,6 @@ export async function localizeRollupAndBackfill(
     }
 
     if (prevMonthDirtyFromCache || prevMonthDirtyFromLlm) {
-      // Keep top_signal_title consistent if top signal was backfilled, and keep frozen: true
-      if (prevMonthlyEdition.signals[0]) {
-        prevMonthlyEdition.meta.stats.top_signal_title = prevMonthlyEdition.signals[0].title_zh;
-      }
       prevMonthlyEdition.frozen = true;
       writeJsonAtomic(prevMonthlyPath, prevMonthlyEdition);
       if (prevRollup && fs.existsSync(prevRollupPath)) {

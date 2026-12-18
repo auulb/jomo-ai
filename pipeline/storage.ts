@@ -1,11 +1,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import type { SectionId, Signal } from '@shared/index';
+import type { Signal } from '@shared/index';
+import { rankAndCapMonthlySignals } from './ranking';
 import { daysBetweenDates, monthsBetweenPeriods, type MonthlyRollup } from './rollup';
 
 export const MONTHLY_SECTION_CAP = 60;
 export const SNAPSHOT_RETENTION_DAYS = 45;
-export const DAILY_EDITION_RETENTION_COUNT = 7;
 export const FROZEN_ROLLUP_RETENTION_MONTHS = 6;
 
 export function writeJsonAtomic(filePath: string, data: unknown): void {
@@ -17,24 +17,13 @@ export function writeJsonAtomic(filePath: string, data: unknown): void {
 
 /**
  * Caps Monthly Edition published signals to Top `limitPerSection` (default 60) per Section
- * while preserving the overall JOMO Score descending sort order.
+ * using balanced per-Source quota retention and strict Native Metric ordering.
  */
 export function capSignalsPerSection(
-  sortedSignals: readonly Signal[],
+  signals: readonly Signal[],
   limitPerSection = MONTHLY_SECTION_CAP,
 ): Signal[] {
-  const counts = new Map<SectionId, number>();
-  const kept: Signal[] = [];
-
-  for (const sig of sortedSignals) {
-    const count = counts.get(sig.section) ?? 0;
-    if (count < limitPerSection) {
-      counts.set(sig.section, count + 1);
-      kept.push(sig);
-    }
-  }
-
-  return kept;
+  return rankAndCapMonthlySignals(signals, limitPerSection);
 }
 
 function freezeMonthlyJsonFilesInDir(dir: string, currentMonth: string): void {
@@ -88,31 +77,6 @@ export function pruneOldSnapshots(
       fs.rmSync(path.join(snapsDir, file), { force: true });
       removed.push(file);
     }
-  }
-
-  return removed;
-}
-
-/**
- * Enforces 7-day rolling retention for dated `editions/daily/YYYY-MM-DD.json` files
- * (never deletes `editions/daily/latest.json`).
- */
-export function pruneOldDailyEditions(
-  dataDir: string,
-  retentionCount = DAILY_EDITION_RETENTION_COUNT,
-): string[] {
-  const dailyDir = path.join(dataDir, 'editions/daily');
-  const removed: string[] = [];
-  if (!fs.existsSync(dailyDir)) return removed;
-
-  const datedFiles = fs
-    .readdirSync(dailyDir)
-    .filter((f) => /^\d{4}-\d{2}-\d{2}\.json$/.test(f))
-    .sort((a, b) => b.localeCompare(a)); // newest first
-
-  for (const staleFile of datedFiles.slice(retentionCount)) {
-    fs.rmSync(path.join(dailyDir, staleFile), { force: true });
-    removed.push(staleFile);
   }
 
   return removed;

@@ -756,10 +756,10 @@ describe('Seam 1 (Review Fixes): Cross-day primary-source & metric-kind transiti
   });
 });
 
-describe('Seam 1 (Review Fixes): Daily 3-day cooldown edge cases', () => {
+describe('Seam 1 (Review Fixes): Same-day idempotent monthly rollup re-runs without cooldown/daily artifacts', () => {
   const tempDirs: string[] = [];
 
-  function makeTempDir(prefix = 'jomo-fix-cd-'): string {
+  function makeTempDir(prefix = 'jomo-fix-idem-'): string {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), prefix));
     tempDirs.push(dir);
     return dir;
@@ -771,7 +771,7 @@ describe('Seam 1 (Review Fixes): Daily 3-day cooldown edge cases', () => {
     }
   });
 
-  it('allows Day-1 delta=0 incumbents to break cooldown when Day-2 delta>0 and preserves cooldown_break=true on same-day full re-runs', async () => {
+  it('accumulates multi-day deltas accurately across Day-1 delta=0 incumbents and remains idempotent on same-day full re-runs without creating cooldown state', async () => {
     const dataDir = makeTempDir();
 
     const makeAdapter = (zeroIncumbentStars: number, surgingStars: number, surgingNativeDelta: number): SourceAdapter => ({
@@ -834,7 +834,7 @@ describe('Seam 1 (Review Fixes): Daily 3-day cooldown edge cases', () => {
       env: {},
     });
 
-    // Day 2 Run 1: zero-day1-incumbent gains +300 stars (> 0); surging-agent gains +200 stars (>= 1.5 * 100)
+    // Day 2 Run 1: zero-day1-incumbent gains +300 stars; surging-agent gains +200 stars (total monthly +300)
     await runPipeline({
       dataDir,
       configDir: CONFIG_DIR,
@@ -845,16 +845,16 @@ describe('Seam 1 (Review Fixes): Daily 3-day cooldown edge cases', () => {
     });
 
     const day2Run1 = JSON.parse(
-      fs.readFileSync(path.join(dataDir, 'editions/daily/2026-12-11.json'), 'utf-8'),
+      fs.readFileSync(path.join(dataDir, 'editions/monthly/2026-12.json'), 'utf-8'),
     );
-    const incRun1 = day2Run1.signals.find((s: { id: string }) => s.id === 'repo:org/zero-day1-incumbent');
-    const surgeRun1 = day2Run1.signals.find((s: { id: string }) => s.id === 'repo:org/surging-agent');
-    expect(incRun1).toBeDefined();
-    expect(incRun1.cooldown_break).toBe(true);
-    expect(surgeRun1).toBeDefined();
-    expect(surgeRun1.cooldown_break).toBe(true);
+    expect(day2Run1.signals.find((s: { id: string }) => s.id === 'repo:org/zero-day1-incumbent')).toMatchObject({
+      primary_metric: { baseline: 5000, current: 5300, delta_month: 300 },
+    });
+    expect(day2Run1.signals.find((s: { id: string }) => s.id === 'repo:org/surging-agent')).toMatchObject({
+      primary_metric: { baseline: 900, current: 1200, delta_month: 300 },
+    });
 
-    // Day 2 Run 2 (same-day idempotent re-run): BOTH must still preserve cooldown_break = true!
+    // Day 2 Run 2 (same-day idempotent re-run): monthly deltas stay exact and no cooldown/daily files exist
     await runPipeline({
       dataDir,
       configDir: CONFIG_DIR,
@@ -865,14 +865,13 @@ describe('Seam 1 (Review Fixes): Daily 3-day cooldown edge cases', () => {
     });
 
     const day2Run2 = JSON.parse(
-      fs.readFileSync(path.join(dataDir, 'editions/daily/2026-12-11.json'), 'utf-8'),
+      fs.readFileSync(path.join(dataDir, 'editions/monthly/2026-12.json'), 'utf-8'),
     );
-    const incRun2 = day2Run2.signals.find((s: { id: string }) => s.id === 'repo:org/zero-day1-incumbent');
-    const surgeRun2 = day2Run2.signals.find((s: { id: string }) => s.id === 'repo:org/surging-agent');
-    expect(incRun2).toBeDefined();
-    expect(incRun2.cooldown_break).toBe(true);
-    expect(surgeRun2).toBeDefined();
-    expect(surgeRun2.cooldown_break).toBe(true);
+    expect(day2Run2.signals.find((s: { id: string }) => s.id === 'repo:org/zero-day1-incumbent')).toMatchObject({
+      primary_metric: { baseline: 5000, current: 5300, delta_month: 300 },
+    });
+    expect(fs.existsSync(path.join(dataDir, 'state/cooldowns.json'))).toBe(false);
+    expect(fs.existsSync(path.join(dataDir, 'editions/daily'))).toBe(false);
   });
 });
 
@@ -941,10 +940,12 @@ describe('Seam 1 (Review Fixes): Benchmarks same-rank wording & GitHub Releases 
       env: {},
     });
 
-    const daily2 = JSON.parse(
-      fs.readFileSync(path.join(dataDir, 'editions/daily/2026-12-11.json'), 'utf-8'),
+    const monthly2 = JSON.parse(
+      fs.readFileSync(path.join(dataDir, 'editions/monthly/2026-12.json'), 'utf-8'),
     );
-    const sig = daily2.signals.find((s: { id: string }) => s.id.startsWith('bench:swebench:'));
+    const sig = monthly2.signals.find(
+      (s: { id: string }) => s.id.startsWith('bench:swebench:') && s.id.endsWith('2026-12-11'),
+    );
     expect(sig).toBeDefined();
     expect(sig.summary_zh).toContain('蝉联第 1 名（得分由 70.2% 升至 72.8%');
     expect(sig.summary_zh).not.toContain('排名由第 1 名升至第 1 名');
@@ -986,11 +987,11 @@ describe('Seam 1 (Review Fixes): Benchmarks same-rank wording & GitHub Releases 
       env: {},
     });
 
-    const daily1 = JSON.parse(
-      fs.readFileSync(path.join(dataDir, 'editions/daily/2026-12-16.json'), 'utf-8'),
+    const snap1 = JSON.parse(
+      fs.readFileSync(path.join(dataDir, 'state/snapshots/2026-12-16.json'), 'utf-8'),
     );
     expect(
-      daily1.signals.some((s: { id: string }) => s.id === 'release:anthropics/claude-code@v3.0.0'),
+      snap1.signals.some((s: { id: string }) => s.id === 'release:anthropics/claude-code@v3.0.0'),
     ).toBe(true);
 
     // Day 2: HTTP 200 with changed ETag (edited notes), same tag_name v3.0.0 -> MUST NOT re-emit!
@@ -1005,11 +1006,11 @@ describe('Seam 1 (Review Fixes): Benchmarks same-rank wording & GitHub Releases 
       env: {},
     });
 
-    const daily2 = JSON.parse(
-      fs.readFileSync(path.join(dataDir, 'editions/daily/2026-12-17.json'), 'utf-8'),
+    const snap2 = JSON.parse(
+      fs.readFileSync(path.join(dataDir, 'state/snapshots/2026-12-17.json'), 'utf-8'),
     );
     expect(
-      daily2.signals.some((s: { id: string }) => s.id === 'release:anthropics/claude-code@v3.0.0'),
+      snap2.signals.some((s: { id: string }) => s.id === 'release:anthropics/claude-code@v3.0.0'),
     ).toBe(false);
   });
 });

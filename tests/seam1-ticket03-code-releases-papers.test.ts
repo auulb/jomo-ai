@@ -274,8 +274,9 @@ describe('Ticket 03 — Seam 1 E2E: open-source, releases, papers', () => {
       delta_24h: 1180,
       delta_month: 11420,
     });
-    // Both sources belong to platform group "github" -> no inflated co-occurrence bonus
-    expect(sandbox.score_breakdown.co_occurrence).toBe(0);
+    // Both sources belong to platform group "github" -> zero duplicate co-occurrence badges
+    expect(sandbox.co_sources).toEqual([]);
+    expect(sandbox.primary_metric.source_id).toBe('github_trending');
 
     // 2. Weekly-only AI repo (sgl-project/sglang) is included with estimated daily delta (2100/7 = 300)
     const sglang = byId.get('repo:sgl-project/sglang');
@@ -459,17 +460,20 @@ describe('Ticket 03 — Seam 1 E2E: open-source, releases, papers', () => {
     // Old Cursor changelog entry (> 30 days) excluded
     expect(byId.has('changelog:cursor@2026-11-01')).toBe(false);
 
-    // Event prior scoring hierarchy: Major (tier1: 68..72) > Cursor Changelog (tier2: 58..65) > Minor (tier3 upper) > Patch (tier3 lower)
-    expect(claudeMajor.score_breakdown.base).toBeGreaterThanOrEqual(68);
-    expect(claudeMajor.score_breakdown.base).toBeLessThanOrEqual(72);
-    expect(cursorRecent.score_breakdown.base).toBeGreaterThanOrEqual(58);
-    expect(cursorRecent.score_breakdown.base).toBeLessThanOrEqual(65);
-    expect(codexMinor.score_breakdown.base).toBeGreaterThan(langgraphPatch.score_breakdown.base);
-    expect(codexMinor.score_breakdown.base).toBeGreaterThanOrEqual(44);
-    expect(codexMinor.score_breakdown.base).toBeLessThanOrEqual(54);
-    expect(langgraphPatch.score_breakdown.base).toBeGreaterThanOrEqual(44);
+    // Event-driven releases/changelog carry native delta_kind: 'event' and website source_ids
+    expect(claudeMajor.primary_metric).toMatchObject({
+      source_id: 'github_releases',
+      delta_kind: 'event',
+      badge: 'v3.0.0',
+    });
+    expect(cursorRecent.primary_metric).toMatchObject({
+      source_id: 'cursor_changelog',
+      delta_kind: 'event',
+    });
+    expect(codexMinor.primary_metric.delta_kind).toBe('event');
+    expect(langgraphPatch.primary_metric.delta_kind).toBe('event');
 
-    // Day 2: ETag / If-None-Match conditional request returns 304 -> zero new Daily noise while Monthly retains release
+    // Day 2: ETag / If-None-Match conditional request returns 304 -> zero re-emission in Day 2 Snapshot while Monthly retains release
     isDay2 = true;
     const day2Result = await runPipeline({
       dataDir,
@@ -487,15 +491,15 @@ describe('Ticket 03 — Seam 1 E2E: open-source, releases, papers', () => {
     );
     expect(claudeDay2Req?.headers?.['If-None-Match']).toBe('"claude-etag-v3"');
 
-    const day2Daily = JSON.parse(
-      fs.readFileSync(path.join(dataDir, 'editions/daily/2026-12-18.json'), 'utf-8'),
+    const day2Snapshot = JSON.parse(
+      fs.readFileSync(path.join(dataDir, 'state/snapshots/2026-12-18.json'), 'utf-8'),
     );
     const day2Monthly = JSON.parse(
       fs.readFileSync(path.join(dataDir, 'editions/monthly/2026-12.json'), 'utf-8'),
     );
-    // 304 Not Modified did not re-emit unchanged release into Day 2 Daily
+    // 304 Not Modified did not re-emit unchanged release into Day 2 Snapshot
     expect(
-      day2Daily.signals.some(
+      day2Snapshot.signals.some(
         (s: { id: string }) => s.id === 'release:anthropics/claude-code@v3.0.0',
       ),
     ).toBe(false);
@@ -598,7 +602,7 @@ describe('Ticket 03 — Seam 1 E2E: open-source, releases, papers', () => {
       'hf_daily_papers',
     ]);
     expect(artRl.related_ids).toContain('repo:berkeley-rl/artrl');
-    expect(artRl.score_breakdown.co_occurrence).toBeGreaterThanOrEqual(20);
+    expect(artRl.co_sources).toEqual(expect.arrayContaining([expect.stringContaining('AlphaXiv'), 'arXiv']));
 
     // 5. Bidirectional paper <-> repo related_ids without swallowing each other!
     const lorikeetPaper = byId.get('paper:2612.26249');

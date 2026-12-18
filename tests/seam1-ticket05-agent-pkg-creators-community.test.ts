@@ -364,14 +364,14 @@ describe('Seam 1 (Ticket 05 Slice 2): agent-ecosystem parsers & end-to-end inges
     });
     expect(day2Res.aborted).toBe(false);
 
-    const day2Daily = JSON.parse(
-      fs.readFileSync(path.join(dataDir, 'editions/daily/2026-12-18.json'), 'utf-8'),
+    const day2Snapshot = JSON.parse(
+      fs.readFileSync(path.join(dataDir, 'state/snapshots/2026-12-18.json'), 'utf-8'),
     );
-    expect(day2Daily.signals.map((s: { id: string }) => s.id)).toEqual([
+    expect(day2Snapshot.signals.map((s: { id: string }) => s.id)).toEqual([
       'mcp:awesome/vercel/mcp-edge-debugger',
     ]);
     // Never leaks raw.githubusercontent.com into published signal URL
-    expect(day2Daily.signals[0].url).toBe('https://github.com/vercel/mcp-edge-debugger');
+    expect(day2Snapshot.signals[0].url).toBe('https://github.com/vercel/mcp-edge-debugger');
   });
 });
 
@@ -961,7 +961,8 @@ creators:
     expect(sandboxRepo.sources.lobsters).toBeDefined();
     expect(sandboxRepo.co_sources).toContain('HN +412');
     expect(sandboxRepo.co_sources).toContain('Lobste.rs +28');
-    expect(sandboxRepo.score_breakdown.co_occurrence).toBe(25);
+    expect(sandboxRepo.sources.hacker_news).toMatchObject({ raw_value: 412 });
+    expect(sandboxRepo.sources.lobsters).toMatchObject({ raw_value: 28 });
     expect(byId.has('community:hn:50925001')).toBe(false);
     expect(byId.has('community:lobsters:e4plbx')).toBe(false);
 

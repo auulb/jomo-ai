@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {
+  inferControlledTags,
   sanitizeTags,
   type ControlledTag,
   type PackagePulseItem,
@@ -17,7 +18,6 @@ import {
   linkBidirectionalRelations,
   type MergedObservation,
 } from './canonical';
-import { inferControlledTags } from './scoring';
 import type { EventPriorTier, PackagePulseObservation } from './types';
 
 export interface ValidMetricObservation {
@@ -80,14 +80,6 @@ export interface MonthlyRollup {
     pypi: Record<string, RollupPackageRecord>;
     npm: Record<string, RollupPackageRecord>;
   };
-}
-
-export interface DailyComputedSignal {
-  record: RollupSignalRecord;
-  delta24h: number;
-  effectiveCurrent: number;
-  todaySources: Record<string, SourceMetricEntry>;
-  todayCoSources: string[];
 }
 
 const MS_PER_DAY = 86_400_000;
@@ -246,7 +238,7 @@ function isPublishedInMonth(publishedAt: string, monthStr: string): boolean {
 
 /**
  * Updates the full internal monthly rollup ledger with today's merged observations
- * and returns today's daily computed signals with anomaly-guarded 24h Heat Deltas.
+ * and computes anomaly-guarded 24h & monthly Heat Deltas.
  */
 export function updateMonthlyRollup(
   rollup: MonthlyRollup,
@@ -257,9 +249,8 @@ export function updateMonthlyRollup(
   isoStr: string,
   recentSnapshotValid: ReadonlyMap<string, ValidMetricObservation>,
   sourcesConfig: SourcesConfig,
-): { rollup: MonthlyRollup; dailyComputed: DailyComputedSignal[] } {
+): { rollup: MonthlyRollup } {
   rollup.updated_at = isoStr;
-  const dailyComputed: DailyComputedSignal[] = [];
 
   for (const obs of observations) {
     const existing = rollup.signals[obs.canonicalId];
@@ -299,13 +290,6 @@ export function updateMonthlyRollup(
         related_ids: [...relatedSet],
       };
       rollup.signals[obs.canonicalId] = record;
-      dailyComputed.push({
-        record,
-        delta24h: 0,
-        effectiveCurrent: existing.current,
-        todaySources: obs.sources,
-        todayCoSources: obs.coSources,
-      });
       continue;
     }
 
@@ -470,14 +454,6 @@ export function updateMonthlyRollup(
     };
 
     rollup.signals[obs.canonicalId] = record;
-
-    dailyComputed.push({
-      record,
-      delta24h,
-      effectiveCurrent: effectiveValue,
-      todaySources: obs.sources,
-      todayCoSources: obs.coSources,
-    });
   }
 
   // Enforce bidirectional related_ids across the entire monthly rollup
@@ -518,7 +494,7 @@ export function updateMonthlyRollup(
     };
   }
 
-  return { rollup, dailyComputed };
+  return { rollup };
 }
 
 /**
