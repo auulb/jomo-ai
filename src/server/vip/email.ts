@@ -118,6 +118,15 @@ export class ResendEmailSender implements EmailSender {
   }
 }
 
+export class UnconfiguredEmailSender implements EmailSender {
+  async send(_message: EmailMessage): Promise<EmailSendResult> {
+    return {
+      ok: false,
+      error: 'RESEND_API_KEY is not configured in production',
+    };
+  }
+}
+
 export function createDefaultEmailSender(
   env: Record<string, string | undefined> = process.env,
   fetchFn?: typeof fetch,
@@ -126,6 +135,10 @@ export function createDefaultEmailSender(
   if (apiKey) {
     const from = env.RESEND_FROM_EMAIL?.trim() || DEFAULT_RESEND_FROM;
     return new ResendEmailSender({ apiKey, from, fetchFn });
+  }
+  const isProduction = env.VERCEL === '1' || env.NODE_ENV === 'production';
+  if (isProduction) {
+    return new UnconfiguredEmailSender();
   }
   return new InMemoryEmailSender();
 }

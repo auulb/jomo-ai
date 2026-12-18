@@ -59,6 +59,7 @@ export async function handleVipAlerts(request: Request, deps: VipApiDeps): Promi
   }
 
   const guard = await requireProAccount(request, deps, {
+    requireCookieSession: request.method === 'PUT',
     proRequiredMessage: '每日爆款推送订阅仅限有效 Pro 会员使用',
   });
   if (!guard.ok) {
@@ -101,7 +102,9 @@ export async function handleVipAlerts(request: Request, deps: VipApiDeps): Promi
   const channel: WebhookChannel = parsed.data.channel;
 
   const rawTarget = typeof parsed.data.target === 'string' ? parsed.data.target : '';
-  const targetCheck = validateAlertTarget(channel, rawTarget);
+  const targetCheck = validateAlertTarget(channel, rawTarget, {
+    allowedEmail: guard.account.email,
+  });
   if (!targetCheck.ok) {
     return errorResponse(400, targetCheck.error, targetCheck.code);
   }
@@ -149,6 +152,7 @@ export async function handleVipAlertsTest(request: Request, deps: VipApiDeps): P
   }
 
   const guard = await requireProAccount(request, deps, {
+    requireCookieSession: true,
     proRequiredMessage: '每日爆款测试推送仅限有效 Pro 会员使用',
   });
   if (!guard.ok) {
@@ -188,7 +192,9 @@ export async function handleVipAlertsTest(request: Request, deps: VipApiDeps): P
       : body.target === undefined
         ? (saved?.target ?? '')
         : '';
-  const targetCheck = validateAlertTarget(channel, rawTarget);
+  const targetCheck = validateAlertTarget(channel, rawTarget, {
+    allowedEmail: guard.account.email,
+  });
   if (!targetCheck.ok) {
     return errorResponse(400, targetCheck.error, targetCheck.code);
   }

@@ -1,23 +1,12 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { getPreviousMonthPeriodRaw } from './period-raw.mjs';
+
+export { getPreviousMonthPeriodRaw };
 
 export const PRIVATE_ARCHIVES_DIR_NAME = '.jomo-private-archives';
 
 const PERIOD_RE = /^(\d{4})-(\d{2})$/;
-
-/**
- * Computes the calendar month immediately preceding a `YYYY-MM` period.
- */
-export function getPreviousMonthPeriodRaw(period) {
-  const match = String(period ?? '').trim().match(PERIOD_RE);
-  if (!match) return String(period ?? '');
-  const year = Number(match[1]);
-  const month = Number(match[2]);
-  if (month <= 1) {
-    return `${String(year - 1).padStart(4, '0')}-12`;
-  }
-  return `${String(year).padStart(4, '0')}-${String(month - 1).padStart(2, '0')}`;
-}
 
 /**
  * Returns the set of public monthly edition periods (`本月` and `上月`)

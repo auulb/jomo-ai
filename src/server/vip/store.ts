@@ -73,9 +73,15 @@ export interface GrantPlanResult {
   upgradeCreditCny: number;
 }
 
+export interface ClaimPaymentOrderResult {
+  claimed: boolean;
+  record: PaymentLedgerRecord;
+}
+
 export interface VipStore {
   getAccountByEmail(email: string): Promise<VipAccount | null>;
   getAccountByApiTokenHash(tokenHash: string): Promise<VipAccount | null>;
+  ensureAccountExists(email: string): Promise<VipAccount>;
   upsertAccount(account: VipAccount): Promise<VipAccount>;
   grantPlanToAccount(input: GrantPlanInput): Promise<GrantPlanResult>;
   setApiTokenHash(email: string, tokenHash: string | null): Promise<VipAccount | null>;
@@ -85,7 +91,9 @@ export interface VipStore {
   listRedeemCodes(filter?: ListRedeemCodesFilter): Promise<RedeemCodeRecord[]>;
   revokeRedeemCode(code: string, nowIso: string): Promise<RedeemCodeRecord | null>;
 
+  getOtpCode(email: string): Promise<OtpCodeRecord | null>;
   saveOtpCode(input: SaveOtpInput): Promise<void>;
+  deleteOtpCode(email: string): Promise<void>;
   verifyOtpCode(
     email: string,
     codeHash: string,
@@ -98,6 +106,9 @@ export interface VipStore {
   listEnabledAlertSubscriptions(): Promise<AlertSubscription[]>;
   markAlertDispatched(email: string, dispatchedAt: string): Promise<void>;
 
+  claimPaymentOrder(record: PaymentLedgerRecord): Promise<ClaimPaymentOrderResult>;
+  updatePaymentOrder(record: PaymentLedgerRecord): Promise<PaymentLedgerRecord>;
+  deletePaymentOrder(orderId: string): Promise<void>;
   recordPaymentOrder(record: PaymentLedgerRecord): Promise<PaymentLedgerRecord>;
   getPaymentOrderById(orderId: string): Promise<PaymentLedgerRecord | null>;
   listPaymentOrders(email?: string): Promise<PaymentLedgerRecord[]>;
@@ -116,7 +127,7 @@ function addDaysIso(baseIso: string, days: number): string {
   return new Date(effectiveMs + days * DAY_MS).toISOString();
 }
 
-function isWithinUpgradeCreditWindow(existing: VipAccount | null, nowIso: string): boolean {
+export function isWithinUpgradeCreditWindow(existing: VipAccount | null, nowIso: string): boolean {
   if (!existing || existing.tier !== 'pro_annual' || !existing.activatedAt) {
     return false;
   }
@@ -170,20 +181,18 @@ function computeUpgradedAccount(
 
   const nowMs = Date.parse(nowIso);
   const existingExpMs = existing?.expiresAt ? Date.parse(existing.expiresAt) : Number.NaN;
-  const extendBaseIso =
+  const isActiveAnnual =
     existing?.tier === 'pro_annual' &&
     Number.isFinite(existingExpMs) &&
     Number.isFinite(nowMs) &&
-    existingExpMs > nowMs
-      ? existing.expiresAt!
-      : nowIso;
+    existingExpMs > nowMs;
+  const extendBaseIso = isActiveAnnual ? existing!.expiresAt! : nowIso;
 
   const account: VipAccount = {
     email: normalized,
     tier: 'pro_annual',
     founderNo: existing?.founderNo ?? null,
-    activatedAt:
-      existing?.tier === 'pro_annual' && existing.activatedAt ? existing.activatedAt : nowIso,
+    activatedAt: isActiveAnnual && existing!.activatedAt ? existing!.activatedAt : nowIso,
     expiresAt: addDaysIso(extendBaseIso, ANNUAL_DURATION_DAYS),
     apiTokenHash: existing?.apiTokenHash ?? null,
     annualUpgradedFromAt: existing?.annualUpgradedFromAt ?? null,
@@ -236,6 +245,24 @@ export class InMemoryVipStore implements VipStore {
       }
     }
     return null;
+  }
+
+  async ensureAccountExists(email: string): Promise<VipAccount> {
+    const normalized = normalizeEmail(email);
+    const existing = this.accounts.get(normalized);
+    if (existing) {
+      return cloneAccount(existing);
+    }
+    const created: VipAccount = {
+      email: normalized,
+      tier: 'free',
+      founderNo: null,
+      activatedAt: null,
+      expiresAt: null,
+      apiTokenHash: null,
+    };
+    this.accounts.set(normalized, cloneAccount(created));
+    return cloneAccount(created);
   }
 
   async upsertAccount(account: VipAccount): Promise<VipAccount> {
@@ -354,6 +381,11 @@ export class InMemoryVipStore implements VipStore {
     return cloneRedeemCode(rec);
   }
 
+  async getOtpCode(email: string): Promise<OtpCodeRecord | null> {
+    const found = this.otpCodes.get(normalizeEmail(email));
+    return found ? { ...found } : null;
+  }
+
   async saveOtpCode(input: SaveOtpInput): Promise<void> {
     const email = normalizeEmail(input.email);
     this.otpCodes.set(email, {
@@ -364,6 +396,10 @@ export class InMemoryVipStore implements VipStore {
       consumedAt: null,
       createdAt: input.nowIso,
     });
+  }
+
+  async deleteOtpCode(email: string): Promise<void> {
+    this.otpCodes.delete(normalizeEmail(email));
   }
 
   async verifyOtpCode(
@@ -426,17 +462,35 @@ export class InMemoryVipStore implements VipStore {
     }
   }
 
-  async recordPaymentOrder(record: PaymentLedgerRecord): Promise<PaymentLedgerRecord> {
+  async claimPaymentOrder(record: PaymentLedgerRecord): Promise<ClaimPaymentOrderResult> {
     const existing = this.paymentOrders.get(record.orderId);
     if (existing) {
-      return clonePaymentOrder(existing);
+      return { claimed: false, record: clonePaymentOrder(existing) };
     }
     const normalized: PaymentLedgerRecord = {
       ...record,
       email: normalizeEmail(record.email),
     };
     this.paymentOrders.set(normalized.orderId, clonePaymentOrder(normalized));
+    return { claimed: true, record: clonePaymentOrder(normalized) };
+  }
+
+  async updatePaymentOrder(record: PaymentLedgerRecord): Promise<PaymentLedgerRecord> {
+    const normalized: PaymentLedgerRecord = {
+      ...record,
+      email: normalizeEmail(record.email),
+    };
+    this.paymentOrders.set(normalized.orderId, clonePaymentOrder(normalized));
     return clonePaymentOrder(normalized);
+  }
+
+  async deletePaymentOrder(orderId: string): Promise<void> {
+    this.paymentOrders.delete(orderId);
+  }
+
+  async recordPaymentOrder(record: PaymentLedgerRecord): Promise<PaymentLedgerRecord> {
+    const res = await this.claimPaymentOrder(record);
+    return res.record;
   }
 
   async getPaymentOrderById(orderId: string): Promise<PaymentLedgerRecord | null> {
@@ -676,16 +730,6 @@ export class NeonVipStore implements VipStore {
     await this.schemaReadyPromise;
   }
 
-  private async allocateFounderNo(): Promise<number | null> {
-    const rows = (await this.sql`
-      UPDATE vip_counters
-      SET current_val = current_val + 1
-      WHERE name = 'founder_no' AND current_val < ${FOUNDER_LIFETIME_CAP}
-      RETURNING current_val
-    `) as Array<{ current_val: number }>;
-    return rows[0]?.current_val ?? null;
-  }
-
   async getAccountByEmail(email: string): Promise<VipAccount | null> {
     await this.ensureSchema();
     const normalized = normalizeEmail(email);
@@ -707,6 +751,28 @@ export class NeonVipStore implements VipStore {
       LIMIT 1
     `) as SqlAccountRow[];
     return rows[0] ? mapAccountRow(rows[0]) : null;
+  }
+
+  async ensureAccountExists(email: string): Promise<VipAccount> {
+    await this.ensureSchema();
+    const normalized = normalizeEmail(email);
+    const [, selectRows] = await this.sql.transaction((txn) => [
+      txn`
+        INSERT INTO vip_accounts (
+          email, tier, founder_no, activated_at, expires_at, api_token_hash, annual_upgraded_from_at, upgrade_credit_cny
+        )
+        VALUES (${normalized}, 'free', NULL, NULL, NULL, NULL, NULL, NULL)
+        ON CONFLICT (email) DO NOTHING
+      `,
+      txn`
+        SELECT email, tier, founder_no, activated_at, expires_at, api_token_hash, annual_upgraded_from_at, upgrade_credit_cny
+        FROM vip_accounts
+        WHERE email = ${normalized}
+        LIMIT 1
+      `,
+    ]);
+    const rows = selectRows as SqlAccountRow[];
+    return mapAccountRow(rows[0]!);
   }
 
   async upsertAccount(account: VipAccount): Promise<VipAccount> {
@@ -742,25 +808,128 @@ export class NeonVipStore implements VipStore {
   async grantPlanToAccount(input: GrantPlanInput): Promise<GrantPlanResult> {
     await this.ensureSchema();
     const normalized = normalizeEmail(input.email);
-    const existing = await this.getAccountByEmail(normalized);
+    const nowIso = input.nowIso;
+    const plan = input.plan;
 
-    let allocatedFounderNo: number | null = existing?.founderNo ?? null;
-    if (input.plan === 'lifetime' && allocatedFounderNo === null) {
-      allocatedFounderNo = await this.allocateFounderNo();
-    }
+    const [, grantedRows] = await this.sql.transaction((txn) => [
+      txn`SELECT pg_advisory_xact_lock(hashtext(${normalized}))`,
+      txn`
+        WITH existing AS (
+          SELECT email, tier, founder_no, activated_at, expires_at, api_token_hash,
+                 annual_upgraded_from_at, upgrade_credit_cny
+          FROM vip_accounts
+          WHERE email = ${normalized}
+          FOR UPDATE
+        ),
+        flags AS (
+          SELECT
+            e.tier AS ex_tier,
+            e.founder_no AS ex_founder_no,
+            e.activated_at AS ex_activated_at,
+            e.expires_at AS ex_expires_at,
+            e.api_token_hash AS ex_api_token_hash,
+            e.annual_upgraded_from_at AS ex_annual_upgraded_from_at,
+            e.upgrade_credit_cny AS ex_upgrade_credit_cny,
+            (
+              e.tier = 'pro_annual'
+              AND e.activated_at IS NOT NULL
+              AND (${nowIso}::timestamptz >= e.activated_at::timestamptz)
+              AND (${nowIso}::timestamptz <= e.activated_at::timestamptz + (${UPGRADE_CREDIT_WINDOW_DAYS}::int * INTERVAL '1 day'))
+            ) AS eligible_credit,
+            (
+              e.tier = 'pro_annual'
+              AND e.expires_at IS NOT NULL
+              AND e.expires_at::timestamptz > ${nowIso}::timestamptz
+            ) AS is_active_annual
+          FROM (SELECT 1) AS anchor
+          LEFT JOIN existing e ON TRUE
+        ),
+        allocated AS (
+          UPDATE vip_counters
+          SET current_val = current_val + 1
+          WHERE name = 'founder_no'
+            AND current_val < ${FOUNDER_LIFETIME_CAP}
+            AND EXISTS (
+              SELECT 1 FROM flags f WHERE ${plan} = 'lifetime' AND f.ex_founder_no IS NULL
+            )
+          RETURNING current_val
+        ),
+        computed AS (
+          SELECT
+            CASE
+              WHEN ${plan} = 'lifetime' AND f.eligible_credit THEN ${UPGRADE_CREDIT_CNY}
+              ELSE 0
+            END AS granted_credit,
+            CASE
+              WHEN ${plan} = 'lifetime' THEN 'pro_lifetime'
+              WHEN f.ex_tier = 'pro_lifetime' THEN 'pro_lifetime'
+              ELSE 'pro_annual'
+            END AS next_tier,
+            CASE
+              WHEN ${plan} = 'lifetime' THEN COALESCE(f.ex_founder_no, (SELECT current_val FROM allocated))
+              ELSE f.ex_founder_no
+            END AS next_founder_no,
+            CASE
+              WHEN ${plan} = 'lifetime' THEN
+                CASE WHEN f.ex_tier = 'pro_lifetime' THEN COALESCE(f.ex_activated_at, ${nowIso}) ELSE ${nowIso} END
+              WHEN f.ex_tier = 'pro_lifetime' THEN f.ex_activated_at
+              WHEN f.is_active_annual AND f.ex_activated_at IS NOT NULL THEN f.ex_activated_at
+              ELSE ${nowIso}
+            END AS next_activated_at,
+            CASE
+              WHEN ${plan} = 'lifetime' THEN NULL
+              WHEN f.ex_tier = 'pro_lifetime' THEN NULL
+              ELSE to_char(
+                (
+                  CASE WHEN f.is_active_annual THEN f.ex_expires_at::timestamptz ELSE ${nowIso}::timestamptz END
+                  + (${ANNUAL_DURATION_DAYS}::int * INTERVAL '1 day')
+                ) AT TIME ZONE 'UTC',
+                'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"'
+              )
+            END AS next_expires_at,
+            f.ex_api_token_hash AS next_api_token_hash,
+            CASE
+              WHEN ${plan} = 'lifetime' AND f.eligible_credit THEN f.ex_activated_at
+              ELSE f.ex_annual_upgraded_from_at
+            END AS next_annual_upgraded_from_at,
+            CASE
+              WHEN ${plan} = 'lifetime' AND f.eligible_credit THEN ${UPGRADE_CREDIT_CNY}
+              ELSE f.ex_upgrade_credit_cny
+            END AS next_upgrade_credit_cny
+          FROM flags f
+        ),
+        upserted AS (
+          INSERT INTO vip_accounts (
+            email, tier, founder_no, activated_at, expires_at, api_token_hash,
+            annual_upgraded_from_at, upgrade_credit_cny
+          )
+          SELECT
+            ${normalized}, next_tier, next_founder_no, next_activated_at, next_expires_at,
+            next_api_token_hash, next_annual_upgraded_from_at, next_upgrade_credit_cny
+          FROM computed
+          ON CONFLICT (email) DO UPDATE SET
+            tier = EXCLUDED.tier,
+            founder_no = EXCLUDED.founder_no,
+            activated_at = EXCLUDED.activated_at,
+            expires_at = EXCLUDED.expires_at,
+            api_token_hash = EXCLUDED.api_token_hash,
+            annual_upgraded_from_at = EXCLUDED.annual_upgraded_from_at,
+            upgrade_credit_cny = EXCLUDED.upgrade_credit_cny
+          RETURNING email, tier, founder_no, activated_at, expires_at, api_token_hash,
+                    annual_upgraded_from_at, upgrade_credit_cny
+        )
+        SELECT u.*, c.granted_credit
+        FROM upserted u
+        CROSS JOIN computed c
+      `,
+    ]);
 
-    const result = computeUpgradedAccount(
-      existing,
-      normalized,
-      input.plan,
-      input.nowIso,
-      () => allocatedFounderNo,
-    );
-    const saved = await this.upsertAccount(result.account);
+    const row = (grantedRows as Array<SqlAccountRow & { granted_credit: number }>)[0]!;
+    const saved = mapAccountRow(row);
     return {
       account: saved,
       founderNo: saved.founderNo,
-      upgradeCreditCny: result.upgradeCreditCny,
+      upgradeCreditCny: Number(row.granted_credit ?? 0),
     };
   }
 
@@ -801,18 +970,138 @@ export class NeonVipStore implements VipStore {
     await this.ensureSchema();
     const code = normalizeCode(input.code);
     const email = normalizeEmail(input.email);
+    const nowIso = input.nowIso;
 
-    // Single atomic conditional UPDATE guarantees one-time claim under concurrency
-    const claimedRows = (await this.sql`
-      UPDATE vip_redeem_codes
-      SET status = 'redeemed',
-          redeemed_by = ${email},
-          redeemed_at = ${input.nowIso}
-      WHERE code = ${code} AND status = 'unused'
-      RETURNING code, plan, batch, status, created_at, redeemed_by, redeemed_at, revoked_at
-    `) as SqlRedeemCodeRow[];
+    // Single atomic Neon SQL transaction: claim redeem code + allocate founder_no + upsert account
+    // so partial failure rolls back cleanly without burning the code or double-allocating founder slots.
+    const [, claimedRows] = await this.sql.transaction((txn) => [
+      txn`SELECT pg_advisory_xact_lock(hashtext(${email}))`,
+      txn`
+        WITH claimed AS (
+          UPDATE vip_redeem_codes
+          SET status = 'redeemed',
+              redeemed_by = ${email},
+              redeemed_at = ${nowIso}
+          WHERE code = ${code} AND status = 'unused'
+          RETURNING code, plan
+        ),
+        existing AS (
+          SELECT email, tier, founder_no, activated_at, expires_at, api_token_hash,
+                 annual_upgraded_from_at, upgrade_credit_cny
+          FROM vip_accounts
+          WHERE email = ${email}
+          FOR UPDATE
+        ),
+        flags AS (
+          SELECT
+            c.code,
+            c.plan,
+            e.tier AS ex_tier,
+            e.founder_no AS ex_founder_no,
+            e.activated_at AS ex_activated_at,
+            e.expires_at AS ex_expires_at,
+            e.api_token_hash AS ex_api_token_hash,
+            e.annual_upgraded_from_at AS ex_annual_upgraded_from_at,
+            e.upgrade_credit_cny AS ex_upgrade_credit_cny,
+            (
+              e.tier = 'pro_annual'
+              AND e.activated_at IS NOT NULL
+              AND (${nowIso}::timestamptz >= e.activated_at::timestamptz)
+              AND (${nowIso}::timestamptz <= e.activated_at::timestamptz + (${UPGRADE_CREDIT_WINDOW_DAYS}::int * INTERVAL '1 day'))
+            ) AS eligible_credit,
+            (
+              e.tier = 'pro_annual'
+              AND e.expires_at IS NOT NULL
+              AND e.expires_at::timestamptz > ${nowIso}::timestamptz
+            ) AS is_active_annual
+          FROM claimed c
+          LEFT JOIN existing e ON TRUE
+        ),
+        allocated AS (
+          UPDATE vip_counters
+          SET current_val = current_val + 1
+          WHERE name = 'founder_no'
+            AND current_val < ${FOUNDER_LIFETIME_CAP}
+            AND EXISTS (
+              SELECT 1 FROM flags f WHERE f.plan = 'lifetime' AND f.ex_founder_no IS NULL
+            )
+          RETURNING current_val
+        ),
+        computed AS (
+          SELECT
+            f.plan,
+            CASE
+              WHEN f.plan = 'lifetime' AND f.eligible_credit THEN ${UPGRADE_CREDIT_CNY}
+              ELSE 0
+            END AS granted_credit,
+            CASE
+              WHEN f.plan = 'lifetime' THEN 'pro_lifetime'
+              WHEN f.ex_tier = 'pro_lifetime' THEN 'pro_lifetime'
+              ELSE 'pro_annual'
+            END AS next_tier,
+            CASE
+              WHEN f.plan = 'lifetime' THEN COALESCE(f.ex_founder_no, (SELECT current_val FROM allocated))
+              ELSE f.ex_founder_no
+            END AS next_founder_no,
+            CASE
+              WHEN f.plan = 'lifetime' THEN
+                CASE WHEN f.ex_tier = 'pro_lifetime' THEN COALESCE(f.ex_activated_at, ${nowIso}) ELSE ${nowIso} END
+              WHEN f.ex_tier = 'pro_lifetime' THEN f.ex_activated_at
+              WHEN f.is_active_annual AND f.ex_activated_at IS NOT NULL THEN f.ex_activated_at
+              ELSE ${nowIso}
+            END AS next_activated_at,
+            CASE
+              WHEN f.plan = 'lifetime' THEN NULL
+              WHEN f.ex_tier = 'pro_lifetime' THEN NULL
+              ELSE to_char(
+                (
+                  CASE WHEN f.is_active_annual THEN f.ex_expires_at::timestamptz ELSE ${nowIso}::timestamptz END
+                  + (${ANNUAL_DURATION_DAYS}::int * INTERVAL '1 day')
+                ) AT TIME ZONE 'UTC',
+                'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"'
+              )
+            END AS next_expires_at,
+            f.ex_api_token_hash AS next_api_token_hash,
+            CASE
+              WHEN f.plan = 'lifetime' AND f.eligible_credit THEN f.ex_activated_at
+              ELSE f.ex_annual_upgraded_from_at
+            END AS next_annual_upgraded_from_at,
+            CASE
+              WHEN f.plan = 'lifetime' AND f.eligible_credit THEN ${UPGRADE_CREDIT_CNY}
+              ELSE f.ex_upgrade_credit_cny
+            END AS next_upgrade_credit_cny
+          FROM flags f
+        ),
+        upserted AS (
+          INSERT INTO vip_accounts (
+            email, tier, founder_no, activated_at, expires_at, api_token_hash,
+            annual_upgraded_from_at, upgrade_credit_cny
+          )
+          SELECT
+            ${email}, next_tier, next_founder_no, next_activated_at, next_expires_at,
+            next_api_token_hash, next_annual_upgraded_from_at, next_upgrade_credit_cny
+          FROM computed
+          ON CONFLICT (email) DO UPDATE SET
+            tier = EXCLUDED.tier,
+            founder_no = EXCLUDED.founder_no,
+            activated_at = EXCLUDED.activated_at,
+            expires_at = EXCLUDED.expires_at,
+            api_token_hash = EXCLUDED.api_token_hash,
+            annual_upgraded_from_at = EXCLUDED.annual_upgraded_from_at,
+            upgrade_credit_cny = EXCLUDED.upgrade_credit_cny
+          RETURNING email, tier, founder_no, activated_at, expires_at, api_token_hash,
+                    annual_upgraded_from_at, upgrade_credit_cny
+        )
+        SELECT u.*, c.plan AS claimed_plan, c.granted_credit
+        FROM upserted u
+        CROSS JOIN computed c
+      `,
+    ]);
 
-    if (!claimedRows[0]) {
+    const rows = claimedRows as Array<
+      SqlAccountRow & { claimed_plan: string; granted_credit: number }
+    >;
+    if (!rows[0]) {
       const checkRows = (await this.sql`
         SELECT status FROM vip_redeem_codes WHERE code = ${code} LIMIT 1
       `) as Array<{ status: string }>;
@@ -825,19 +1114,15 @@ export class NeonVipStore implements VipStore {
       return { ok: false, reason: 'already_redeemed' };
     }
 
-    const plan: VipPlan = claimedRows[0].plan === 'lifetime' ? 'lifetime' : 'annual';
-    const granted = await this.grantPlanToAccount({
-      email,
-      plan,
-      nowIso: input.nowIso,
-    });
-
+    const row = rows[0];
+    const plan: VipPlan = row.claimed_plan === 'lifetime' ? 'lifetime' : 'annual';
+    const account = mapAccountRow(row);
     return {
       ok: true,
-      account: granted.account,
+      account,
       plan,
-      founderNo: granted.founderNo,
-      upgradeCreditCny: granted.upgradeCreditCny,
+      founderNo: account.founderNo,
+      upgradeCreditCny: Number(row.granted_credit ?? 0),
     };
   }
 
@@ -876,6 +1161,27 @@ export class NeonVipStore implements VipStore {
     return existing[0] ? mapRedeemCodeRow(existing[0]) : null;
   }
 
+  async getOtpCode(email: string): Promise<OtpCodeRecord | null> {
+    await this.ensureSchema();
+    const normalized = normalizeEmail(email);
+    const rows = (await this.sql`
+      SELECT email, code_hash, expires_at, attempts, consumed_at, created_at
+      FROM vip_otp_codes
+      WHERE email = ${normalized}
+      LIMIT 1
+    `) as SqlOtpRow[];
+    const rec = rows[0];
+    if (!rec) return null;
+    return {
+      email: rec.email,
+      codeHash: rec.code_hash,
+      expiresAt: rec.expires_at,
+      attempts: Number(rec.attempts),
+      consumedAt: rec.consumed_at ?? null,
+      createdAt: rec.created_at,
+    };
+  }
+
   async saveOtpCode(input: SaveOtpInput): Promise<void> {
     await this.ensureSchema();
     const email = normalizeEmail(input.email);
@@ -891,6 +1197,15 @@ export class NeonVipStore implements VipStore {
     `;
   }
 
+  async deleteOtpCode(email: string): Promise<void> {
+    await this.ensureSchema();
+    const normalized = normalizeEmail(email);
+    await this.sql`
+      DELETE FROM vip_otp_codes
+      WHERE email = ${normalized}
+    `;
+  }
+
   async verifyOtpCode(
     email: string,
     codeHash: string,
@@ -899,6 +1214,36 @@ export class NeonVipStore implements VipStore {
   ): Promise<VerifyOtpResult> {
     await this.ensureSchema();
     const normalized = normalizeEmail(email);
+
+    // Single atomic conditional UPDATE prevents OTP replay & brute-force TOCTOU races
+    const consumed = (await this.sql`
+      UPDATE vip_otp_codes
+      SET consumed_at = ${nowIso}
+      WHERE email = ${normalized}
+        AND code_hash = ${codeHash}
+        AND attempts < ${maxAttempts}
+        AND expires_at::timestamptz > ${nowIso}::timestamptz
+        AND consumed_at IS NULL
+      RETURNING email
+    `) as Array<{ email: string }>;
+    if (consumed[0]) {
+      return { ok: true };
+    }
+
+    const incremented = (await this.sql`
+      UPDATE vip_otp_codes
+      SET attempts = attempts + 1
+      WHERE email = ${normalized}
+        AND code_hash <> ${codeHash}
+        AND attempts < ${maxAttempts}
+        AND expires_at::timestamptz > ${nowIso}::timestamptz
+        AND consumed_at IS NULL
+      RETURNING email
+    `) as Array<{ email: string }>;
+    if (incremented[0]) {
+      return { ok: false, reason: 'invalid_code' };
+    }
+
     const rows = (await this.sql`
       SELECT email, code_hash, expires_at, attempts, consumed_at, created_at
       FROM vip_otp_codes
@@ -919,25 +1264,7 @@ export class NeonVipStore implements VipStore {
     if (rec.attempts >= maxAttempts) {
       return { ok: false, reason: 'too_many_attempts' };
     }
-    if (rec.code_hash !== codeHash) {
-      await this.sql`
-        UPDATE vip_otp_codes
-        SET attempts = attempts + 1
-        WHERE email = ${normalized}
-      `;
-      return { ok: false, reason: 'invalid_code' };
-    }
-
-    const consumed = (await this.sql`
-      UPDATE vip_otp_codes
-      SET consumed_at = ${nowIso}
-      WHERE email = ${normalized} AND consumed_at IS NULL AND code_hash = ${codeHash}
-      RETURNING email
-    `) as Array<{ email: string }>;
-    if (!consumed[0]) {
-      return { ok: false, reason: 'consumed' };
-    }
-    return { ok: true };
+    return { ok: false, reason: 'invalid_code' };
   }
 
   async getAlertSubscription(email: string): Promise<AlertSubscription | null> {
@@ -990,7 +1317,7 @@ export class NeonVipStore implements VipStore {
     `;
   }
 
-  async recordPaymentOrder(record: PaymentLedgerRecord): Promise<PaymentLedgerRecord> {
+  async claimPaymentOrder(record: PaymentLedgerRecord): Promise<ClaimPaymentOrderResult> {
     await this.ensureSchema();
     const normalizedEmail = normalizeEmail(record.email);
     const inserted = (await this.sql`
@@ -1017,13 +1344,44 @@ export class NeonVipStore implements VipStore {
     `) as SqlPaymentOrderRow[];
 
     if (inserted[0]) {
-      return mapPaymentOrderRow(inserted[0]);
+      return { claimed: true, record: mapPaymentOrderRow(inserted[0]) };
     }
     const existing = await this.getPaymentOrderById(record.orderId);
     if (!existing) {
       throw new Error(`Failed to persist payment order ${record.orderId}`);
     }
-    return existing;
+    return { claimed: false, record: existing };
+  }
+
+  async updatePaymentOrder(record: PaymentLedgerRecord): Promise<PaymentLedgerRecord> {
+    await this.ensureSchema();
+    const rows = (await this.sql`
+      UPDATE vip_payment_orders
+      SET gross_amount_cny = ${record.grossAmountCny},
+          upgrade_credit_cny = ${record.upgradeCreditCny},
+          net_amount_cny = ${record.netAmountCny},
+          founder_no = ${record.founderNo}
+      WHERE order_id = ${record.orderId}
+      RETURNING order_id, provider, email, plan, gross_amount_cny, upgrade_credit_cny, net_amount_cny,
+                founder_no, redeem_code, external_order_id, created_at
+    `) as SqlPaymentOrderRow[];
+    if (!rows[0]) {
+      throw new Error(`Payment order ${record.orderId} not found for update`);
+    }
+    return mapPaymentOrderRow(rows[0]);
+  }
+
+  async deletePaymentOrder(orderId: string): Promise<void> {
+    await this.ensureSchema();
+    await this.sql`
+      DELETE FROM vip_payment_orders
+      WHERE order_id = ${orderId}
+    `;
+  }
+
+  async recordPaymentOrder(record: PaymentLedgerRecord): Promise<PaymentLedgerRecord> {
+    const res = await this.claimPaymentOrder(record);
+    return res.record;
   }
 
   async getPaymentOrderById(orderId: string): Promise<PaymentLedgerRecord | null> {

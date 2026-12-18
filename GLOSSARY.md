@@ -13,7 +13,7 @@ _Avoid_: 爬虫目标、接口、渠道
 _Avoid_: UP主、KOL、订阅号
 
 **Signal（信号条目）**:
-从任意 **Source** 抓取并按规范主键去重合并后的一条独立技术动态（如一个开源仓库、一个模型、一篇论文、一次工具发版、一条视频元数据或一篇社区热帖），归属唯一 **Section**，保留原文链接、中文译介、各 **Source** 的真实 **Native Metric** 与跨源共现记录。
+从任意 **Source** 抓取并按规范主键去重合并后的一条独立技术动态（如一个开源仓库、一个模型、一篇论文、一条视频元数据或一篇社区热帖），归属唯一 **Section**，保留原文链接、中文译介、各 **Source** 的真实 **Native Metric** 与跨源共现记录。
 _Avoid_: 文章、帖子、数据项、News
 
 **Section（主栏目）**:
@@ -29,7 +29,7 @@ _Avoid_: 关键词、自由标签、话题、Label
 _Avoid_: 备份、缓存、历史库
 
 **Native Metric（原生热度指标）**:
-某条 **Signal** 在所属 **Source** 上的真实原始度量（如 GitHub Star、HuggingFace Likes、Papers Upvotes、Hacker News Points、Installs、正式版本号或发布日期），不经跨平台人工合成打分换算。
+某条 **Signal** 在所属 **Source** 上的真实原始度量（如 GitHub Star、HuggingFace Likes、Papers Upvotes、Hacker News Points、Installs 或发布日期），不经跨平台人工合成打分换算。
 _Avoid_: JOMO Score、跨源飙升分、综合评分、推荐权重
 
 **Heat Delta（月度净增量）**:

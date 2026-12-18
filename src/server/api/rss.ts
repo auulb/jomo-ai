@@ -1,14 +1,12 @@
 import {
   SECTION_MAP,
   SITE_ORIGIN,
-  isSectionId,
-  type SectionId,
   type Signal,
 } from '@shared/index';
 import { formatSignalMetric, sortSignalsForSource } from '@src/lib/signals-view';
 import type { VipApiDeps } from '@src/server/vip/runtime';
 import { requireProAccount } from './auth-guard';
-import { errorResponse } from './http';
+import { errorResponse, parseSectionParam } from './http';
 
 const DEFAULT_RSS_LIMIT = 50;
 const MAX_RSS_LIMIT = 100;
@@ -70,15 +68,11 @@ export async function handleRss(request: Request, deps: VipApiDeps): Promise<Res
   }
 
   const url = new URL(request.url);
-  const rawSection = (url.searchParams.get('section') ?? 'all').trim();
-  let section: SectionId | 'all';
-  if (rawSection === '' || rawSection === 'all') {
-    section = 'all';
-  } else if (isSectionId(rawSection)) {
-    section = rawSection;
-  } else {
-    return errorResponse(400, `无效的栏目 ID: ${rawSection}`, 'INVALID_SECTION');
+  const sectionCheck = parseSectionParam(url.searchParams.get('section'), { allowAll: true });
+  if (!sectionCheck.ok) {
+    return sectionCheck.response;
   }
+  const section = sectionCheck.section;
 
   const limit = parseLimit(url.searchParams.get('limit'));
   const index = await deps.archiveRepo.getIndex();

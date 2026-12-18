@@ -9,7 +9,7 @@ import {
   type Edition,
   type EditionIndex,
 } from '@shared/index';
-import { sanitizeSignalText } from '@shared/text-sanitize';
+import { sanitizeEditionText } from '@shared/text-sanitize';
 
 export { resolveEditionsDir };
 
@@ -41,18 +41,7 @@ export function loadInitialEditions(rootDir = process.cwd()): LoadedInitialEditi
     );
   }
 
-  const sanitizedMonthly: Edition = {
-    ...monthlyCheck.value,
-    signals: monthlyCheck.value.signals.map((sig) => ({
-      ...sig,
-      title_en: sanitizeSignalText(sig.title_en),
-      title_zh: sanitizeSignalText(sig.title_zh),
-      summary_zh: sig.summary_zh !== null ? sanitizeSignalText(sig.summary_zh) : null,
-      ...(sig.raw_summary_en !== undefined
-        ? { raw_summary_en: sanitizeSignalText(sig.raw_summary_en) }
-        : {}),
-    })),
-  };
+  const sanitizedMonthly = sanitizeEditionText(monthlyCheck.value);
 
   return {
     sourceDir,

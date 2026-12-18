@@ -1,5 +1,15 @@
 import { useEffect, useState } from 'preact/hooks';
-import type { RedeemResponse, VipMeResponse } from '@shared/index';
+import {
+  ANNUAL_ORIGINAL_PRICE_CNY,
+  ANNUAL_PRICE_CNY,
+  FOUNDER_LIFETIME_CAP,
+  LIFETIME_ORIGINAL_PRICE_CNY,
+  LIFETIME_PRICE_CNY,
+  UPGRADE_CREDIT_CNY,
+  UPGRADE_CREDIT_WINDOW_DAYS,
+  type RedeemResponse,
+  type VipMeResponse,
+} from '@shared/index';
 import { CrownIcon } from './VipProButton';
 
 export type VipModalTab = 'upgrade' | 'redeem' | 'login';
@@ -196,8 +206,8 @@ export function VipPricingModal({
             <div class="vip-modal-intro">
               <h2>一次买断，无自动续费 · 实时解锁全站 Pro 能力</h2>
               <p>
-                无需提前注册：通过爱发电微信 / 支付宝一次性付款获取兑换码，回到此处填入常用邮箱即可一步激活；30
-                天内年付升级终身全额抵扣 ¥49。
+                无需提前注册：通过爱发电微信 / 支付宝一次性付款获取兑换码，回到此处填入常用邮箱即可一步激活；
+                {UPGRADE_CREDIT_WINDOW_DAYS} 天内年付升级终身全额抵扣 ¥{UPGRADE_CREDIT_CNY}。
               </p>
             </div>
 
@@ -223,8 +233,8 @@ export function VipPricingModal({
                 <div class="vip-tier-ribbon mono">学生开发者首选</div>
                 <div class="vip-tier-name">Pro 年付</div>
                 <div class="vip-tier-price mono">
-                  <strong>¥49</strong>
-                  <s>¥69</s>
+                  <strong>¥{ANNUAL_PRICE_CNY}</strong>
+                  <s>¥{ANNUAL_ORIGINAL_PRICE_CNY}</s>
                   <span>/ 12 个月 · 不自动续费</span>
                 </div>
                 <ul class="vip-tier-list">
@@ -241,23 +251,27 @@ export function VipPricingModal({
                     setStatusMsg(null);
                   }}
                 >
-                  凭兑换码激活年付（¥49）
+                  凭兑换码激活年付（¥{ANNUAL_PRICE_CNY}）
                 </button>
               </div>
 
               <div class="vip-tier-card vip-tier-card--lifetime">
-                <div class="vip-tier-ribbon vip-tier-ribbon--teal mono">早鸟前 500 名</div>
+                <div class="vip-tier-ribbon vip-tier-ribbon--teal mono">
+                  早鸟前 {FOUNDER_LIFETIME_CAP} 名
+                </div>
                 <div class="vip-tier-name">终身早鸟版</div>
                 <div class="vip-tier-price mono">
-                  <strong>¥129</strong>
-                  <s>¥199</s>
+                  <strong>¥{LIFETIME_PRICE_CNY}</strong>
+                  <s>¥{LIFETIME_ORIGINAL_PRICE_CNY}</s>
                   <span>一次性买断 · 永久有效</span>
                 </div>
                 <ul class="vip-tier-list">
                   <li>✓ 包含 Pro 年付全部权益永久有效</li>
                   <li>✓ 未来所有新增历史月份与归档</li>
-                  <li>✓ 前 500 名专属创始编号徽章</li>
-                  <li>✓ 30 天内年付升级全额抵扣 ¥49</li>
+                  <li>✓ 前 {FOUNDER_LIFETIME_CAP} 名专属创始编号徽章</li>
+                  <li>
+                    ✓ {UPGRADE_CREDIT_WINDOW_DAYS} 天内年付升级全额抵扣 ¥{UPGRADE_CREDIT_CNY}
+                  </li>
                 </ul>
                 <button
                   type="button"
@@ -267,15 +281,15 @@ export function VipPricingModal({
                     setStatusMsg(null);
                   }}
                 >
-                  凭兑换码激活终身早鸟（¥129）
+                  凭兑换码激活终身早鸟（¥{LIFETIME_PRICE_CNY}）
                 </button>
               </div>
             </div>
 
             <div class="vip-modal-foot">
               <span>
-                支持国内微信 / 支付宝（爱发电发码） · 30 天内年付升级全额抵扣 ¥49 · 7
-                天未导出无理由退款
+                支持国内微信 / 支付宝（爱发电发码） · {UPGRADE_CREDIT_WINDOW_DAYS}{' '}
+                天内年付升级全额抵扣 ¥{UPGRADE_CREDIT_CNY} · 7 天未导出无理由退款
               </span>
             </div>
           </div>

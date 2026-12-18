@@ -10,10 +10,9 @@ import {
 import { formatSignalMetric, sortSignalsForSource } from '@src/lib/signals-view';
 import type { VipApiDeps } from '@src/server/vip/runtime';
 import { requireProAccount } from './auth-guard';
-import { errorResponse, jsonResponse } from './http';
+import { PERIOD_RE, errorResponse, jsonResponse } from './http';
 
 const MCP_PROTOCOL_VERSION = '2024-11-05';
-const PERIOD_RE = /^\d{4}-\d{2}$/;
 const DEFAULT_QUERY_LIMIT = 20;
 const MAX_QUERY_LIMIT = 100;
 
@@ -277,6 +276,14 @@ export async function handleMcp(request: Request, deps: VipApiDeps): Promise<Res
   }
 
   const method = body.method.trim();
+  const isNotification = body.id === undefined || method === 'notifications/initialized';
+
+  if (isNotification) {
+    return new Response(null, {
+      status: 202,
+      headers: { 'Cache-Control': 'private, no-store' },
+    });
+  }
 
   if (method === 'initialize') {
     return jsonRpcResult(reqId, {
@@ -291,7 +298,7 @@ export async function handleMcp(request: Request, deps: VipApiDeps): Promise<Res
     });
   }
 
-  if (method === 'notifications/initialized' || method === 'ping') {
+  if (method === 'ping') {
     return jsonRpcResult(reqId, {});
   }
 

@@ -1,4 +1,5 @@
 import { FORBIDDEN_EXTERNAL_DOMAINS } from './constants';
+import type { Edition } from './types';
 
 function escapeRegex(str: string): string {
   return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -40,4 +41,19 @@ export function sanitizeSignalText(raw: string): string {
   text = text.replace(FORBIDDEN_URL_REGEX, ' ');
   text = text.replace(FORBIDDEN_BARE_DOMAIN_REGEX, ' ');
   return text.replace(/\s+/g, ' ').trim();
+}
+
+export function sanitizeEditionText(edition: Edition): Edition {
+  return {
+    ...edition,
+    signals: edition.signals.map((sig) => ({
+      ...sig,
+      title_en: sanitizeSignalText(sig.title_en),
+      title_zh: sanitizeSignalText(sig.title_zh),
+      summary_zh: sig.summary_zh !== null ? sanitizeSignalText(sig.summary_zh) : null,
+      ...(sig.raw_summary_en !== undefined
+        ? { raw_summary_en: sanitizeSignalText(sig.raw_summary_en) }
+        : {}),
+    })),
+  };
 }

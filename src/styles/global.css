@@ -2721,6 +2721,36 @@ a.chip--co:hover {
   color: var(--accent);
 }
 
+@media (max-width: 1320px) {
+  .topbar-inner {
+    padding: 0 14px;
+    gap: 10px;
+  }
+
+  .top-nav {
+    gap: 0;
+  }
+
+  .top-nav-tab {
+    padding: 0 8px;
+    font-size: 13px;
+  }
+
+  .top-nav-tab.is-active::after {
+    left: 6px;
+    right: 6px;
+  }
+
+  .topbar-right {
+    gap: 6px;
+  }
+
+  .vip-cta-gold {
+    padding: 0 11px;
+    font-size: 12.5px;
+  }
+}
+
 @media (max-width: 860px) {
   .vip-tier-grid {
     grid-template-columns: 1fr;

@@ -7,6 +7,7 @@ export interface UseWorkbenchKeyboardParams {
   isPackagePulse: boolean;
   searchOpen: boolean;
   drawerOpen: boolean;
+  modalOpen?: boolean;
   onToggleSearch: () => void;
   onCloseSearch: () => void;
   onCloseDrawer: () => void;
@@ -19,6 +20,7 @@ export function useWorkbenchKeyboard({
   isPackagePulse,
   searchOpen,
   drawerOpen,
+  modalOpen = false,
   onToggleSearch,
   onCloseSearch,
   onCloseDrawer,
@@ -26,6 +28,7 @@ export function useWorkbenchKeyboard({
 }: UseWorkbenchKeyboardParams): void {
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
+      if (modalOpen) return;
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
         event.preventDefault();
         onToggleSearch();
@@ -77,6 +80,7 @@ export function useWorkbenchKeyboard({
     isPackagePulse,
     searchOpen,
     drawerOpen,
+    modalOpen,
     onToggleSearch,
     onCloseSearch,
     onCloseDrawer,

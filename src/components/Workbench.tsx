@@ -34,7 +34,7 @@ import {
 import { DiscoverOverview } from './DiscoverOverview';
 import { KpiGrid } from './KpiGrid';
 import { PackagePulseView } from './PackagePulseView';
-import { SearchModal } from './SearchModal';
+import { SearchModal, type SearchHit } from './SearchModal';
 import { SectionSignalPanel } from './SectionSignalPanel';
 import { SignalInspector } from './SignalInspector';
 import { TopNav } from './TopNav';
@@ -117,6 +117,7 @@ export function Workbench({ initialIndex, initialEdition, basePath }: WorkbenchP
           );
         }
       } else if (!nextSession.isPro && prevIsPro) {
+        setToolsDrawerTab(null);
         evictPrivateArchives();
         if (activeSectionRef.current !== 'discover' && dateTabRef.current === 'archive') {
           loadForDateTab(
@@ -417,12 +418,33 @@ export function Workbench({ initialIndex, initialEdition, basePath }: WorkbenchP
   const selectedPeriod = selectedItem?.period ?? activeEdition.period;
   const inspectorSourceContext = isDiscover ? discoverInspectSourceId : effectiveActiveSourceId;
 
-  const searchHits = useMemo(() => {
+  const loadedPeriodKeys = useMemo(
+    () => Object.keys(editionsByPeriod).sort((a, b) => b.localeCompare(a)),
+    [editionsByPeriod],
+  );
+  const isCrossMonthSearch = isArchiveMode && loadedPeriodKeys.length > 1;
+
+  const searchHits: SearchHit[] = useMemo(() => {
     if (!searchOpen) return [];
+    if (isCrossMonthSearch) {
+      const results: SearchHit[] = [];
+      for (const period of loadedPeriodKeys) {
+        const ed = editionsByPeriod[period];
+        if (!ed) continue;
+        for (const sig of ed.signals) {
+          if (matchesSearchQuery(sig, searchQuery)) {
+            results.push({ signal: sig, period: ed.period });
+            if (results.length >= 12) return results;
+          }
+        }
+      }
+      return results;
+    }
     return activeEdition.signals
       .filter((sig) => matchesSearchQuery(sig, searchQuery))
-      .slice(0, 12);
-  }, [activeEdition.signals, searchOpen, searchQuery]);
+      .slice(0, 12)
+      .map((signal) => ({ signal, period: activeEdition.period }));
+  }, [isCrossMonthSearch, loadedPeriodKeys, editionsByPeriod, activeEdition, searchOpen, searchQuery]);
 
   useEffect(() => {
     setSearchActiveIdx(0);
@@ -518,8 +540,8 @@ export function Workbench({ initialIndex, initialEdition, basePath }: WorkbenchP
     }
   };
 
-  const handleSelectSearchHit = (sig: Signal) => {
-    navigateToSignal(sig, activeEdition.period, true);
+  const handleSelectSearchHit = (hit: SearchHit) => {
+    navigateToSignal(hit.signal, hit.period, true);
     setSearchOpen(false);
   };
 
@@ -529,6 +551,7 @@ export function Workbench({ initialIndex, initialEdition, basePath }: WorkbenchP
     isPackagePulse,
     searchOpen,
     drawerOpen,
+    modalOpen: Boolean(vipModalTab || toolsDrawerTab),
     onToggleSearch: () => setSearchOpen((prev) => !prev),
     onCloseSearch: () => setSearchOpen(false),
     onCloseDrawer: () => setDrawerOpen(false),
@@ -774,6 +797,7 @@ export function Workbench({ initialIndex, initialEdition, basePath }: WorkbenchP
           inputRef={searchInputRef}
           query={searchQuery}
           hits={searchHits}
+          showPeriodBadge={isCrossMonthSearch}
           activeIdx={searchActiveIdx}
           onChangeQuery={setSearchQuery}
           onChangeActiveIdx={setSearchActiveIdx}
@@ -791,7 +815,10 @@ export function Workbench({ initialIndex, initialEdition, basePath }: WorkbenchP
           onRedeem={redeem}
           onSendOtp={sendOtp}
           onVerifyOtp={verifyOtp}
-          onLogout={logout}
+          onLogout={async () => {
+            setToolsDrawerTab(null);
+            await logout();
+          }}
         />
       )}
 

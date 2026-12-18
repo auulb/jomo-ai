@@ -126,7 +126,9 @@ export function SectionSignalPanel({
           <strong class="vb-toolbar-title">{sectionName}</strong>
           <span class="vb-toolbar-hint">
             {isArchiveMode
-              ? `已归档 ${availableMonths.length} 个月${earliestMonth ? ` · ${earliestMonth} — ${latestMonth}` : ''} · 共 ${visibleCount} 条`
+              ? showArchivePaywall
+                ? `已归档 ${availableMonths.length} 个月${earliestMonth ? ` · ${earliestMonth} — ${latestMonth}` : ''} · 共 ${gateTotalItems} 条（免费预览前 ${previewSignals.length} 条）`
+                : `已归档 ${availableMonths.length} 个月${earliestMonth ? ` · ${earliestMonth} — ${latestMonth}` : ''} · 共 ${visibleCount} 条`
               : effectiveActiveSourceId
                 ? `${activeSourceLabel} · 共 ${visibleCount} 条（含跨源共现召回）`
                 : `共 ${visibleCount} 条 · 分 ${sourceGroups.length} 个来源网站`}
@@ -187,7 +189,7 @@ export function SectionSignalPanel({
         </div>
       </div>
 
-      {websiteSources.length > 0 && (
+      {!showArchivePaywall && websiteSources.length > 0 && (
         <div class="vb-source-pills" role="group" aria-label="来源网站筛选">
           <span class="mono vb-tag-label">SOURCE:</span>
           <button
@@ -216,32 +218,34 @@ export function SectionSignalPanel({
         </div>
       )}
 
-      <div class="vb-tag-strip" aria-label="受控主题标签筛选">
-        <span class="mono vb-tag-label">TAG:</span>
-        <button
-          type="button"
-          class={`tag-chip ${activeTag === null ? 'is-active' : ''}`}
-          onClick={() => onSelectTag(null)}
-        >
-          全部
-        </button>
-        {displayedTags.map((tag) => (
+      {!showArchivePaywall && (
+        <div class="vb-tag-strip" aria-label="受控主题标签筛选">
+          <span class="mono vb-tag-label">TAG:</span>
           <button
-            key={tag}
             type="button"
-            data-tag-value={tag}
-            class={`tag-chip ${activeTag === tag ? 'is-active' : ''}`}
-            onClick={() => onToggleTag(tag)}
+            class={`tag-chip ${activeTag === null ? 'is-active' : ''}`}
+            onClick={() => onSelectTag(null)}
           >
-            {tag}
+            全部
           </button>
-        ))}
-        {CONTROLLED_TAGS.length > 8 && (
-          <button type="button" class="tag-chip tag-chip--toggle" onClick={onToggleShowAllTags}>
-            {showAllTags ? '收起标签 ↑' : `全部 ${CONTROLLED_TAGS.length} 个 Tag ▾`}
-          </button>
-        )}
-      </div>
+          {displayedTags.map((tag) => (
+            <button
+              key={tag}
+              type="button"
+              data-tag-value={tag}
+              class={`tag-chip ${activeTag === tag ? 'is-active' : ''}`}
+              onClick={() => onToggleTag(tag)}
+            >
+              {tag}
+            </button>
+          ))}
+          {CONTROLLED_TAGS.length > 8 && (
+            <button type="button" class="tag-chip tag-chip--toggle" onClick={onToggleShowAllTags}>
+              {showAllTags ? '收起标签 ↑' : `全部 ${CONTROLLED_TAGS.length} 个 Tag ▾`}
+            </button>
+          )}
+        </div>
+      )}
 
       <div>
         {isEmptyPreviousState ? (
@@ -281,7 +285,9 @@ export function SectionSignalPanel({
                         <h3 class="archive-month-period mono">{previewPeriod}</h3>
                         <span class="archive-month-label">{previewLabel}</span>
                         <span class="mono archive-month-count">
-                          免费预览前 {previewSignals.length} 条 / 当月共 {previewTotalInMonth} 条
+                          {lockedPreview !== null
+                            ? `免费预览前 ${previewSignals.length} 条 / 当月共 ${previewTotalInMonth} 条`
+                            : `公开月刊预览前 ${previewSignals.length} 条 / 本栏归档共 ${gateTotalItems} 条`}
                         </span>
                       </div>
                       <span class="chip">PRO 归档预览</span>

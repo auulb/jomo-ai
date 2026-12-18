@@ -22,12 +22,16 @@ export type RequireProResult =
 export async function requireProAccount(
   request: Request,
   deps: VipApiDeps,
-  options: { allowQueryToken?: boolean; proRequiredMessage?: string } = {},
+  options: {
+    allowQueryToken?: boolean;
+    requireCookieSession?: boolean;
+    proRequiredMessage?: string;
+  } = {},
 ): Promise<RequireProResult> {
   const nowIso = deps.clock.now().toISOString();
 
   // Optional ?token=<pat> query parameter (used by RSS readers that cannot set Authorization header)
-  if (options.allowQueryToken) {
+  if (options.allowQueryToken && !options.requireCookieSession) {
     const url = new URL(request.url);
     const queryToken = url.searchParams.get('token')?.trim();
     if (queryToken) {
@@ -70,6 +74,16 @@ export async function requireProAccount(
     return {
       ok: false,
       response: errorResponse(401, '请先登录 Pro 会员账号或提供有效个人 Token', 'UNAUTHORIZED'),
+    };
+  }
+  if (options.requireCookieSession && auth.authMethod !== 'cookie') {
+    return {
+      ok: false,
+      response: errorResponse(
+        403,
+        '个人只读 API Token 不可执行写操作，请通过网页端会话登录后操作',
+        'READ_ONLY_TOKEN',
+      ),
     };
   }
   if (!auth.isPro) {

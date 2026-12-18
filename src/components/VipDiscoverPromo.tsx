@@ -1,3 +1,4 @@
+import { ANNUAL_PRICE_CNY, LIFETIME_PRICE_CNY } from '@shared/index';
 import { CrownIcon } from './VipProButton';
 
 export interface VipDiscoverPromoProps {
@@ -22,8 +23,8 @@ export function VipDiscoverPromo({ isPro, onOpenUpgrade }: VipDiscoverPromoProps
       </div>
       <div class="vip-discover-promo-right">
         <div class="vip-discover-price mono">
-          <strong>¥49</strong>
-          <span>/ 年 · 终身 ¥129</span>
+          <strong>¥{ANNUAL_PRICE_CNY}</strong>
+          <span>/ 年 · 终身 ¥{LIFETIME_PRICE_CNY}</span>
         </div>
         <button type="button" class="vip-btn-gold" onClick={onOpenUpgrade}>
           <CrownIcon /> 查看 Pro 方案 →

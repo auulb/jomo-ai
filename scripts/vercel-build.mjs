@@ -11,6 +11,19 @@ function hasEditionsIndex(baseDir) {
   return Boolean(baseDir) && fs.existsSync(path.join(baseDir, 'editions', 'index.json'));
 }
 
+function redactSecrets(rawText) {
+  let text = String(rawText ?? '');
+  const token = process.env.GITHUB_TOKEN?.trim();
+  if (token) {
+    text = text.split(token).join('[REDACTED]');
+    const basicVal = Buffer.from(`x-access-token:${token}`).toString('base64');
+    text = text.split(basicVal).join('[REDACTED]');
+  }
+  return text
+    .replace(/(https?:\/\/)[^@\s/]+@/gi, '$1[REDACTED]@')
+    .replace(/(AUTHORIZATION:\s*(?:basic|bearer)\s+)[^\s"']+/gi, '$1[REDACTED]');
+}
+
 function resolveDataRepoUrl() {
   const explicit = process.env.JOMO_DATA_REPO_URL?.trim();
   if (explicit) return explicit;
@@ -18,10 +31,6 @@ function resolveDataRepoUrl() {
   const owner = process.env.VERCEL_GIT_REPO_OWNER?.trim();
   const slug = process.env.VERCEL_GIT_REPO_SLUG?.trim();
   if (owner && slug) {
-    const token = process.env.GITHUB_TOKEN?.trim();
-    if (token) {
-      return `https://x-access-token:${token}@github.com/${owner}/${slug}.git`;
-    }
     return `https://github.com/${owner}/${slug}.git`;
   }
 
@@ -64,16 +73,19 @@ function maybeFetchDataBranch() {
   console.log('[vercel-build] Fetching orphan data branch (shallow checkout) into ./data ...');
   try {
     fs.rmSync(localDataDir, { recursive: true, force: true });
-    execFileSync(
-      'git',
-      ['clone', '--depth', '1', '--branch', 'data', '--single-branch', repoUrl, localDataDir],
-      {
-        cwd: ROOT_DIR,
-        env: { ...process.env, GIT_TERMINAL_PROMPT: '0' },
-        stdio: ['ignore', 'pipe', 'pipe'],
-        timeout: 30_000,
-      },
-    );
+    const gitArgs = [];
+    const token = process.env.GITHUB_TOKEN?.trim();
+    if (token && repoUrl.startsWith('https://github.com/')) {
+      const basicAuth = Buffer.from(`x-access-token:${token}`).toString('base64');
+      gitArgs.push('-c', `http.extraheader=AUTHORIZATION: basic ${basicAuth}`);
+    }
+    gitArgs.push('clone', '--depth', '1', '--branch', 'data', '--single-branch', repoUrl, localDataDir);
+    execFileSync('git', gitArgs, {
+      cwd: ROOT_DIR,
+      env: { ...process.env, GIT_TERMINAL_PROMPT: '0' },
+      stdio: ['ignore', 'pipe', 'pipe'],
+      timeout: 30_000,
+    });
     if (hasEditionsIndex(localDataDir)) {
       console.log('[vercel-build] Shallow checkout of orphan data branch succeeded.');
     } else {
@@ -81,7 +93,7 @@ function maybeFetchDataBranch() {
     }
   } catch (err) {
     fs.rmSync(localDataDir, { recursive: true, force: true });
-    const message = err instanceof Error ? err.message : String(err);
+    const message = redactSecrets(err instanceof Error ? err.message : String(err));
     console.warn(
       `[vercel-build] Could not fetch orphan data branch (${message.split('\n')[0]}); falling back to fixtures/editions/.`,
     );

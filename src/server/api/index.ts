@@ -75,7 +75,13 @@ export async function handleVipApiRequest(request: Request, deps: VipApiDeps): P
   }
   const archiveMatch = apiPath.match(/^\/api\/archive\/([^/]+)$/);
   if (archiveMatch && archiveMatch[1]) {
-    return handleArchivePeriod(request, decodeURIComponent(archiveMatch[1]), deps);
+    let decodedPeriod: string;
+    try {
+      decodedPeriod = decodeURIComponent(archiveMatch[1]);
+    } catch {
+      return errorResponse(400, '无效的归档月份编码', 'INVALID_PERIOD');
+    }
+    return handleArchivePeriod(request, decodedPeriod, deps);
   }
 
   return errorResponse(404, `Unknown API route: ${apiPath}`, 'NOT_FOUND');

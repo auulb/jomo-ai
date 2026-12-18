@@ -1,4 +1,31 @@
-import type { VipErrorResponse } from '@shared/index';
+import { isSectionId, type SectionId, type VipErrorResponse } from '@shared/index';
+
+export const PERIOD_RE = /^\d{4}-\d{2}$/;
+
+export function parseSectionParam(
+  raw: string | null,
+  options: { allowAll: true },
+): { ok: true; section: SectionId | 'all' } | { ok: false; response: Response };
+export function parseSectionParam(
+  raw: string | null,
+  options?: { allowAll?: false },
+): { ok: true; section: SectionId | null } | { ok: false; response: Response };
+export function parseSectionParam(
+  raw: string | null,
+  options: { allowAll?: boolean } = {},
+): { ok: true; section: SectionId | 'all' | null } | { ok: false; response: Response } {
+  const trimmed = (raw ?? '').trim();
+  if (trimmed === '' || (options.allowAll && trimmed === 'all')) {
+    return { ok: true, section: options.allowAll ? 'all' : null };
+  }
+  if (isSectionId(trimmed)) {
+    return { ok: true, section: trimmed };
+  }
+  return {
+    ok: false,
+    response: errorResponse(400, `无效的栏目 ID: ${trimmed}`, 'INVALID_SECTION'),
+  };
+}
 
 export function jsonResponse(body: unknown, init: ResponseInit = {}): Response {
   const headers = new Headers(init.headers);
@@ -11,11 +38,23 @@ export function jsonResponse(body: unknown, init: ResponseInit = {}): Response {
   });
 }
 
-export function errorResponse(status: number, error: string, code?: string): Response {
-  const payload: VipErrorResponse = code ? { error, code } : { error };
+export function errorResponse(
+  status: number,
+  error: string,
+  code?: string,
+  extra?: Partial<VipErrorResponse>,
+  headers?: HeadersInit,
+): Response {
+  const payload: VipErrorResponse = {
+    error,
+    ...(code ? { code } : {}),
+    ...extra,
+  };
+  const mergedHeaders = new Headers(headers);
+  mergedHeaders.set('Cache-Control', 'no-store');
   return jsonResponse(payload, {
     status,
-    headers: { 'Cache-Control': 'no-store' },
+    headers: mergedHeaders,
   });
 }
 
