@@ -2,6 +2,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { resolveEditionsDir } from '@shared/editions-dir.mjs';
 import {
+  stripLegacySectionsFromEdition,
+  stripLegacySectionsFromIndex,
   validateEdition,
   validateEditionIndex,
   type Edition,
@@ -19,7 +21,9 @@ export interface LoadedInitialEditions {
 
 export function loadInitialEditions(rootDir = process.cwd()): LoadedInitialEditions {
   const sourceDir = resolveEditionsDir(rootDir);
-  const indexRaw = JSON.parse(fs.readFileSync(path.join(sourceDir, 'index.json'), 'utf-8'));
+  const indexRaw = stripLegacySectionsFromIndex(
+    JSON.parse(fs.readFileSync(path.join(sourceDir, 'index.json'), 'utf-8')),
+  );
   const indexCheck = validateEditionIndex(indexRaw);
   if (!indexCheck.ok || !indexCheck.value) {
     throw new Error(`Invalid editions/index.json: ${indexCheck.errors.join('; ')}`);
@@ -27,7 +31,9 @@ export function loadInitialEditions(rootDir = process.cwd()): LoadedInitialEditi
 
   const index = indexCheck.value;
   const monthlyFile = path.join(sourceDir, 'monthly', `${index.latest_month}.json`);
-  const monthlyRaw = JSON.parse(fs.readFileSync(monthlyFile, 'utf-8'));
+  const monthlyRaw = stripLegacySectionsFromEdition(
+    JSON.parse(fs.readFileSync(monthlyFile, 'utf-8')),
+  );
   const monthlyCheck = validateEdition(monthlyRaw);
   if (!monthlyCheck.ok || !monthlyCheck.value) {
     throw new Error(

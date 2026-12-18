@@ -6,14 +6,13 @@
   "frozen": false,
   "meta": {
     "stats": {
-      "total_signals": 16,
-      "published_signals": 16,
-      "covered_sources": 15,
+      "total_signals": 14,
+      "published_signals": 14,
+      "covered_sources": 14,
       "healthy_sources": 4,
       "total_sources": 4,
       "section_counts": {
         "open-source": 5,
-        "releases": 2,
         "models-benchmarks": 2,
         "papers": 3,
         "agent-ecosystem": 1,
@@ -65,7 +64,7 @@
         }
       },
       "co_sources": ["HN +684", "Lobste.rs +52"],
-      "related_ids": ["release:anthropics/claude-code@v2.4.0"],
+      "related_ids": [],
       "is_newborn_month": true
     },
     {
@@ -534,76 +533,6 @@
       },
       "co_sources": [],
       "related_ids": [],
-      "is_newborn_month": true
-    },
-    {
-      "id": "release:vllm-project/vllm@v0.9.2",
-      "section": "releases",
-      "title_en": "vllm-project/vllm v0.9.2 — Disaggregated prefill-decode stability & FP8 KV-Cache",
-      "title_zh": "vLLM v0.9.2 正式版：分离式 Prefill/Decode 稳定支持与 FP8 KV 缓存",
-      "summary_zh": "修复高并发下分离式推理节点的显存碎片问题，默认启用多机分布式 KV-Cache 传输优化。",
-      "tags": ["推理优化", "生态与工具链", "算力与硬件"],
-      "translation_status": "llm_ok",
-      "url": "https://github.com/vllm-project/vllm/releases/tag/v0.9.2",
-      "published_at": "2026-12-16T12:00:00Z",
-      "first_seen_at": "2026-12-16",
-      "last_seen_at": "2026-12-17",
-      "primary_metric": {
-        "source": "GitHub Releases",
-        "source_id": "github_releases",
-        "kind": "release",
-        "baseline": 0,
-        "current": 1,
-        "delta_24h": 1,
-        "delta_month": 1,
-        "delta_kind": "event",
-        "unit_label": "版本",
-        "badge": "v0.9.2"
-      },
-      "sources": {
-        "github_releases": {
-          "label": "GitHub Releases",
-          "value": "v0.9.2",
-          "url": "https://github.com/vllm-project/vllm/releases/tag/v0.9.2"
-        }
-      },
-      "co_sources": [],
-      "related_ids": [],
-      "is_newborn_month": true
-    },
-    {
-      "id": "release:anthropics/claude-code@v2.4.0",
-      "section": "releases",
-      "title_en": "anthropics/claude-code v2.4.0 — Worktree subagents & deterministic MCP permission hooks",
-      "title_zh": "Claude Code v2.4.0 正式版：原生 Worktree 子代理与 MCP 权限钩子",
-      "summary_zh": "支持在隔离 git worktree 中并行调度多个子代理执行测试与重构，新增声明式 MCP 工具审批规则。",
-      "tags": ["Coding Agent", "MCP / Skill", "生态与工具链"],
-      "translation_status": "llm_ok",
-      "url": "https://github.com/anthropics/claude-code/releases/tag/v2.4.0",
-      "published_at": "2026-12-15T20:00:00Z",
-      "first_seen_at": "2026-12-16",
-      "last_seen_at": "2026-12-17",
-      "primary_metric": {
-        "source": "GitHub Releases",
-        "source_id": "github_releases",
-        "kind": "release",
-        "baseline": 0,
-        "current": 1,
-        "delta_24h": 1,
-        "delta_month": 1,
-        "delta_kind": "event",
-        "unit_label": "版本",
-        "badge": "v2.4.0"
-      },
-      "sources": {
-        "github_releases": {
-          "label": "GitHub Releases",
-          "value": "v2.4.0",
-          "url": "https://github.com/anthropics/claude-code/releases/tag/v2.4.0"
-        }
-      },
-      "co_sources": ["HN +245"],
-      "related_ids": ["repo:anthropics/claude-agent-sandbox"],
       "is_newborn_month": true
     },
     {

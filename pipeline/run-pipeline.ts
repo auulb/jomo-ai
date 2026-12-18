@@ -5,6 +5,8 @@ import {
   formatMonthLabel,
   isSingleWindowVoteSource,
   resolveWebsiteSourceId,
+  stripLegacySectionsFromEdition,
+  stripLegacySectionsFromIndex,
   validateEdition,
   validateEditionIndex,
   validateSnapshot,
@@ -133,7 +135,9 @@ function readMonthSectionCountsFromDisk(
   const monthlyPath = path.join(dataDir, 'editions/monthly', `${period}.json`);
   if (!fs.existsSync(monthlyPath)) return {};
   try {
-    const parsed = JSON.parse(fs.readFileSync(monthlyPath, 'utf-8')) as Partial<Edition>;
+    const parsed = stripLegacySectionsFromEdition(
+      JSON.parse(fs.readFileSync(monthlyPath, 'utf-8')),
+    ) as Partial<Edition>;
     return parsed.meta?.stats?.section_counts ?? {};
   } catch {
     return {};
@@ -176,7 +180,9 @@ function readExistingIndex(dataDir: string): EditionIndex | null {
   const indexPath = path.join(dataDir, 'editions/index.json');
   if (!fs.existsSync(indexPath)) return null;
   try {
-    return JSON.parse(fs.readFileSync(indexPath, 'utf-8')) as EditionIndex;
+    return stripLegacySectionsFromIndex(
+      JSON.parse(fs.readFileSync(indexPath, 'utf-8')),
+    ) as EditionIndex;
   } catch {
     return null;
   }
@@ -519,7 +525,7 @@ export async function runPipeline(options: PipelineOptions): Promise<PipelineRes
   );
   const recentSnapshotValid = loadRecentSnapshotObservations(options.dataDir, dateStr, 3);
 
-  // Merge raw observations across all 9 canonical namespaces
+  // Merge raw observations across all 8 canonical sections
   const { observations, packageObservations } = mergeCanonicalObservations(
     collectedItems,
     knownPostIds,

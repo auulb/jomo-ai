@@ -116,7 +116,6 @@ export function normalizeUrl(rawUrl: string): string {
 export function sectionForCanonicalId(id: string): SectionId | null {
   if (id.startsWith('paper:')) return 'papers';
   if (id.startsWith('repo:')) return 'open-source';
-  if (id.startsWith('release:') || id.startsWith('changelog:')) return 'releases';
   if (id.startsWith('model:') || id.startsWith('bench:')) return 'models-benchmarks';
   if (id.startsWith('skill:') || id.startsWith('mcp:')) return 'agent-ecosystem';
   if (id.startsWith('space:') || id.startsWith('dataset:')) return 'spaces-datasets';
@@ -134,7 +133,7 @@ export function sectionForCanonicalId(id: string): SectionId | null {
 }
 
 /**
- * Normalizes a canonical ID across all 9 namespaces.
+ * Normalizes a canonical ID across all 8 section namespaces.
  */
 export function normalizeCanonicalId(rawId: string): string {
   const trimmed = rawId.trim();
@@ -143,19 +142,6 @@ export function normalizeCanonicalId(rawId: string): string {
   }
   if (trimmed.startsWith('repo:')) {
     return `repo:${normalizeRepoSlug(trimmed.slice('repo:'.length))}`;
-  }
-  if (trimmed.startsWith('release:')) {
-    const rest = trimmed.slice('release:'.length);
-    const atIdx = rest.lastIndexOf('@');
-    if (atIdx > 0) {
-      const slug = normalizeRepoSlug(rest.slice(0, atIdx));
-      const tag = rest.slice(atIdx + 1).trim();
-      return `release:${slug}@${tag}`;
-    }
-    return `release:${rest.toLowerCase()}`;
-  }
-  if (trimmed.startsWith('changelog:')) {
-    return `changelog:${trimmed.slice('changelog:'.length).trim().toLowerCase()}`;
   }
   if (trimmed.startsWith('model:')) {
     return `model:${trimmed.slice('model:'.length).trim().toLowerCase()}`;
@@ -230,19 +216,8 @@ export function resolveCarrierFromUrl(
     }
   }
 
-  // 2. GitHub Releases & Repositories + Cursor Changelog
-  if (host === 'cursor.com' && (pathname === '/changelog' || pathname.startsWith('/changelog/'))) {
-    const pathSuffix = pathname.slice('/changelog'.length).replace(/^\/+|\/+$/g, '');
-    const hashSuffix = u.hash.replace(/^#/, '').trim();
-    const suffix = (pathSuffix || hashSuffix || 'latest').toLowerCase();
-    return { id: `changelog:cursor@${suffix}`, section: 'releases' };
-  }
+  // 2. GitHub Repositories
   if (host === 'github.com') {
-    const relMatch = pathname.match(/^\/([^/]+)\/([^/]+)\/releases\/tag\/([^/]+)$/i);
-    if (relMatch) {
-      const slug = normalizeRepoSlug(`${relMatch[1]}/${relMatch[2]}`);
-      return { id: `release:${slug}@${decodeURIComponent(relMatch[3]!)}`, section: 'releases' };
-    }
     const repoMatch = pathname.match(/^\/([^/]+)\/([^/]+)(?:\/(?:tree|blob)\/.*)?$/i);
     const reservedOwners = new Set([
       'trending',
@@ -419,9 +394,6 @@ export function getSourcePriority(sourceId: string, section: SectionId): number 
     if (lower === 'github_search') return 90;
     if (lower === 'github_archive') return 80;
   }
-  if (section === 'releases') {
-    if (lower === 'github_releases' || lower === 'cursor_changelog') return 100;
-  }
   if (section === 'models-benchmarks') {
     if (lower === 'huggingface_models') return 100;
     if (lower === 'modelscope_models') return 95;
@@ -493,10 +465,10 @@ function isCommunitySourceId(sourceId: string): boolean {
 }
 
 /**
- * Normalizes and merges RawSourceItems across all 9 canonical namespaces according to ADR 0001:
+ * Normalizes and merges RawSourceItems across all 8 canonical sections according to ADR 0001:
  * - Same canonical entity merges into a single observation with primary carrier precedence.
- * - Community posts pointing to tracked papers/repos/releases/models/skills/posts merge as co-sources.
- * - Distinct artifacts (paper vs repo, repo vs release) remain separate and link bidirectionally via related_ids.
+ * - Community posts pointing to tracked papers/repos/models/skills/posts merge as co-sources.
+ * - Distinct artifacts (paper vs repo) remain separate and link bidirectionally via related_ids.
  * - package-pulse items are isolated into packageObservations and excluded from Signal ranking.
  */
 export function mergeCanonicalObservations(
@@ -526,25 +498,12 @@ export function mergeCanonicalObservations(
     nonPackageItems.push(item);
   }
 
-  // Pass 1: Collect all known tracked post:<normalized_url> IDs & changelog URLs from this batch + rollup
+  // Pass 1: Collect all known tracked post:<normalized_url> IDs from this batch + rollup
   const trackedPosts = new Set<string>(knownPostIds);
-  const trackedChangelogsByUrl = new Map<string, string>();
-  const normalizeUrlWithHash = (rawUrl: string): string => {
-    try {
-      const parsed = new URL(rawUrl.trim());
-      const base = normalizeUrl(rawUrl);
-      const hash = parsed.hash ? parsed.hash.toLowerCase() : '';
-      return `${base}${hash}`;
-    } catch {
-      return normalizeUrl(rawUrl);
-    }
-  };
   for (const item of nonPackageItems) {
     const normId = normalizeCanonicalId(item.canonicalId);
     if (normId.startsWith('post:')) {
       trackedPosts.add(normId);
-    } else if (normId.startsWith('changelog:') && item.url) {
-      trackedChangelogsByUrl.set(normalizeUrlWithHash(item.url), normId);
     }
   }
 
@@ -562,23 +521,15 @@ export function mergeCanonicalObservations(
 
     if (isCommunityItem) {
       const candidateUrl = item.targetUrl || item.url;
-      const matchedChangelogId = candidateUrl
-        ? trackedChangelogsByUrl.get(normalizeUrlWithHash(candidateUrl))
-        : undefined;
-      if (matchedChangelogId) {
-        resolvedId = matchedChangelogId;
-        resolvedSection = 'releases';
-      } else {
-        const carrier = candidateUrl ? resolveCarrierFromUrl(candidateUrl) : null;
-        if (carrier && carrier.section !== 'package-pulse') {
-          resolvedId = normalizeCanonicalId(carrier.id);
-          resolvedSection = carrier.section;
-        } else if (candidateUrl) {
-          const postKey = `post:${normalizeUrl(candidateUrl)}`;
-          if (trackedPosts.has(postKey)) {
-            resolvedId = postKey;
-            resolvedSection = 'creators-labs';
-          }
+      const carrier = candidateUrl ? resolveCarrierFromUrl(candidateUrl) : null;
+      if (carrier && carrier.section !== 'package-pulse') {
+        resolvedId = normalizeCanonicalId(carrier.id);
+        resolvedSection = carrier.section;
+      } else if (candidateUrl) {
+        const postKey = `post:${normalizeUrl(candidateUrl)}`;
+        if (trackedPosts.has(postKey)) {
+          resolvedId = postKey;
+          resolvedSection = 'creators-labs';
         }
       }
     }
@@ -756,7 +707,7 @@ export function mergeCanonicalObservations(
     });
   }
 
-  // Pass 4: Enforce bidirectional related_ids linking (paper <-> repo, repo <-> release)
+  // Pass 4: Enforce bidirectional related_ids linking (e.g. paper <-> repo)
   linkBidirectionalRelations(mergedMap);
 
   return {
@@ -767,8 +718,7 @@ export function mergeCanonicalObservations(
 
 /**
  * Ensures bidirectional related_ids across distinct artifacts without merging them:
- * 1. Any explicit A -> B relation creates B -> A when B is present.
- * 2. Any release:<owner/repo>@<tag> and repo:<owner/repo> link bidirectionally when both exist.
+ * Any explicit A -> B relation creates B -> A when B is present.
  */
 export function linkBidirectionalRelations<T extends { relatedIds: string[] }>(
   itemsById: Map<string, T>,
@@ -788,18 +738,6 @@ export function linkBidirectionalRelations<T extends { relatedIds: string[] }>(
       const normRel = normalizeCanonicalId(relId);
       if (itemsById.has(normRel)) {
         addLink(normRel, id);
-      }
-    }
-
-    // Automatic release:<owner/repo>@<tag> <-> repo:<owner/repo> linking
-    if (id.startsWith('release:')) {
-      const atIdx = id.lastIndexOf('@');
-      if (atIdx > 'release:'.length) {
-        const repoId = `repo:${normalizeRepoSlug(id.slice('release:'.length, atIdx))}`;
-        if (itemsById.has(repoId)) {
-          addLink(id, repoId);
-          addLink(repoId, id);
-        }
       }
     }
   }

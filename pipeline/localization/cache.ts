@@ -28,7 +28,7 @@ export interface TranslationCache {
 }
 
 export function maxInputSummaryCharsForSection(section: SectionId): number {
-  return section === 'papers' || section === 'releases'
+  return section === 'papers'
     ? EXTENDED_INPUT_MAX_CHARS
     : STANDARD_INPUT_MAX_CHARS;
 }

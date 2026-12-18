@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {
   inferControlledTags,
+  isSectionId,
   sanitizeTags,
   type ControlledTag,
   type MetricDeltaKind,
@@ -123,7 +124,24 @@ export function loadMonthlyRollup(dataDir: string, month: string): MonthlyRollup
   const rollupPath = path.join(dataDir, 'state/monthly-rollup', `${month}.json`);
   if (!fs.existsSync(rollupPath)) return null;
   try {
-    return JSON.parse(fs.readFileSync(rollupPath, 'utf-8')) as MonthlyRollup;
+    const parsed = JSON.parse(fs.readFileSync(rollupPath, 'utf-8')) as MonthlyRollup;
+    if (parsed && parsed.signals && typeof parsed.signals === 'object') {
+      const cleanSignals: Record<string, RollupSignalRecord> = {};
+      for (const [id, rec] of Object.entries(parsed.signals)) {
+        if (!rec || !isSectionId(rec.section)) continue;
+        const cleanRelated = Array.isArray(rec.related_ids)
+          ? rec.related_ids.filter(
+              (relId) => !relId.startsWith('release:') && !relId.startsWith('changelog:'),
+            )
+          : [];
+        cleanSignals[id] = {
+          ...rec,
+          related_ids: cleanRelated,
+        };
+      }
+      parsed.signals = cleanSignals;
+    }
+    return parsed;
   } catch {
     return null;
   }

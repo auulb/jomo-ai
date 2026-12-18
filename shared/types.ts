@@ -178,8 +178,6 @@ export interface PackageConfigItem {
 export interface SourcesConfig {
   schema_version: 1;
   sources: Record<string, SourceEntryConfig>;
-  github_releases_repos: string[];
-  github_releases_atom_repos?: string[];
   package_pulse: {
     pypi: PackageConfigItem[];
     npm: PackageConfigItem[];

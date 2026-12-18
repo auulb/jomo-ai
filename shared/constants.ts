@@ -2,7 +2,6 @@ import forbiddenDomainsJson from './forbidden-domains.json';
 
 export const SECTION_IDS = [
   'open-source',
-  'releases',
   'models-benchmarks',
   'papers',
   'agent-ecosystem',
@@ -62,13 +61,6 @@ export const SECTIONS: readonly SectionMetadata[] = [
     defaultTag: '生态与工具链',
   },
   {
-    id: 'releases',
-    name: '工具链发版',
-    en: 'TOOLCHAIN RELEASES',
-    desc: '18 个核心 AI 工具仓正式版（跳过 alpha/beta/rc）与 Cursor Changelog',
-    defaultTag: '生态与工具链',
-  },
-  {
     id: 'models-benchmarks',
     name: '大模型评测',
     en: 'MODELS & BENCHMARKS',
@@ -98,14 +90,14 @@ export const SECTIONS: readonly SectionMetadata[] = [
   },
   {
     id: 'creators-labs',
-    name: '博主与官方工程',
+    name: 'YouTube / 博客',
     en: 'CREATORS & LABS',
     desc: '核心技术博主与官方工程团队长视频元数据、博客、播客与 Bluesky',
     defaultTag: '工程实践',
   },
   {
     id: 'community',
-    name: '硬核社区热议',
+    name: '社区',
     en: 'HARDCORE COMMUNITY',
     desc: 'Hacker News 与 Lobste.rs 独立深度讨论（指向已有条目的讨论已合并为共现徽章）',
     defaultTag: '工程实践',

@@ -7,6 +7,8 @@ import {
   isEventMetricKind,
   resolveWebsiteSourceId,
   sanitizeTags,
+  stripLegacySectionsFromEdition,
+  stripLegacySectionsFromIndex,
   validateEdition,
   validateEditionIndex,
   type Edition,
@@ -106,7 +108,9 @@ export function readExistingMonthlyEdition(dataDir: string, period: string): Edi
   const filePath = path.join(dataDir, 'editions/monthly', `${period}.json`);
   if (!fs.existsSync(filePath)) return null;
   try {
-    const raw = JSON.parse(fs.readFileSync(filePath, 'utf-8')) as Edition;
+    const raw = stripLegacySectionsFromEdition(
+      JSON.parse(fs.readFileSync(filePath, 'utf-8')),
+    ) as Edition;
     if (!raw || typeof raw !== 'object' || !Array.isArray(raw.signals)) return null;
     const cleanSignals = raw.signals.map(sanitizeExistingSignal);
     const packages = {
@@ -150,7 +154,9 @@ export function readExistingEditionIndex(dataDir: string): {
     return { sourceHealth: [], existingMonths };
   }
   try {
-    const raw = JSON.parse(fs.readFileSync(indexPath, 'utf-8')) as Partial<EditionIndex>;
+    const raw = stripLegacySectionsFromIndex(
+      JSON.parse(fs.readFileSync(indexPath, 'utf-8')),
+    ) as Partial<EditionIndex>;
     const sourceHealth = Array.isArray(raw.source_health) ? raw.source_health : [];
     if (Array.isArray(raw.months)) {
       for (const m of raw.months) {
@@ -416,7 +422,7 @@ export function buildAndWriteMergedLiveEdition(params: {
 
 /**
  * Builds and writes a frozen historical monthly edition, ALWAYS preserving any existing
- * non-`open-source` Sections (`papers`, `releases`, etc.), `packages`, and `frozen: true`
+ * non-`open-source` Sections (`papers`, `agent-ecosystem`, etc.), `packages`, and `frozen: true`
  * if an already-frozen multi-section edition exists on disk.
  */
 export function buildAndWriteFrozenHistoricalEdition(params: {

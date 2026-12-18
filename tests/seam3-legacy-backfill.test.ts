@@ -1161,7 +1161,6 @@ describe('Seam 3: Legacy GitHub backfill cleaning, metadata cache, dedup-before-
           total_sources: 22,
           section_counts: {
             'open-source': 1,
-            releases: 0,
             'models-benchmarks': 0,
             papers: 1,
             'agent-ecosystem': 0,
@@ -1213,7 +1212,7 @@ describe('Seam 3: Legacy GitHub backfill cleaning, metadata cache, dedup-before-
             },
           },
           co_sources: ['HN +684'],
-          related_ids: ['release:anthropics/claude-code@v2.4.0'],
+          related_ids: ['paper:2612.04192'],
           is_newborn_month: true,
         },
         {
@@ -1424,7 +1423,7 @@ describe('Seam 3: Legacy GitHub backfill cleaning, metadata cache, dedup-before-
     expect(sandbox.first_seen_at).toBe('2026-12-01');
     expect(sandbox.co_sources).toEqual(['HN +684']);
     expect(sandbox.sources.hacker_news?.raw_value).toBe(684);
-    expect(sandbox.related_ids).toEqual(['release:anthropics/claude-code@v2.4.0']);
+    expect(sandbox.related_ids).toEqual(['paper:2612.04192']);
     expect(sandbox.translation_status).toBe('llm_ok');
 
     // New December todayJob repos added cleanly without duplicates
@@ -1791,7 +1790,7 @@ describe('Seam 3: Legacy GitHub backfill cleaning, metadata cache, dedup-before-
           covered_sources: 2,
           healthy_sources: 2,
           total_sources: 2,
-          section_counts: { releases: 1, 'creators-labs': 1 },
+          section_counts: { 'agent-ecosystem': 1, 'creators-labs': 1 },
         },
       },
       signals: [
@@ -1832,35 +1831,35 @@ describe('Seam 3: Legacy GitHub backfill cleaning, metadata cache, dedup-before-
           is_newborn_month: true,
         },
         {
-          id: 'release:openclaw/openclaw@v2026.12.14',
-          section: 'releases',
-          title_en: 'OpenClaw v2026.12.14',
-          title_zh: 'OpenClaw v2026.12.14',
+          id: 'mcp:openclaw/openclaw-mcp',
+          section: 'agent-ecosystem',
+          title_en: 'OpenClaw MCP Server',
+          title_zh: 'OpenClaw MCP Server',
           summary_zh: null,
           raw_summary_en:
             '<!-- release-meta --> See [Changelog](https://raw.githubusercontent.com/openclaw/openclaw/main/CHANGELOG.md) for details.',
           tags: ['Agent'],
           translation_status: 'pending',
-          url: 'https://github.com/openclaw/openclaw/releases/tag/v2026.12.14',
+          url: 'https://github.com/openclaw/openclaw',
           published_at: '2026-12-14T00:00:00Z',
           first_seen_at: '2026-12-14',
           last_seen_at: '2026-12-18',
           primary_metric: {
-            source: 'GitHub Releases',
-            source_id: 'github_releases',
-            kind: 'release',
+            source: 'Official MCP Registry',
+            source_id: 'mcp_registry',
+            kind: 'event',
             baseline: 0,
-            current: 0,
-            delta_24h: 0,
-            delta_month: 0,
+            current: 1,
+            delta_24h: 1,
+            delta_month: 1,
             delta_kind: 'event',
-            unit_label: 'v2026.12.14',
+            unit_label: '收录',
           },
           sources: {
-            github_releases: {
-              label: 'GitHub Releases',
-              value: 'v2026.12.14',
-              url: 'https://github.com/openclaw/openclaw/releases/tag/v2026.12.14',
+            mcp_registry: {
+              label: 'Official MCP Registry',
+              value: '已收录',
+              url: 'https://github.com/openclaw/openclaw',
             },
           },
           co_sources: [],
@@ -1918,8 +1917,8 @@ describe('Seam 3: Legacy GitHub backfill cleaning, metadata cache, dedup-before-
     expect(serialized).not.toContain('<iframe');
     const post = dec.signals.find((s) => s.id === 'post:https://hamel.dev/blog/posts/benchmarks');
     expect(post?.raw_summary_en).toContain('Practical benchmark guidance for LLMs.');
-    const rel = dec.signals.find((s) => s.id === 'release:openclaw/openclaw@v2026.12.14');
-    expect(rel?.raw_summary_en).toContain('Changelog');
+    const mcpSig = dec.signals.find((s) => s.id === 'mcp:openclaw/openclaw-mcp');
+    expect(mcpSig?.raw_summary_en).toContain('Changelog');
   });
 
   it('strips nested linked Markdown image badges (normal & forbidden-domain), standalone image badges, and HTML comments with interior -- or unclosed tails', async () => {
@@ -2047,6 +2046,35 @@ describe('Seam 3: Legacy GitHub backfill cleaning, metadata cache, dedup-before-
     const dataDir = makeTempDir('jomo-data-frozen-preserve-');
     const metadataCachePath = path.join(dataDir, 'state/github-metadata-cache.json');
 
+    // Also seed a legacy index.json containing retired releases section_counts and source_health
+    writeJson(path.join(dataDir, 'editions/index.json'), {
+      schema_version: 1,
+      updated_at: '2026-12-01T00:00:00Z',
+      latest_month: '2026-11',
+      months: [
+        {
+          period: '2026-11',
+          label: '2026 年 11 月',
+          frozen: true,
+          total_signals: 3,
+          path: 'editions/monthly/2026-11.json',
+          section_counts: { papers: 1, 'agent-ecosystem': 1, releases: 1, 'package-pulse': 1 },
+        },
+      ],
+      source_health: [
+        {
+          source_id: 'github_releases',
+          name: 'GitHub Releases',
+          section: 'releases',
+          ok: true,
+          item_count: 1,
+          latency_ms: 120,
+          checked_at: '2026-12-01T00:00:00Z',
+          consecutive_failures: 0,
+        },
+      ],
+    });
+
     writeJson(path.join(dataDir, 'editions/monthly/2026-11.json'), {
       schema_version: 1,
       type: 'monthly',
@@ -2055,12 +2083,12 @@ describe('Seam 3: Legacy GitHub backfill cleaning, metadata cache, dedup-before-
       frozen: true,
       meta: {
         stats: {
-          total_signals: 2,
-          published_signals: 2,
-          covered_sources: 2,
+          total_signals: 3,
+          published_signals: 3,
+          covered_sources: 3,
           healthy_sources: 10,
           total_sources: 10,
-          section_counts: { papers: 1, releases: 1, 'package-pulse': 1 },
+          section_counts: { papers: 1, 'agent-ecosystem': 1, releases: 1, 'package-pulse': 1 },
         },
       },
       signals: [
@@ -2104,11 +2132,46 @@ describe('Seam 3: Legacy GitHub backfill cleaning, metadata cache, dedup-before-
           is_newborn_month: true,
         },
         {
+          id: 'mcp:modelcontextprotocol/frozen-server',
+          section: 'agent-ecosystem',
+          title_en: 'Frozen MCP Server',
+          title_zh: '已冻结 MCP 服务端',
+          summary_zh: '保留在冻结月刊中的 Agent 生态条目。',
+          raw_summary_en: 'Preserved MCP server.',
+          tags: ['MCP / Skill'],
+          translation_status: 'llm_ok',
+          url: 'https://registry.modelcontextprotocol.io/',
+          published_at: '2026-11-18T00:00:00Z',
+          first_seen_at: '2026-11-18',
+          last_seen_at: '2026-11-30',
+          primary_metric: {
+            source: 'Official MCP Registry',
+            source_id: 'mcp_registry',
+            kind: 'event',
+            baseline: 0,
+            current: 1,
+            delta_24h: 1,
+            delta_month: 1,
+            delta_kind: 'event',
+            unit_label: '发布',
+          },
+          sources: {
+            mcp_registry: {
+              label: 'Official MCP Registry',
+              value: 'v1',
+              url: 'https://registry.modelcontextprotocol.io/',
+            },
+          },
+          co_sources: [],
+          related_ids: [],
+          is_newborn_month: true,
+        },
+        {
           id: 'release:vllm-project/vllm@v0.11.0',
           section: 'releases',
           title_en: 'vllm-project/vllm v0.11.0',
           title_zh: 'vLLM v0.11.0 正式版',
-          summary_zh: '保留在冻结月刊中的工具链发版。',
+          summary_zh: '旧版已废弃的发版条目，应被宽容清理。',
           raw_summary_en: 'vLLM v0.11.0 release.',
           tags: ['推理优化'],
           translation_status: 'llm_ok',
@@ -2198,16 +2261,23 @@ describe('Seam 3: Legacy GitHub backfill cleaning, metadata cache, dedup-before-
     expect(validateEdition(nov)).toMatchObject({ ok: true, errors: [] });
     expect(nov.frozen).toBe(true);
     expect(nov.signals.some((s) => s.id === 'paper:2611.12345')).toBe(true);
-    expect(nov.signals.some((s) => s.id === 'release:vllm-project/vllm@v0.11.0')).toBe(true);
+    expect(nov.signals.some((s) => s.id === 'mcp:modelcontextprotocol/frozen-server')).toBe(true);
+    expect(nov.signals.some((s) => s.id === 'release:vllm-project/vllm@v0.11.0')).toBe(false);
     expect(nov.signals.some((s) => s.id === 'repo:vllm-project/vllm')).toBe(true);
     expect(nov.packages.pypi).toHaveLength(1);
     expect(nov.packages.pypi[0]!.name).toBe('openai');
     expect(nov.meta.stats.section_counts).toMatchObject({
       'open-source': 1,
       papers: 1,
-      releases: 1,
+      'agent-ecosystem': 1,
       'package-pulse': 1,
     });
+    expect('releases' in nov.meta.stats.section_counts).toBe(false);
+    const rebuiltIndex = JSON.parse(
+      fs.readFileSync(path.join(dataDir, 'editions/index.json'), 'utf-8'),
+    );
+    expect(validateEditionIndex(rebuiltIndex)).toMatchObject({ ok: true, errors: [] });
+    expect(rebuiltIndex.source_health.some((h: { section: string }) => h.section === 'releases')).toBe(false);
   });
 
   it('persists merged todayJob 2026-12 repos into state/monthly-rollup/2026-12.json, re-ranks before Top-60 cap, aligns index total_signals vs section_counts, removes stale cooldowns.json, and survives subsequent rebuild-editions', async () => {

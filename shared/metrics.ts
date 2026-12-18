@@ -2,7 +2,6 @@ import { resolveWebsiteSourceId } from './sources';
 import type { Signal } from './types';
 
 export const EVENT_METRIC_KINDS: ReadonlySet<string> = new Set([
-  'release',
   'benchmark',
   'post',
   'event',
