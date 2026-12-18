@@ -1,0 +1,95 @@
+{
+  "schema_version": 1,
+  "entries": {
+    "gh_release_rest:anthropics/claude-code": {
+      "etag": "W/\"0e293384224e1a93f0f9167b03810963354c264401d510129e33bdf975ebcb67\"",
+      "lastTag": "v2.1.352",
+      "updatedAt": "2026-12-18T01:33:11.569Z"
+    },
+    "gh_release_atom:openai/codex": {
+      "etag": "W/\"dbb82172fc62d162bb5c6c3bb06e4116\"",
+      "lastTag": "rust-v0.179.0",
+      "updatedAt": "2026-12-18T01:33:11.569Z"
+    },
+    "gh_release_rest:google-gemini/gemini-cli": {
+      "etag": "W/\"d18f01a49d6c0fe04d1d6c6d29f20ad03145f41511515da3294dd6de70d23cae\"",
+      "lastTag": "v0.74.1",
+      "updatedAt": "2026-12-18T01:33:11.569Z"
+    },
+    "gh_release_rest:openclaw/openclaw": {
+      "etag": "W/\"65e9d0a30c0311ca2100b89e86a310829f683c63d44122cf779c30b0af38b29f\"",
+      "lastTag": "v2026.12.14",
+      "updatedAt": "2026-12-18T01:33:11.569Z"
+    },
+    "gh_release_rest:cline/cline": {
+      "etag": "W/\"9ecec13a58cf8bdd35b1ff2a701ab9dbdd3dbd75effc915689512cc87cedc712\"",
+      "lastTag": "v4.1.30",
+      "updatedAt": "2026-12-18T01:33:11.569Z"
+    },
+    "gh_release_rest:aider-ai/aider": {
+      "etag": "W/\"97912817ddaaa1872d951d9d8846e89fb9e4bad9ccfae4ada6ff2128ef79084d\"",
+      "lastTag": "v0.86.0",
+      "updatedAt": "2026-12-18T01:33:11.569Z"
+    },
+    "gh_release_rest:all-hands-ai/openhands": {
+      "etag": "W/\"097c685fb42e78137f8aef1f3180b5571bb6e29f07e904bad6c7a944c0b96211\"",
+      "lastTag": "v1.54.0",
+      "updatedAt": "2026-12-18T01:33:11.569Z"
+    },
+    "gh_release_rest:langchain-ai/langgraph": {
+      "etag": "W/\"1de9edd1d6820adec259604d879da89f00a38b0f28b0100ee61307435fee2113\"",
+      "lastTag": "1.3.4",
+      "updatedAt": "2026-12-18T01:33:11.569Z"
+    },
+    "gh_release_rest:vercel/ai": {
+      "etag": "W/\"10e4f7dd06e9006683da9f60f3c496b768989219fc90062572320ebf72f99c9c\"",
+      "lastTag": "@ai-sdk/alibaba@1.0.82",
+      "updatedAt": "2026-12-18T01:33:11.569Z"
+    },
+    "gh_release_rest:pydantic/pydantic-ai": {
+      "etag": "W/\"8f9ce680b19ef7b3755c0d920e03ff58f6147445d5dd548feffaf2d5d92a7eab\"",
+      "lastTag": "v2.82.0",
+      "updatedAt": "2026-12-18T01:33:11.569Z"
+    },
+    "gh_release_rest:openai/openai-agents-python": {
+      "etag": "W/\"5860a134ab34c1a62fccef3a3e60f48643ff0c016503aa675a225aea760fb453\"",
+      "lastTag": "v0.27.0",
+      "updatedAt": "2026-12-18T01:33:11.569Z"
+    },
+    "gh_release_rest:modelcontextprotocol/python-sdk": {
+      "etag": "W/\"c3627e06277e0e92ee6579c2324fbc15884c191b3324d15910601cf560d97410\"",
+      "lastTag": "v2.3.0",
+      "updatedAt": "2026-12-18T01:33:11.569Z"
+    },
+    "gh_release_rest:modelcontextprotocol/typescript-sdk": {
+      "etag": "W/\"1457bdb81095c6c732879f9004b8b95320f426ae83835b6a6cf5f63a05004c35\"",
+      "lastTag": "v2.6.0",
+      "updatedAt": "2026-12-18T01:33:11.569Z"
+    },
+    "gh_release_rest:huggingface/transformers": {
+      "etag": "W/\"8d003786ca5a69ff8ebb02ad393f5fbc359674d9f8ef6c37f9b58cd49c5d6c6a\"",
+      "lastTag": "v5.27.1",
+      "updatedAt": "2026-12-18T01:33:11.569Z"
+    },
+    "gh_release_rest:vllm-project/vllm": {
+      "etag": "W/\"8cecc2633ce7706db31919e282dd0dc3c71c5d44fae94f1ec93b15a438c78c44\"",
+      "lastTag": "v0.35.0",
+      "updatedAt": "2026-12-18T01:33:11.569Z"
+    },
+    "gh_release_atom:ggml-org/llama.cpp": {
+      "etag": "W/\"ceedcbfe882559db6f9dd17aa2a3931d\"",
+      "lastTag": "b13448",
+      "updatedAt": "2026-12-18T01:33:11.569Z"
+    },
+    "gh_release_atom:ollama/ollama": {
+      "etag": "W/\"73e96fdaf487090b7fb5b82747b92740\"",
+      "lastTag": "v0.40.23",
+      "updatedAt": "2026-12-18T01:33:11.569Z"
+    },
+    "gh_release_rest:sgl-project/sglang": {
+      "etag": "W/\"27b2bde21a2277cdfa55c6813916076c36f03443b80ac6cf536e8bcc6d5a19b5\"",
+      "lastTag": "v1.0.0",
+      "updatedAt": "2026-12-18T01:33:11.569Z"
+    }
+  }
+}

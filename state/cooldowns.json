@@ -1,0 +1,1410 @@
+{
+  "schema_version": 1,
+  "updated_at": "2026-12-18T09:33:04+08:00",
+  "entries": {
+    "repo:openai/plugins": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 1248
+    },
+    "repo:mattpocock/skills": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 1347
+    },
+    "repo:shanraisshan/claude-code-best-practice": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 1265
+    },
+    "repo:google-gemini/gemini-skills": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 265
+    },
+    "repo:zaneris/passenger": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 386
+    },
+    "repo:bittersecurity/decepticon": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 1419
+    },
+    "repo:obra/superpowers": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 571
+    },
+    "repo:mksglu/context-mode": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 923
+    },
+    "repo:langbot-app/langbot": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 625
+    },
+    "repo:magnitudedev/magnitude": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 834
+    },
+    "repo:koala73/worldmonitor": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 488
+    },
+    "repo:minimax-ai/minimax-code": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 134
+    },
+    "repo:kkkkhazix/khazix-skills": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 136
+    },
+    "repo:nousresearch/hermes-agent": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 608
+    },
+    "repo:jesdga95/basalt": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 352
+    },
+    "repo:hindsightai/hindsight": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 872
+    },
+    "repo:forcedotcom/sf-skills": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 72
+    },
+    "repo:dietrichgebert/ponytail": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 1019
+    },
+    "repo:walidboulanouar/freefall": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 8511
+    },
+    "repo:wrong-nebula/sculta": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 2047
+    },
+    "repo:lymvista/deskdive": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 866
+    },
+    "repo:xzx34/paperdraw": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 546
+    },
+    "repo:tielixir/blender-anything": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 400
+    },
+    "repo:nexu-io/opengame": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 315
+    },
+    "repo:nexu-io/opentv": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 313
+    },
+    "repo:sai2fast/zword": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 300
+    },
+    "repo:el4cteo/fast-anything": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 294
+    },
+    "repo:covex-code/covex-neuron": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 278
+    },
+    "repo:huizhi-ai/ai-iam": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 267
+    },
+    "repo:future-agi/omega": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 237
+    },
+    "repo:xikhar/pixelcore": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 224
+    },
+    "repo:identitycop/car-negotiation-skill": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 224
+    },
+    "repo:cayden970207/nb3-pixel-character-craft": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 216
+    },
+    "repo:ink-q/agy-fast": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 204
+    },
+    "repo:icodehq/icode-dive": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 197
+    },
+    "repo:ibelick/skills": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 196
+    },
+    "repo:51bodila/awesome-chatgpt-trading": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 189
+    },
+    "repo:zhenbai123/gpt-code-video-skills": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 188
+    },
+    "repo:voyager-so/physika": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 183
+    },
+    "repo:xikhar/papercraft": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 178
+    },
+    "repo:clipy-recorder/clipy": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 158
+    },
+    "repo:hejingzhouai/geminidock": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 151
+    },
+    "repo:danielou1208/stardive": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 151
+    },
+    "repo:exploit-garbage/plumb": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 147
+    },
+    "repo:xuliang2024/lowb": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 146
+    },
+    "repo:datawhalechina/how-agentic": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 138
+    },
+    "repo:mikutyan4/p-accept": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 134
+    },
+    "repo:luka0x12/lyra": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 133
+    },
+    "paper:2612.21936": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 192
+    },
+    "paper:2612.11568": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 98
+    },
+    "paper:2612.25958": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 55
+    },
+    "paper:2612.26075": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 42
+    },
+    "paper:2612.21769": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 39
+    },
+    "paper:2612.26709": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 34
+    },
+    "paper:2612.23913": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 33
+    },
+    "paper:2611.09218": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 29
+    },
+    "paper:2612.25636": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 26
+    },
+    "paper:2612.26190": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 18
+    },
+    "paper:2612.23105": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 17
+    },
+    "paper:2612.26079": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 17
+    },
+    "paper:2612.14252": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 16
+    },
+    "paper:2612.27215": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 15
+    },
+    "paper:2612.27220": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 15
+    },
+    "paper:2612.26249": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 14
+    },
+    "paper:2612.22634": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 13
+    },
+    "paper:2612.25282": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 13
+    },
+    "paper:2612.10899": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 11
+    },
+    "paper:2612.24998": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 9
+    },
+    "paper:2612.25388": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 8
+    },
+    "paper:2612.27231": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 8
+    },
+    "paper:2612.26255": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 7
+    },
+    "paper:2612.26601": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 7
+    },
+    "paper:2612.19034": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 6
+    },
+    "paper:2612.26213": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 6
+    },
+    "paper:2612.22300": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 5
+    },
+    "paper:2612.25599": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 5
+    },
+    "paper:2612.19947": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 4
+    },
+    "paper:2612.07094": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 3
+    },
+    "paper:2612.25139": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 20
+    },
+    "paper:2612.24740": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 12
+    },
+    "paper:2612.25075": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 6
+    },
+    "paper:2612.25287": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 4
+    },
+    "paper:2612.25628": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 4
+    },
+    "paper:2612.26114": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 4
+    },
+    "paper:2612.25045": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 2
+    },
+    "paper:2612.25280": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 2
+    },
+    "paper:2612.27229": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 2
+    },
+    "paper:2612.24279": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 1
+    },
+    "paper:2612.26624": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 1
+    },
+    "paper:2612.27098": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 1
+    },
+    "paper:2612.27224": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 1
+    },
+    "paper:2612.27226": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 1
+    },
+    "paper:2612.25160": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 1
+    },
+    "paper:2612.25217": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 1
+    },
+    "paper:2612.25247": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 1
+    },
+    "paper:2612.25264": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 1
+    },
+    "paper:2612.25269": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 1
+    },
+    "paper:2612.25352": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 1
+    },
+    "paper:2612.25399": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 1
+    },
+    "paper:2612.25436": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 1
+    },
+    "paper:2612.25450": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 1
+    },
+    "paper:2612.25471": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 1
+    },
+    "paper:2612.25509": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 1
+    },
+    "paper:2612.25603": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 1
+    },
+    "paper:2612.25630": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 1
+    },
+    "paper:2612.25687": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 1
+    },
+    "paper:2612.25729": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 1
+    },
+    "model:hf:deepseek-ai/deepseek-v4.1-flash-1214": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 2985
+    },
+    "model:hf:qwen/qwen4-35b-a3b": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 1459
+    },
+    "model:hf:ace-music/ace-music-v1-flash": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 803
+    },
+    "model:hf:mistralai/nemochonk-nano-95b-a7b-preview": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 761
+    },
+    "model:hf:atomicchat/qwen4-35b-a3b-uncensored-gguf": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 724.5
+    },
+    "model:hf:ista-daslab/qwen4-35b-a3b-gsq-rco-gguf": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 723
+    },
+    "model:hf:unsloth/qwen4-35b-a3b-gguf": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 623
+    },
+    "model:hf:ukisai/swift-qwen4-35b-a3b": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 480
+    },
+    "model:hf:ideogram-ai/ideogram-4.6-dev-comfy": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 419
+    },
+    "model:hf:ideogram-ai/ideogram-4.6-dev": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 409
+    },
+    "model:hf:steelmanlabs/dexter-1-0.8b": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 346
+    },
+    "model:hf:thinkingmachines/inkling-2-mini-base": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 344
+    },
+    "model:hf:lightricks/ltx-2.5": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 335
+    },
+    "model:hf:loyalai/loyal-6gb": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 325
+    },
+    "model:hf:cloudflare/clef-2": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 319
+    },
+    "model:hf:unsloth/deepseek-v4.1-flash-1214-gguf": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 284
+    },
+    "model:hf:mistralai/nemochonk-flash-422b-a24b-preview": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 284
+    },
+    "model:hf:bilgem-ai/bilge-9b-base": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 280
+    },
+    "model:hf:openuncensored/deepseek-v4.1-flash-1214-uncensored": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 262.5
+    },
+    "model:hf:banyohavlusu23/qwen4-35b-a3b-fable-5-coding-distilled-gguf": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 254
+    },
+    "model:hf:nanbeige/nanbeige4.3-3b": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 252
+    },
+    "model:hf:fishaudio/realtime1-mini-thinker": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 239
+    },
+    "model:hf:sc117/qwen4-35b-a3b-abliterated-ud-gguf": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 237.29999999999998
+    },
+    "model:hf:atomicchat/deepseek-v4.1-flash-1214-uncensored-gsq-rco-gguf": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 227.49999999999997
+    },
+    "model:hf:baidu/unlimited-svg": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 201
+    },
+    "model:ms:deepseek-ai/deepseek-v4.1-flash-1214": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 92
+    },
+    "model:ms:nanbeige/nanbeige4.3-3b": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 82
+    },
+    "model:ms:minimax/minimax-h3-image": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 0
+    },
+    "model:ms:xingchen-agi/xing4.1-preview": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 0
+    },
+    "model:ms:moonshotai/kimi-k3.1-pro": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 0
+    },
+    "model:ms:adventistsai/sophon-realtime-v2-29b": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 77
+    },
+    "model:ms:genspi/vidu-s3": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 73
+    },
+    "model:ms:baidu/ernie-5.5-flash-preview": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 0
+    },
+    "model:ms:nanbeige/nanbeige4.3-33b": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 0
+    },
+    "model:ms:meituan-longcat/longcat-2.5": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 0
+    },
+    "model:ms:robbyant/lingbot-map-v2": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 0
+    },
+    "model:ms:meituan-longcat/longcat-video-avatar-1.6": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 0
+    },
+    "model:ms:minimax/minimax-m3.1-flash": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 0
+    },
+    "model:ms:briaai/rmbg-3.0": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 0
+    },
+    "model:ms:qwen/qwen-image-2.1-turbo": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 0
+    },
+    "model:ms:qwen/qwen3.8-flash-next": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 0
+    },
+    "model:ms:shanghai_ai_laboratory/atria-dawn": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 0
+    },
+    "model:ms:autotrust-labs/jev-27b-vl": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 0
+    },
+    "model:ms:inclusionai/ling-3.1-flash": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 0
+    },
+    "model:ms:shanghai_ai_laboratory/atria-dawn-preview": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 0
+    },
+    "model:ollama:molmoweb2": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 1
+    },
+    "model:ollama:nemotron-3.5-decision": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 1
+    },
+    "model:ollama:clef-2": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 1
+    },
+    "model:ollama:flint-1.1": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 1
+    },
+    "model:ollama:molmo3": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 1
+    },
+    "model:ollama:embeddinggemma-biomed": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 1
+    },
+    "model:ollama:medgemma2": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 1
+    },
+    "model:ollama:ergo": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 1
+    },
+    "model:ollama:glm-5.4": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 1
+    },
+    "model:ollama:inkling-2-mini": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 1
+    },
+    "model:ollama:hy4": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 1
+    },
+    "model:ollama:d3.1-nano": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 1
+    },
+    "model:ollama:inkling-2-small": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 1
+    },
+    "model:ollama:ripple-preview": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 1
+    },
+    "model:ollama:autotrust-jev": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 1
+    },
+    "model:or:mistralai/mistral-5-flash": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 1
+    },
+    "model:or:mistralai/mistral-5-nano": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 1
+    },
+    "model:or:google/lyria-4": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 1
+    },
+    "model:or:juice/juice-1": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 1
+    },
+    "model:or:scaledown/toolcall-fast:free": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 1
+    },
+    "model:or:deepseek/deepseek-v4.1-flash-1214": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 1
+    },
+    "model:or:deepseek/deepseek-v4.1-flash-1214:batch": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 1
+    },
+    "model:or:deepseek/deepseek-v4.1-flash-1214:tee": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 1
+    },
+    "model:or:openai/gpt-6.3-astra": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 1
+    },
+    "model:or:openai/gpt-6.3-astra:batch": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 1
+    },
+    "model:or:google/gemini-nano-banana-3": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 1
+    },
+    "model:or:meta/muse-ember-1.1": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 1
+    },
+    "model:or:qwen/qwen4-35b-a3b": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 1
+    },
+    "model:or:qwen/qwen4-35b-a3b:tee": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 1
+    },
+    "bench:aider:gpt-5-high-2026-12-18": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 1
+    },
+    "bench:lmarena:gemini-2-5-pro-preview-05-06-2026-12-18": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 1
+    },
+    "bench:epoch:claude-fable-5-2": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 1
+    },
+    "space:hf:harness-hub/harness-leaderboard": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 114
+    },
+    "space:hf:hugging-apps/bfs-best-face-swap": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 93
+    },
+    "space:hf:ace-music/ace-music-v1-flash": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 83
+    },
+    "space:hf:minimaxai/minimax-h3-image": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 63
+    },
+    "space:hf:lakonik/pi-h3": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 60
+    },
+    "space:hf:ideogram-ai/ideogram-4.6": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 53
+    },
+    "space:hf:coherelabs/cohere-transcribe-2.0": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 51
+    },
+    "space:hf:daankular/qwen-image-2.1-uncensored-aio-loras": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 48
+    },
+    "space:hf:kandinskylab/kandinsky-imagesr-2.0-demo": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 44
+    },
+    "space:hf:baidu/unlimited-svg": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 44
+    },
+    "dataset:hf:vyber07/cyber-security": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 246
+    },
+    "dataset:hf:google/physical-engineerings-last-exam": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 91
+    },
+    "dataset:hf:harness-hub/ultraterminal": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 70
+    },
+    "dataset:hf:r3nzsec/air-ds-2026-001-artex-mizan-chain": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 38
+    },
+    "dataset:hf:rpgforgeai/librivox-character-voices": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 33
+    },
+    "dataset:hf:dsffgfg456/fable-5-coding-and-debugging-traces": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 29
+    },
+    "dataset:hf:commoncrawl/atlantic-cc-v1.0": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 26
+    },
+    "dataset:hf:nvidia/simready-assets": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 25
+    },
+    "dataset:hf:biglam/historical-newspaper-photographs": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 24
+    },
+    "dataset:hf:morethought/fable-5.1-max-reasoning-filtered-10000x": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 23
+    },
+    "space:ms:adventistsai/sophon-realtime-v2": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 25
+    },
+    "space:ms:ai-modelscope/ideogram-4.6": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 26
+    },
+    "space:ms:ai-modelscope/depthpro2": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 0
+    },
+    "space:ms:baidu/unlimited-svg": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 56
+    },
+    "space:ms:ai-modelscope/granite-docling-v2": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 48
+    },
+    "space:ms:briaai/rmbg-3.0": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 0
+    },
+    "space:ms:mohitagw15856/pm-skills-playground": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 0
+    },
+    "space:ms:kandinskylab/kandinsky-imagesr-2.0-demo": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 0
+    },
+    "space:ms:timo123/free-endless-router-ai": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 0
+    },
+    "space:ms:venastine-research/venastineharnessdemo": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 0
+    },
+    "space:ms:ai-modelscope/tessera-pixel-studio": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 0
+    },
+    "space:ms:ai-modelscope/haru-4b": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 0
+    },
+    "dataset:ms:previsworld/previsworld": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 76
+    },
+    "dataset:ms:macrodata/wgo-bench": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 0
+    },
+    "dataset:ms:nv-community/privasis-usa": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 0
+    },
+    "dataset:ms:modelscope/afqmc_small": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 0
+    },
+    "dataset:ms:swift/chinese-c4": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 0
+    },
+    "dataset:ms:streameval/streameval": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 0
+    },
+    "dataset:ms:modelscope/mmlu-pro": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 0
+    },
+    "dataset:ms:ddlbojack/mmae": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 0
+    },
+    "skill:skillssh:uizze.sh/ui-taste": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 318
+    },
+    "skill:skillssh:uizze/uizze/uizze-ui": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 181
+    },
+    "skill:skillssh:2dmurali/review-loop-skill/review-loop": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 90
+    },
+    "skill:skillssh:cathrynlavery/diagram-design/diagram-design": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 60
+    },
+    "skill:skillssh:uizze/uizze/image-to-ui": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 58
+    },
+    "skill:skillssh:anthropics/skills/skill-creator": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 46
+    },
+    "skill:skillssh:supabase/agent-skills/supabase": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 44
+    },
+    "skill:skillssh:shadcn-ui/ui/shadcn": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 39
+    },
+    "skill:skillssh:supabase/agent-skills/supabase-postgres-best-practices": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 38
+    },
+    "skill:skillssh:nextlevelbuilder/ui-ux-pro-max-skill/ui-ux-pro-max": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 33
+    },
+    "skill:skillssh:leonxlnx/taste-skill/design-taste-frontend": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 21
+    },
+    "skill:skillssh:googlechrome/modern-web-guidance/modern-web-guidance": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 21
+    },
+    "skill:skillssh:pbakaus/impeccable/impeccable": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 5
+    },
+    "skill:skillssh:gencraft-labs/skills/video-edit": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 2
+    },
+    "skill:skillssh:vercel-labs/skills/find-skills": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 0
+    },
+    "skill:skillssh:vercel-labs/agent-browser/agent-browser": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 0
+    },
+    "skill:skillssh:designed-by-ai/skills/design-mobile-apps": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 0
+    },
+    "skill:skillssh:heygen-com/hyperframes/hyperframes-cli": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 0
+    },
+    "skill:skillssh:heygen-com/hyperframes/hyperframes": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 0
+    },
+    "skill:skillssh:flowkit-labs/skills/reddit-automation": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 0
+    },
+    "skill:clawhub:pskoett/self-improving-agent": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 0
+    },
+    "skill:clawhub:spclaudehome/skill-vetter": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 0
+    },
+    "skill:clawhub:steipete/github": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 0
+    },
+    "skill:clawhub:ivangdavila/self-improving": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 0
+    },
+    "skill:clawhub:oswalpalash/ontology": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 0
+    },
+    "skill:clawhub:halthelobster/proactive-agent": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 0
+    },
+    "skill:clawhub:steipete/weather": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 0
+    },
+    "skill:clawhub:tokauthai/skillscan": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 0
+    },
+    "skill:clawhub:gpyangyoujun/multi-search-engine": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 0
+    },
+    "skill:clawhub:steipete/gog": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 0
+    },
+    "skill:clawhub:biostartechnology/humanizer": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 0
+    },
+    "skill:clawhub:steipete/nano-pdf": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 0
+    },
+    "skill:clawhub:fly0pants/admapix": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 0
+    },
+    "skill:clawhub:steipete/obsidian": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 0
+    },
+    "skill:clawhub:jacky1n7/openclaw-tavily-search": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 0
+    },
+    "skill:clawhub:chindden/skill-creator": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 0
+    },
+    "skill:clawhub:steipete/notion": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 0
+    },
+    "skill:clawhub:maximeprades/auto-updater": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 0
+    },
+    "skill:clawhub:pollyreach/pollyreach": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 0
+    },
+    "skill:clawhub:ide-rea/baidu-search": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 0
+    },
+    "mcp:ai.aistlabs/aistlabs": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 1
+    },
+    "mcp:ai.amz666/amz666-mcp": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 1
+    },
+    "mcp:ai.brainmemory/brain": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 1
+    },
+    "mcp:ai.browse/browse-ai": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 1
+    },
+    "mcp:ai.cartesia/mcp": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 1
+    },
+    "mcp:ai.dos/law": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 1
+    },
+    "mcp:ai.elicitly/elicitly": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 1
+    },
+    "mcp:ai.escro/escro": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 1
+    },
+    "mcp:ai.ganju/ganju": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 1
+    },
+    "mcp:ai.getperspective/mcp": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 1
+    },
+    "mcp:ai.goenhance/mcp": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 1
+    },
+    "mcp:ai.hivix/hivix": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 1
+    },
+    "mcp:ai.housespec/housespec": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 1
+    },
+    "mcp:ai.markettrace/agent-feed": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 1
+    },
+    "mcp:ai.mcpsend/mcpsend": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 1
+    },
+    "mcp:ai.memestack/mcp": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 1
+    },
+    "mcp:ai.nace/drexhunt": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 1
+    },
+    "mcp:ai.nppu/mcp": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 1
+    },
+    "mcp:ai.olud/olud": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 1
+    },
+    "mcp:ai.polarrank/mcp": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 1
+    },
+    "mcp:awesome/glama-ai/tool-definition-quality-score": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 1
+    },
+    "mcp:awesome/model-context-protocol-mcp-quickstart": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 1
+    },
+    "mcp:awesome/setup-claude-desktop-app-to-use-a-sqlite-database": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 1
+    },
+    "mcp:awesome/r/mcp-reddit": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 1
+    },
+    "mcp:awesome/discord-server": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 1
+    },
+    "mcp:awesome/actimod/onaa-protocol": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 1
+    },
+    "mcp:awesome/inth3shadows/terse": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 1
+    },
+    "mcp:awesome/402signalhq/402signal": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 1
+    },
+    "mcp:awesome/benjaminsamson0210/nexusgrid-mcp": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 1
+    },
+    "mcp:awesome/garphengate/moltline-mcp": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 1
+    },
+    "mcp:awesome/team886/findagent-mcp": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 1
+    },
+    "mcp:awesome/bothireagent/bothiremcpserver": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 1
+    },
+    "mcp:awesome/neoninnovationlab/neon-mcp-gateway": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 1
+    },
+    "mcp:awesome/daedalusdevelopmentgroup/ddg-agent-payable-services": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 1
+    },
+    "mcp:awesome/forgemeshlabs/coinopai-mcp": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 1
+    },
+    "video:yt:bu_S9DR5cjs": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 198
+    },
+    "post:https://simonwillison.net/2026/Dec/18/gilad-edelman": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 1
+    },
+    "bsky:simonwillison.net/3n4vmblpymc2m": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 25
+    },
+    "post:https://huggingface.co/blog/nvidia/nemotron-decide-handoff": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 1
+    },
+    "video:yt:ag_WUtb08j8": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 3161
+    },
+    "video:yt:G0-g_luTZMc": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 1972
+    },
+    "video:yt:vLfgtS5Kr7U": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 1859
+    },
+    "post:https://simonwillison.net/2026/Dec/17/fits-in-grand-canyon": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 1
+    },
+    "post:https://simonwillison.net/2026/Dec/17/datasette-paper": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 1
+    },
+    "video:yt:ATvEGA9jpeM": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 119460
+    },
+    "post:https://vercel.com/changelog/workflow-sdk-now-supports-unlimited-events-per-run": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 1
+    },
+    "post:https://huggingface.co/blog/allenai/molmo3-vllm": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 1
+    },
+    "post:https://huggingface.co/blog/ibm-granite/granite-switch-4-1-2": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 1
+    },
+    "video:yt:mY9lemOtqmU": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 36271
+    },
+    "video:yt:1tyywaRhWck": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 131057
+    },
+    "post:https://blog.google/innovation-and-ai/technology/health/embeddinggemma-biomed": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 1
+    },
+    "post:https://blog.google/products-and-platforms/products/search/google-finance-ios-app": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 1
+    },
+    "post:https://openai.com/index/global-post-election-report": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 1
+    },
+    "post:https://vercel.com/changelog/audited-zdr-is-now-live-on-ai-gateway": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 1
+    },
+    "bsky:natolambert.bsky.social/3n4uqumwsfi2u": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 32
+    },
+    "post:https://latent.space/p/top-5-ai-dev-trends-2026": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 1
+    },
+    "post:https://latent.space/p/langchain-agents": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 1
+    },
+    "video:yt:ENfIOhcxbWg": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 5851
+    },
+    "post:https://blog.google/innovation-and-ai/technology/ai/ai-creativity-artists-lessons-2026": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 1
+    },
+    "podcast:136c5a61a61364b7": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 1
+    },
+    "post:https://latent.space/p/ainews-gemini-titanium-frontier-blue-red-team-cybersecurity": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 1
+    },
+    "post:https://hamel.dev/blog/posts/benchmarks": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 1
+    },
+    "bsky:emollick.bsky.social/3n4th73waqk2h": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 130
+    },
+    "post:https://latent.space/p/dyno": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 1
+    },
+    "post:https://simonwillison.net/2026/Dec/17/datasette-enrichments-re2": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 1
+    },
+    "community:hn:50927814": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 1802
+    },
+    "community:hn:50940325": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 948
+    },
+    "community:hn:50921547": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 737
+    },
+    "community:hn:50921426": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 617
+    },
+    "community:hn:50921804": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 612
+    },
+    "repo:saadkamal/opensky": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 591
+    },
+    "community:hn:50917761": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 576
+    },
+    "community:hn:50921788": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 549
+    },
+    "community:hn:50938868": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 485
+    },
+    "community:hn:50927560": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 476
+    },
+    "community:hn:50938539": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 394
+    },
+    "community:hn:50925298": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 358
+    },
+    "community:hn:50930674": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 314
+    },
+    "community:hn:50937919": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 307
+    },
+    "community:hn:50922254": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 233
+    },
+    "community:hn:50921838": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 219
+    },
+    "community:hn:50924467": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 173
+    },
+    "community:lobsters:qvomvk": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 144
+    },
+    "community:lobsters:byrvks": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 76
+    },
+    "community:lobsters:bbxemn": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 55
+    },
+    "community:lobsters:e4plbx": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 15
+    },
+    "community:lobsters:wpcr2x": {
+      "last_featured_date": "2026-12-18",
+      "last_featured_delta": 5
+    }
+  }
+}

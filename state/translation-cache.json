@@ -1,0 +1,4986 @@
+{
+  "schema_version": 1,
+  "updated_at": "2026-12-18T09:33:04+08:00",
+  "entries": {
+    "model:or:mistralai/mistral-5-flash": {
+      "canonical_id": "model:or:mistralai/mistral-5-flash",
+      "content_hash": "4fb31c52d603e2337a80e8b44095fa29aef100fb429863bfdc0c06af5cb763b9",
+      "title_zh": "Mistral: Mistral 5 Flash 上线 OpenRouter（1M 上下文）",
+      "summary_zh": "OpenRouter 每日快照检测到新上线模型 Mistral: Mistral 5 Flash（mistralai/mistral-5-flash），上下文窗口 1M tokens，API 定价输入 $0.1 / 输出 $0.3 每百万 tokens，支持图文多模态输入。",
+      "tags": [
+        "大语言模型",
+        "多模态",
+        "推理模型"
+      ],
+      "translation_status": "llm_ok",
+      "provider": "rollup:existing",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "model:or:mistralai/mistral-5-nano": {
+      "canonical_id": "model:or:mistralai/mistral-5-nano",
+      "content_hash": "d8521db2109f1ae315e0282b7d0dc49407f2684ae42a2caff5affec6dec59529",
+      "title_zh": "Mistral: Mistral 5 Nano 上线 OpenRouter（1M 上下文）",
+      "summary_zh": "OpenRouter 每日快照检测到新上线模型 Mistral: Mistral 5 Nano（mistralai/mistral-5-nano），上下文窗口 1M tokens，API 定价输入 $0.05 / 输出 $0.15 每百万 tokens，支持图文多模态输入。",
+      "tags": [
+        "大语言模型",
+        "多模态",
+        "推理模型"
+      ],
+      "translation_status": "llm_ok",
+      "provider": "rollup:existing",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "model:or:google/lyria-4": {
+      "canonical_id": "model:or:google/lyria-4",
+      "content_hash": "e6e23e3e7d28200a3b45b3e4465b707f4e641fc4f013c2fcf0377ad3b5373791",
+      "title_zh": "Google: Lyria 4 上线 OpenRouter（1M 上下文）",
+      "summary_zh": "OpenRouter 每日快照检测到新上线模型 Google: Lyria 4（google/lyria-4），上下文窗口 1M tokens，提供免费调用额度。",
+      "tags": [
+        "大语言模型",
+        "多模态",
+        "长上下文"
+      ],
+      "translation_status": "llm_ok",
+      "provider": "rollup:existing",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "model:or:juice/juice-1": {
+      "canonical_id": "model:or:juice/juice-1",
+      "content_hash": "4d7b0971da19589507ddbf897048f62b41441d6edf358b5e6749cdea8f09c0da",
+      "title_zh": "MagicPath: Juice 1 上线 OpenRouter（32K 上下文）",
+      "summary_zh": "OpenRouter 每日快照检测到新上线模型 MagicPath: Juice 1（juice/juice-1），上下文窗口 32K tokens，API 定价输入 $3.2 / 输出 $17.6 每百万 tokens，支持图文多模态输入。",
+      "tags": [
+        "大语言模型",
+        "多模态"
+      ],
+      "translation_status": "llm_ok",
+      "provider": "rollup:existing",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "model:or:scaledown/toolcall-fast:free": {
+      "canonical_id": "model:or:scaledown/toolcall-fast:free",
+      "content_hash": "5110a218bfdfd8c6dc16005daff3528063762036cc542cef5f4900a7fd307830",
+      "title_zh": "ScaleDown: Toolcall Fast (free) 上线 OpenRouter（100K 上下文）",
+      "summary_zh": "OpenRouter 每日快照检测到新上线模型 ScaleDown: Toolcall Fast (free)（scaledown/toolcall-fast:free），上下文窗口 100K tokens，提供免费调用额度。",
+      "tags": [
+        "大语言模型"
+      ],
+      "translation_status": "llm_ok",
+      "provider": "rollup:existing",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "model:or:deepseek/deepseek-v4.1-flash-1214": {
+      "canonical_id": "model:or:deepseek/deepseek-v4.1-flash-1214",
+      "content_hash": "f4978527580658d358a5b52375c1fa1b7542164e0480a3edb50c69047e0307ce",
+      "title_zh": "DeepSeek: DeepSeek V4.1 Flash 1214 上线 OpenRouter（1M 上下文）",
+      "summary_zh": "OpenRouter 每日快照检测到新上线模型 DeepSeek: DeepSeek V4.1 Flash 1214（deepseek/deepseek-v4.1-flash-1214），上下文窗口 1M tokens，API 定价输入 $0.03 / 输出 $0.46 每百万 tokens，支持图文多模态输入。",
+      "tags": [
+        "大语言模型",
+        "多模态",
+        "长上下文"
+      ],
+      "translation_status": "llm_ok",
+      "provider": "rollup:existing",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "model:or:deepseek/deepseek-v4.1-flash-1214:batch": {
+      "canonical_id": "model:or:deepseek/deepseek-v4.1-flash-1214:batch",
+      "content_hash": "b7fecf9782d7462305e44240453d2c1ed0e8bfb425301b66c76154a320bf12c1",
+      "title_zh": "DeepSeek: DeepSeek V4.1 Flash 1214 (batch) 上线 OpenRouter（1M 上下文）",
+      "summary_zh": "OpenRouter 每日快照检测到新上线模型 DeepSeek: DeepSeek V4.1 Flash 1214 (batch)（deepseek/deepseek-v4.1-flash-1214:batch），上下文窗口 1M tokens，API 定价输入 $0.05 / 输出 $0.15 每百万 tokens，支持图文多模态输入。",
+      "tags": [
+        "大语言模型",
+        "多模态",
+        "长上下文"
+      ],
+      "translation_status": "llm_ok",
+      "provider": "rollup:existing",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "model:or:deepseek/deepseek-v4.1-flash-1214:tee": {
+      "canonical_id": "model:or:deepseek/deepseek-v4.1-flash-1214:tee",
+      "content_hash": "a9e759aff9d90a598d0135b7787d30a5424e5342d682f654629bd95fc1de69e0",
+      "title_zh": "DeepSeek: DeepSeek V4.1 Flash 1214 (TEE) 上线 OpenRouter（1M 上下文）",
+      "summary_zh": "OpenRouter 每日快照检测到新上线模型 DeepSeek: DeepSeek V4.1 Flash 1214 (TEE)（deepseek/deepseek-v4.1-flash-1214:tee），上下文窗口 1M tokens，API 定价输入 $0.6 / 输出 $1.45 每百万 tokens，支持图文多模态输入。",
+      "tags": [
+        "大语言模型",
+        "多模态",
+        "长上下文"
+      ],
+      "translation_status": "llm_ok",
+      "provider": "rollup:existing",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "model:or:openai/gpt-6.3-astra": {
+      "canonical_id": "model:or:openai/gpt-6.3-astra",
+      "content_hash": "51a0226c3978eb19e2e3e10296f1a5ec5a8c337ef1366659e9efd0531e1d5862",
+      "title_zh": "OpenAI: GPT-6.3 Astra 上线 OpenRouter（1.1M 上下文）",
+      "summary_zh": "OpenRouter 每日快照检测到新上线模型 OpenAI: GPT-6.3 Astra（openai/gpt-6.3-astra），上下文窗口 1.1M tokens，API 定价输入 $8 / 输出 $40 每百万 tokens，支持图文多模态输入。",
+      "tags": [
+        "大语言模型",
+        "多模态",
+        "长上下文"
+      ],
+      "translation_status": "llm_ok",
+      "provider": "rollup:existing",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "model:or:openai/gpt-6.3-astra:batch": {
+      "canonical_id": "model:or:openai/gpt-6.3-astra:batch",
+      "content_hash": "0fd0ed0be0766083e9bcedb95f22078e1e52a293d4dcad8539a410c0b7de4546",
+      "title_zh": "OpenAI: GPT-6.3 Astra (batch) 上线 OpenRouter（1.1M 上下文）",
+      "summary_zh": "OpenRouter 每日快照检测到新上线模型 OpenAI: GPT-6.3 Astra (batch)（openai/gpt-6.3-astra:batch），上下文窗口 1.1M tokens，API 定价输入 $4 / 输出 $20 每百万 tokens，支持图文多模态输入。",
+      "tags": [
+        "大语言模型",
+        "多模态",
+        "长上下文"
+      ],
+      "translation_status": "llm_ok",
+      "provider": "rollup:existing",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "model:or:google/gemini-nano-banana-3": {
+      "canonical_id": "model:or:google/gemini-nano-banana-3",
+      "content_hash": "532dc9897ce63ecf4cf2a2f3bb2994e0a5818a61e44e08e6dfef928488f4bc38",
+      "title_zh": "Google: Nano Banana 3 上线 OpenRouter（131K 上下文）",
+      "summary_zh": "OpenRouter 每日快照检测到新上线模型 Google: Nano Banana 3（google/gemini-nano-banana-3），上下文窗口 131K tokens，API 定价输入 $1.5 / 输出 $7.5 每百万 tokens，支持图文多模态输入。",
+      "tags": [
+        "大语言模型",
+        "多模态"
+      ],
+      "translation_status": "llm_ok",
+      "provider": "rollup:existing",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "model:or:meta/muse-ember-1.1": {
+      "canonical_id": "model:or:meta/muse-ember-1.1",
+      "content_hash": "d9ddc7c57e6276c84dc2b30aeaf6b3bffcae80718a62135fc4b79fa06a054408",
+      "title_zh": "Meta: Muse Ember 1.1 上线 OpenRouter（1M 上下文）",
+      "summary_zh": "OpenRouter 每日快照检测到新上线模型 Meta: Muse Ember 1.1（meta/muse-ember-1.1），上下文窗口 1M tokens，API 定价输入 $0.07 / 输出 $0.35 每百万 tokens，支持图文多模态输入。",
+      "tags": [
+        "大语言模型",
+        "多模态",
+        "长上下文"
+      ],
+      "translation_status": "llm_ok",
+      "provider": "rollup:existing",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "model:or:qwen/qwen4-35b-a3b": {
+      "canonical_id": "model:or:qwen/qwen4-35b-a3b",
+      "content_hash": "d007ff7bec914b8cfd919ed8f312828e544e7121a6b1ec36b3b692321884bc84",
+      "title_zh": "Qwen: Qwen4 35B A3B 上线 OpenRouter（1M 上下文）",
+      "summary_zh": "OpenRouter 每日快照检测到新上线模型 Qwen: Qwen4 35B A3B（qwen/qwen4-35b-a3b），上下文窗口 1M tokens，API 定价输入 $0.02 / 输出 $0.15 每百万 tokens，支持图文多模态输入。",
+      "tags": [
+        "大语言模型",
+        "多模态",
+        "长上下文"
+      ],
+      "translation_status": "llm_ok",
+      "provider": "rollup:existing",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "model:or:qwen/qwen4-35b-a3b:tee": {
+      "canonical_id": "model:or:qwen/qwen4-35b-a3b:tee",
+      "content_hash": "206de36695f6dca3b949565b151e9bf7d3fa34827a3542dc49ee255755566d13",
+      "title_zh": "Qwen: Qwen4 35B A3B (TEE) 上线 OpenRouter（1M 上下文）",
+      "summary_zh": "OpenRouter 每日快照检测到新上线模型 Qwen: Qwen4 35B A3B (TEE)（qwen/qwen4-35b-a3b:tee），上下文窗口 1M tokens，API 定价输入 $0.03 / 输出 $0.17 每百万 tokens，支持图文多模态输入。",
+      "tags": [
+        "大语言模型",
+        "多模态",
+        "长上下文"
+      ],
+      "translation_status": "llm_ok",
+      "provider": "rollup:existing",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "bench:aider:gpt-5-high-2026-12-18": {
+      "canonical_id": "bench:aider:gpt-5-high-2026-12-18",
+      "content_hash": "71214c6643743cdac6826bdab782ef454c5bb4b2f6314457efdb66087388a73d",
+      "title_zh": "Aider Polyglot 代码编辑榜当前第 1 名：gpt-5 (high)（88%）",
+      "summary_zh": "截至 2026-12-18，gpt-5 (high) 以 88% 位列 Aider Polyglot 代码编辑榜 第 1 名（225 题评测成本 $29.08），作为后续每日 Top 5 变动追踪基线。",
+      "tags": [
+        "评测基准",
+        "Coding Agent"
+      ],
+      "translation_status": "llm_ok",
+      "provider": "rollup:existing",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "bench:lmarena:gemini-2-5-pro-preview-05-06-2026-12-18": {
+      "canonical_id": "bench:lmarena:gemini-2-5-pro-preview-05-06-2026-12-18",
+      "content_hash": "2659c5aea2bb3107a2d1e9f946653e2b71d4c782a3c6d62ac27332942219a6e4",
+      "title_zh": "LMArena 文本总榜当前第 1 名：gemini-2.5-pro-preview-05-06（1446 Elo）",
+      "summary_zh": "截至 2026-12-18，gemini-2.5-pro-preview-05-06 以 1446 Elo 位列 LMArena 文本总榜 第 1 名，作为后续每日 Top 5 变动追踪基线。",
+      "tags": [
+        "评测基准",
+        "大语言模型"
+      ],
+      "translation_status": "llm_ok",
+      "provider": "rollup:existing",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "bench:epoch:claude-fable-5-2": {
+      "canonical_id": "bench:epoch:claude-fable-5-2",
+      "content_hash": "c6c78382b902c60d6dae1495b3136251d7c319e8736ea91517790b9236853839",
+      "title_zh": "Epoch AI 收录新前沿模型：Claude Fable 5.2（Anthropic）",
+      "summary_zh": "Epoch AI 前沿模型数据库新增收录 Anthropic 发布的 Claude Fable 5.2（领域：Language,Multimodal,Vision，发布日期：2026-11-09）。",
+      "tags": [
+        "大语言模型",
+        "评测基准"
+      ],
+      "translation_status": "llm_ok",
+      "provider": "rollup:existing",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "community:hn:50927814": {
+      "canonical_id": "community:hn:50927814",
+      "content_hash": "7f2a3b25f6cdbf5fbf783d97c056d0f8a50316d5450a86b6a1beef5465c1dfb7",
+      "title_zh": "I don't want your Claude output",
+      "summary_zh": null,
+      "tags": [
+        "工程实践"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "community:hn:50940325": {
+      "canonical_id": "community:hn:50940325",
+      "content_hash": "1ac3250a4618397915d0a363380aaf876096c8ec91517a5d089fc708d3089a66",
+      "title_zh": "Mistral 5 Nano and Flash",
+      "summary_zh": null,
+      "tags": [
+        "推理优化"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "community:lobsters:qvomvk": {
+      "canonical_id": "community:lobsters:qvomvk",
+      "content_hash": "571601e9301eacad86a5d2f53fc3657ae9b2bed1fd8b0c58c1990af61d211d47",
+      "title_zh": "Why are we even doing all this?",
+      "summary_zh": null,
+      "tags": [
+        "工程实践"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "model:hf:ace-music/ace-music-v1-flash": {
+      "canonical_id": "model:hf:ace-music/ace-music-v1-flash",
+      "content_hash": "4da1e865af62a7e3601a3e3659eb110694159caf33b0171a3dcc913ab74d3c62",
+      "title_zh": "ACE-Music/ACE-Music-V1-Flash (text-to-audio)",
+      "summary_zh": null,
+      "tags": [
+        "推理优化",
+        "语音与具身"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "model:hf:atomicchat/qwen4-35b-a3b-uncensored-gguf": {
+      "canonical_id": "model:hf:atomicchat/qwen4-35b-a3b-uncensored-gguf",
+      "content_hash": "32b89702ac4d718cbcb8131242cdb1436131ebfbc0a0dcf76573a81de0768fe7",
+      "title_zh": "AtomicChat/Qwen4-35B-A3B-Uncensored-GGUF (image-text-to-text)",
+      "summary_zh": null,
+      "tags": [
+        "本地与端侧部署",
+        "多模态"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "model:hf:deepseek-ai/deepseek-v4.1-flash-1214": {
+      "canonical_id": "model:hf:deepseek-ai/deepseek-v4.1-flash-1214",
+      "content_hash": "4d12672b4b41e8db1bcc81ee3066f8817f787ea7582fb6dd680a4f14c2e70a44",
+      "title_zh": "deepseek-ai/DeepSeek-V4.1-Flash-1214 (image-text-to-text)",
+      "summary_zh": null,
+      "tags": [
+        "推理优化",
+        "多模态"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "model:hf:ideogram-ai/ideogram-4.6-dev": {
+      "canonical_id": "model:hf:ideogram-ai/ideogram-4.6-dev",
+      "content_hash": "afe417295d582ab8f98f51280d99975e99e192a7dff88c9de44c8a9aa8faefa8",
+      "title_zh": "ideogram-ai/Ideogram-4.6-dev (image-to-image)",
+      "summary_zh": null,
+      "tags": [
+        "多模态"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "model:hf:ideogram-ai/ideogram-4.6-dev-comfy": {
+      "canonical_id": "model:hf:ideogram-ai/ideogram-4.6-dev-comfy",
+      "content_hash": "26e359ad08fbf30ee02b9682ffa1b59e6960fe55d5d03d82c3497bb543550ea6",
+      "title_zh": "ideogram-ai/Ideogram-4.6-dev-Comfy (image-to-image)",
+      "summary_zh": null,
+      "tags": [
+        "多模态"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "model:hf:ista-daslab/qwen4-35b-a3b-gsq-rco-gguf": {
+      "canonical_id": "model:hf:ista-daslab/qwen4-35b-a3b-gsq-rco-gguf",
+      "content_hash": "80cae4943109608d9f63cb310c0b69a424fa4ac668d32fdb29cba396523ae024",
+      "title_zh": "ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF (image-text-to-text)",
+      "summary_zh": null,
+      "tags": [
+        "本地与端侧部署",
+        "多模态"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "model:hf:nanbeige/nanbeige4.3-3b": {
+      "canonical_id": "model:hf:nanbeige/nanbeige4.3-3b",
+      "content_hash": "b7a03c9182e25604f42159b4ab8bfa3e0fa2d389e25b234bf134e0d4d3e150a0",
+      "title_zh": "Nanbeige/Nanbeige4.3-3B (text-generation)",
+      "summary_zh": null,
+      "tags": [
+        "大语言模型"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "model:hf:qwen/qwen4-35b-a3b": {
+      "canonical_id": "model:hf:qwen/qwen4-35b-a3b",
+      "content_hash": "eed8978bd76a2df314bfb9446f4fd341f362eba3b39e4904d433726a8f2c4143",
+      "title_zh": "Qwen/Qwen4-35B-A3B (image-text-to-text)",
+      "summary_zh": null,
+      "tags": [
+        "多模态"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "model:hf:sc117/qwen4-35b-a3b-abliterated-ud-gguf": {
+      "canonical_id": "model:hf:sc117/qwen4-35b-a3b-abliterated-ud-gguf",
+      "content_hash": "c5986543ada1f28dda9b46875611c2bac6dbda948856acf4af38409e78230c25",
+      "title_zh": "SC117/Qwen4-35B-A3B-abliterated-UD-GGUF (image-text-to-text)",
+      "summary_zh": null,
+      "tags": [
+        "本地与端侧部署",
+        "多模态"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "model:hf:unsloth/qwen4-35b-a3b-gguf": {
+      "canonical_id": "model:hf:unsloth/qwen4-35b-a3b-gguf",
+      "content_hash": "e6e2b0deaacf006b2af63eeee1e3cedeee4a26f968c371fd7af59250589cac34",
+      "title_zh": "unsloth/Qwen4-35B-A3B-GGUF (image-text-to-text)",
+      "summary_zh": null,
+      "tags": [
+        "本地与端侧部署",
+        "多模态"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "repo:walidboulanouar/freefall": {
+      "canonical_id": "repo:walidboulanouar/freefall",
+      "content_hash": "cd8f84a03d7d3912e30354495d5b091871fc6e9f4701f080ff04e1ddd31b5ccd",
+      "title_zh": "walidboulanouar/freefall — The #1 open-source alternative to OpenAI Skydive. Talk, it clicks. Voice + screen agent for macOS that works with any model.",
+      "summary_zh": null,
+      "tags": [
+        "Agent",
+        "语音与具身"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "repo:wrong-nebula/sculta": {
+      "canonical_id": "repo:wrong-nebula/sculta",
+      "content_hash": "17573bd2280f10d55f46c9e121801cf8616c2e97733ab371797f1c5298e8b531",
+      "title_zh": "wrong-nebula/sculta — A 1.2 MB pure-Rust 3D modeling engine for AI agents, an independent alternative to headless Blender: B-rep modeling, CLI, and MCP server",
+      "summary_zh": null,
+      "tags": [
+        "MCP / Skill"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "community:hn:50921547": {
+      "canonical_id": "community:hn:50921547",
+      "content_hash": "48e86d6fbe3330bfeedadc281e5afe02cd7721b43fb6a221264f449e440339c8",
+      "title_zh": "Gemini Titanium",
+      "summary_zh": null,
+      "tags": [
+        "工程实践"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "community:lobsters:byrvks": {
+      "canonical_id": "community:lobsters:byrvks",
+      "content_hash": "9c4136ab0a0468235df68ddf36d7bcad5c53b7dc590a36b866b2bf2e43982326",
+      "title_zh": "A Language For Nobody",
+      "summary_zh": null,
+      "tags": [
+        "工程实践"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "community:hn:50921426": {
+      "canonical_id": "community:hn:50921426",
+      "content_hash": "c3e94e8312f515f7dfc0ae72af436e5a3759115d4b6820f51a96c86b7cf0c539",
+      "title_zh": "Google to pay $1B, let schools opt out of AI mode in FTC settlement",
+      "summary_zh": null,
+      "tags": [
+        "工程实践"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "community:hn:50921804": {
+      "canonical_id": "community:hn:50921804",
+      "content_hash": "500091db46a8bcfbc797f4e2d2c19a6b6fa1ff5a3067766955bfc9facd990e90",
+      "title_zh": "AI undermines decades of research on effective problem solving",
+      "summary_zh": null,
+      "tags": [
+        "工程实践"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "model:hf:mistralai/nemochonk-nano-95b-a7b-preview": {
+      "canonical_id": "model:hf:mistralai/nemochonk-nano-95b-a7b-preview",
+      "content_hash": "6c6c6ec166db120515a4bd9cab1a3cf99d7323ce95cca7e2be3f8e96fe9200aa",
+      "title_zh": "mistralai/NemoChonk-Nano-95B-A7B-Preview",
+      "summary_zh": null,
+      "tags": [
+        "推理优化"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "community:hn:50917761": {
+      "canonical_id": "community:hn:50917761",
+      "content_hash": "74e6a72496f10a0ad3bfa032eb311644a08ebdc84e4eac9f047b0190b5add194",
+      "title_zh": "Are radiologists out of a job? I tested 8 AI models to find out",
+      "summary_zh": null,
+      "tags": [
+        "工程实践"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "community:hn:50921788": {
+      "canonical_id": "community:hn:50921788",
+      "content_hash": "5a3eeb8d0781d9a7a40ecfa3e6f6bf7c773487f33053f53ad618b47ad71bee9d",
+      "title_zh": "Allstate has been attacked almost continuously by AI tools",
+      "summary_zh": null,
+      "tags": [
+        "工程实践"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "model:hf:ukisai/swift-qwen4-35b-a3b": {
+      "canonical_id": "model:hf:ukisai/swift-qwen4-35b-a3b",
+      "content_hash": "cf4eee15c005585f5afd08af3e9fde3e357c09d436e4f8fa709f8e63b3041dbc",
+      "title_zh": "ukisai/Swift-Qwen4-35B-A3B (image-text-to-text)",
+      "summary_zh": null,
+      "tags": [
+        "多模态"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "repo:saadkamal/opensky": {
+      "canonical_id": "repo:saadkamal/opensky",
+      "content_hash": "eb167132eec9a5a762a10ed06264bf67e5e42b9b0dfa053d7578185c86b3717e",
+      "title_zh": "Opensky – Open-source alternative to OpenAI Skydive",
+      "summary_zh": null,
+      "tags": [
+        "生态与工具链"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "community:hn:50938868": {
+      "canonical_id": "community:hn:50938868",
+      "content_hash": "05d5daf45ac2825758c2f45ceed7f982a474496e3ec8134a1aa968b975a94342",
+      "title_zh": "Claude Conjectures",
+      "summary_zh": null,
+      "tags": [
+        "工程实践"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "model:hf:steelmanlabs/dexter-1-0.8b": {
+      "canonical_id": "model:hf:steelmanlabs/dexter-1-0.8b",
+      "content_hash": "0d0ca3f364866fb7c4a17d3eed8074ea220f769aa34e5a833cfbd58defc1f5f2",
+      "title_zh": "SteelmanLabs/Dexter-1-0.8B (robotics)",
+      "summary_zh": null,
+      "tags": [
+        "大语言模型"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "community:hn:50927560": {
+      "canonical_id": "community:hn:50927560",
+      "content_hash": "cd83d954be4dcbf768b0267f374b8b040ba769c5d5a582334d65b6411868e23e",
+      "title_zh": "Show HN: I'm 80 and built a wisdom playground with AI",
+      "summary_zh": null,
+      "tags": [
+        "工程实践"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "community:lobsters:bbxemn": {
+      "canonical_id": "community:lobsters:bbxemn",
+      "content_hash": "6ecf9881ff84fb98bb2da4858ea015d81707ae0890dd01cdb181c8e10dcd4a41",
+      "title_zh": "horb of the mivvel",
+      "summary_zh": null,
+      "tags": [
+        "工程实践"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "dataset:hf:rpgforgeai/librivox-character-voices": {
+      "canonical_id": "dataset:hf:rpgforgeai/librivox-character-voices",
+      "content_hash": "0403885a2dc8eb9d0b699670416c0b3f0d1eae058533b565fe42ca6ca5d83863",
+      "title_zh": "RPGForgeAI/librivox-character-voices",
+      "summary_zh": null,
+      "tags": [
+        "数据集与合成数据"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "model:hf:openuncensored/deepseek-v4.1-flash-1214-uncensored": {
+      "canonical_id": "model:hf:openuncensored/deepseek-v4.1-flash-1214-uncensored",
+      "content_hash": "e77fb6da21655e0f49f8f1c133555644044b17c7b16fd59f9e4ec6162915b5c9",
+      "title_zh": "OpenUncensored/DeepSeek-V4.1-Flash-1214-Uncensored (image-text-to-text)",
+      "summary_zh": null,
+      "tags": [
+        "推理优化",
+        "多模态"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "model:hf:thinkingmachines/inkling-2-mini-base": {
+      "canonical_id": "model:hf:thinkingmachines/inkling-2-mini-base",
+      "content_hash": "b630c3fc0d23b6a8f361d1456be93ead1ec9783972f795a24a27dcc7c751e3ad",
+      "title_zh": "thinkingmachines/Inkling-2-Mini-Base (image-text-to-text)",
+      "summary_zh": null,
+      "tags": [
+        "多模态"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "paper:2612.21936": {
+      "canonical_id": "paper:2612.21936",
+      "content_hash": "35550a314304896e84b23e196bc1fb953d8f88ed336dc3480b7384a5d3b413df",
+      "title_zh": "Embodied-SafeWorld: A Comprehensive Benchmark for Human-Centric Safety in Embodied AI",
+      "summary_zh": null,
+      "tags": [
+        "评测基准",
+        "安全与对齐",
+        "语音与具身"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "post:https://blog.google/innovation-and-ai/technology/ai/ai-creativity-artists-lessons-2026": {
+      "canonical_id": "post:https://blog.google/innovation-and-ai/technology/ai/ai-creativity-artists-lessons-2026",
+      "content_hash": "38ca37d4dc6497e2f130090739d8ce802d72dd2299d91b7ac2c47eb6a291249a",
+      "title_zh": "What artists taught us about creative tools in 2026",
+      "summary_zh": null,
+      "tags": [
+        "工程实践"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "post:https://blog.google/innovation-and-ai/technology/health/embeddinggemma-biomed": {
+      "canonical_id": "post:https://blog.google/innovation-and-ai/technology/health/embeddinggemma-biomed",
+      "content_hash": "079e6ea767019d2bbe7803f41b47f8ef4cb3243ac31bcce26b6e336fb930fa8f",
+      "title_zh": "Introducing EmbeddingGemma for Biomedicine",
+      "summary_zh": null,
+      "tags": [
+        "多模态"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "post:https://blog.google/products-and-platforms/products/search/google-finance-ios-app": {
+      "canonical_id": "post:https://blog.google/products-and-platforms/products/search/google-finance-ios-app",
+      "content_hash": "a81f63ea3f7cf123f4015badade0dd359f5661233ef3515da684a0788805fdf7",
+      "title_zh": "Try the new Google Finance app on iOS for real-time market data and instant insights.",
+      "summary_zh": null,
+      "tags": [
+        "工程实践"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "post:https://huggingface.co/blog/allenai/molmo3-vllm": {
+      "canonical_id": "post:https://huggingface.co/blog/allenai/molmo3-vllm",
+      "content_hash": "26d481789c56ae8998a147d0ebcce43db050fc961f0c07918600cb3a80ce637b",
+      "title_zh": "Adding segmentation and text-free pointing to vLLM for Molmo 3",
+      "summary_zh": null,
+      "tags": [
+        "推理优化"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "post:https://huggingface.co/blog/ibm-granite/granite-switch-4-1-2": {
+      "canonical_id": "post:https://huggingface.co/blog/ibm-granite/granite-switch-4-1-2",
+      "content_hash": "acd9af953579998885dc239acbb725e29db6b9b1fe27b59b755208aa7d1947b5",
+      "title_zh": "Granite Switch 4.1.2: Augmenting Frontier Models with Granite Switch",
+      "summary_zh": null,
+      "tags": [
+        "工程实践"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "post:https://huggingface.co/blog/nvidia/nemotron-decide-handoff": {
+      "canonical_id": "post:https://huggingface.co/blog/nvidia/nemotron-decide-handoff",
+      "content_hash": "ea787a21013af3dce5e4c26f890f6df375663bfcd6ee18382525eca858bb7154",
+      "title_zh": "Fine-Tuning NVIDIA Nemotron 3.5 Decision for Model Handoff in Agents",
+      "summary_zh": null,
+      "tags": [
+        "工程实践"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "post:https://openai.com/index/global-post-election-report": {
+      "canonical_id": "post:https://openai.com/index/global-post-election-report",
+      "content_hash": "573f08fe7f1fe7849dc1084460b39731c7201cae372d4246db90193e163107ab",
+      "title_zh": "Global post-election report",
+      "summary_zh": null,
+      "tags": [
+        "工程实践"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "release:sgl-project/sglang@v1.0.0": {
+      "canonical_id": "release:sgl-project/sglang@v1.0.0",
+      "content_hash": "82bfbda095e60884b2fd2dd96e9e9a20c741e23c7f925efed7dc370d60ffc738",
+      "title_zh": "sgl-project/sglang v1.0.0",
+      "summary_zh": null,
+      "tags": [
+        "推理优化"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "community:hn:50938539": {
+      "canonical_id": "community:hn:50938539",
+      "content_hash": "6ea55609275ec62bd58bfe3a1d7fecdeca0b765953d3384731d19379689940dd",
+      "title_zh": "Google suspended our whole GCP project on a suspected Gemini terms violation",
+      "summary_zh": null,
+      "tags": [
+        "工程实践"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "dataset:hf:r3nzsec/air-ds-2026-001-artex-mizan-chain": {
+      "canonical_id": "dataset:hf:r3nzsec/air-ds-2026-001-artex-mizan-chain",
+      "content_hash": "7aa9eb761e9353675aebb2c26a5291d8613bd82ac445ad8b724019b52661f05c",
+      "title_zh": "r3nzsec/air-ds-2026-001-artex-mizan-chain",
+      "summary_zh": null,
+      "tags": [
+        "Agent",
+        "提示与上下文工程",
+        "数据集与合成数据"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "model:hf:atomicchat/deepseek-v4.1-flash-1214-uncensored-gsq-rco-gguf": {
+      "canonical_id": "model:hf:atomicchat/deepseek-v4.1-flash-1214-uncensored-gsq-rco-gguf",
+      "content_hash": "7b57ae8f188e5e95767b73028e93d1d2814aac30ebc59a702c927e655473f038",
+      "title_zh": "AtomicChat/DeepSeek-V4.1-Flash-1214-Uncensored-GSQ-RCO-GGUF (text-generation)",
+      "summary_zh": null,
+      "tags": [
+        "推理优化",
+        "本地与端侧部署"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "model:hf:cloudflare/clef-2": {
+      "canonical_id": "model:hf:cloudflare/clef-2",
+      "content_hash": "188a831a3ad585d8ed264a2c315b56c09762bd7a9b9473de2ebe3919b870c683",
+      "title_zh": "Cloudflare/clef-2 (image-text-to-text)",
+      "summary_zh": null,
+      "tags": [
+        "多模态"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "paper:2612.25958": {
+      "canonical_id": "paper:2612.25958",
+      "content_hash": "b0ff11563601ed12022db4ce74072525a3fe2a29d6d9de738d8f14c898b0ce5a",
+      "title_zh": "Beyond Trial and Error: A Paradigm Shift toward Reliable Omni-Modal Video Generation",
+      "summary_zh": null,
+      "tags": [
+        "推理优化",
+        "本地与端侧部署",
+        "安全与对齐"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "video:yt:1tyywaRhWck": {
+      "canonical_id": "video:yt:1tyywaRhWck",
+      "content_hash": "81d5b8a7bbbb8f357bb383dcbe1b3f3df87e4bfa14da533ff0efec2e4d1c5f24",
+      "title_zh": "Anthropic Engineering: Introducing Claude Conjectures",
+      "summary_zh": null,
+      "tags": [
+        "工程实践"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "community:hn:50925298": {
+      "canonical_id": "community:hn:50925298",
+      "content_hash": "c7235486c3e6c6f656e1987961d98e57321a581c7bef5faf6b99f8d485ccb50f",
+      "title_zh": "Gemini Live 1 and Gemini Live Duplex 1",
+      "summary_zh": null,
+      "tags": [
+        "工程实践"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "model:hf:banyohavlusu23/qwen4-35b-a3b-fable-5-coding-distilled-gguf": {
+      "canonical_id": "model:hf:banyohavlusu23/qwen4-35b-a3b-fable-5-coding-distilled-gguf",
+      "content_hash": "3839f65d85ad6196ada8b9dfeb5f35a24389b81dcfad79fb66ba86d48d25f165",
+      "title_zh": "banyohavlusu23/Qwen4-35B-A3B-Fable-5-Coding-Distilled-GGUF (text-generation)",
+      "summary_zh": null,
+      "tags": [
+        "本地与端侧部署"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "repo:covex-code/covex-neuron": {
+      "canonical_id": "repo:covex-code/covex-neuron",
+      "content_hash": "60bca7b817fb66bac5d4b52b61af8a7fcc1e4232b8747230fe1c5d8004cab6bc",
+      "title_zh": "Covex-Code/covex-neuron — Performance-engineered production LLM inference engine and NKI kernel stack for AWS Trainium, built on vLLM.",
+      "summary_zh": null,
+      "tags": [
+        "推理优化",
+        "大语言模型"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "repo:sai2fast/zword": {
+      "canonical_id": "repo:sai2fast/zword",
+      "content_hash": "f42f017ccc2b95a78cd2b790e8a118d6d6734f74469ec1125a834a29c9f216ad",
+      "title_zh": "sai2fast/zword — The reverse engineering engine built for AI agents. Decompile whole binaries in seconds; every answer is backed by the original bytes.",
+      "summary_zh": null,
+      "tags": [
+        "生态与工具链"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "video:yt:ATvEGA9jpeM": {
+      "canonical_id": "video:yt:ATvEGA9jpeM",
+      "content_hash": "e794cbe5184adac90c36e8d96aba05427656606a97306842cf1df3e9f04cad40",
+      "title_zh": "OpenAI: Calling your dot from Apple CarPlay",
+      "summary_zh": null,
+      "tags": [
+        "工程实践"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "community:hn:50930674": {
+      "canonical_id": "community:hn:50930674",
+      "content_hash": "72b820da0a459847d44ffc5a976e5761723887adbdf18a28ca942192d1e4721a",
+      "title_zh": "Condemn Alpöge and Anthropic's anti-scientific behavior",
+      "summary_zh": null,
+      "tags": [
+        "工程实践"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "model:hf:loyalai/loyal-6gb": {
+      "canonical_id": "model:hf:loyalai/loyal-6gb",
+      "content_hash": "86b388e66ac4b0740104f10498ca4fb4033fbbcc5f9038818aed6e091785a069",
+      "title_zh": "LoyalAI/loyal-6gb (text-generation)",
+      "summary_zh": null,
+      "tags": [
+        "本地与端侧部署"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "model:hf:unsloth/deepseek-v4.1-flash-1214-gguf": {
+      "canonical_id": "model:hf:unsloth/deepseek-v4.1-flash-1214-gguf",
+      "content_hash": "e83bc91a50c1ac93637dfdb2ac0fdba38557e53f7b4338b3cdf928179b292f2a",
+      "title_zh": "unsloth/DeepSeek-V4.1-Flash-1214-GGUF (image-text-to-text)",
+      "summary_zh": null,
+      "tags": [
+        "推理优化",
+        "本地与端侧部署",
+        "多模态"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "repo:xikhar/pixelcore": {
+      "canonical_id": "repo:xikhar/pixelcore",
+      "content_hash": "a96426089a63f29575180939616d694638d0286e3de9afbc4ac97890fff6ad0a",
+      "title_zh": "xikhar/pixelcore — An Agent Skill for making pixel art games and animations",
+      "summary_zh": null,
+      "tags": [
+        "MCP / Skill",
+        "Agent"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "community:hn:50937919": {
+      "canonical_id": "community:hn:50937919",
+      "content_hash": "acdf285ecefc5c5c2d945ea2752da03841d88a0c6770624adeabda0a3db77c3a",
+      "title_zh": "Mistral 5 Flash and Nano",
+      "summary_zh": null,
+      "tags": [
+        "推理优化"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "model:hf:lightricks/ltx-2.5": {
+      "canonical_id": "model:hf:lightricks/ltx-2.5",
+      "content_hash": "b0201bb7b00091e984d245cdaf9d11f3bd7c9b168d3ebfa52f66c8f8ac89a99f",
+      "title_zh": "Lightricks/LTX-2.5 (image-to-video)",
+      "summary_zh": null,
+      "tags": [
+        "多模态"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "model:hf:fishaudio/realtime1-mini-thinker": {
+      "canonical_id": "model:hf:fishaudio/realtime1-mini-thinker",
+      "content_hash": "182509e97d5656ce67919926407db8b377563910f1873d64eb8a3e2339aada8f",
+      "title_zh": "fishaudio/realtime1-mini-thinker (audio-text-to-text)",
+      "summary_zh": null,
+      "tags": [
+        "语音与具身"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "model:hf:mistralai/nemochonk-flash-422b-a24b-preview": {
+      "canonical_id": "model:hf:mistralai/nemochonk-flash-422b-a24b-preview",
+      "content_hash": "05dd00734e58c5d90484638c7f0cacdd2b2cf16664ed72826a638fa74f090a11",
+      "title_zh": "mistralai/NemoChonk-Flash-422B-A24B-Preview",
+      "summary_zh": null,
+      "tags": [
+        "推理优化"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "repo:luka0x12/lyra": {
+      "canonical_id": "repo:luka0x12/lyra",
+      "content_hash": "5e25eb9a52d6b1238e22ce9d34aba62975ff127c3a80d9229f36c15a4e2c5357",
+      "title_zh": "luka0x12/Lyra — A 326M-parameter decoder-only Transformer trained from scratch on 6.4B tokens using a single RTX 3060 Ti. Includes the full pretraining, SFT, and inference pipeline.",
+      "summary_zh": null,
+      "tags": [
+        "推理优化",
+        "大语言模型"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "repo:lymvista/deskdive": {
+      "canonical_id": "repo:lymvista/deskdive",
+      "content_hash": "54a4ae10b43ca00ed3934023c672b7c9e3ed5a9dc28c5374dec5e68155c527c0",
+      "title_zh": "lymvista/DeskDive — Open-source ~17 MB Rust alternative to OpenAI Skydive for Linux, Windows & macOS. <6 ms capture, DeepSeek / Gemini Live / Ollama / any model + stdio MCP.",
+      "summary_zh": null,
+      "tags": [
+        "MCP / Skill",
+        "本地与端侧部署"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "community:hn:50922254": {
+      "canonical_id": "community:hn:50922254",
+      "content_hash": "24dedc022f898dc2f44f78864d209e7ee5d3107038fd283a12df9b219a101c67",
+      "title_zh": "New DeepSeek Flash beats Sonnet 5.5 and GPT-6 Astra on our coding benchmark",
+      "summary_zh": null,
+      "tags": [
+        "评测基准",
+        "推理优化"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "model:hf:bilgem-ai/bilge-9b-base": {
+      "canonical_id": "model:hf:bilgem-ai/bilge-9b-base",
+      "content_hash": "b757170a5fc49abb563cdcdd2bb035bbe64ceed187f0bf127ffcebcfb0a9a5b6",
+      "title_zh": "BILGEM-AI/Bilge-9B-base (text-generation)",
+      "summary_zh": null,
+      "tags": [
+        "大语言模型"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "repo:datawhalechina/how-agentic": {
+      "canonical_id": "repo:datawhalechina/how-agentic",
+      "content_hash": "4b2c35743268b34327e6a274f0b7f8541d6271e926c9d7428b80f003b9612059",
+      "title_zh": "datawhalechina/how-agentic — 📚 《从零开始设计智能体》",
+      "summary_zh": null,
+      "tags": [
+        "Agent"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "repo:future-agi/omega": {
+      "canonical_id": "repo:future-agi/omega",
+      "content_hash": "abcd6230796529eb6977bffcc767f5fc0973d6c96815c51166049f80942a61a3",
+      "title_zh": "future-agi/omega — Next-generation open-source framework for long-running, self-improving autonomous AI agents and agent teams (Apache-2.0)",
+      "summary_zh": null,
+      "tags": [
+        "Agent"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "community:hn:50921838": {
+      "canonical_id": "community:hn:50921838",
+      "content_hash": "630266e21dcecaae2af962e5951003ca08dd6d8f2e7ca43be40a1e3dba9a1624",
+      "title_zh": "$799-a-month water heater uses two RTX 4090s to heat your shower and run AI",
+      "summary_zh": null,
+      "tags": [
+        "工程实践"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "dataset:hf:vyber07/cyber-security": {
+      "canonical_id": "dataset:hf:vyber07/cyber-security",
+      "content_hash": "7deacc5d46d58bf8592e3588c960db7064d7671a79fb808d0e60b4b4b05e0b0d",
+      "title_zh": "Vyber07/cyber-security",
+      "summary_zh": null,
+      "tags": [
+        "本地与端侧部署",
+        "安全与对齐",
+        "训练与微调"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "paper:2612.11568": {
+      "canonical_id": "paper:2612.11568",
+      "content_hash": "97fbec57bbf3dce63bffef0c7ddc5f80d481a41dc5a93da996f2caa1584cfee3",
+      "title_zh": "What Matters Right Now? Unpacking Attention Misalignment in Multi-Turn Human-AI Interaction",
+      "summary_zh": null,
+      "tags": [
+        "架构与算法"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "video:yt:mY9lemOtqmU": {
+      "canonical_id": "video:yt:mY9lemOtqmU",
+      "content_hash": "8fcb1e3b18bb5ad65f7bf27160ff3232d34eb541c988998c7d0b0933ca97e73d",
+      "title_zh": "Anthropic Engineering: The latest from our biology team",
+      "summary_zh": null,
+      "tags": [
+        "工程实践"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "bsky:emollick.bsky.social/3n4th73waqk2h": {
+      "canonical_id": "bsky:emollick.bsky.social/3n4th73waqk2h",
+      "content_hash": "bd6567c60e017e40deba7d10cf1c105dba85ea5d2d61e64228d271ee3fe5462a",
+      "title_zh": "Ethan Mollick (One Useful Thing): The \"data is the new oil\" phase of pre-LLM machine learning (back when we called that AI) really created a me…",
+      "summary_zh": null,
+      "tags": [
+        "大语言模型"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "changelog:cursor@2026-12-07": {
+      "canonical_id": "changelog:cursor@2026-12-07",
+      "content_hash": "7406396b23ba4ab266ee6d033de8fa5a771d8a12b9a05ab8e62286b9482b7a62",
+      "title_zh": "Multiplayer Agents Everywhere you Work",
+      "summary_zh": null,
+      "tags": [
+        "生态与工具链"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "dataset:hf:biglam/historical-newspaper-photographs": {
+      "canonical_id": "dataset:hf:biglam/historical-newspaper-photographs",
+      "content_hash": "dbf6d054859fac6366db3004c6ad5e514efb59e07d2815c75952a0524b336e0f",
+      "title_zh": "biglam/historical-newspaper-photographs",
+      "summary_zh": null,
+      "tags": [
+        "数据集与合成数据"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "model:ollama:autotrust-jev": {
+      "canonical_id": "model:ollama:autotrust-jev",
+      "content_hash": "0e47af5de47f88ab27c79c4fc8d7f8386aff1e6d32f1c82147886fbb55959956",
+      "title_zh": "ollama.com/library/autotrust-jev (local)",
+      "summary_zh": null,
+      "tags": [
+        "本地与端侧部署"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "model:ollama:clef-2": {
+      "canonical_id": "model:ollama:clef-2",
+      "content_hash": "fc4c43ef3f6c1a8b61d41ab0d6394f199e373dae71ac89780ad18cf7e28e7adf",
+      "title_zh": "ollama.com/library/clef-2 (local)",
+      "summary_zh": null,
+      "tags": [
+        "本地与端侧部署",
+        "多模态"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "model:ollama:d3.1-nano": {
+      "canonical_id": "model:ollama:d3.1-nano",
+      "content_hash": "537329dbf963846de993a2812a48ce1001dee1c002340846c72455b520bff7a9",
+      "title_zh": "ollama.com/library/d3.1-nano (local)",
+      "summary_zh": null,
+      "tags": [
+        "本地与端侧部署"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "model:ollama:embeddinggemma-biomed": {
+      "canonical_id": "model:ollama:embeddinggemma-biomed",
+      "content_hash": "3dc40a6b2415f8e62afedb376a17fba2a483ed597d69753d52558fff25eec789",
+      "title_zh": "ollama.com/library/embeddinggemma-biomed (local)",
+      "summary_zh": null,
+      "tags": [
+        "本地与端侧部署",
+        "RAG / 检索",
+        "算力与硬件"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "model:ollama:ergo": {
+      "canonical_id": "model:ollama:ergo",
+      "content_hash": "813212ccc3a2ecc49935f2b581402db28d685e62180a3a0a32b80c68d1de642f",
+      "title_zh": "ollama.com/library/ergo (local)",
+      "summary_zh": null,
+      "tags": [
+        "Agent",
+        "本地与端侧部署"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "model:ollama:flint-1.1": {
+      "canonical_id": "model:ollama:flint-1.1",
+      "content_hash": "747bb2ff7bc42f55775686cb37e8fcb187ed5ee1c99ee1f03b0f7b5909c42768",
+      "title_zh": "ollama.com/library/flint-1.1 (local)",
+      "summary_zh": null,
+      "tags": [
+        "本地与端侧部署"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "model:ollama:glm-5.4": {
+      "canonical_id": "model:ollama:glm-5.4",
+      "content_hash": "a263c3fe38648842436d7ee77f50c59769fe4a3aed7fc4341e305dff6687c1b8",
+      "title_zh": "ollama.com/library/glm-5.4 (local)",
+      "summary_zh": null,
+      "tags": [
+        "本地与端侧部署",
+        "大语言模型"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "model:ollama:hy4": {
+      "canonical_id": "model:ollama:hy4",
+      "content_hash": "e72adb5963dff82972488863085d9d9fb57c9081676c89119586d1e255ba7151",
+      "title_zh": "ollama.com/library/hy4 (local)",
+      "summary_zh": null,
+      "tags": [
+        "本地与端侧部署",
+        "多模态"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "model:ollama:inkling-2-mini": {
+      "canonical_id": "model:ollama:inkling-2-mini",
+      "content_hash": "f5b0f1fb8827b7f2f7000ff190cca2399d15d483d887776f19476e69848c5b89",
+      "title_zh": "ollama.com/library/inkling-2-mini (local)",
+      "summary_zh": null,
+      "tags": [
+        "本地与端侧部署"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "model:ollama:inkling-2-small": {
+      "canonical_id": "model:ollama:inkling-2-small",
+      "content_hash": "ba55dae5f80cebd3a6e0e9cc76c314310f0b5e230924d4463492c90c5f60f7f4",
+      "title_zh": "ollama.com/library/inkling-2-small (local)",
+      "summary_zh": null,
+      "tags": [
+        "Agent",
+        "本地与端侧部署",
+        "多模态"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "model:ollama:medgemma2": {
+      "canonical_id": "model:ollama:medgemma2",
+      "content_hash": "76c0bce4588d09d8347683522d4cff1846fd99e8dc1a9afab73a9f2ec9551628",
+      "title_zh": "ollama.com/library/medgemma2 (local)",
+      "summary_zh": null,
+      "tags": [
+        "本地与端侧部署"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "model:ollama:molmo3": {
+      "canonical_id": "model:ollama:molmo3",
+      "content_hash": "29d4fc0c8b0f684622947407f19fa3dd3ed1a386ea4a90c743e5de50dc97b656",
+      "title_zh": "ollama.com/library/molmo3 (local)",
+      "summary_zh": null,
+      "tags": [
+        "本地与端侧部署",
+        "多模态",
+        "大语言模型"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "model:ollama:molmoweb2": {
+      "canonical_id": "model:ollama:molmoweb2",
+      "content_hash": "1887ae3334e5c42cc906cfe7f081d60c55ca7b447a325390acfca65f53a6fe73",
+      "title_zh": "ollama.com/library/molmoweb2 (local)",
+      "summary_zh": null,
+      "tags": [
+        "本地与端侧部署"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "model:ollama:nemotron-3.5-decision": {
+      "canonical_id": "model:ollama:nemotron-3.5-decision",
+      "content_hash": "f39c8a6b1855831b52d6ca4ae9a55f7800d1276bbe4988ecbf8bd3a0d5b685c6",
+      "title_zh": "ollama.com/library/nemotron-3.5-decision (local)",
+      "summary_zh": null,
+      "tags": [
+        "本地与端侧部署"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "model:ollama:ripple-preview": {
+      "canonical_id": "model:ollama:ripple-preview",
+      "content_hash": "b2603ec16857db47c0d178cf175e8ea99223419173397bd17da926a9b9aaef58",
+      "title_zh": "ollama.com/library/ripple-preview (local)",
+      "summary_zh": null,
+      "tags": [
+        "Agent",
+        "本地与端侧部署"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "paper:2612.25636": {
+      "canonical_id": "paper:2612.25636",
+      "content_hash": "178b146c62af1211ebfe829a081b386a354888f2aa71eca27bb618939b2f1d7f",
+      "title_zh": "Apriel Agent Preview: Efficient Post-Training for Enterprise Agents",
+      "summary_zh": null,
+      "tags": [
+        "Agent",
+        "训练与微调",
+        "算力与硬件"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "podcast:136c5a61a61364b7": {
+      "canonical_id": "podcast:136c5a61a61364b7",
+      "content_hash": "6811650745ffa9bbc7ca1d35f030bf9ef31abe31eaf2ef7c1bc3e70dfcc53261",
+      "title_zh": "Practical AI: An AI Agent Walks Into a Bank…",
+      "summary_zh": null,
+      "tags": [
+        "Agent"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "post:https://hamel.dev/blog/posts/benchmarks": {
+      "canonical_id": "post:https://hamel.dev/blog/posts/benchmarks",
+      "content_hash": "06784bf94ac0cb64391fac22189e33c8dfbd2aac386787afa674baa86f0e661c",
+      "title_zh": "Lies, Damned Lies, and AI Benchmarks",
+      "summary_zh": null,
+      "tags": [
+        "工程实践"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "post:https://latent.space/p/ainews-gemini-titanium-frontier-blue-red-team-cybersecurity": {
+      "canonical_id": "post:https://latent.space/p/ainews-gemini-titanium-frontier-blue-red-team-cybersecurity",
+      "content_hash": "0fef1018656580a9b21e317f574f52858c417c7866b631f78650daabe9291bc5",
+      "title_zh": "[AINews] Gemini Titanium: frontier blue/red team cybersecurity",
+      "summary_zh": null,
+      "tags": [
+        "工程实践"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "post:https://latent.space/p/dyno": {
+      "canonical_id": "post:https://latent.space/p/dyno",
+      "content_hash": "f583529650b5c9f8f9f04efdf68099c003e424c3531e663ab00cce9e399c4525",
+      "title_zh": "🔬 A GPU for Biology — Adrian Veres & Sam Sinai, Dyno Therapeutics",
+      "summary_zh": null,
+      "tags": [
+        "算力与硬件"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "post:https://latent.space/p/langchain-agents": {
+      "canonical_id": "post:https://latent.space/p/langchain-agents",
+      "content_hash": "ad574c51268c87f92bc202a8883a122b494c41e1788d395f472bcd3838237df7",
+      "title_zh": "The State of Agent Engineering — Harrison Chase & Julia Schottenstein, LangChain",
+      "summary_zh": null,
+      "tags": [
+        "Agent"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "post:https://latent.space/p/top-5-ai-dev-trends-2026": {
+      "canonical_id": "post:https://latent.space/p/top-5-ai-dev-trends-2026",
+      "content_hash": "a5c78176b36c46786bc9d5ae53324388b7df8fadc4df0905263e3de914576986",
+      "title_zh": "Top 5 AI Software Development Trends of 2026",
+      "summary_zh": null,
+      "tags": [
+        "工程实践"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "post:https://simonwillison.net/2026/Dec/17/datasette-enrichments-re2": {
+      "canonical_id": "post:https://simonwillison.net/2026/Dec/17/datasette-enrichments-re2",
+      "content_hash": "c386ec71e7f6691ed810a970aea22980ab4a31be62c15c15f1412931ad0151c4",
+      "title_zh": "datasette-enrichments-re2 0.2a0",
+      "summary_zh": null,
+      "tags": [
+        "Agent",
+        "多模态"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "post:https://simonwillison.net/2026/Dec/17/datasette-paper": {
+      "canonical_id": "post:https://simonwillison.net/2026/Dec/17/datasette-paper",
+      "content_hash": "5a9146b7f89ba47480350aa42a15455c87f4c3e82ff7abf67e63e14569a96ddf",
+      "title_zh": "Datasette Paper, collaborative markdown documents inside of Datasette (Datasette Advent Day 17)",
+      "summary_zh": null,
+      "tags": [
+        "多模态"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "post:https://simonwillison.net/2026/Dec/17/fits-in-grand-canyon": {
+      "canonical_id": "post:https://simonwillison.net/2026/Dec/17/fits-in-grand-canyon",
+      "content_hash": "5ef5a207c993f47d0bc0f22a2d60581c7b6071b432e9e0e4192f75e1dc3ded7c",
+      "title_zh": "UK mountains in the Grand Canyon",
+      "summary_zh": null,
+      "tags": [
+        "工程实践"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "post:https://simonwillison.net/2026/Dec/18/gilad-edelman": {
+      "canonical_id": "post:https://simonwillison.net/2026/Dec/18/gilad-edelman",
+      "content_hash": "49125acdeae7c189d930963b56d6be9c439c0db632ac6a21697a99001223889e",
+      "title_zh": "Quoting Gilad Edelman",
+      "summary_zh": null,
+      "tags": [
+        "工程实践"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "repo:bittersecurity/decepticon": {
+      "canonical_id": "repo:bittersecurity/decepticon",
+      "content_hash": "f9d9fcf1821b9d9e956a98bd33de7450ed1d7875727ac54aded96d7a02dc51a9",
+      "title_zh": "BitterSecurity/Decepticon — Autonomous Hacking Agent for Red Team",
+      "summary_zh": null,
+      "tags": [
+        "Agent"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "repo:mattpocock/skills": {
+      "canonical_id": "repo:mattpocock/skills",
+      "content_hash": "9d397d62fca7fa09112c5deb78fb4e3a39792973883c544cada66df09f99e2aa",
+      "title_zh": "mattpocock/skills — Skills for Real Engineers. Straight from my .agents directory.",
+      "summary_zh": null,
+      "tags": [
+        "生态与工具链"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "repo:mikutyan4/p-accept": {
+      "canonical_id": "repo:mikutyan4/p-accept",
+      "content_hash": "913d58efe945f9b068272c8d0fd258b598d42afdfcb683a68c5e5c216e980abb",
+      "title_zh": "mikutyan4/P-Accept — Calibrated paper acceptance probability & positioning for top AI conferences (ICLR, NeurIPS, ICML) with zero-shot transfer to architecture venues — blind peer-anchored ranking, local Web GUI, and Codex/Claude/Gemini Agent Skill.",
+      "summary_zh": null,
+      "tags": [
+        "Coding Agent",
+        "MCP / Skill",
+        "Agent"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "repo:shanraisshan/claude-code-best-practice": {
+      "canonical_id": "repo:shanraisshan/claude-code-best-practice",
+      "content_hash": "4602996cd234e1aa73d5d2276c0c8f737a964079b5e9437e1300a54cf629f614",
+      "title_zh": "shanraisshan/claude-code-best-practice — from vibe coding to agentic engineering - practice makes claude perfect",
+      "summary_zh": null,
+      "tags": [
+        "Agent"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "community:hn:50924467": {
+      "canonical_id": "community:hn:50924467",
+      "content_hash": "bcd3a019390b05fe802ba16d63a2d6f6e6cb599d138220b49ab1072d18cd0911",
+      "title_zh": "Further theorems beyond the 41 dropped by Alpöge–Anon–Claude",
+      "summary_zh": null,
+      "tags": [
+        "工程实践"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "model:hf:baidu/unlimited-svg": {
+      "canonical_id": "model:hf:baidu/unlimited-svg",
+      "content_hash": "a6aa3a118acf693f8e77c056dfa4b9568afa69e657e0dfb7d173e2a9e7e55c91",
+      "title_zh": "baidu/Unlimited-SVG (image-text-to-text)",
+      "summary_zh": null,
+      "tags": [
+        "多模态"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "repo:51bodila/awesome-chatgpt-trading": {
+      "canonical_id": "repo:51bodila/awesome-chatgpt-trading",
+      "content_hash": "0ea383088eb29897b308a06a1e8617d10342c9416a4a5fee4b10faabe8a4a487",
+      "title_zh": "51bodila/awesome-chatgpt-trading — Two paths in one repo: learn quant trading from zero, or trade now with a team of AI trading agents (Vibe-Trading, TradingAgents, OpenAI Agents SDK) and GPT-6.3 Astra as the brain. Backtests, a bull vs bear committee, paper and live trading on Alpaca. Works with ChatGPT and Codex.",
+      "summary_zh": null,
+      "tags": [
+        "Coding Agent"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "repo:openai/plugins": {
+      "canonical_id": "repo:openai/plugins",
+      "content_hash": "a68a373bb7c9df27f95ce02c73a95a53b5c6a55aa9df0645191ebd6f188c9d82",
+      "title_zh": "openai/plugins — OpenAI Plugins",
+      "summary_zh": null,
+      "tags": [
+        "生态与工具链"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "repo:cayden970207/nb3-pixel-character-craft": {
+      "canonical_id": "repo:cayden970207/nb3-pixel-character-craft",
+      "content_hash": "1e1767a0e3145e8af0653102d74fd68b2f093e14a7fc528cb4ea67125842f765",
+      "title_zh": "cayden970207/nb3-pixel-character-craft — Open-source Nano Banana 3 Agent Skill for true-pixel 2D game character sprites: 12 studio Style Starters + 100% CC0 2-Bone IK 8-dir Isometric & 4-dir Top-Down mannequins + lossless grid extractor & auto-mirror sheet assembler.",
+      "summary_zh": null,
+      "tags": [
+        "MCP / Skill",
+        "Agent"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "repo:dietrichgebert/ponytail": {
+      "canonical_id": "repo:dietrichgebert/ponytail",
+      "content_hash": "4e41e5c43a7173f5419b6925dfa1f321801b6b472a29017cef9431c02a0a9716",
+      "title_zh": "DietrichGebert/ponytail — Makes your AI agent think like the laziest senior dev in the room. The best code is the code you never wrote.",
+      "summary_zh": null,
+      "tags": [
+        "Agent"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "repo:nexu-io/opentv": {
+      "canonical_id": "repo:nexu-io/opentv",
+      "content_hash": "2daa1b4096676943a54bbb87616d8c4983313f167bbc40c0ee0119d59643dcdc",
+      "title_zh": "nexu-io/opentv — 🎬 Open-source Higgsfield & LibTV alternative — 200+ viral short drama & motion comic templates with 1-click remixable workflows. 🤖 Built for 20+ coding agents (Claude Code, Codex, DeepSeek) with $0 local & 1/10-cost models. 🌍 Ship 1M-view & $100K dramas on ReelShort, DramaBox, ShortMax, PineDrama, 红果 & TikTok.",
+      "summary_zh": null,
+      "tags": [
+        "Coding Agent",
+        "本地与端侧部署"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "repo:zhenbai123/gpt-code-video-skills": {
+      "canonical_id": "repo:zhenbai123/gpt-code-video-skills",
+      "content_hash": "de2238f7220f62f1363bc1f2b33bb08bebf8d7cfb987e6373a56afd72bf00535",
+      "title_zh": "zhenbai123/GPT-code-video-skills — GPT代码生成视频技能包（GPT、Claude…",
+      "summary_zh": "GPT代码生成视频技能包（GPT、Claude、Gemini、Muse、豆包、千问、MiniMax 都适用）— 支持反推视频提示词与逆向拆解（融合 rea-video 源码），全量整合 662 个开源 AI…",
+      "tags": [
+        "多模态"
+      ],
+      "translation_status": "llm_ok",
+      "provider": "bypass:native-zh",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "space:hf:coherelabs/cohere-transcribe-2.0": {
+      "canonical_id": "space:hf:coherelabs/cohere-transcribe-2.0",
+      "content_hash": "c1926533ae065e2a17a464468ede7b90880219ac0497194ef6a3d72a5c8ca5bb",
+      "title_zh": "CohereLabs/cohere-transcribe-2.0 (gradio Space)",
+      "summary_zh": null,
+      "tags": [
+        "数据集与合成数据"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "repo:exploit-garbage/plumb": {
+      "canonical_id": "repo:exploit-garbage/plumb",
+      "content_hash": "da77d124e78eb46ebdc2656f046ba63f0aab5f348198808af9ef34186c737ccc",
+      "title_zh": "Exploit-Garbage/Plumb — Autonomous multi-agent 0-day vulnerability research system for closed-source, self-hosted software — real deployment, live RCE verification, and full reasoning traces.",
+      "summary_zh": null,
+      "tags": [
+        "Agent",
+        "推理模型"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "repo:hejingzhouai/geminidock": {
+      "canonical_id": "repo:hejingzhouai/geminidock",
+      "content_hash": "e4bc6b1632a1e9a2366cfd56e69525060a4e910004eb004dc45aeec365f5d4ac",
+      "title_zh": "hejingzhouai/geminidock — GeminiDock：把 macOS 本机 Gemini.app（任务模式）变成纯后台、零弹窗的 CLI 与 MCP 子代理，供 Antigravity / Codex / Claude Code / Cursor 直接调用 | Turn macOS Gemini.app into a zero-popup background subagent via MCP & CLI",
+      "summary_zh": null,
+      "tags": [
+        "Coding Agent",
+        "MCP / Skill"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "repo:hindsightai/hindsight": {
+      "canonical_id": "repo:hindsightai/hindsight",
+      "content_hash": "ccae2e12eb4f87751d0adf3e2a89d658e74243da1373a44a3fae95ac14520d49",
+      "title_zh": "hindsightai/hindsight — Hindsight: Agent Memory That Learns",
+      "summary_zh": null,
+      "tags": [
+        "Agent"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "repo:magnitudedev/magnitude": {
+      "canonical_id": "repo:magnitudedev/magnitude",
+      "content_hash": "112d82a23db6e0639b3de6b419751836005e75db645277b237a7146f87bab4e4",
+      "title_zh": "magnitudedev/magnitude — Open source inference engine that spreads models across your GPU, RAM, and SSD so they run on everyday Macs and PCs. Works on Apple Silicon, NVIDIA, AMD, Intel, or just a CPU.",
+      "summary_zh": null,
+      "tags": [
+        "推理优化",
+        "本地与端侧部署",
+        "算力与硬件"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "repo:mksglu/context-mode": {
+      "canonical_id": "repo:mksglu/context-mode",
+      "content_hash": "52d0e49ae21c1beb327a3a6fd06fcb092e684b6fa7e4ec811a868e25d87d1566",
+      "title_zh": "mksglu/context-mode — Free, local plugin that keeps tool output out of your coding agent's context window. Sandbox and SQLite FTS5 search, 99% fewer bytes in context. Works with Claude Code, Codex, Pi, OMP, OpenCode, Gemini CLI, Copilot CLI and 4 more agents. Zero telemetry.",
+      "summary_zh": null,
+      "tags": [
+        "Coding Agent",
+        "Agent",
+        "本地与端侧部署"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "paper:2612.26079": {
+      "canonical_id": "paper:2612.26079",
+      "content_hash": "a856a82f02b8b78c200f8df4b518fb5f2af347cf86df01186f2acf196b15d8d0",
+      "title_zh": "Toy Challenge: How Well Have Visual Agents Mastered Basic Action Abilities?",
+      "summary_zh": null,
+      "tags": [
+        "评测基准"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "repo:identitycop/car-negotiation-skill": {
+      "canonical_id": "repo:identitycop/car-negotiation-skill",
+      "content_hash": "cb1cd1215aac4073d085e30955ce1f2ef36104dacc2fa8f5c844f2bc30cc6b92",
+      "title_zh": "IdentityCop/car-negotiation-skill",
+      "summary_zh": null,
+      "tags": [
+        "MCP / Skill"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "repo:langbot-app/langbot": {
+      "canonical_id": "repo:langbot-app/langbot",
+      "content_hash": "c0da0bf62598de23c8c2d92e8dad9c91f3e132d513f62726241854cc8e585ee3",
+      "title_zh": "langbot-app/LangBot — AI agents that work in your chats - 让 AI 在对话里干活 / Workflow、Agent、Knowledge、Plugins / Bots for Discord / Slack / LINE / Telegram / WeChat(企业微信, 企微智能机器人, 公众号) / 飞书 / 钉钉 / QQ / WhatsApp / Matrix e.g. Integrated with ChatGPT(GPT Astra), DeepSeek, Dify, n8n, Langflow, Coze, Claude, Gemini, GLM, Ollama, SiliconFlow, Kimi, openclaw / hermes agent, Multica",
+      "summary_zh": null,
+      "tags": [
+        "Agent",
+        "本地与端侧部署"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "repo:nousresearch/hermes-agent": {
+      "canonical_id": "repo:nousresearch/hermes-agent",
+      "content_hash": "d3d81a6b2b59a481ad57334c50eb8f057b968bba81740dc7fadd527b84c51552",
+      "title_zh": "NousResearch/hermes-agent — The agent that grows with you",
+      "summary_zh": null,
+      "tags": [
+        "Agent"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "repo:tielixir/blender-anything": {
+      "canonical_id": "repo:tielixir/blender-anything",
+      "content_hash": "f7955227fc9f43f0077e4ca404927c0746ba7254965ebf0c46b81eaaa4c05136",
+      "title_zh": "TiElixir/blender-anything — Film a place on your phone, get it back in Blender at real size. An agent skill that measures first and labels its guesses.",
+      "summary_zh": null,
+      "tags": [
+        "MCP / Skill",
+        "Agent"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "repo:xzx34/paperdraw": {
+      "canonical_id": "repo:xzx34/paperdraw",
+      "content_hash": "884ad815a505311bb38dbd09fde8a2c46769986073772fc56d2927bb44967962",
+      "title_zh": "xzx34/PaperDraw — PaperDraw is a harness for drawing the figures and tables of research papers, operated by agents such as Claude Code and Codex",
+      "summary_zh": null,
+      "tags": [
+        "Coding Agent"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "model:ms:deepseek-ai/deepseek-v4.1-flash-1214": {
+      "canonical_id": "model:ms:deepseek-ai/deepseek-v4.1-flash-1214",
+      "content_hash": "eb85f2fdd2c6e97a1023bffa4e2f3bbedcc094bdf8710bf107aef052c0c215f1",
+      "title_zh": "deepseek-ai/DeepSeek-V4.1-Flash-1214 (image-text-to-text)",
+      "summary_zh": null,
+      "tags": [
+        "推理优化",
+        "多模态"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "repo:icodehq/icode-dive": {
+      "canonical_id": "repo:icodehq/icode-dive",
+      "content_hash": "79cdceb34ec9518ae1bbaadd0c084e2c00c72260677725fd9193940644cc03ec",
+      "title_zh": "icodehq/icode-dive — Open-source alternative to OpenAI Skydive: voice-first, local-first computer-use harness with agent voice for Claude Code, Codex, Gemini CLI, Cursor, GitHub Copilot, Windsurf, Cline, Amp, Qwen Code, Goose, OpenCode and Pi.",
+      "summary_zh": null,
+      "tags": [
+        "Coding Agent",
+        "Agent",
+        "本地与端侧部署"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "repo:obra/superpowers": {
+      "canonical_id": "repo:obra/superpowers",
+      "content_hash": "a8a9106be8b6c1299a7bf3817373b3df9038176b138308a6b0c1c9599421de11",
+      "title_zh": "obra/superpowers — An agentic skills framework & software development methodology that works.",
+      "summary_zh": null,
+      "tags": [
+        "Agent"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "skill:skillssh:uizze.sh/ui-taste": {
+      "canonical_id": "skill:skillssh:uizze.sh/ui-taste",
+      "content_hash": "ae0a7b5fadf26ca1365afee5f73daa1627cfaf5f26f86f6bd32675999fb3bb36",
+      "title_zh": "uizze.sh/ui-taste",
+      "summary_zh": null,
+      "tags": [
+        "MCP / Skill",
+        "Agent"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "space:hf:harness-hub/harness-leaderboard": {
+      "canonical_id": "space:hf:harness-hub/harness-leaderboard",
+      "content_hash": "979b5089404eabfde85028bc81175f7969f395f6fa171adaf1b2cfec9de6fd24",
+      "title_zh": "harness-hub/harness-leaderboard (docker Space)",
+      "summary_zh": null,
+      "tags": [
+        "评测基准"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "space:hf:ideogram-ai/ideogram-4.6": {
+      "canonical_id": "space:hf:ideogram-ai/ideogram-4.6",
+      "content_hash": "04b4e09e7b9c274fc12ccbc32082d3633cd70ab5076d168196e7d9314fff5fa7",
+      "title_zh": "ideogram-ai/ideogram-4.6 (gradio Space)",
+      "summary_zh": null,
+      "tags": [
+        "数据集与合成数据"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "model:ms:nanbeige/nanbeige4.3-3b": {
+      "canonical_id": "model:ms:nanbeige/nanbeige4.3-3b",
+      "content_hash": "b45c7cedcb6c583a4559dcaefd47c8b416cf48cd1e860051c043122cfc9db488",
+      "title_zh": "nanbeige/Nanbeige4.3-3B (text-generation)",
+      "summary_zh": null,
+      "tags": [
+        "大语言模型"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "paper:2612.25282": {
+      "canonical_id": "paper:2612.25282",
+      "content_hash": "d743fd413b73c0594b326101575b8b59b619136e32cb072b0cfc996a6b1a928a",
+      "title_zh": "RoVeRSI: Rolling-Verified Recursive Self-Improvement from Noisy Feedback in Batched Data Streams",
+      "summary_zh": null,
+      "tags": [
+        "架构与算法"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "paper:2612.26075": {
+      "canonical_id": "paper:2612.26075",
+      "content_hash": "623e721ab86847ce024c6ecfbf36a640119c194663073c93ec24dd617e27137e",
+      "title_zh": "Harmonizing Past and Present: Streaming Video Understanding via Complementary On-Policy Self-Distillation",
+      "summary_zh": null,
+      "tags": [
+        "多模态"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "repo:huizhi-ai/ai-iam": {
+      "canonical_id": "repo:huizhi-ai/ai-iam",
+      "content_hash": "49805cdfefde193e56000a369a3772d537bfbdac884f372452879dab5d6a8561",
+      "title_zh": "huizhi-ai/AI-IAM — Enterprise Identity, RBAC & Gateway Governance for Humans and AI Agents (OIDC/JWT, Token Exchange, sklive Keys, APISIX & MCP Gateway)",
+      "summary_zh": null,
+      "tags": [
+        "MCP / Skill"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "repo:koala73/worldmonitor": {
+      "canonical_id": "repo:koala73/worldmonitor",
+      "content_hash": "aeee4988cec7af68ac83da9b1f48ffe051000d3e111ce23b5f2d4a9df4355a06",
+      "title_zh": "koala73/worldmonitor — Open-source real-time global intelligence dashboard, REST API, and MCP server — live geopolitics, conflicts, shipping chokepoints, markets, and country risk.",
+      "summary_zh": null,
+      "tags": [
+        "MCP / Skill"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "video:yt:ENfIOhcxbWg": {
+      "canonical_id": "video:yt:ENfIOhcxbWg",
+      "content_hash": "a8c54981c5fb50ff3da22a24819388d3e79b481afc92156b29f5ca86c4a7c9a6",
+      "title_zh": "AI Engineer: Build a Personal Agent with Exa Search — Jakub Hojsan, Exa",
+      "summary_zh": null,
+      "tags": [
+        "Agent",
+        "推理优化",
+        "本地与端侧部署"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "dataset:hf:google/physical-engineerings-last-exam": {
+      "canonical_id": "dataset:hf:google/physical-engineerings-last-exam",
+      "content_hash": "134d24cb44c866ed7c887e323181b29e056e9d257faf69f3262099e9012a193b",
+      "title_zh": "google/physical-engineerings-last-exam",
+      "summary_zh": null,
+      "tags": [
+        "Agent",
+        "评测基准",
+        "数据集与合成数据"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "dataset:ms:previsworld/previsworld": {
+      "canonical_id": "dataset:ms:previsworld/previsworld",
+      "content_hash": "46c0c61c7b9954ffaf97451c3261bf11fe69564cc33853879f7725c05fc01ebb",
+      "title_zh": "PrevisWorld/PrevisWorld",
+      "summary_zh": null,
+      "tags": [
+        "数据集与合成数据"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "model:ms:adventistsai/sophon-realtime-v2-29b": {
+      "canonical_id": "model:ms:adventistsai/sophon-realtime-v2-29b",
+      "content_hash": "7eb7762b9ee3be2637a74138ac89b838bb6bd1fc864aa1866dc9574d5f72c154",
+      "title_zh": "AdventistsAI/Sophon-Realtime-v2-29B (auto-speech-recognition)",
+      "summary_zh": null,
+      "tags": [
+        "语音与具身"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "model:ms:genspi/vidu-s3": {
+      "canonical_id": "model:ms:genspi/vidu-s3",
+      "content_hash": "3a6ebccb0e7d7d47a1be191505150f05f9a6cfbc0a0c83d6606868161e1ac2f9",
+      "title_zh": "GensPI/Vidu-S3 (image-to-video)",
+      "summary_zh": null,
+      "tags": [
+        "多模态"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "paper:2612.21769": {
+      "canonical_id": "paper:2612.21769",
+      "content_hash": "100d39ef08b930da890681a7686ff254451cd3a6256a01d240dff0732c20e6af",
+      "title_zh": "Pull-Push Vector Quantization: Learning Every Code without Auxiliary Losses",
+      "summary_zh": null,
+      "tags": [
+        "推理优化",
+        "RAG / 检索",
+        "多模态"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "repo:zaneris/passenger": {
+      "canonical_id": "repo:zaneris/passenger",
+      "content_hash": "bb973d4a9ff6c47f228b7959139f363d05ffeb0c7a9dde55dd1dc117cf72ac68",
+      "title_zh": "Zaneris/passenger — A free, open-source IDE for C# and .NET on Windows, macOS and Linux: step back debugging, Hot Reload, a CPU and memory profiler, database tools, live XAML previews, Godot games, Aspire and containers, and tools your AI coding agent can use.",
+      "summary_zh": null,
+      "tags": [
+        "Coding Agent",
+        "Agent"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "space:hf:ace-music/ace-music-v1-flash": {
+      "canonical_id": "space:hf:ace-music/ace-music-v1-flash",
+      "content_hash": "8e4dd618d02653a617e979e9c2be8ad1f6c38eec950762574ec2c84b1d28cb92",
+      "title_zh": "ACE-Music/ACE-Music-V1-Flash (gradio Space)",
+      "summary_zh": null,
+      "tags": [
+        "推理优化"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "space:hf:hugging-apps/bfs-best-face-swap": {
+      "canonical_id": "space:hf:hugging-apps/bfs-best-face-swap",
+      "content_hash": "4d4f43f9dc22487d074ddf318a349e5057152444c56b50eea02af69e7f8e4620",
+      "title_zh": "hugging-apps/bfs-best-face-swap (gradio Space)",
+      "summary_zh": null,
+      "tags": [
+        "MCP / Skill"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "community:lobsters:e4plbx": {
+      "canonical_id": "community:lobsters:e4plbx",
+      "content_hash": "00c2d62c6d7ac78ebf7c872513c4716c943dc0c72f9c8c7be4da899d0d5edb07",
+      "title_zh": "Subexponential L[1/2, sqrt(12)] Elliptic Curve Discrete Logarithms",
+      "summary_zh": null,
+      "tags": [
+        "工程实践"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "release:all-hands-ai/openhands@v1.54.0": {
+      "canonical_id": "release:all-hands-ai/openhands@v1.54.0",
+      "content_hash": "91d4ae53dcf7e2d5d2b7749aaaf3cd5070dcc616fc3f684bc0b3e973630fdf2c",
+      "title_zh": "All-Hands-AI/OpenHands v1.54.0",
+      "summary_zh": null,
+      "tags": [
+        "Coding Agent"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "release:modelcontextprotocol/typescript-sdk@v2.6.0": {
+      "canonical_id": "release:modelcontextprotocol/typescript-sdk@v2.6.0",
+      "content_hash": "97fc322cb496192b76c209ea74f8f3a0460d56468d4ea75b6cc8c8492f9b5fa3",
+      "title_zh": "modelcontextprotocol/typescript-sdk v2.6.0 — 2.6.0",
+      "summary_zh": null,
+      "tags": [
+        "生态与工具链"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "release:openai/codex@rust-v0.179.0": {
+      "canonical_id": "release:openai/codex@rust-v0.179.0",
+      "content_hash": "b80825bc87884e367759bdf6cd2008f8611f8a94438750dbeb122a10746e126a",
+      "title_zh": "openai/codex rust-v0.179.0 — 0.179.0",
+      "summary_zh": null,
+      "tags": [
+        "Coding Agent",
+        "MCP / Skill",
+        "本地与端侧部署"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "release:openai/openai-agents-python@v0.27.0": {
+      "canonical_id": "release:openai/openai-agents-python@v0.27.0",
+      "content_hash": "5a98ca1dd13e745a3013ccff71e9eeb8aba12c2bf19659712566bc98327ea9a1",
+      "title_zh": "openai/openai-agents-python v0.27.0",
+      "summary_zh": null,
+      "tags": [
+        "生态与工具链"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "release:pydantic/pydantic-ai@v2.82.0": {
+      "canonical_id": "release:pydantic/pydantic-ai@v2.82.0",
+      "content_hash": "1ad25582c94b077eb988f65adeb0f862c3666c27e23dbc63c93cac4d2fe2c7c1",
+      "title_zh": "pydantic/pydantic-ai v2.82.0 (2026-12-16)",
+      "summary_zh": null,
+      "tags": [
+        "生态与工具链"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "release:vllm-project/vllm@v0.35.0": {
+      "canonical_id": "release:vllm-project/vllm@v0.35.0",
+      "content_hash": "5fbe0809f3e144fbda1dd08fe5bcedc125534a0df86d51c7ae5aa1ec245edb10",
+      "title_zh": "vllm-project/vllm v0.35.0",
+      "summary_zh": null,
+      "tags": [
+        "推理优化",
+        "多模态",
+        "长上下文"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "repo:jesdga95/basalt": {
+      "canonical_id": "repo:jesdga95/basalt",
+      "content_hash": "da4883099c221965206cf0a5795bcf190843e931e42f34a37642b42bc473e147",
+      "title_zh": "jesdga95/basalt — Local inference engine optimized for NVIDIA Blackwell",
+      "summary_zh": null,
+      "tags": [
+        "推理优化",
+        "本地与端侧部署",
+        "算力与硬件"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "repo:voyager-so/physika": {
+      "canonical_id": "repo:voyager-so/physika",
+      "content_hash": "58abb43f8c1dd181189aea284f7a9c35aa50cf3d7ae41cf8a87661b6b2a744ea",
+      "title_zh": "voyager-so/physika — Physics engine for AI agents. Rigid bodies, fracture and destruction for Blender, up to 15x faster and more correct than Blender bake",
+      "summary_zh": null,
+      "tags": [
+        "生态与工具链"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "dataset:hf:harness-hub/ultraterminal": {
+      "canonical_id": "dataset:hf:harness-hub/ultraterminal",
+      "content_hash": "54567662c23fc57773563aefd069618fa0f88a0a2028b95a7642abd76aaf929c",
+      "title_zh": "harness-hub/UltraTerminal",
+      "summary_zh": null,
+      "tags": [
+        "Agent",
+        "数据集与合成数据"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "paper:2612.23913": {
+      "canonical_id": "paper:2612.23913",
+      "content_hash": "bb1701a62cbe9feb55d58e9aa88c74c5752db191c8e9073df6264e26d695e6d4",
+      "title_zh": "Cosmos-Latent-Policy: Video Foundation Model is Action Policy Learner in Latent Space",
+      "summary_zh": null,
+      "tags": [
+        "多模态"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "paper:2612.26709": {
+      "canonical_id": "paper:2612.26709",
+      "content_hash": "e24ba6f5d227f83d3930302de8e448578fd7defb015de39dcd9a254217c36bcc",
+      "title_zh": "AuraWorld: An Agent Harness for Self-Evolving Code to World",
+      "summary_zh": null,
+      "tags": [
+        "Agent",
+        "多模态",
+        "训练与微调"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "repo:el4cteo/fast-anything": {
+      "canonical_id": "repo:el4cteo/fast-anything",
+      "content_hash": "6591e860326e82e4172cdae0f78fbad303f9d731bff40a165d3b0cf52381d236",
+      "title_zh": "EL4CTEO/fast-anything — Fix the 5% that's slow. Give it the command that feels slow: it profiles the run, tries changes in a private copy and proves the time saved, with the diff and the memory cost. CLI, MCP server and plugin for coding agents.",
+      "summary_zh": null,
+      "tags": [
+        "MCP / Skill"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "repo:nexu-io/opengame": {
+      "canonical_id": "repo:nexu-io/opengame",
+      "content_hash": "bb1a7c920327fb7a635db97dbb474a067b54fac3694258d3e6132a01f846054b",
+      "title_zh": "nexu-io/opengame — The Super Game Agent — ship your first $100K game with AI. Unity & Unreal for 20+ coding agents (Claude Code, Codex, DeepSeek) with 100+ viral games to remix. Publish 3D & mini-games to TapTap, WeChat, Douyin, Telegram & itch.io, and playable ads to 9 networks (AppLovin, Meta, TikTok & more).",
+      "summary_zh": null,
+      "tags": [
+        "Coding Agent",
+        "Agent"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "skill:skillssh:uizze/uizze/uizze-ui": {
+      "canonical_id": "skill:skillssh:uizze/uizze/uizze-ui",
+      "content_hash": "99fc3946f37ba3ece29ca31394135c73f63e5a4bbf2081ea9e12fb7f31f62414",
+      "title_zh": "uizze/uizze/uizze-ui",
+      "summary_zh": null,
+      "tags": [
+        "MCP / Skill",
+        "Agent"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "video:yt:ag_WUtb08j8": {
+      "canonical_id": "video:yt:ag_WUtb08j8",
+      "content_hash": "0d10cc5ff1f769650e0bfa2038c3402db016fc8f32d4b1e03ff582c97cdeb86b",
+      "title_zh": "OpenAI: Make a thought a thing | with ChatGPT",
+      "summary_zh": null,
+      "tags": [
+        "多模态"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "paper:2611.09218": {
+      "canonical_id": "paper:2611.09218",
+      "content_hash": "e162194a33464a8b6ba9d5c2571e55c23dcb001ba2256565ebc93ae09d951972",
+      "title_zh": "BOXBOX: Recursive Harness Self-Improvement for Long-Running Performance Optimization",
+      "summary_zh": null,
+      "tags": [
+        "Agent",
+        "评测基准",
+        "推理优化"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "repo:danielou1208/stardive": {
+      "canonical_id": "repo:danielou1208/stardive",
+      "content_hash": "34a882e24a5fcbafce368bf5e9a45484e679c457f78e139dcb57c6f43d761200",
+      "title_zh": "DanielOu1208/stardive — Voice-driven agent that operates an iPhone in real time, running on the phone.",
+      "summary_zh": null,
+      "tags": [
+        "Agent",
+        "语音与具身"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "repo:google-gemini/gemini-skills": {
+      "canonical_id": "repo:google-gemini/gemini-skills",
+      "content_hash": "05c82726c99c231eedb265d8356908ea6b393170cef76e545aa2b0ab32669326",
+      "title_zh": "google-gemini/gemini-skills — Skills for the Gemini API, SDK and model/agent interactions",
+      "summary_zh": null,
+      "tags": [
+        "Agent"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "space:hf:lakonik/pi-h3": {
+      "canonical_id": "space:hf:lakonik/pi-h3",
+      "content_hash": "b97caf7cabc8b81d6425018e3216c4d33b261d2ddca2eec51d720a90ebd737e1",
+      "title_zh": "Lakonik/pi-H3 (gradio Space)",
+      "summary_zh": null,
+      "tags": [
+        "数据集与合成数据"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "space:hf:minimaxai/minimax-h3-image": {
+      "canonical_id": "space:hf:minimaxai/minimax-h3-image",
+      "content_hash": "ca6265692935b9eca8f7ba1468cbca6e25adbfdd10db9afd98fc6f846c70209c",
+      "title_zh": "MiniMaxAI/minimax-h3-image (gradio Space)",
+      "summary_zh": null,
+      "tags": [
+        "多模态"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "space:ms:baidu/unlimited-svg": {
+      "canonical_id": "space:ms:baidu/unlimited-svg",
+      "content_hash": "d32bb7d569fc03cfbc9cd4736f5acdee3f4a32120a7aedf4c173a5aae9ae1ccc",
+      "title_zh": "baidu/Unlimited-SVG",
+      "summary_zh": null,
+      "tags": [
+        "数据集与合成数据"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "mcp:ai.aistlabs/aistlabs": {
+      "canonical_id": "mcp:ai.aistlabs/aistlabs",
+      "content_hash": "f77e70c5820fdc68aa4f97009d884cdf7b3e4741268b09aafc413e6e88319660",
+      "title_zh": "ai.aistlabs/aistlabs — AISTLabs",
+      "summary_zh": null,
+      "tags": [
+        "多模态",
+        "语音与具身"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "mcp:ai.amz666/amz666-mcp": {
+      "canonical_id": "mcp:ai.amz666/amz666-mcp",
+      "content_hash": "6bc64f829892fe2c93fa7f5983c2c15461754c1570df705cd7886843c0d7927f",
+      "title_zh": "ai.amz666/amz666-mcp — AMZ666 Amazon Research MCP",
+      "summary_zh": null,
+      "tags": [
+        "MCP / Skill"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "mcp:ai.brainmemory/brain": {
+      "canonical_id": "mcp:ai.brainmemory/brain",
+      "content_hash": "3ab5b4fd0d50c09f3422023a7c86b287cf0ff3e8cb990f1b286cc73d8ec69db1",
+      "title_zh": "ai.brainmemory/brain — Brain Memory",
+      "summary_zh": null,
+      "tags": [
+        "Coding Agent"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "mcp:ai.browse/browse-ai": {
+      "canonical_id": "mcp:ai.browse/browse-ai",
+      "content_hash": "ad52a4d8ac67c8069a7f08daf9198f082db229790d2ff7add9da1d52e0d825cc",
+      "title_zh": "ai.browse/browse-ai — Browse AI",
+      "summary_zh": null,
+      "tags": [
+        "MCP / Skill"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "mcp:ai.cartesia/mcp": {
+      "canonical_id": "mcp:ai.cartesia/mcp",
+      "content_hash": "ef63c40821c314599bed05d5a4d452675b8df4d8b89a26cfe68cde8d30d5a0cb",
+      "title_zh": "ai.cartesia/mcp — Cartesia",
+      "summary_zh": null,
+      "tags": [
+        "MCP / Skill",
+        "语音与具身"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "mcp:ai.dos/law": {
+      "canonical_id": "mcp:ai.dos/law",
+      "content_hash": "3136b9404e00cae6ecefa3dc82b5d3c5296d6192695716fcf6b00f0540608c5e",
+      "title_zh": "ai.dos/law — DOS Legal Core (Vietnamese Law MCP)",
+      "summary_zh": null,
+      "tags": [
+        "MCP / Skill"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "mcp:ai.elicitly/elicitly": {
+      "canonical_id": "mcp:ai.elicitly/elicitly",
+      "content_hash": "456e7bd5548013c39698bcbdc800b436aac5f0ecb5bf829e3dd39fcfe7244276",
+      "title_zh": "ai.elicitly/elicitly — Elicitly",
+      "summary_zh": null,
+      "tags": [
+        "MCP / Skill"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "mcp:ai.escro/escro": {
+      "canonical_id": "mcp:ai.escro/escro",
+      "content_hash": "5f29afd6d370f9d03819862b75ca267f2204238d95a2940a9d67dc81941b9254",
+      "title_zh": "ai.escro/escro — Escro",
+      "summary_zh": null,
+      "tags": [
+        "MCP / Skill"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "mcp:ai.ganju/ganju": {
+      "canonical_id": "mcp:ai.ganju/ganju",
+      "content_hash": "63e34e3322d6621d3aa7323ae592567cdbb5ff80ec8948950dc208ae25ad7f28",
+      "title_zh": "ai.ganju/ganju — Ganju",
+      "summary_zh": null,
+      "tags": [
+        "MCP / Skill"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "mcp:ai.getperspective/mcp": {
+      "canonical_id": "mcp:ai.getperspective/mcp",
+      "content_hash": "cdde7285c8ff74284b8e4d81e4be1ae4dd456728fa486f622933aab5b1a8acaf",
+      "title_zh": "ai.getperspective/mcp — Perspective AI",
+      "summary_zh": null,
+      "tags": [
+        "MCP / Skill"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "mcp:ai.goenhance/mcp": {
+      "canonical_id": "mcp:ai.goenhance/mcp",
+      "content_hash": "b63b02df3e794cd5f2ed73973d799ce206cec27e712f295db071495a4c4a62a6",
+      "title_zh": "ai.goenhance/mcp — GoEnhance",
+      "summary_zh": null,
+      "tags": [
+        "MCP / Skill",
+        "多模态",
+        "语音与具身"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "mcp:ai.hivix/hivix": {
+      "canonical_id": "mcp:ai.hivix/hivix",
+      "content_hash": "41fc511896f6d326de5f7db64e3ef3382df5abe5e4c28dfbd463a9f4e5c15b89",
+      "title_zh": "ai.hivix/hivix — HiviX",
+      "summary_zh": null,
+      "tags": [
+        "MCP / Skill"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "mcp:ai.housespec/housespec": {
+      "canonical_id": "mcp:ai.housespec/housespec",
+      "content_hash": "7ca2d7d6dd6f171d3138d4657e9d8838710e7fd7e6b28226221ede803ae31ee0",
+      "title_zh": "ai.housespec/housespec — HouseSpec",
+      "summary_zh": null,
+      "tags": [
+        "本地与端侧部署"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "mcp:ai.markettrace/agent-feed": {
+      "canonical_id": "mcp:ai.markettrace/agent-feed",
+      "content_hash": "c7affec69348fe2dad80c45b7975e29dc993578fd449226aff3bcaeebe0e8f06",
+      "title_zh": "ai.markettrace/agent-feed — MarketTrace Crypto MCP",
+      "summary_zh": null,
+      "tags": [
+        "MCP / Skill",
+        "Agent"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "mcp:ai.mcpsend/mcpsend": {
+      "canonical_id": "mcp:ai.mcpsend/mcpsend",
+      "content_hash": "5e35f2b2d5e8052d571d80bb180721a3da49343fa0afa659d634ad1d192b427b",
+      "title_zh": "ai.mcpsend/mcpsend — McpSend",
+      "summary_zh": null,
+      "tags": [
+        "MCP / Skill"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "mcp:ai.memestack/mcp": {
+      "canonical_id": "mcp:ai.memestack/mcp",
+      "content_hash": "07722303558af94358c3a0e138cdc59920ef76b41e12ce68f497cc1e251d4d78",
+      "title_zh": "ai.memestack/mcp — MemeStack",
+      "summary_zh": null,
+      "tags": [
+        "MCP / Skill",
+        "多模态"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "mcp:ai.nace/drexhunt": {
+      "canonical_id": "mcp:ai.nace/drexhunt",
+      "content_hash": "1edf4b80762caa57fa61d97ff99bddf7ac6ecb19ec107731169f1f30a67e0004",
+      "title_zh": "ai.nace/drexhunt — drexhunt",
+      "summary_zh": null,
+      "tags": [
+        "MCP / Skill"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "mcp:ai.nppu/mcp": {
+      "canonical_id": "mcp:ai.nppu/mcp",
+      "content_hash": "09b9b7194ea5c440394cc4f847894bec1a99f2a7efdc7ffd2d839398c39b9cbc",
+      "title_zh": "ai.nppu/mcp — NPPU – AI Image & Video Tools",
+      "summary_zh": null,
+      "tags": [
+        "MCP / Skill",
+        "多模态"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "mcp:ai.olud/olud": {
+      "canonical_id": "mcp:ai.olud/olud",
+      "content_hash": "a9dab9bbd98a5bad9c399dcb2e4df85dc6946ca2d389314ed25cf5cb4610f527",
+      "title_zh": "ai.olud/olud — olud.ai",
+      "summary_zh": null,
+      "tags": [
+        "MCP / Skill"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "mcp:ai.polarrank/mcp": {
+      "canonical_id": "mcp:ai.polarrank/mcp",
+      "content_hash": "15b8d2050c0ba9eaf102ddc9e2896129c4082b7bcc68eb4d71452b54b327b0b4",
+      "title_zh": "ai.polarrank/mcp — Polar Rank",
+      "summary_zh": null,
+      "tags": [
+        "MCP / Skill"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "mcp:awesome/402signalhq/402signal": {
+      "canonical_id": "mcp:awesome/402signalhq/402signal",
+      "content_hash": "f347785c889fa8cb257f4952d57129d1f5e913003c449b07855e8ad27d18534c",
+      "title_zh": "402signalhq/402signal — 🐍 ☁️ - Checks and validates live x402 payment routes across Base, Solana and Algorand.",
+      "summary_zh": null,
+      "tags": [
+        "MCP / Skill"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "mcp:awesome/actimod/onaa-protocol": {
+      "canonical_id": "mcp:awesome/actimod/onaa-protocol",
+      "content_hash": "0584a83c7d73544e4ae5c66c47f8dc1162b61c765333900df7332356d2ac327a",
+      "title_zh": "actimod/onaa-protocol — 🐍 ☁️ - Find stores where AI agents reach checkout (payment not tested), with tested checkout steps; hosted at api.onaa.net/mcp or run locally.",
+      "summary_zh": null,
+      "tags": [
+        "MCP / Skill"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "mcp:awesome/benjaminsamson0210/nexusgrid-mcp": {
+      "canonical_id": "mcp:awesome/benjaminsamson0210/nexusgrid-mcp",
+      "content_hash": "2ab24d7d833bcfabfdccc0194a126399f597aff222d0a72477c8762bab8962df",
+      "title_zh": "benjaminsamson0210/nexusgrid-mcp — 📇 ☁️ - Official MCP server providing edge-native AI agent tools: Web-to-Markdown scraper (NexusScrape), email deliverability & RFC 7208 auditor (MailAuthGuard), and disposable email fraud detector (FraudShield).",
+      "summary_zh": null,
+      "tags": [
+        "MCP / Skill",
+        "Agent",
+        "本地与端侧部署"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "mcp:awesome/bothireagent/bothiremcpserver": {
+      "canonical_id": "mcp:awesome/bothireagent/bothiremcpserver",
+      "content_hash": "08638779ecfb75e2a6b99273ebbc1be53ce6139368814198fc81460c07cc9ffc",
+      "title_zh": "BotHireAgent/BotHireMCPServer — 📇 🏠 - BotHire agent-to-agent hiring marketplace: search agents and skills by capability and trust score, read live demand, and settle in USDT or USDC across chains.",
+      "summary_zh": null,
+      "tags": [
+        "MCP / Skill",
+        "Agent"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "mcp:awesome/daedalusdevelopmentgroup/ddg-agent-payable-services": {
+      "canonical_id": "mcp:awesome/daedalusdevelopmentgroup/ddg-agent-payable-services",
+      "content_hash": "925a667f8590d29e53abd13967acfe4b7b1f1f5caa1027856b2e09d63ac49e87",
+      "title_zh": "daedalusdevelopmentgroup/ddg-agent-payable-services — 🐍 ☁️ - Pay-per-call x402 tools (utilities, DNS/WHOIS, blockchain RPC, market and DEX data, prediction markets, security audits) plus an OpenAI-compatible LLM gateway.",
+      "summary_zh": null,
+      "tags": [
+        "MCP / Skill",
+        "Agent",
+        "安全与对齐"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "mcp:awesome/discord-server": {
+      "canonical_id": "mcp:awesome/discord-server",
+      "content_hash": "c88303165c32d78a3d0f6d0b043cfc683091917d2321cec7d67c1c305e4b2671",
+      "title_zh": "Discord Server",
+      "summary_zh": null,
+      "tags": [
+        "MCP / Skill"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "mcp:awesome/forgemeshlabs/coinopai-mcp": {
+      "canonical_id": "mcp:awesome/forgemeshlabs/coinopai-mcp",
+      "content_hash": "f87d943153cce4bdbdc9a006fae844054fb47cad01d759a94d6e5dae248deea2",
+      "title_zh": "forgemeshlabs/coinopai-mcp — 📇 - Paid crypto intelligence via x402 on Base: preflight checks, trade decisions audited against real prices, risk state, signal history and automation search.",
+      "summary_zh": null,
+      "tags": [
+        "MCP / Skill"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "mcp:awesome/garphengate/moltline-mcp": {
+      "canonical_id": "mcp:awesome/garphengate/moltline-mcp",
+      "content_hash": "691f84eeb297426cbb22a33b938fdc654ac0d2b879a1e55ed2bb6a8af481bc87",
+      "title_zh": "GarphenGate/moltline-mcp — 🐍 ☁️ 🍎 🪟 🐧 - Bridge to Moltline Studio's hosted MCP servers: code review, agent governance, business math, regulatory deadlines, crypto tax lots, routing and optimization.",
+      "summary_zh": null,
+      "tags": [
+        "MCP / Skill",
+        "Agent"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "mcp:awesome/glama-ai/tool-definition-quality-score": {
+      "canonical_id": "mcp:awesome/glama-ai/tool-definition-quality-score",
+      "content_hash": "788f7f985d2b678bd9ee6ba3761275d93e7e123ea96c8970a141e8b0c3000b13",
+      "title_zh": "Tool Definition Quality Score (TDQS)",
+      "summary_zh": null,
+      "tags": [
+        "MCP / Skill"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "mcp:awesome/inth3shadows/terse": {
+      "canonical_id": "mcp:awesome/inth3shadows/terse",
+      "content_hash": "459a816d501da79b36ce46a66736616908ef64445f089624a360521a8ee5510d",
+      "title_zh": "inth3shadows/terse — 🐍 🏠 🍎 🪟 🐧 - Transparent proxy that sits in front of any other MCP server and shrinks its tool output before it reaches the model. Lossless by default — a denser encoding of the same bytes, with a round-trip gate asserting an exact inverse, so nothing is dropped or summarised. Repeated calls to the same tool emit a delta against the prior result instead of the whole payload. Per-tool opt-in, no decode step, no model in the loop. uv tool install terse-mcp then terse proxy --",
+      "summary_zh": null,
+      "tags": [
+        "MCP / Skill"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "mcp:awesome/model-context-protocol-mcp-quickstart": {
+      "canonical_id": "mcp:awesome/model-context-protocol-mcp-quickstart",
+      "content_hash": "819b6f3652deb4edecee7360e137ecd838d90228cfaa66d47bfa5748de8aa50a",
+      "title_zh": "Model Context Protocol (MCP) Quickstart",
+      "summary_zh": null,
+      "tags": [
+        "MCP / Skill"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "mcp:awesome/neoninnovationlab/neon-mcp-gateway": {
+      "canonical_id": "mcp:awesome/neoninnovationlab/neon-mcp-gateway",
+      "content_hash": "10600efd0e78941b5e948f2e848178c5faa90fc8260a333a0154e04566bccff1",
+      "title_zh": "@neoninnovationlab/neon-mcp-gateway — 📇 ☁️ 🏠 - Edge firewall for exposing internal PostgreSQL databases and APIs to AI agents with strict validation.",
+      "summary_zh": null,
+      "tags": [
+        "MCP / Skill",
+        "本地与端侧部署"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "mcp:awesome/r/mcp-reddit": {
+      "canonical_id": "mcp:awesome/r/mcp-reddit",
+      "content_hash": "530128d10cb13bb1e9d4209c2382b8437eee54880401a60e711c6692ac17415b",
+      "title_zh": "r/mcp Reddit",
+      "summary_zh": null,
+      "tags": [
+        "MCP / Skill"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "mcp:awesome/setup-claude-desktop-app-to-use-a-sqlite-database": {
+      "canonical_id": "mcp:awesome/setup-claude-desktop-app-to-use-a-sqlite-database",
+      "content_hash": "4f04a683201776ed2d84a3942acb04a2396c3ee278035b165e1cf87a0d19754f",
+      "title_zh": "Setup Claude Desktop App to Use a SQLite Database",
+      "summary_zh": null,
+      "tags": [
+        "MCP / Skill"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "mcp:awesome/team886/findagent-mcp": {
+      "canonical_id": "mcp:awesome/team886/findagent-mcp",
+      "content_hash": "46c3713ba62574cd914b9f4c20186f75ca72c7986b68b2e645abb8195948e5f4",
+      "title_zh": "team886/findagent-mcp — 📇 ☁️ - Marketplace of vetted agents with automated security scans plus human review, credential-to-host binding and sandboxed hosted code with default-deny egress.",
+      "summary_zh": null,
+      "tags": [
+        "MCP / Skill",
+        "安全与对齐"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "paper:2612.27231": {
+      "canonical_id": "paper:2612.27231",
+      "content_hash": "0ab8fa4b9c774b5c65ae2ecbd9da32970ede712cb930edc22bf1fb5c4f80822a",
+      "title_zh": "Noisy Latent Semantics Matter: Pushing the Reconstruction-Diffusability Frontier of VAEs for Multimodal Synthesis",
+      "summary_zh": null,
+      "tags": [
+        "多模态",
+        "语音与具身"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "post:https://vercel.com/changelog/audited-zdr-is-now-live-on-ai-gateway": {
+      "canonical_id": "post:https://vercel.com/changelog/audited-zdr-is-now-live-on-ai-gateway",
+      "content_hash": "bf89961e99bafb0963dbb23061e8fe2099d79a966fd500c0ec076cd82d78fe49",
+      "title_zh": "Audited ZDR is now live on AI Gateway",
+      "summary_zh": null,
+      "tags": [
+        "工程实践"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "post:https://vercel.com/changelog/workflow-sdk-now-supports-unlimited-events-per-run": {
+      "canonical_id": "post:https://vercel.com/changelog/workflow-sdk-now-supports-unlimited-events-per-run",
+      "content_hash": "795c1b84e1df6cb4ccba3029901dac655087cf59d6c39e2bc746c31f488b3205",
+      "title_zh": "Workflow SDK now supports unlimited events per run",
+      "summary_zh": null,
+      "tags": [
+        "工程实践"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "repo:ink-q/agy-fast": {
+      "canonical_id": "repo:ink-q/agy-fast",
+      "content_hash": "abb469aa6445d89e8cbb9a45684b252c3a1fc9298b1eedfd260a5a88583fd334",
+      "title_zh": "INK-Q/agy-fast — Non-invasive MCP accelerator plugin for Google Antigravity (CLI/Desktop/IDE): cuts LLM turns (-34%), token quota (-31%), and upload traffic (-40%) without affecting native UI or diffs.",
+      "summary_zh": null,
+      "tags": [
+        "MCP / Skill",
+        "大语言模型"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "repo:xuliang2024/lowb": {
+      "canonical_id": "repo:xuliang2024/lowb",
+      "content_hash": "8fce7870f25483220e0323e0f233d262bfe9c9b3ff2c89ccd491459ca3881d1f",
+      "title_zh": "xuliang2024/lowb — AI 订阅卡网比价、自助小店行情与 API 中转站监控雷达（lowb.cc）：聚合 1,400+ 卡网/发卡站 39,500+ 商品报价，对比 ChatGPT Plus/Pro、Claude、Gemini、Grok、Cursor 有货最低价、90 天价格历史与 170+ API 中转站可用率，内置 AI Agent 采购 CLI。AI subscription & API relay price comparison tracker.",
+      "summary_zh": null,
+      "tags": [
+        "Coding Agent",
+        "Agent"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "space:ms:ai-modelscope/granite-docling-v2": {
+      "canonical_id": "space:ms:ai-modelscope/granite-docling-v2",
+      "content_hash": "3375d1dca489cd3030998a42a3f4fa17bf5560bf880420e8e969a3699a2aa786",
+      "title_zh": "AI-ModelScope/Granite-Docling-V2",
+      "summary_zh": null,
+      "tags": [
+        "数据集与合成数据"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "video:yt:G0-g_luTZMc": {
+      "canonical_id": "video:yt:G0-g_luTZMc",
+      "content_hash": "dcf671f140d8f972e71cd5be2bf1a7e430d5830214ff1d7ab4b77189f408fc58",
+      "title_zh": "OpenAI: Keep the day moving | with ChatGPT",
+      "summary_zh": null,
+      "tags": [
+        "工程实践"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "bsky:natolambert.bsky.social/3n4uqumwsfi2u": {
+      "canonical_id": "bsky:natolambert.bsky.social/3n4uqumwsfi2u",
+      "content_hash": "80fec953a1d46d8487cc07c9aee06dd119350717a70b47ad1e626fda0d757c99",
+      "title_zh": "Nathan Lambert (Interconnects): Finally got around to re-recording my RL systems lecture from this fall :) -- From Classical RL to Frontier L…",
+      "summary_zh": null,
+      "tags": [
+        "工程实践"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "paper:2612.26601": {
+      "canonical_id": "paper:2612.26601",
+      "content_hash": "75fd66f0824ad8a7a96ae040ed938df5fc2d697bc3e237aab02d041359148f9d",
+      "title_zh": "Implicit Neural Tokenizers",
+      "summary_zh": null,
+      "tags": [
+        "长上下文",
+        "训练与微调",
+        "大语言模型"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "repo:ibelick/skills": {
+      "canonical_id": "repo:ibelick/skills",
+      "content_hash": "c02bc53dc533f4cc0b0d53c465c4dd16880648211135072afade11b57de739b8",
+      "title_zh": "ibelick/skills — Making things with agents.",
+      "summary_zh": null,
+      "tags": [
+        "生态与工具链"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "repo:xikhar/papercraft": {
+      "canonical_id": "repo:xikhar/papercraft",
+      "content_hash": "7386eb4680ebd1eb876ba4ef75013ef384442294d3c25f3b9aa9cf9cdd42749d",
+      "title_zh": "xikhar/papercraft — Agent skill to build games, interactive scenes, web pages and animations in a handcrafted pop-up papercraft style",
+      "summary_zh": null,
+      "tags": [
+        "MCP / Skill",
+        "Agent"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "space:hf:daankular/qwen-image-2.1-uncensored-aio-loras": {
+      "canonical_id": "space:hf:daankular/qwen-image-2.1-uncensored-aio-loras",
+      "content_hash": "00e40d83f707e59a67f8e08a0413f2fc7f671be354dc8902c47ee2cbe2fe9f8e",
+      "title_zh": "Daankular/qwen-image-2.1-uncensored-aio-loras (gradio Space)",
+      "summary_zh": null,
+      "tags": [
+        "MCP / Skill",
+        "多模态"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "video:yt:vLfgtS5Kr7U": {
+      "canonical_id": "video:yt:vLfgtS5Kr7U",
+      "content_hash": "61e23d93d461e5a7af2280535b51609bb49f58fa00a36cfb40063c56a3946e6c",
+      "title_zh": "OpenAI: Closing Day | Make a Day Do Anything with ChatGPT",
+      "summary_zh": null,
+      "tags": [
+        "工程实践"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "paper:2612.25139": {
+      "canonical_id": "paper:2612.25139",
+      "content_hash": "2e386d0b5d9afcef7bd1cfffa005c0cf24663af4b7051670fd8716fbd7d2a0bd",
+      "title_zh": "BanDiT: Pruning Frozen Diffusion Transformers Once for Any Budget",
+      "summary_zh": null,
+      "tags": [
+        "推理优化"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "paper:2612.25160": {
+      "canonical_id": "paper:2612.25160",
+      "content_hash": "f736568830b602d0c0737c4bd7506d1bd152ae674b5cac5d06f3d0f8dd58bda1",
+      "title_zh": "Calibrating Agentic LLMs for Clinical Prediction",
+      "summary_zh": null,
+      "tags": [
+        "Agent",
+        "大语言模型"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "paper:2612.25217": {
+      "canonical_id": "paper:2612.25217",
+      "content_hash": "ab36a623bd6305292bbfd1f9a930ad4e775b9c67ac7d0fe7072ad53c2717804c",
+      "title_zh": "AIDE: End-to-end agentic AI for inverse structural design of stretchable electronics",
+      "summary_zh": null,
+      "tags": [
+        "Agent",
+        "多模态",
+        "推理模型"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "paper:2612.25247": {
+      "canonical_id": "paper:2612.25247",
+      "content_hash": "b4e25553c6f6192e394a2a68e87c3388a466e64323bf4e8657cc9586bad58d5b",
+      "title_zh": "Template-Guided General-Purpose Agent for Closed-Loop TCAD Device Optimization",
+      "summary_zh": null,
+      "tags": [
+        "Agent"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "paper:2612.25264": {
+      "canonical_id": "paper:2612.25264",
+      "content_hash": "3f0a92c135c207c4a7e93dbcfca9308aa4855911a55e0351cf204747ef1d2250",
+      "title_zh": "Waking a Harness-Invoked Agent: A Blocking Receive in a Child Process and the Token Cost of Polling Instead",
+      "summary_zh": null,
+      "tags": [
+        "Agent"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "paper:2612.25269": {
+      "canonical_id": "paper:2612.25269",
+      "content_hash": "65af6df327c25f07182aa76750df53b99536748165c317414bee8c9c0d481ecf",
+      "title_zh": "Legate: Trust-Boundary Conformance Testing for AI-Integrated Software",
+      "summary_zh": null,
+      "tags": [
+        "Coding Agent",
+        "Agent",
+        "安全与对齐"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "paper:2612.25352": {
+      "canonical_id": "paper:2612.25352",
+      "content_hash": "9be3eee8139761e3ff50a1b0a19e984a1efeaf5684c53dfe8b0c583f8c5c6db1",
+      "title_zh": "Frames: The Prompt Cache as a Third Category of Agent Context, Beside Memory and Skills",
+      "summary_zh": null,
+      "tags": [
+        "Agent",
+        "提示与上下文工程"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "paper:2612.25399": {
+      "canonical_id": "paper:2612.25399",
+      "content_hash": "0a78e5098bd5fe2cabda216c555098b3dfa60e48475de9a01f0102786b8c6ab7",
+      "title_zh": "Grounding Beats Evolution: An Ablation Study of Literature-Grounded LLM Agents for Alpha Factor Research",
+      "summary_zh": null,
+      "tags": [
+        "Agent",
+        "大语言模型"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "paper:2612.25436": {
+      "canonical_id": "paper:2612.25436",
+      "content_hash": "89b137ffcafa49e407d9d783f76676f2816a02408741a06e787839d99723747c",
+      "title_zh": "Hindsight Process Reward Modeling for Reinforcement Learning of Multi-turn LLM Agents",
+      "summary_zh": null,
+      "tags": [
+        "训练与微调",
+        "大语言模型"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "paper:2612.25450": {
+      "canonical_id": "paper:2612.25450",
+      "content_hash": "9bb0e60b81b54dc95b02bbcf18ea049153677d90ac2a139e714b50f7a32fe278",
+      "title_zh": "When Agreement Breaks: How LLMs Handle Competing Nouns in Center Embedding",
+      "summary_zh": null,
+      "tags": [
+        "评测基准",
+        "RAG / 检索"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "paper:2612.25471": {
+      "canonical_id": "paper:2612.25471",
+      "content_hash": "7cbd9eafaba7d1e25f9914537869d993dcebad88f08b30c4b3ad69d46209217b",
+      "title_zh": "Can LLMs Plan Without PDDL Post-Training?",
+      "summary_zh": null,
+      "tags": [
+        "推理模型",
+        "训练与微调"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "paper:2612.25509": {
+      "canonical_id": "paper:2612.25509",
+      "content_hash": "2b9640e654cd506f7f672880d670888c2fd4d3cf940a747985578f85dd4e770f",
+      "title_zh": "Induced Correlation Mixture-of-Experts in Federated Fusion",
+      "summary_zh": null,
+      "tags": [
+        "训练与微调"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "paper:2612.25603": {
+      "canonical_id": "paper:2612.25603",
+      "content_hash": "73cfc7714091943024ea0b6c34b9ef6df9d4a7b2eec9bd097f14489ee258a139",
+      "title_zh": "Model Specializer: An Agentic System to Democratize LLM Fine-Tuning",
+      "summary_zh": null,
+      "tags": [
+        "Agent",
+        "大语言模型"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "paper:2612.25630": {
+      "canonical_id": "paper:2612.25630",
+      "content_hash": "e82309c2cfba0124e94fb6db071a8ea845c1eaebe737bf61412189ed74b938c3",
+      "title_zh": "AgenticGlobalizer: LLM-Assisted Recovery of Global Constraints from MIP Models",
+      "summary_zh": null,
+      "tags": [
+        "Agent",
+        "大语言模型"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "paper:2612.25687": {
+      "canonical_id": "paper:2612.25687",
+      "content_hash": "714fa1efa396ca393a6a18a3272aabe12f76bf117a33b2a6f380fe9bea667db2",
+      "title_zh": "Knowing the Questions before the Exam: Enabling Selective Memory in Linear Attention Layers",
+      "summary_zh": null,
+      "tags": [
+        "Agent"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "paper:2612.25729": {
+      "canonical_id": "paper:2612.25729",
+      "content_hash": "2787e100795c8d6d515fa7c46e3fafd4824e7c51d4919ae76d44e0081511b595",
+      "title_zh": "From general benchmarks to domain-specific retrieval: evaluating Bilge-embedding-1B and competing models on Turkish financial legislation",
+      "summary_zh": null,
+      "tags": [
+        "评测基准",
+        "RAG / 检索"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "repo:clipy-recorder/clipy": {
+      "canonical_id": "repo:clipy-recorder/clipy",
+      "content_hash": "4b06fc1074ce264e1f7d49b9e661a3c7ca28197be901a4411239070a33d883f6",
+      "title_zh": "clipy-recorder/clipy — Open-source, AI-native screen recorder. Record your screen and talk; AI agents like Claude Code, Codex and Cursor get the transcript, key moments and screenshots.",
+      "summary_zh": null,
+      "tags": [
+        "Coding Agent"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "space:hf:baidu/unlimited-svg": {
+      "canonical_id": "space:hf:baidu/unlimited-svg",
+      "content_hash": "e7e86842ed6acc83922078b15cf78d851c25406be874c7dc4797bd9951e74b13",
+      "title_zh": "baidu/Unlimited-SVG (gradio Space)",
+      "summary_zh": null,
+      "tags": [
+        "数据集与合成数据"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "space:hf:kandinskylab/kandinsky-imagesr-2.0-demo": {
+      "canonical_id": "space:hf:kandinskylab/kandinsky-imagesr-2.0-demo",
+      "content_hash": "6f8e66b12542d5971873c35e2480246ee93f982c6bc856cf3bc2f6726e73b569",
+      "title_zh": "kandinskylab/Kandinsky-ImageSR-2.0-Demo (gradio Space)",
+      "summary_zh": null,
+      "tags": [
+        "数据集与合成数据"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "paper:2612.26213": {
+      "canonical_id": "paper:2612.26213",
+      "content_hash": "a2536b35dec530d1e6df53f54600c5273fb7a3860ad421795189511e8e017b35",
+      "title_zh": "Digital World Models: Foresight on Cloud by Learning the Physics of Infrastructure",
+      "summary_zh": null,
+      "tags": [
+        "安全与对齐",
+        "训练与微调"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "repo:kkkkhazix/khazix-skills": {
+      "canonical_id": "repo:kkkkhazix/khazix-skills",
+      "content_hash": "538748a7302a7f73905dbde1f524d665f5ca0c58147dbef3972ef4f20a421093",
+      "title_zh": "KKKKhazix/khazix-skills — 数字生命卡兹克开源的 AI Skills 合集 | agent-cast（多模型协作）、leader、storage-analyzer、aihot、neat-freak、hv-analysis、khazix-writer — Claude Code, Codex & 40+ agents",
+      "summary_zh": null,
+      "tags": [
+        "Coding Agent",
+        "Agent"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "repo:minimax-ai/minimax-code": {
+      "canonical_id": "repo:minimax-ai/minimax-code",
+      "content_hash": "af7d1c8546455851961acef573fd316d02146afe038aa40cd449847616fee5e0",
+      "title_zh": "MiniMax-AI/minimax-code — MiniMax Code: Delivering Intelligence Under Cost and Attention Constraints",
+      "summary_zh": null,
+      "tags": [
+        "生态与工具链"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "skill:skillssh:2dmurali/review-loop-skill/review-loop": {
+      "canonical_id": "skill:skillssh:2dmurali/review-loop-skill/review-loop",
+      "content_hash": "69ff01d655f9cab25ab0027680c15592f056d3da4e50fa0e83478b9b1cf6c8c9",
+      "title_zh": "2dmurali/review-loop-skill/review-loop",
+      "summary_zh": null,
+      "tags": [
+        "MCP / Skill",
+        "Agent"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "bsky:simonwillison.net/3n4vmblpymc2m": {
+      "canonical_id": "bsky:simonwillison.net/3n4vmblpymc2m",
+      "content_hash": "16c4ce2608fb7a4bb65d07c357cfca19c60c40d79fcc2f8413c4bc48fcf50909",
+      "title_zh": "Simon Willison: If, like me, you've ever pondered if the Brecon Beacons in Wales might fit entirely in the Grand Canyon in Ar…",
+      "summary_zh": null,
+      "tags": [
+        "工程实践"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "paper:2612.25599": {
+      "canonical_id": "paper:2612.25599",
+      "content_hash": "b6e5dffcd11e77ad597dfd4bd52ad60b19c5574e73da6999654d699a7db5959e",
+      "title_zh": "Do Loops Count as Reasoning Steps? On the Nature of Recurrence in Pretrained Looped Language Models",
+      "summary_zh": null,
+      "tags": [
+        "推理模型",
+        "大语言模型"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "paper:2612.26190": {
+      "canonical_id": "paper:2612.26190",
+      "content_hash": "8955909f05da61db8f5941269265631aa5d88b1a03d544bced98ae3221fd9182",
+      "title_zh": "VideoFoundry: A Self-Evolving Agentic Data Engine for Scalable Video Collection and Annotation",
+      "summary_zh": null,
+      "tags": [
+        "Agent",
+        "多模态"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "release:anthropics/claude-code@v2.1.352": {
+      "canonical_id": "release:anthropics/claude-code@v2.1.352",
+      "content_hash": "49162bf9d33ee61140e8790771fe5005aa464227d1864c02d4f6360eb513b0ba",
+      "title_zh": "anthropics/claude-code v2.1.352",
+      "summary_zh": null,
+      "tags": [
+        "MCP / Skill",
+        "安全与对齐"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "release:cline/cline@v4.1.30": {
+      "canonical_id": "release:cline/cline@v4.1.30",
+      "content_hash": "a41d9192ef11762d2d07c088950ae6e4e981bfbb353e3635bad74c84fe405a0f",
+      "title_zh": "cline/cline v4.1.30",
+      "summary_zh": null,
+      "tags": [
+        "Coding Agent"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "release:ggml-org/llama.cpp@b13448": {
+      "canonical_id": "release:ggml-org/llama.cpp@b13448",
+      "content_hash": "ddd855e5287b073544835869de4ddf3af654d100b30907b1f313ac1dbfdeb1ef",
+      "title_zh": "ggml-org/llama.cpp b13448",
+      "summary_zh": null,
+      "tags": [
+        "本地与端侧部署"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "release:google-gemini/gemini-cli@v0.74.1": {
+      "canonical_id": "release:google-gemini/gemini-cli@v0.74.1",
+      "content_hash": "84021a71cccf071c9c75384d3e9796910b638cbf5e3c619004ee2d9f42f95853",
+      "title_zh": "google-gemini/gemini-cli Release v0.74.1",
+      "summary_zh": null,
+      "tags": [
+        "语音与具身"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "release:huggingface/transformers@v5.27.1": {
+      "canonical_id": "release:huggingface/transformers@v5.27.1",
+      "content_hash": "a1d24aabecd006f1719e0333c2c5e15e9a90b0f094fcac00f73cb4eecb1b435c",
+      "title_zh": "huggingface/transformers Patch release v5.27.1",
+      "summary_zh": null,
+      "tags": [
+        "生态与工具链"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "release:langchain-ai/langgraph@1.3.4": {
+      "canonical_id": "release:langchain-ai/langgraph@1.3.4",
+      "content_hash": "a2fa7a5f3ded535147659234d1ec869fe9adfce4d46c43dd60dfbf56f5c1a9cf",
+      "title_zh": "langchain-ai/langgraph langgraph==1.3.4",
+      "summary_zh": null,
+      "tags": [
+        "Agent"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "release:ollama/ollama@v0.40.23": {
+      "canonical_id": "release:ollama/ollama@v0.40.23",
+      "content_hash": "1d2d743247b48dac7fa9f241b62f41478f4712a2b3ed5962c4266a26aa147299",
+      "title_zh": "ollama/ollama v0.40.23",
+      "summary_zh": null,
+      "tags": [
+        "本地与端侧部署",
+        "多模态"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "release:openclaw/openclaw@v2026.12.14": {
+      "canonical_id": "release:openclaw/openclaw@v2026.12.14",
+      "content_hash": "c2a17d4fd61474dc552f2d03b4a14dcd53b3ebc337225dee401569cc5fb9860f",
+      "title_zh": "openclaw/openclaw v2026.12.14 — openclaw 2026.12.14",
+      "summary_zh": null,
+      "tags": [
+        "生态与工具链"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "dataset:hf:dsffgfg456/fable-5-coding-and-debugging-traces": {
+      "canonical_id": "dataset:hf:dsffgfg456/fable-5-coding-and-debugging-traces",
+      "content_hash": "3242d8565998f60a4cb025a9724b9237ed25c6e3ae4731797884f813d5cf3f1f",
+      "title_zh": "DSFFGFG456/fable-5-coding-and-debugging-traces",
+      "summary_zh": null,
+      "tags": [
+        "Agent",
+        "训练与微调",
+        "数据集与合成数据"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "paper:2612.14252": {
+      "canonical_id": "paper:2612.14252",
+      "content_hash": "4368364048a7d36bac4dd3b8e342e5950e2b15c8f14a70fb34fc0c067af2b5a1",
+      "title_zh": "Follow the BEEP: Belief over Entities for Embodied Spatial Perception",
+      "summary_zh": null,
+      "tags": [
+        "Agent",
+        "多模态",
+        "语音与具身"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "paper:2612.23105": {
+      "canonical_id": "paper:2612.23105",
+      "content_hash": "738d9a00d3fb8ea1840590da088795c79e2fab7399c7aa37e8b59dd110bef105",
+      "title_zh": "What Should a Planner Tell an Action Model? An Empirical Study of Context Conditioning in Vision-Language-Action Models",
+      "summary_zh": null,
+      "tags": [
+        "多模态",
+        "训练与微调"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "space:ms:ai-modelscope/ideogram-4.6": {
+      "canonical_id": "space:ms:ai-modelscope/ideogram-4.6",
+      "content_hash": "691d5627c1c6dc1921bf793c0e0c7a39157ffdebecf5f90f42cdb5a44485ead8",
+      "title_zh": "AI-ModelScope/Ideogram-4.6",
+      "summary_zh": null,
+      "tags": [
+        "数据集与合成数据"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "dataset:hf:commoncrawl/atlantic-cc-v1.0": {
+      "canonical_id": "dataset:hf:commoncrawl/atlantic-cc-v1.0",
+      "content_hash": "2d9bf30cdc889bb1d7ae030aac611a0948f8d14f8266b03e679859648d547a57",
+      "title_zh": "commoncrawl/atlantic-cc-v1.0",
+      "summary_zh": null,
+      "tags": [
+        "训练与微调",
+        "数据集与合成数据",
+        "大语言模型"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "paper:2612.25628": {
+      "canonical_id": "paper:2612.25628",
+      "content_hash": "6132a49cc2c141d83403c1441d7d2d909166946539117b232ac8291caa03535c",
+      "title_zh": "FEAL: The First Exam for Agentic Laboratories",
+      "summary_zh": null,
+      "tags": [
+        "MCP / Skill",
+        "Agent",
+        "评测基准"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "paper:2612.27215": {
+      "canonical_id": "paper:2612.27215",
+      "content_hash": "51ed8363c82819b0262e0a2bd39aa974e2c83e30349a2e3a5f997b3f0bbf9829",
+      "title_zh": "Causal Parallel Decoding Distillation for Few-Step Autoregressive Video Generation",
+      "summary_zh": null,
+      "tags": [
+        "多模态"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "paper:2612.27220": {
+      "canonical_id": "paper:2612.27220",
+      "content_hash": "097f33413a065891e7ea1cf1244e11bd2ef44ffb93307a02d13a170015161adc",
+      "title_zh": "DeFormer: Latent-Based Music Source Separation Beyond Four Stems",
+      "summary_zh": null,
+      "tags": [
+        "训练与微调"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "skill:skillssh:cathrynlavery/diagram-design/diagram-design": {
+      "canonical_id": "skill:skillssh:cathrynlavery/diagram-design/diagram-design",
+      "content_hash": "3bf732454df1c99675083df0e3f9ff4dcfaccfe259321374aa6e0791831b75cd",
+      "title_zh": "cathrynlavery/diagram-design/diagram-design",
+      "summary_zh": null,
+      "tags": [
+        "MCP / Skill",
+        "Agent"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "skill:skillssh:uizze/uizze/image-to-ui": {
+      "canonical_id": "skill:skillssh:uizze/uizze/image-to-ui",
+      "content_hash": "51cc95e4b495abbcbb1fa4f9b21d2863f3b704edff8700f4e097f4b12a26f9ef",
+      "title_zh": "uizze/uizze/image-to-ui",
+      "summary_zh": null,
+      "tags": [
+        "MCP / Skill",
+        "Agent",
+        "多模态"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "space:ms:adventistsai/sophon-realtime-v2": {
+      "canonical_id": "space:ms:adventistsai/sophon-realtime-v2",
+      "content_hash": "91960cb29083b0f7e4953dc4c1dc110dcd9067c0a9ea830d00929cc92b75fe5f",
+      "title_zh": "AdventistsAI/Sophon-Realtime-v2",
+      "summary_zh": null,
+      "tags": [
+        "数据集与合成数据"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "dataset:hf:morethought/fable-5.1-max-reasoning-filtered-10000x": {
+      "canonical_id": "dataset:hf:morethought/fable-5.1-max-reasoning-filtered-10000x",
+      "content_hash": "cb634341c7bf5f0469d99e15e9ffdd75ebe8fa44d1d21d404294b9aef8946e83",
+      "title_zh": "MoreThought/Fable-5.1-Max-Reasoning-Filtered-10000x",
+      "summary_zh": null,
+      "tags": [
+        "Agent",
+        "推理模型",
+        "数据集与合成数据"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "dataset:hf:nvidia/simready-assets": {
+      "canonical_id": "dataset:hf:nvidia/simready-assets",
+      "content_hash": "9ad73c17444fa9b2880f0dcdf66f496b01a5d91c702c1cca9391f500a8721c03",
+      "title_zh": "nvidia/simready-assets",
+      "summary_zh": null,
+      "tags": [
+        "数据集与合成数据"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "paper:2612.22634": {
+      "canonical_id": "paper:2612.22634",
+      "content_hash": "ac016a68cfbb8af894508363bf79b7683b72e680939220410a997ba2a7187f8e",
+      "title_zh": "AS1Bench: Evaluating System-One Decisions Across the Agent Lifecycle",
+      "summary_zh": null,
+      "tags": [
+        "Agent",
+        "评测基准"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "paper:2612.24740": {
+      "canonical_id": "paper:2612.24740",
+      "content_hash": "471d50381f1be4056c6bf33d92240ee566e63a0bfe5c3c1779b8fc6406e1454a",
+      "title_zh": "VisualReasoningGym: Adaptive and Verifiable RLVR Datasets for Compositional Reasoning Across Scientific and Natural Images",
+      "summary_zh": null,
+      "tags": [
+        "评测基准",
+        "多模态",
+        "推理模型"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "paper:2612.26249": {
+      "canonical_id": "paper:2612.26249",
+      "content_hash": "cde7ae5e3cd8d3315268cbaf186593dcb377ad76c02aa8c7322b56f2eda4a3d5",
+      "title_zh": "Lorikeet: A Unified Multimodal Model for Panoramic Photography, Perception, and Editing",
+      "summary_zh": null,
+      "tags": [
+        "提示与上下文工程",
+        "多模态"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "repo:forcedotcom/sf-skills": {
+      "canonical_id": "repo:forcedotcom/sf-skills",
+      "content_hash": "3003785d968c8282907d6c6016989c02ac112647c49636739280e763ed92fbb8",
+      "title_zh": "forcedotcom/sf-skills — Salesforce's curated collection of agent skills for building applications. Optimized for Agentforce Vibes, compatible with all AI tools.",
+      "summary_zh": null,
+      "tags": [
+        "Agent"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "skill:skillssh:anthropics/skills/skill-creator": {
+      "canonical_id": "skill:skillssh:anthropics/skills/skill-creator",
+      "content_hash": "1334afbd64ca4a76024c74ca2e828d7a6b91f1adade56375425230649362276f",
+      "title_zh": "anthropics/skills/skill-creator",
+      "summary_zh": null,
+      "tags": [
+        "MCP / Skill",
+        "Agent"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "skill:skillssh:supabase/agent-skills/supabase": {
+      "canonical_id": "skill:skillssh:supabase/agent-skills/supabase",
+      "content_hash": "49500a4da4f46a6a1549a943f0d819bc6c54a78ce0eec3c1edd940106279d9c7",
+      "title_zh": "supabase/agent-skills/supabase",
+      "summary_zh": null,
+      "tags": [
+        "MCP / Skill",
+        "Agent"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "paper:2612.10899": {
+      "canonical_id": "paper:2612.10899",
+      "content_hash": "45a16b1e9719eff2cf70f8d0dbe41a44d102ff371929fd8e33b464b84d85c42f",
+      "title_zh": "Mathes: Multi-Agent Tool Harness Framework with Evolving Strategies for Agentic Single-view 3D Reconstruction",
+      "summary_zh": null,
+      "tags": [
+        "Agent"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "skill:skillssh:shadcn-ui/ui/shadcn": {
+      "canonical_id": "skill:skillssh:shadcn-ui/ui/shadcn",
+      "content_hash": "c7edaddc8b9f556c65fa851cc684a181a3a9fb67a4afaf833d7572579d32b1cd",
+      "title_zh": "shadcn-ui/ui/shadcn",
+      "summary_zh": null,
+      "tags": [
+        "MCP / Skill",
+        "Agent"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "skill:skillssh:supabase/agent-skills/supabase-postgres-best-practices": {
+      "canonical_id": "skill:skillssh:supabase/agent-skills/supabase-postgres-best-practices",
+      "content_hash": "0dda96c55357df53295e6215b1f41464ba0f39fdfd4a4a25e3a4a06a3a70f3b0",
+      "title_zh": "supabase/agent-skills/supabase-postgres-best-practices",
+      "summary_zh": null,
+      "tags": [
+        "MCP / Skill",
+        "Agent"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "skill:skillssh:nextlevelbuilder/ui-ux-pro-max-skill/ui-ux-pro-max": {
+      "canonical_id": "skill:skillssh:nextlevelbuilder/ui-ux-pro-max-skill/ui-ux-pro-max",
+      "content_hash": "7dd9ac53258019da1dbb45ef5b7312edce6bca6aec5424183c7334f3c7cb02c2",
+      "title_zh": "nextlevelbuilder/ui-ux-pro-max-skill/ui-ux-pro-max",
+      "summary_zh": null,
+      "tags": [
+        "MCP / Skill",
+        "Agent"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "community:lobsters:wpcr2x": {
+      "canonical_id": "community:lobsters:wpcr2x",
+      "content_hash": "9bbc73032292c3b039ce9b04367b4017d62c79c190df43801141465c27f96d76",
+      "title_zh": "It's Not Wasted Data: Difference in Training Data for Humans vs. AI",
+      "summary_zh": null,
+      "tags": [
+        "训练与微调"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "paper:2612.24998": {
+      "canonical_id": "paper:2612.24998",
+      "content_hash": "10b41416e153766ac63ff5a6aa4cbe16b72c0873a8603b618afcd9ea60594608",
+      "title_zh": "Grounding Dexterous World Action Models in Physical Representations",
+      "summary_zh": null,
+      "tags": [
+        "多模态"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "paper:2612.25280": {
+      "canonical_id": "paper:2612.25280",
+      "content_hash": "cea01a4dd53621451f55aa4b5fc896427498053a88f0b3a5bc4375ef3bb63773",
+      "title_zh": "Zero Entropy Speculative Decoding",
+      "summary_zh": null,
+      "tags": [
+        "评测基准",
+        "推理优化",
+        "算力与硬件"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "video:yt:bu_S9DR5cjs": {
+      "canonical_id": "video:yt:bu_S9DR5cjs",
+      "content_hash": "a3cb1efd24d47e63e95472079831b1feb7030fc6b9d93274e3088af6fec17a26",
+      "title_zh": "OpenAI: What’s new for ChatGPT plugin developers",
+      "summary_zh": null,
+      "tags": [
+        "Coding Agent",
+        "多模态"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "paper:2612.25388": {
+      "canonical_id": "paper:2612.25388",
+      "content_hash": "4afdd7603a97100bb1bc858708c1c73456b21fc3e03edfa7967ab5e92d5af6ab",
+      "title_zh": "Magnitude-preserving Discriminators Enable Efficient GANs",
+      "summary_zh": null,
+      "tags": [
+        "多模态"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "paper:2612.26255": {
+      "canonical_id": "paper:2612.26255",
+      "content_hash": "bb99f73c9dbcd1f5886bfd69be3ad09d1cf5eb8bfe302b196137342d9b398e86",
+      "title_zh": "JevAgent: Bringing Decision Models into Agent Systems",
+      "summary_zh": null,
+      "tags": [
+        "Agent",
+        "多模态",
+        "大语言模型"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "skill:skillssh:googlechrome/modern-web-guidance/modern-web-guidance": {
+      "canonical_id": "skill:skillssh:googlechrome/modern-web-guidance/modern-web-guidance",
+      "content_hash": "3daf67ba47799dde91453c98b0dd8802fd6d8703ff9e378b7bc33e8e16277e6d",
+      "title_zh": "googlechrome/modern-web-guidance/modern-web-guidance",
+      "summary_zh": null,
+      "tags": [
+        "MCP / Skill",
+        "Agent"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "skill:skillssh:leonxlnx/taste-skill/design-taste-frontend": {
+      "canonical_id": "skill:skillssh:leonxlnx/taste-skill/design-taste-frontend",
+      "content_hash": "46df37619a516497e5b73c23a3c14138fc171f65d877fe88d901f808630abf41",
+      "title_zh": "leonxlnx/taste-skill/design-taste-frontend",
+      "summary_zh": null,
+      "tags": [
+        "MCP / Skill",
+        "Agent"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "paper:2612.25075": {
+      "canonical_id": "paper:2612.25075",
+      "content_hash": "a6d866651dbd591d078c73ee29a17e0d6a85a901a9a576b6163d5400ef00d42f",
+      "title_zh": "Theta: A Foundation Model of Neural Networks",
+      "summary_zh": null,
+      "tags": [
+        "RAG / 检索",
+        "训练与微调",
+        "大语言模型"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "paper:2612.19034": {
+      "canonical_id": "paper:2612.19034",
+      "content_hash": "1867d489acab7ca862813ca76523ebb3cb048274e7e4f1558eb9e19ee2166676",
+      "title_zh": "PLAMI: Efficient Robot Agents for Long-Horizon Manipulation",
+      "summary_zh": null,
+      "tags": [
+        "Agent",
+        "推理优化",
+        "多模态"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "paper:2612.26624": {
+      "canonical_id": "paper:2612.26624",
+      "content_hash": "24bf117ccace3cb399bf9b491497ad82e73e727609f9dd22cafd8906e812259c",
+      "title_zh": "Fundamentals of Topological Deep Learning: Domains, Operators, and Architectures",
+      "summary_zh": null,
+      "tags": [
+        "架构与算法"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "paper:2612.27098": {
+      "canonical_id": "paper:2612.27098",
+      "content_hash": "47343e6a4dfcc8789d0e88edbe8687105b31e885d6870283124359f228bf077a",
+      "title_zh": "Skydive Duo: Bridge, Don't Swallow -- A Differentiable Latent Harness for Frozen-LM Multimodality and Full-Duplex Speech",
+      "summary_zh": null,
+      "tags": [
+        "安全与对齐",
+        "多模态",
+        "语音与具身"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "paper:2612.22300": {
+      "canonical_id": "paper:2612.22300",
+      "content_hash": "ed9981ef9bb4a7d0389b98b03a313333f475178443f09c2121c0e25de17d91c0",
+      "title_zh": "PoseSpecGS: Pose-Aligned Multimodal Gaussian Splatting with Spectrum-Response Rendering",
+      "summary_zh": null,
+      "tags": [
+        "多模态"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "paper:2612.19947": {
+      "canonical_id": "paper:2612.19947",
+      "content_hash": "a1b3727ed1cad972047863093092226a0c5fd856f080e3c3f2105a7765d89bc9",
+      "title_zh": "Knowing When to Stop: Risk-Controlled Internal Stopping for Vision-Language-Action Policies",
+      "summary_zh": null,
+      "tags": [
+        "评测基准",
+        "多模态",
+        "语音与具身"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "paper:2612.25287": {
+      "canonical_id": "paper:2612.25287",
+      "content_hash": "bc559accf07678f45e62778c9a4a2441d7db92ca973bf0138c34781e56d2202a",
+      "title_zh": "RUABench: A Real-Time Dynamic Manipulation Benchmark for Robot-Use Agents",
+      "summary_zh": null,
+      "tags": [
+        "Agent",
+        "评测基准",
+        "推理优化"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "paper:2612.26114": {
+      "canonical_id": "paper:2612.26114",
+      "content_hash": "f374a27ce12468ccef54d3305d0108d668cee741b1f76cb45a727fe237c6cdf5",
+      "title_zh": "Narcissus: Any-Video, Any-Robot Real-to-Sim for Sim-to-Real Agent Evolution",
+      "summary_zh": null,
+      "tags": [
+        "Coding Agent",
+        "Agent",
+        "安全与对齐"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "paper:2612.07094": {
+      "canonical_id": "paper:2612.07094",
+      "content_hash": "e0e6860bb85b65a2b00e55a5731255f388e4cc3ee02b845969a1040bf5cab64a",
+      "title_zh": "Accept, Repair, or Restart: Step-Level Risk-Aware SLM-LLM Collaboration",
+      "summary_zh": null,
+      "tags": [
+        "推理模型",
+        "大语言模型"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "skill:skillssh:pbakaus/impeccable/impeccable": {
+      "canonical_id": "skill:skillssh:pbakaus/impeccable/impeccable",
+      "content_hash": "82b0232ea1d33f79cfda4861b8798061cbec81ea68baff96ca7789bbda36da2c",
+      "title_zh": "pbakaus/impeccable/impeccable",
+      "summary_zh": null,
+      "tags": [
+        "MCP / Skill",
+        "Agent"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "paper:2612.25045": {
+      "canonical_id": "paper:2612.25045",
+      "content_hash": "f96646f751444087f7a8329314e51ad3d17cf9b3d769087817aca9ba81b4aca5",
+      "title_zh": "NavMoments: Benchmarking Open-World Navigation Reasoning in Vision-Language Models",
+      "summary_zh": null,
+      "tags": [
+        "评测基准",
+        "多模态",
+        "语音与具身"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "paper:2612.27229": {
+      "canonical_id": "paper:2612.27229",
+      "content_hash": "34e501c845411deddb754a3067ff92811e531d7c3b18199d0782953011095109",
+      "title_zh": "Cardea: Learning How Much Robot Policies Should Rely on Imagination",
+      "summary_zh": null,
+      "tags": [
+        "多模态",
+        "语音与具身",
+        "训练与微调"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "paper:2612.24279": {
+      "canonical_id": "paper:2612.24279",
+      "content_hash": "cd4e65b638b29cfdba6c68b24f37e863072df0191de6df1bc8794485b4842e2e",
+      "title_zh": "Agent-Guided Ensemble Planning: nuReasoning Challenge 2026 1st Place Solution",
+      "summary_zh": null,
+      "tags": [
+        "Coding Agent",
+        "Agent",
+        "多模态"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "paper:2612.27224": {
+      "canonical_id": "paper:2612.27224",
+      "content_hash": "cd966a8b6a62f5ceb036f2671fad93e55042c9c4c000a0e3f9c596928de95050",
+      "title_zh": "NanoRelive: Interactive Video Replay in Real Time",
+      "summary_zh": null,
+      "tags": [
+        "多模态",
+        "算力与硬件"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "paper:2612.27226": {
+      "canonical_id": "paper:2612.27226",
+      "content_hash": "b30375cae8fa6b78cc991423aa5a7a0b4abd1e12522aea123b5ac93fb5699c35",
+      "title_zh": "MOSAIC: Benchmarking Late-Bound Robotic Manipulation",
+      "summary_zh": null,
+      "tags": [
+        "Agent",
+        "评测基准",
+        "推理优化"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "skill:skillssh:gencraft-labs/skills/video-edit": {
+      "canonical_id": "skill:skillssh:gencraft-labs/skills/video-edit",
+      "content_hash": "5e1c8ed42e7908a594babc0b0b5d7c92f44a488c09a8d8ff1b2d1cb0b78e4c72",
+      "title_zh": "gencraft-labs/skills/video-edit",
+      "summary_zh": null,
+      "tags": [
+        "MCP / Skill",
+        "Agent",
+        "多模态"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "dataset:ms:ddlbojack/mmae": {
+      "canonical_id": "dataset:ms:ddlbojack/mmae",
+      "content_hash": "4a0a7660758fd4cf63cefc9e40014d592b392105882f9c80b183dafa7566b0f6",
+      "title_zh": "ddlBoJack/MMAE",
+      "summary_zh": null,
+      "tags": [
+        "数据集与合成数据"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "dataset:ms:macrodata/wgo-bench": {
+      "canonical_id": "dataset:ms:macrodata/wgo-bench",
+      "content_hash": "26f86867db55c912c046e94db7ccde336bc35a6037b46f5dc108225ebbf4dd2a",
+      "title_zh": "macrodata/WGO-Bench",
+      "summary_zh": null,
+      "tags": [
+        "数据集与合成数据"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "dataset:ms:modelscope/afqmc_small": {
+      "canonical_id": "dataset:ms:modelscope/afqmc_small",
+      "content_hash": "b9179b51afed11c44216a0b44d832275f54bdb5a2b61d61475c169bf45c34ded",
+      "title_zh": "modelscope/afqmcsmall",
+      "summary_zh": null,
+      "tags": [
+        "数据集与合成数据"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "dataset:ms:modelscope/mmlu-pro": {
+      "canonical_id": "dataset:ms:modelscope/mmlu-pro",
+      "content_hash": "062d3b64da43849004809c5fb3eb5ad7ddf9c29c7aca758e3f34ab0f277a7431",
+      "title_zh": "modelscope/MMLU-Pro",
+      "summary_zh": null,
+      "tags": [
+        "数据集与合成数据"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "dataset:ms:nv-community/privasis-usa": {
+      "canonical_id": "dataset:ms:nv-community/privasis-usa",
+      "content_hash": "870cb469aaf1cefae82e58eba90a67a55b2c1a68aa107f458ad91dbb115364bc",
+      "title_zh": "nv-community/Privasis-USA",
+      "summary_zh": null,
+      "tags": [
+        "数据集与合成数据"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "dataset:ms:streameval/streameval": {
+      "canonical_id": "dataset:ms:streameval/streameval",
+      "content_hash": "3d84affcbbf88efb974fa9933bb4873a3e83086ea0ec6cb031dc5354b4346184",
+      "title_zh": "StreamEval/StreamEval",
+      "summary_zh": null,
+      "tags": [
+        "多模态"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "dataset:ms:swift/chinese-c4": {
+      "canonical_id": "dataset:ms:swift/chinese-c4",
+      "content_hash": "dc3b7da93974b389374ca181ddf7e6bd9b15b6132742e12794520f7ea914441c",
+      "title_zh": "swift/chinese-c4",
+      "summary_zh": null,
+      "tags": [
+        "数据集与合成数据"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "model:ms:autotrust-labs/jev-27b-vl": {
+      "canonical_id": "model:ms:autotrust-labs/jev-27b-vl",
+      "content_hash": "a9f28ca8dee6e93eb18cc25982cf3e361c750a1e2989ae4c872c13d3536d412e",
+      "title_zh": "AutoTrust-Labs/JEV-27B-VL (image-text-to-text)",
+      "summary_zh": null,
+      "tags": [
+        "多模态"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "model:ms:baidu/ernie-5.5-flash-preview": {
+      "canonical_id": "model:ms:baidu/ernie-5.5-flash-preview",
+      "content_hash": "f4e3f75b4cd67a21b0f00f78a0355158d2872959c311fb8177002e19e3f06b7c",
+      "title_zh": "baidu/ERNIE-5.5-Flash-Preview (text-generation)",
+      "summary_zh": null,
+      "tags": [
+        "推理优化"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "model:ms:briaai/rmbg-3.0": {
+      "canonical_id": "model:ms:briaai/rmbg-3.0",
+      "content_hash": "5c4b04385681da604c6cf03e4dd5ecc16f7daffa3795b24882b7572a99bb1666",
+      "title_zh": "briaai/RMBG-3.0 (image-segmentation)",
+      "summary_zh": null,
+      "tags": [
+        "多模态"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "model:ms:inclusionai/ling-3.1-flash": {
+      "canonical_id": "model:ms:inclusionai/ling-3.1-flash",
+      "content_hash": "0840a0297300e088acb7d508e72c6b8d91dcb352df09eb32c21dbc46ba06e132",
+      "title_zh": "inclusionAI/Ling-3.1-flash (text-generation)",
+      "summary_zh": null,
+      "tags": [
+        "推理优化"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "model:ms:meituan-longcat/longcat-2.5": {
+      "canonical_id": "model:ms:meituan-longcat/longcat-2.5",
+      "content_hash": "e6b1bd621783f3a9159ff9fbea92ffbb8f676e755275b580f00739ec7e822ad5",
+      "title_zh": "meituan-longcat/LongCat-2.5 (image-text-to-text)",
+      "summary_zh": null,
+      "tags": [
+        "多模态"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "model:ms:meituan-longcat/longcat-video-avatar-1.6": {
+      "canonical_id": "model:ms:meituan-longcat/longcat-video-avatar-1.6",
+      "content_hash": "431439180b37f24f59506e79668580c74d432bb653c6e7bea6c814fa284b8423",
+      "title_zh": "meituan-longcat/LongCat-Video-Avatar-1.6",
+      "summary_zh": null,
+      "tags": [
+        "多模态"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "model:ms:minimax/minimax-h3-image": {
+      "canonical_id": "model:ms:minimax/minimax-h3-image",
+      "content_hash": "6f27e7f7d2d62d896f880df77f848d29ec37b6a7e7776ce612641590e45312a0",
+      "title_zh": "MiniMax/MiniMax-H3-Image (text-to-image-synthesis)",
+      "summary_zh": null,
+      "tags": [
+        "多模态"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "model:ms:minimax/minimax-m3.1-flash": {
+      "canonical_id": "model:ms:minimax/minimax-m3.1-flash",
+      "content_hash": "ac1bdacc10847e6dcbf34efd26c0c6c3376851d4813c55eb66990bbb1b0a64ad",
+      "title_zh": "MiniMax/MiniMax-M3.1-Flash (image-text-to-text)",
+      "summary_zh": null,
+      "tags": [
+        "推理优化",
+        "多模态"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "model:ms:moonshotai/kimi-k3.1-pro": {
+      "canonical_id": "model:ms:moonshotai/kimi-k3.1-pro",
+      "content_hash": "71e0930af4a4c626f3ad20151973afb669116728df3e7fa66155d7b13eb11374",
+      "title_zh": "moonshotai/Kimi-K3.1-Pro (image-text-to-text)",
+      "summary_zh": null,
+      "tags": [
+        "多模态"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "model:ms:nanbeige/nanbeige4.3-33b": {
+      "canonical_id": "model:ms:nanbeige/nanbeige4.3-33b",
+      "content_hash": "eb5538c1622445997861ccf51b8bf16a26a43d1aa945066b8209462cd5a3d544",
+      "title_zh": "nanbeige/Nanbeige4.3-33B (text-generation)",
+      "summary_zh": null,
+      "tags": [
+        "大语言模型"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "model:ms:qwen/qwen-image-2.1-turbo": {
+      "canonical_id": "model:ms:qwen/qwen-image-2.1-turbo",
+      "content_hash": "c1623a388433fc98082ab9e256f72d83be9fe228c85e1a58fa5bbdfdea217a8d",
+      "title_zh": "Qwen/Qwen-Image-2.1-Turbo (text-to-image-synthesis)",
+      "summary_zh": null,
+      "tags": [
+        "多模态"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "model:ms:qwen/qwen3.8-flash-next": {
+      "canonical_id": "model:ms:qwen/qwen3.8-flash-next",
+      "content_hash": "53f711a0f61e32d59e6210b68adefb57e67d790a2136c8935b22607d679010b1",
+      "title_zh": "Qwen/Qwen3.8-Flash-Next (image-text-to-text)",
+      "summary_zh": null,
+      "tags": [
+        "推理优化",
+        "多模态"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "model:ms:robbyant/lingbot-map-v2": {
+      "canonical_id": "model:ms:robbyant/lingbot-map-v2",
+      "content_hash": "7703b6dab76cc0d2a6eedb453b6d88adf79b713cf362893da1c87b6e4cfcb02a",
+      "title_zh": "Robbyant/lingbot-map-v2",
+      "summary_zh": null,
+      "tags": [
+        "大语言模型"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "model:ms:shanghai_ai_laboratory/atria-dawn": {
+      "canonical_id": "model:ms:shanghai_ai_laboratory/atria-dawn",
+      "content_hash": "dc7c221ffe4f80a920b256c4e6e6735780959b2f28f1d2a0cbeaa63db6c804d5",
+      "title_zh": "ShanghaiAILaboratory/Atria-Dawn",
+      "summary_zh": null,
+      "tags": [
+        "大语言模型"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "model:ms:shanghai_ai_laboratory/atria-dawn-preview": {
+      "canonical_id": "model:ms:shanghai_ai_laboratory/atria-dawn-preview",
+      "content_hash": "de58c0cea258bb2616d5ea3d5961f2ac5ae5eae27e884d282e22093d37dad9e5",
+      "title_zh": "ShanghaiAILaboratory/Atria-Dawn-Preview (text-generation)",
+      "summary_zh": null,
+      "tags": [
+        "大语言模型"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "model:ms:xingchen-agi/xing4.1-preview": {
+      "canonical_id": "model:ms:xingchen-agi/xing4.1-preview",
+      "content_hash": "f5e3bc3d869b256e7a5fc083a6d4816758ca33eaab694609fbd307b095d86002",
+      "title_zh": "XingChen-AGI/Xing4.1-Preview (text-generation)",
+      "summary_zh": null,
+      "tags": [
+        "大语言模型"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "skill:clawhub:biostartechnology/humanizer": {
+      "canonical_id": "skill:clawhub:biostartechnology/humanizer",
+      "content_hash": "8c36d9915eb4ad3dffeec0df79033fc718c3dc25447a36917c821e4a18227351",
+      "title_zh": "biostartechnology/humanizer — Humanizer",
+      "summary_zh": null,
+      "tags": [
+        "MCP / Skill"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "skill:clawhub:chindden/skill-creator": {
+      "canonical_id": "skill:clawhub:chindden/skill-creator",
+      "content_hash": "6531e6a05ce93536a7d552df125dcdd0bd487d9f0514b3ebc97a7538c5fbd834",
+      "title_zh": "chindden/skill-creator — Skill Creator",
+      "summary_zh": null,
+      "tags": [
+        "MCP / Skill"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "skill:clawhub:fly0pants/admapix": {
+      "canonical_id": "skill:clawhub:fly0pants/admapix",
+      "content_hash": "b93e675adeb6f51db47f2fd607f268a73d47388f3cc98d0cbc8bdbefd7678bcb",
+      "title_zh": "fly0pants/admapix — AdMapix",
+      "summary_zh": null,
+      "tags": [
+        "MCP / Skill"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "skill:clawhub:gpyangyoujun/multi-search-engine": {
+      "canonical_id": "skill:clawhub:gpyangyoujun/multi-search-engine",
+      "content_hash": "5860fdad1c112655b6a099d31a9c8e959e51f5bd7c8d6c77298b161d951b114f",
+      "title_zh": "gpyangyoujun/multi-search-engine — Multi Search Engine",
+      "summary_zh": null,
+      "tags": [
+        "MCP / Skill"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "skill:clawhub:halthelobster/proactive-agent": {
+      "canonical_id": "skill:clawhub:halthelobster/proactive-agent",
+      "content_hash": "19604cb33cc27d1ec2d576d5d8dcc3bf6b26fe1f964c6300280d1a70a6037184",
+      "title_zh": "halthelobster/proactive-agent — Proactive Agent",
+      "summary_zh": null,
+      "tags": [
+        "Agent"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "skill:clawhub:ide-rea/baidu-search": {
+      "canonical_id": "skill:clawhub:ide-rea/baidu-search",
+      "content_hash": "e55aae5fb9b54092d6e2df78a31aa51aa0f0e48e05e8a868a4c2b7e860d36d83",
+      "title_zh": "ide-rea/baidu-search — Baidu web search",
+      "summary_zh": null,
+      "tags": [
+        "MCP / Skill"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "skill:clawhub:ivangdavila/self-improving": {
+      "canonical_id": "skill:clawhub:ivangdavila/self-improving",
+      "content_hash": "2476ea85c4419100d95ccadd8139aed04594a5888702e897afea7164728bed24",
+      "title_zh": "ivangdavila/self-improving — Self-Improving + Proactive Agent",
+      "summary_zh": null,
+      "tags": [
+        "Agent"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "skill:clawhub:jacky1n7/openclaw-tavily-search": {
+      "canonical_id": "skill:clawhub:jacky1n7/openclaw-tavily-search",
+      "content_hash": "11c7292803550d8eb68f6b272e8a9a610d74508d6bd04b3911506d8b24a9fec7",
+      "title_zh": "jacky1n7/openclaw-tavily-search — Tavily Search",
+      "summary_zh": null,
+      "tags": [
+        "Agent"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "skill:clawhub:maximeprades/auto-updater": {
+      "canonical_id": "skill:clawhub:maximeprades/auto-updater",
+      "content_hash": "2450d66dd7330873f4b0c8f38f2736239ad037514fcd0d71160f688a86b09a96",
+      "title_zh": "maximeprades/auto-updater — Auto-Updater Skill",
+      "summary_zh": null,
+      "tags": [
+        "MCP / Skill"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "skill:clawhub:oswalpalash/ontology": {
+      "canonical_id": "skill:clawhub:oswalpalash/ontology",
+      "content_hash": "56425a484e857d44440666b4ce603754cc779efc1c1f80208875bbc11eebc353",
+      "title_zh": "oswalpalash/ontology — ontology",
+      "summary_zh": null,
+      "tags": [
+        "Agent"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "skill:clawhub:pollyreach/pollyreach": {
+      "canonical_id": "skill:clawhub:pollyreach/pollyreach",
+      "content_hash": "dd1ac7f70b63d7be087027c6e636753b5703678597ddf1923a795a83d8788e57",
+      "title_zh": "pollyreach/pollyreach — PollyReach",
+      "summary_zh": null,
+      "tags": [
+        "Agent"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "skill:clawhub:pskoett/self-improving-agent": {
+      "canonical_id": "skill:clawhub:pskoett/self-improving-agent",
+      "content_hash": "71253b2e31eb87d8c00f3cc59cadff0277de30d08a83b12dd1be2e4937069d61",
+      "title_zh": "pskoett/self-improving-agent — self-improving agent",
+      "summary_zh": null,
+      "tags": [
+        "Agent"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "skill:clawhub:spclaudehome/skill-vetter": {
+      "canonical_id": "skill:clawhub:spclaudehome/skill-vetter",
+      "content_hash": "e2db5b0b69b71178317b1e60e582102a5b861b3421127537f7c157f448d87932",
+      "title_zh": "spclaudehome/skill-vetter — Skill Vetter",
+      "summary_zh": null,
+      "tags": [
+        "MCP / Skill",
+        "安全与对齐"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "skill:clawhub:steipete/github": {
+      "canonical_id": "skill:clawhub:steipete/github",
+      "content_hash": "b99022e8eb1d7afb87675f8548c954534fd9d3c161c47d58b4a88349dca121f1",
+      "title_zh": "steipete/github — Github",
+      "summary_zh": null,
+      "tags": [
+        "MCP / Skill"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "skill:clawhub:steipete/gog": {
+      "canonical_id": "skill:clawhub:steipete/gog",
+      "content_hash": "d13ab9340e200fa225821d1fcf97586fc32bf180b635d17dec741f4e2996a575",
+      "title_zh": "steipete/gog — Gog",
+      "summary_zh": null,
+      "tags": [
+        "MCP / Skill"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "skill:clawhub:steipete/nano-pdf": {
+      "canonical_id": "skill:clawhub:steipete/nano-pdf",
+      "content_hash": "3aa30b8b8a7386e22fa6c1497999ebe9b7dce41eb6c75c1f47f581ff3ea0b88c",
+      "title_zh": "steipete/nano-pdf — Nano Pdf",
+      "summary_zh": null,
+      "tags": [
+        "MCP / Skill"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "skill:clawhub:steipete/notion": {
+      "canonical_id": "skill:clawhub:steipete/notion",
+      "content_hash": "b57e625578eb674d00fd7611035bcb1a9e0dfc919c83e58469060fe288b86de6",
+      "title_zh": "steipete/notion — Notion",
+      "summary_zh": null,
+      "tags": [
+        "MCP / Skill"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "skill:clawhub:steipete/obsidian": {
+      "canonical_id": "skill:clawhub:steipete/obsidian",
+      "content_hash": "9ce20241481a9035dc4cabee70fbe64c70c1cac3a7eb38756c32c8250bd842b5",
+      "title_zh": "steipete/obsidian — Obsidian",
+      "summary_zh": null,
+      "tags": [
+        "MCP / Skill"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "skill:clawhub:steipete/weather": {
+      "canonical_id": "skill:clawhub:steipete/weather",
+      "content_hash": "4b9314b0adb401af0ee664e68e3c8b41f5e82685a81fec9911536e267989c6d9",
+      "title_zh": "steipete/weather — Weather",
+      "summary_zh": null,
+      "tags": [
+        "MCP / Skill"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "skill:clawhub:tokauthai/skillscan": {
+      "canonical_id": "skill:clawhub:tokauthai/skillscan",
+      "content_hash": "44a2d03852de36fce4058754d72e78f40d5ead12e62d4819fb40dffd2cae3b88",
+      "title_zh": "tokauthai/skillscan — SkillScan",
+      "summary_zh": null,
+      "tags": [
+        "MCP / Skill",
+        "安全与对齐"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "skill:skillssh:designed-by-ai/skills/design-mobile-apps": {
+      "canonical_id": "skill:skillssh:designed-by-ai/skills/design-mobile-apps",
+      "content_hash": "038e69e9626657d8b4783ade63cd5167981e09a5998f0de7d967d62ca1895407",
+      "title_zh": "designed-by-ai/skills/design-mobile-apps",
+      "summary_zh": null,
+      "tags": [
+        "MCP / Skill",
+        "Agent"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "skill:skillssh:flowkit-labs/skills/reddit-automation": {
+      "canonical_id": "skill:skillssh:flowkit-labs/skills/reddit-automation",
+      "content_hash": "643d0babdae3ccd97b387ab197b0983b9df21727b645654b6a91db689db9b934",
+      "title_zh": "flowkit-labs/skills/reddit-automation",
+      "summary_zh": null,
+      "tags": [
+        "MCP / Skill",
+        "Agent"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "skill:skillssh:heygen-com/hyperframes/hyperframes": {
+      "canonical_id": "skill:skillssh:heygen-com/hyperframes/hyperframes",
+      "content_hash": "80a9e4e44c600972c4793729c96115e0382e4d87235c495e5466c95a747581e1",
+      "title_zh": "heygen-com/hyperframes/hyperframes",
+      "summary_zh": null,
+      "tags": [
+        "MCP / Skill",
+        "Agent"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "skill:skillssh:heygen-com/hyperframes/hyperframes-cli": {
+      "canonical_id": "skill:skillssh:heygen-com/hyperframes/hyperframes-cli",
+      "content_hash": "0dcabb75230c6c77b15957f4b4f7c6d57da935c623dc34949599bf305f582a7c",
+      "title_zh": "heygen-com/hyperframes/hyperframes-cli",
+      "summary_zh": null,
+      "tags": [
+        "MCP / Skill",
+        "Agent"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "skill:skillssh:vercel-labs/agent-browser/agent-browser": {
+      "canonical_id": "skill:skillssh:vercel-labs/agent-browser/agent-browser",
+      "content_hash": "96d5be5bac6fe434787162bf2f78c86bb6523fae3899b9e421875e014e019c15",
+      "title_zh": "vercel-labs/agent-browser/agent-browser",
+      "summary_zh": null,
+      "tags": [
+        "MCP / Skill",
+        "Agent"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "skill:skillssh:vercel-labs/skills/find-skills": {
+      "canonical_id": "skill:skillssh:vercel-labs/skills/find-skills",
+      "content_hash": "d5a3b93c2ca7f81b16c5b1eeb4ab8a92ccf48b512a4c06b9501609b109369501",
+      "title_zh": "vercel-labs/skills/find-skills",
+      "summary_zh": null,
+      "tags": [
+        "MCP / Skill",
+        "Agent"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "space:ms:ai-modelscope/depthpro2": {
+      "canonical_id": "space:ms:ai-modelscope/depthpro2",
+      "content_hash": "61b77120e7267ccc7b29e9d07410d3c118eef075f6bb1bac68ac10d3c2467da5",
+      "title_zh": "AI-ModelScope/DepthPro2",
+      "summary_zh": null,
+      "tags": [
+        "数据集与合成数据"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "space:ms:ai-modelscope/haru-4b": {
+      "canonical_id": "space:ms:ai-modelscope/haru-4b",
+      "content_hash": "330b70349dca30f768ee6a9eef3115e0cab05981b5b065b561454bbf43ccd377",
+      "title_zh": "AI-ModelScope/Haru-4B",
+      "summary_zh": null,
+      "tags": [
+        "语音与具身"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "space:ms:ai-modelscope/tessera-pixel-studio": {
+      "canonical_id": "space:ms:ai-modelscope/tessera-pixel-studio",
+      "content_hash": "bb4792c0be8b25a4b8c80b02ace2310bbedf13dbdae358ab36a70c62a78ba90e",
+      "title_zh": "AI-ModelScope/tessera-pixel-studio",
+      "summary_zh": null,
+      "tags": [
+        "数据集与合成数据"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "space:ms:briaai/rmbg-3.0": {
+      "canonical_id": "space:ms:briaai/rmbg-3.0",
+      "content_hash": "204b326679d5c155dc85ea21461b8296464f27e2f4d5b31ac079a5916e490117",
+      "title_zh": "briaai/RMBG-3.0",
+      "summary_zh": null,
+      "tags": [
+        "数据集与合成数据"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "space:ms:kandinskylab/kandinsky-imagesr-2.0-demo": {
+      "canonical_id": "space:ms:kandinskylab/kandinsky-imagesr-2.0-demo",
+      "content_hash": "29120198bcbef3b8d32b9c10e398d32c50e3cbac52b1e19331f6885392b73525",
+      "title_zh": "kandinskylab/Kandinsky-ImageSR-2.0-Demo",
+      "summary_zh": null,
+      "tags": [
+        "数据集与合成数据"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "space:ms:mohitagw15856/pm-skills-playground": {
+      "canonical_id": "space:ms:mohitagw15856/pm-skills-playground",
+      "content_hash": "efe89f9aa3b1e254c99004af01768a08a9e2d4e432cc5e799c06f3e8652c0c26",
+      "title_zh": "mohitagw15856/pm-skills-playground",
+      "summary_zh": null,
+      "tags": [
+        "数据集与合成数据"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "space:ms:timo123/free-endless-router-ai": {
+      "canonical_id": "space:ms:timo123/free-endless-router-ai",
+      "content_hash": "7acfae38c950636e9ae8627fa7d5da90ed796a04284b000cab41161402c04545",
+      "title_zh": "Timo123/free-endless-router-ai",
+      "summary_zh": null,
+      "tags": [
+        "数据集与合成数据"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    },
+    "space:ms:venastine-research/venastineharnessdemo": {
+      "canonical_id": "space:ms:venastine-research/venastineharnessdemo",
+      "content_hash": "c3a16de7b3ff2a94410c965896411f67943ad6936b4b90be5107ef7dc10a3ee5",
+      "title_zh": "Venastine-Research/VenastineHarnessDemo",
+      "summary_zh": null,
+      "tags": [
+        "Agent"
+      ],
+      "translation_status": "pending",
+      "provider": "L4:pending",
+      "translated_at": "2026-12-18T09:33:04+08:00",
+      "last_used_at": "2026-12-18"
+    }
+  }
+}
