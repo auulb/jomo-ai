@@ -16,6 +16,7 @@ import {
   type SourceHealth,
   type SourceMetricEntry,
 } from '@shared/index';
+import { sanitizeSignalText } from '@shared/text-sanitize';
 import {
   awesomeMcpAdapter,
   clawhubAdapter,
@@ -257,10 +258,10 @@ function rollupRecordToMonthlySignal(rec: RollupSignalRecord): Signal {
   return {
     id: rec.id,
     section: rec.section,
-    title_en: rec.title_en,
-    title_zh: rec.title_zh,
-    summary_zh: rec.summary_zh,
-    raw_summary_en: rec.raw_summary_en,
+    title_en: sanitizeSignalText(rec.title_en),
+    title_zh: sanitizeSignalText(rec.title_zh),
+    summary_zh: rec.summary_zh !== null ? sanitizeSignalText(rec.summary_zh) : null,
+    raw_summary_en: sanitizeSignalText(rec.raw_summary_en),
     tags: rec.tags,
     translation_status: rec.translation_status,
     url: rec.url,

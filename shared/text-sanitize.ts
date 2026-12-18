@@ -1,0 +1,38 @@
+import { FORBIDDEN_EXTERNAL_DOMAINS } from './constants';
+
+function escapeRegex(str: string): string {
+  return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+const FORBIDDEN_DOMAIN_ALTERNATION = FORBIDDEN_EXTERNAL_DOMAINS.map(escapeRegex).join('|');
+const FORBIDDEN_MD_LINK_REGEX = new RegExp(
+  `\\[([^\\]]+)\\]\\(https?:\\/\\/[^)\\s]*(?:${FORBIDDEN_DOMAIN_ALTERNATION})[^)\\s]*\\)`,
+  'gi',
+);
+const FORBIDDEN_URL_REGEX = new RegExp(
+  `https?:\\/\\/[^\\s)"'<>]*(?:${FORBIDDEN_DOMAIN_ALTERNATION})[^\\s)"'<>]*`,
+  'gi',
+);
+const FORBIDDEN_BARE_DOMAIN_REGEX = new RegExp(`(?:${FORBIDDEN_DOMAIN_ALTERNATION})`, 'gi');
+
+/**
+ * Strips raw HTML tags/comments (e.g. RSS-leaked GTM tracking iframes) and removes
+ * forbidden external asset URLs/domains so serialized static HTML and published JSON
+ * always respect the Zero-External-Assets guardrail (`shared/forbidden-domains.json`).
+ */
+export function sanitizeSignalText(raw: string): string {
+  if (!raw) return '';
+  let text = raw;
+  // Strip HTML comments (standard and malformed "--" endings seen in release notes)
+  text = text.replace(/<!--[\s\S]*?(?:-->|--)/g, ' ');
+  // Strip embedded tracking/media tags along with their inner bodies
+  text = text.replace(/<(iframe|script|style)\b[^>]*>[\s\S]*?<\/\1>/gi, ' ');
+  // Strip any remaining raw HTML tags
+  text = text.replace(/<\/?[a-z][a-z0-9-]*(?:\s+[^<>]*)?\/?>/gi, ' ');
+  // Preserve link label when a Markdown link points to a forbidden external domain
+  text = text.replace(FORBIDDEN_MD_LINK_REGEX, '$1');
+  // Strip bare forbidden external URLs and domain mentions
+  text = text.replace(FORBIDDEN_URL_REGEX, ' ');
+  text = text.replace(FORBIDDEN_BARE_DOMAIN_REGEX, ' ');
+  return text.replace(/\s+/g, ' ').trim();
+}
