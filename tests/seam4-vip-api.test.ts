@@ -367,6 +367,7 @@ describe('Seam 4: Vercel Serverless VIP API (Request -> Response)', () => {
       deps,
     );
     expect(annualRes.status).toBe(200);
+    const upgraderCookie = (annualRes.headers.get('set-cookie') ?? '').split(';')[0]!;
     const annualBody = (await annualRes.json()) as RedeemResponse;
     expect(annualBody.account.tier).toBe('pro_annual');
     expect(annualBody.account.founderNo).toBeNull();
@@ -375,7 +376,10 @@ describe('Seam 4: Vercel Serverless VIP API (Request -> Response)', () => {
     const upgradeRes = await handleVipApiRequest(
       new Request('https://jomo.dev/api/vip/redeem', {
         method: 'POST',
-        headers: { 'content-type': 'application/json' },
+        headers: {
+          'content-type': 'application/json',
+          cookie: upgraderCookie,
+        },
         body: JSON.stringify({ email: 'upgrader@example.com', code: 'JOMO-L-DDDD-4444' }),
       }),
       deps,

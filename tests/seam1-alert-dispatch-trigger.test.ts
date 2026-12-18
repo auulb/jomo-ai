@@ -108,10 +108,19 @@ describe('Seam 1 (Ticket 04): Non-blocking End-of-Run Pro Alert Dispatch Trigger
     expect(dispatchCalls).toHaveLength(1);
     expect(dispatchCalls[0]!.method).toBe('POST');
     expect(dispatchCalls[0]!.headers?.Authorization).toBe('Bearer super-secret-cron-token');
-    expect(JSON.parse(dispatchCalls[0]!.body ?? '{}')).toEqual({
-      date: '2026-12-17',
-      month: '2026-12',
-    });
+    const dispatchBody = JSON.parse(dispatchCalls[0]!.body ?? '{}') as {
+      date: string;
+      month: string;
+      period: string;
+      signals: Array<{ id: string; section: string }>;
+    };
+    expect(dispatchBody.date).toBe('2026-12-17');
+    expect(dispatchBody.month).toBe('2026-12');
+    expect(dispatchBody.period).toBe('2026-12');
+    expect(Array.isArray(dispatchBody.signals)).toBe(true);
+    expect(dispatchBody.signals).toHaveLength(1);
+    expect(dispatchBody.signals[0]?.id).toBe('repo:org/ai-dispatch-test');
+    expect(dispatchBody.signals[0]?.section).toBe('open-source');
 
     expect(result.alertDispatchResult).toMatchObject({
       triggered: true,

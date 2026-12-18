@@ -32,6 +32,8 @@ export interface VipToolsDrawerProps {
   onAlertUpdated: (alert: VipAlertSummary | null) => void;
 }
 
+const ALERT_ELIGIBLE_SECTIONS = SECTIONS.filter((sec) => sec.id !== 'package-pulse');
+
 const CHANNEL_OPTIONS: readonly { id: WebhookChannel; label: string; placeholder: string }[] = [
   {
     id: 'feishu',
@@ -144,11 +146,16 @@ export function VipToolsDrawer({
     if (tab !== 'alerts') return undefined;
     let cancelled = false;
     void fetchProAlerts(basePath).then((res) => {
-      if (cancelled || !res.ok || !res.alert) return;
+      if (cancelled) return;
+      if (!res.ok) {
+        setAlertMsg({ text: res.error, isError: true });
+        return;
+      }
+      if (!res.alert) return;
       setAlertEnabled(res.alert.enabled);
       setAlertChannel(res.alert.channel);
       setAlertTarget(res.alert.target);
-      setAlertSections([...res.alert.sections]);
+      setAlertSections(res.alert.sections.filter((id) => id !== 'package-pulse'));
       onAlertUpdated(res.alert);
     });
     return () => {
@@ -469,9 +476,11 @@ export function VipToolsDrawer({
                 />
               </label>
 
-              <div class="vip-drawer-sublabel">关注栏目（不勾选则默认推送全部 8 个栏目）</div>
+              <div class="vip-drawer-sublabel">
+                关注栏目（不勾选则默认推送全部 {ALERT_ELIGIBLE_SECTIONS.length} 个信号栏目）
+              </div>
               <div class="vip-alert-sections-grid" role="group" aria-label="关注栏目选择">
-                {SECTIONS.map((sec) => {
+                {ALERT_ELIGIBLE_SECTIONS.map((sec) => {
                   const checked = alertSections.includes(sec.id);
                   return (
                     <label

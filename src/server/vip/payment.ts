@@ -11,7 +11,7 @@ import {
   type VipAccount,
   type VipPlan,
 } from '@shared/index';
-import type { ClaimRedeemCodeResult, VipStore } from './store';
+import { isWithinUpgradeCreditWindow, type ClaimRedeemCodeResult, type VipStore } from './store';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -38,11 +38,17 @@ export type ParsePaymentOrderResult =
   | { ok: true; order: VerifiedPaymentOrder }
   | { ok: false; status: number; code: string; error: string };
 
+export interface ParseOrderContext {
+  store?: VipStore;
+  clock?: { now(): Date };
+}
+
 export interface PaymentProvider {
   readonly id: PaymentProviderId;
   parseAndVerifyOrder(
     request: Request,
     env?: Record<string, string | undefined>,
+    context?: ParseOrderContext,
   ): Promise<ParsePaymentOrderResult>;
 }
 
@@ -101,8 +107,7 @@ export function evaluateAnnualToLifetimeUpgrade(
 
   const windowMs = UPGRADE_CREDIT_WINDOW_DAYS * DAY_MS;
   const windowExpiresAt = new Date(activatedMs + windowMs).toISOString();
-  const elapsedMs = nowMs - activatedMs;
-  const eligible = elapsedMs >= 0 && elapsedMs <= windowMs;
+  const eligible = isWithinUpgradeCreditWindow(account, nowIso);
   const creditCny = eligible ? UPGRADE_CREDIT_CNY : 0;
 
   return {
@@ -121,9 +126,26 @@ export async function fulfillVipOrder(
 ): Promise<FulfillVipOrderResult> {
   const nowIso = deps.clock.now().toISOString();
   const normalizedEmail = normalizeEmail(order.email);
+  const grossAmountCny = order.grossAmountCny ?? getListPriceCny(order.plan);
 
-  const existingLedger = await deps.store.getPaymentOrderById(order.orderId);
-  if (existingLedger) {
+  // Atomically claim the orderId ledger row FIRST (ON CONFLICT DO NOTHING) before granting plan
+  // so concurrent webhook retries can NEVER double-extend annual plans or double-allocate founderNo.
+  const claimResult = await deps.store.claimPaymentOrder({
+    orderId: order.orderId,
+    provider: order.provider,
+    email: normalizedEmail,
+    plan: order.plan,
+    grossAmountCny,
+    upgradeCreditCny: 0,
+    netAmountCny: grossAmountCny,
+    founderNo: null,
+    redeemCode: order.redeemCode ?? null,
+    externalOrderId: order.externalOrderId ?? null,
+    createdAt: nowIso,
+  });
+
+  if (!claimResult.claimed) {
+    const existingLedger = claimResult.record;
     const existingAccount =
       (await deps.store.getAccountByEmail(existingLedger.email)) ?? {
         email: existingLedger.email,
@@ -144,27 +166,25 @@ export async function fulfillVipOrder(
     };
   }
 
-  const granted = await deps.store.grantPlanToAccount({
-    email: normalizedEmail,
-    plan: order.plan,
-    nowIso,
-  });
+  let granted;
+  try {
+    granted = await deps.store.grantPlanToAccount({
+      email: normalizedEmail,
+      plan: order.plan,
+      nowIso,
+    });
+  } catch (err) {
+    await deps.store.deletePaymentOrder(order.orderId).catch(() => {});
+    throw err;
+  }
 
-  const grossAmountCny = order.grossAmountCny ?? getListPriceCny(order.plan);
   const netAmountCny = Math.max(0, grossAmountCny - granted.upgradeCreditCny);
-
-  const ledger = await deps.store.recordPaymentOrder({
-    orderId: order.orderId,
-    provider: order.provider,
-    email: normalizedEmail,
-    plan: order.plan,
+  const ledger = await deps.store.updatePaymentOrder({
+    ...claimResult.record,
     grossAmountCny,
     upgradeCreditCny: granted.upgradeCreditCny,
     netAmountCny,
     founderNo: granted.founderNo,
-    redeemCode: order.redeemCode ?? null,
-    externalOrderId: order.externalOrderId ?? null,
-    createdAt: nowIso,
   });
 
   return {
@@ -275,6 +295,8 @@ interface AfdianWebhookBody {
 function resolveAfdianPlan(
   order: AfdianOrderPayload,
   env: Record<string, string | undefined>,
+  existingAccount: VipAccount | null,
+  nowIso: string,
 ): VipPlan | null {
   if (order.plan === 'annual' || order.plan === 'lifetime') {
     return order.plan;
@@ -293,7 +315,11 @@ function resolveAfdianPlan(
 
   const totalAmount = Number(order.total_amount);
   if (Number.isFinite(totalAmount) && totalAmount > 0) {
-    if (totalAmount >= LIFETIME_PRICE_CNY - UPGRADE_CREDIT_CNY) {
+    if (totalAmount >= LIFETIME_PRICE_CNY) {
+      return 'lifetime';
+    }
+    const upgradeQuote = evaluateAnnualToLifetimeUpgrade(existingAccount, nowIso);
+    if (upgradeQuote.eligible && totalAmount >= LIFETIME_PRICE_CNY - UPGRADE_CREDIT_CNY) {
       return 'lifetime';
     }
     if (totalAmount >= ANNUAL_PRICE_CNY) {
@@ -310,6 +336,7 @@ export class AfdianWebhookPaymentProvider implements PaymentProvider {
   async parseAndVerifyOrder(
     request: Request,
     env: Record<string, string | undefined> = {},
+    context?: ParseOrderContext,
   ): Promise<ParsePaymentOrderResult> {
     const expectedSecret = env.AFDIAN_WEBHOOK_SECRET?.trim();
     if (!expectedSecret) {
@@ -385,7 +412,11 @@ export class AfdianWebhookPaymentProvider implements PaymentProvider {
       };
     }
 
-    const plan = resolveAfdianPlan(order, env);
+    const existingAccount = context?.store
+      ? await context.store.getAccountByEmail(emailCandidate)
+      : null;
+    const nowIso = (context?.clock?.now() ?? new Date()).toISOString();
+    const plan = resolveAfdianPlan(order, env, existingAccount, nowIso);
     if (!plan) {
       return {
         ok: false,
@@ -417,7 +448,10 @@ export async function processPaymentWebhook(
   | { ok: true; fulfilled: FulfillVipOrderResult }
   | { ok: false; status: number; code: string; error: string }
 > {
-  const parsed = await provider.parseAndVerifyOrder(request, deps.env ?? {});
+  const parsed = await provider.parseAndVerifyOrder(request, deps.env ?? {}, {
+    store: deps.store,
+    clock: deps.clock,
+  });
   if (!parsed.ok) {
     return parsed;
   }

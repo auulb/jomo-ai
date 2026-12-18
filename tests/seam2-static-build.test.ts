@@ -184,6 +184,7 @@ describe('Seam 2a: Real Astro SSG build & zero-external-assets guardrail', () =>
     const cssFiles = walkFiles(outDir).filter((f) => /\.css$/i.test(f));
     expect(cssFiles.length).toBeGreaterThan(0);
     const allCss = cssFiles.map((f) => fs.readFileSync(f, 'utf-8')).join('\n');
+    expect(allCss).toMatch(/max-width:\s*1320px/);
     expect(allCss).toMatch(/max-width:\s*1240px/);
     expect(allCss).toMatch(/max-width:\s*960px/);
     expect(allCss).toContain('is-drawer-open');
@@ -541,9 +542,11 @@ describe('Seam 2a: Real Astro SSG build & zero-external-assets guardrail', () =>
         '2026-12.json',
       ]);
 
-      // Private archive files bundled inside Vercel serverless function
+      // Private archive files bundled inside Vercel serverless function (without double-bundling data/ or fixtures/)
       const bundledPrivateDir = path.join(vercelFuncDir, '.jomo-private-archives');
       expect(fs.existsSync(path.join(bundledPrivateDir, 'index.json'))).toBe(true);
+      expect(fs.existsSync(path.join(vercelFuncDir, 'data'))).toBe(false);
+      expect(fs.existsSync(path.join(vercelFuncDir, 'fixtures'))).toBe(false);
       expect(fs.readdirSync(path.join(bundledPrivateDir, 'monthly')).sort()).toEqual([
         '2025-12.json',
         '2026-10.json',

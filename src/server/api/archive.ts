@@ -2,17 +2,13 @@ import { isPublicArchivePeriod } from '@shared/editions-dir.mjs';
 import {
   ARCHIVE_PREVIEW_LIMIT,
   formatMonthLabel,
-  isSectionId,
   type ArchiveFullResponse,
   type ArchiveLockedResponse,
-  type SectionId,
 } from '@shared/index';
 import { groupSignalsByPrimarySource } from '@src/lib/signals-view';
 import type { VipApiDeps } from '@src/server/vip/runtime';
 import { resolveAuthenticatedAccount } from '@src/server/vip/session';
-import { errorResponse, jsonResponse } from './http';
-
-const PERIOD_RE = /^\d{4}-\d{2}$/;
+import { PERIOD_RE, errorResponse, jsonResponse, parseSectionParam } from './http';
 
 export async function handleArchivePeriod(
   request: Request,
@@ -29,15 +25,11 @@ export async function handleArchivePeriod(
   }
 
   const url = new URL(request.url);
-  const rawSection = url.searchParams.get('section');
-  let requestedSection: SectionId | null = null;
-  if (rawSection !== null && rawSection.trim().length > 0) {
-    const trimmedSection = rawSection.trim();
-    if (!isSectionId(trimmedSection)) {
-      return errorResponse(400, `无效的栏目 ID: ${trimmedSection}`, 'INVALID_SECTION');
-    }
-    requestedSection = trimmedSection;
+  const sectionCheck = parseSectionParam(url.searchParams.get('section'));
+  if (!sectionCheck.ok) {
+    return sectionCheck.response;
   }
+  const requestedSection = sectionCheck.section;
 
   const [index, edition] = await Promise.all([
     deps.archiveRepo.getIndex(),

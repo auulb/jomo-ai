@@ -1,3 +1,4 @@
+import dns from 'node:dns';
 import { isIP } from 'node:net';
 import {
   SECTION_MAP,
@@ -78,6 +79,14 @@ export function validateWebhookUrl(rawUrl: string): TargetValidationResult {
     };
   }
 
+  if (parsed.port !== '' && parsed.port !== '443') {
+    return {
+      ok: false,
+      error: 'Webhook 地址仅允许使用标准 HTTPS 443 端口',
+      code: 'SSRF_BLOCKED',
+    };
+  }
+
   const rawHost = parsed.hostname.toLowerCase().replace(/\.+$/, '');
   const unwrappedHost =
     rawHost.startsWith('[') && rawHost.endsWith(']') ? rawHost.slice(1, -1) : rawHost;
@@ -131,9 +140,150 @@ export function validateWebhookUrl(rawUrl: string): TargetValidationResult {
   return { ok: true, normalized: parsed.toString() };
 }
 
+function parseIpv4Octets(ip: string): [number, number, number, number] | null {
+  const parts = ip.split('.');
+  if (parts.length !== 4) return null;
+  const nums: number[] = [];
+  for (const part of parts) {
+    if (!/^\d{1,3}$/.test(part)) return null;
+    const n = Number(part);
+    if (!Number.isInteger(n) || n < 0 || n > 255) return null;
+    nums.push(n);
+  }
+  return [nums[0]!, nums[1]!, nums[2]!, nums[3]!];
+}
+
+function isPrivateOrReservedIpv4(ip: string): boolean {
+  const octets = parseIpv4Octets(ip);
+  if (!octets) return true;
+  const [a, b, c] = octets;
+  if (a === 0) return true; // 0.0.0.0/8 unspecified
+  if (a === 10) return true; // 10.0.0.0/8 RFC1918
+  if (a === 100 && b >= 64 && b <= 127) return true; // 100.64.0.0/10 CGNAT
+  if (a === 127) return true; // 127.0.0.0/8 loopback
+  if (a === 169 && b === 254) return true; // 169.254.0.0/16 link-local / cloud metadata
+  if (a === 172 && b >= 16 && b <= 31) return true; // 172.16.0.0/12 RFC1918
+  if (a === 192 && b === 0 && c === 0) return true; // 192.0.0.0/24 IETF protocol
+  if (a === 192 && b === 0 && c === 2) return true; // 192.0.2.0/24 TEST-NET-1
+  if (a === 192 && b === 168) return true; // 192.168.0.0/16 RFC1918
+  if (a === 198 && (b === 18 || b === 19)) return true; // 198.18.0.0/15 benchmarking
+  if (a === 198 && b === 51 && c === 100) return true; // 198.51.100.0/24 TEST-NET-2
+  if (a === 203 && b === 0 && c === 113) return true; // 203.0.113.0/24 TEST-NET-3
+  if (a >= 224) return true; // 224.0.0.0/4 multicast + 240.0.0.0/4 reserved & broadcast
+  return false;
+}
+
+function parseIpv6Groups(rawIp: string): number[] | null {
+  const ip = rawIp.split('%')[0]!.toLowerCase();
+  const doubleColonParts = ip.split('::');
+  if (doubleColonParts.length > 2) return null;
+
+  const parseSide = (side: string): number[] | null => {
+    if (!side) return [];
+    const tokens = side.split(':');
+    const out: number[] = [];
+    for (let i = 0; i < tokens.length; i += 1) {
+      const tok = tokens[i]!;
+      if (tok.includes('.')) {
+        if (i !== tokens.length - 1) return null;
+        const octets = parseIpv4Octets(tok);
+        if (!octets) return null;
+        out.push((octets[0] << 8) | octets[1], (octets[2] << 8) | octets[3]);
+      } else {
+        if (!/^[0-9a-f]{1,4}$/.test(tok)) return null;
+        out.push(Number.parseInt(tok, 16));
+      }
+    }
+    return out;
+  };
+
+  if (doubleColonParts.length === 1) {
+    const groups = parseSide(doubleColonParts[0]!);
+    return groups && groups.length === 8 ? groups : null;
+  }
+
+  const left = parseSide(doubleColonParts[0]!);
+  const right = parseSide(doubleColonParts[1]!);
+  if (!left || !right) return null;
+  const missing = 8 - (left.length + right.length);
+  if (missing < 1) return null;
+  return [...left, ...Array.from({ length: missing }, () => 0), ...right];
+}
+
+export function isPrivateOrReservedIp(rawIp: string): boolean {
+  const trimmed = rawIp.trim();
+  const ipVersion = isIP(trimmed);
+  if (ipVersion === 4) {
+    return isPrivateOrReservedIpv4(trimmed);
+  }
+  if (ipVersion !== 6) {
+    return true;
+  }
+
+  const groups = parseIpv6Groups(trimmed);
+  if (!groups) return true;
+
+  const isAllZeroPrefix6 =
+    groups[0] === 0 &&
+    groups[1] === 0 &&
+    groups[2] === 0 &&
+    groups[3] === 0 &&
+    groups[4] === 0 &&
+    groups[5] === 0;
+
+  // ::/128 (unspecified) and ::1/128 (loopback)
+  if (isAllZeroPrefix6 && groups[6] === 0 && (groups[7] === 0 || groups[7] === 1)) {
+    return true;
+  }
+
+  // ::ffff:0:0/96 (IPv4-mapped IPv6)
+  if (
+    groups[0] === 0 &&
+    groups[1] === 0 &&
+    groups[2] === 0 &&
+    groups[3] === 0 &&
+    groups[4] === 0 &&
+    groups[5] === 0xffff
+  ) {
+    const hi = groups[6]!;
+    const lo = groups[7]!;
+    return isPrivateOrReservedIpv4(`${hi >> 8}.${hi & 0xff}.${lo >> 8}.${lo & 0xff}`);
+  }
+
+  // 64:ff9b::/96 (NAT64 well-known prefix)
+  if (
+    groups[0] === 0x0064 &&
+    groups[1] === 0xff9b &&
+    groups[2] === 0 &&
+    groups[3] === 0 &&
+    groups[4] === 0 &&
+    groups[5] === 0
+  ) {
+    const hi = groups[6]!;
+    const lo = groups[7]!;
+    return isPrivateOrReservedIpv4(`${hi >> 8}.${hi & 0xff}.${lo >> 8}.${lo & 0xff}`);
+  }
+
+  const first = groups[0]!;
+  if ((first & 0xfe00) === 0xfc00) return true; // fc00::/7 ULA
+  if ((first & 0xffc0) === 0xfe80) return true; // fe80::/10 link-local
+  if ((first & 0xffc0) === 0xfec0) return true; // fec0::/10 site-local
+  if ((first & 0xff00) === 0xff00) return true; // ff00::/8 multicast
+  if (first === 0x0100 && groups[1] === 0 && groups[2] === 0 && groups[3] === 0) return true; // 100::/64 discard
+  if (first === 0x2001 && groups[1] === 0x0db8) return true; // 2001:db8::/32 documentation
+
+  return false;
+}
+
+async function defaultDnsLookup(hostname: string): Promise<string[]> {
+  const records = await dns.promises.lookup(hostname, { all: true, verbatim: true });
+  return records.map((rec) => rec.address);
+}
+
 export function validateAlertTarget(
   channel: WebhookChannel,
   rawTarget: string,
+  options: { allowedEmail?: string } = {},
 ): TargetValidationResult {
   if (channel === 'email') {
     if (!isValidEmail(rawTarget)) {
@@ -143,7 +293,15 @@ export function validateAlertTarget(
         code: 'INVALID_ALERT_TARGET',
       };
     }
-    return { ok: true, normalized: normalizeEmail(rawTarget) };
+    const normalized = normalizeEmail(rawTarget);
+    if (options.allowedEmail && normalized !== normalizeEmail(options.allowedEmail)) {
+      return {
+        ok: false,
+        error: '邮件推送仅支持发送至当前 Pro 账号绑定的本人邮箱',
+        code: 'EMAIL_TARGET_MISMATCH',
+      };
+    }
+    return { ok: true, normalized };
   }
   return validateWebhookUrl(rawTarget);
 }
@@ -264,56 +422,25 @@ export async function deliverAlert(params: {
   const siteUrl = deps.siteUrl?.trim() || SITE_ORIGIN;
 
   if (channel === 'email') {
+    if (!deps.emailSender) {
+      return { ok: false, error: '邮件发信服务未配置（缺少 EmailSender）' };
+    }
     const digest = buildEmailDigest(period, signals, siteUrl, isTest);
-    if (deps.emailSender) {
-      try {
-        const res = await deps.emailSender.send({
-          to: target,
-          subject: digest.subject,
-          text: digest.text,
-          html: digest.html,
-        });
-        if (!res.ok) {
-          return { ok: false, error: res.error ?? '邮件发送失败' };
-        }
-        return { ok: true };
-      } catch (err) {
-        return {
-          ok: false,
-          error: err instanceof Error ? err.message : '邮件发送异常',
-        };
-      }
-    }
-
-    const resendKey = process.env.RESEND_API_KEY?.trim();
-    if (!resendKey) {
-      return { ok: false, error: '邮件发信服务未配置（缺少 EmailSender 或 RESEND_API_KEY）' };
-    }
-    const fromEmail = process.env.RESEND_FROM_EMAIL?.trim() || 'JOMO AI <alerts@jomo.dev>';
-    const fetchFn = deps.webhookFetch ?? globalThis.fetch;
     try {
-      const response = await fetchFn('https://api.resend.com/emails', {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${resendKey}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          from: fromEmail,
-          to: [target],
-          subject: digest.subject,
-          text: digest.text,
-          html: digest.html,
-        }),
+      const res = await deps.emailSender.send({
+        to: target,
+        subject: digest.subject,
+        text: digest.text,
+        html: digest.html,
       });
-      if (!response.ok) {
-        return { ok: false, error: `Resend 邮件发送失败: HTTP ${response.status}` };
+      if (!res.ok) {
+        return { ok: false, error: res.error ?? '邮件发送失败' };
       }
       return { ok: true };
     } catch (err) {
       return {
         ok: false,
-        error: err instanceof Error ? err.message : 'Resend 邮件发送异常',
+        error: err instanceof Error ? err.message : '邮件发送异常',
       };
     }
   }
@@ -322,6 +449,30 @@ export async function deliverAlert(params: {
   const check = validateWebhookUrl(target);
   if (!check.ok) {
     return { ok: false, error: check.error };
+  }
+
+  // Resolve DNS and block any private/loopback/CGNAT/link-local/ULA/multicast address (anti-DNS-rebinding)
+  const parsedTarget = new URL(check.normalized);
+  const lookup = deps.dnsLookup ?? defaultDnsLookup;
+  let resolvedIps: string[];
+  try {
+    resolvedIps = await lookup(parsedTarget.hostname);
+  } catch (err) {
+    return {
+      ok: false,
+      error: `Webhook 域名 DNS 解析失败: ${err instanceof Error ? err.message : String(err)}`,
+    };
+  }
+  if (!Array.isArray(resolvedIps) || resolvedIps.length === 0) {
+    return { ok: false, error: 'Webhook 域名未解析到有效公网 IP 地址' };
+  }
+  for (const ip of resolvedIps) {
+    if (isPrivateOrReservedIp(ip)) {
+      return {
+        ok: false,
+        error: 'Webhook 目标域名解析到内网或保留 IP 地址，已被 SSRF 防护拦截',
+      };
+    }
   }
 
   const payload = buildWebhookPayload(channel, period, signals, siteUrl, isTest);

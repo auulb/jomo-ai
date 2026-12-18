@@ -20,7 +20,7 @@ import {
   fulfillVipOrder,
   type PaymentProvider,
 } from '@src/server/vip/payment';
-import { VIP_SESSION_COOKIE_NAME } from '@src/server/vip/session';
+import { VIP_SESSION_COOKIE_NAME, signSessionToken } from '@src/server/vip/session';
 import { InMemoryVipStore } from '@src/server/vip/store';
 import type { VipApiDeps } from '@src/server/vip/runtime';
 import { runVipMintCli } from '../scripts/vip-mint';
@@ -292,7 +292,8 @@ describe('Seam 4: VIP Email OTP Auth, PaymentProvider, 30-day Upgrade Credit & M
     const lockedBody = (await lockedRes.json()) as { code?: string };
     expect(lockedBody.code).toBe('TOO_MANY_ATTEMPTS');
 
-    // Requesting a fresh OTP resets the attempt counter and allows login
+    // Requesting a fresh OTP after 60s cooldown resets the attempt counter and allows login
+    advanceMinutes(2);
     const req3 = await handleVipApiRequest(
       new Request('https://jomo.dev/api/vip/auth/request-otp', {
         method: 'POST',
@@ -418,10 +419,18 @@ describe('Seam 4: VIP Email OTP Auth, PaymentProvider, 30-day Upgrade Credit & M
     expect(quoteWithin.listPriceCny).toBe(129);
     expect(quoteWithin.payableCny).toBe(80);
 
+    const tokenA2 = signSessionToken(
+      'within30@example.com',
+      TEST_SECRET,
+      deps.clock.now().getTime(),
+    );
     const resA2 = await handleVipApiRequest(
       new Request('https://jomo.dev/api/vip/redeem', {
         method: 'POST',
-        headers: { 'content-type': 'application/json' },
+        headers: {
+          'content-type': 'application/json',
+          cookie: `${VIP_SESSION_COOKIE_NAME}=${tokenA2}`,
+        },
         body: JSON.stringify({ email: 'within30@example.com', code: 'JOMO-L-CRED-0001' }),
       }),
       deps,
@@ -460,10 +469,18 @@ describe('Seam 4: VIP Email OTP Auth, PaymentProvider, 30-day Upgrade Credit & M
     expect(quoteAfter.creditCny).toBe(0);
     expect(quoteAfter.payableCny).toBe(129);
 
+    const tokenB2 = signSessionToken(
+      'after30@example.com',
+      TEST_SECRET,
+      deps.clock.now().getTime(),
+    );
     const resB2 = await handleVipApiRequest(
       new Request('https://jomo.dev/api/vip/redeem', {
         method: 'POST',
-        headers: { 'content-type': 'application/json' },
+        headers: {
+          'content-type': 'application/json',
+          cookie: `${VIP_SESSION_COOKIE_NAME}=${tokenB2}`,
+        },
         body: JSON.stringify({ email: 'after30@example.com', code: 'JOMO-L-CRED-0002' }),
       }),
       deps,

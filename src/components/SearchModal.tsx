@@ -4,14 +4,20 @@ import { formatSignalMetric } from '@src/lib/signals-view';
 import { SearchIcon } from './Icons';
 import { metricValueClass } from './workbench-helpers';
 
+export interface SearchHit {
+  signal: Signal;
+  period: string;
+}
+
 export interface SearchModalProps {
   inputRef: RefObject<HTMLInputElement>;
   query: string;
-  hits: readonly Signal[];
+  hits: readonly SearchHit[];
+  showPeriodBadge?: boolean;
   activeIdx: number;
   onChangeQuery: (value: string) => void;
   onChangeActiveIdx: (idx: number) => void;
-  onSelectHit: (sig: Signal) => void;
+  onSelectHit: (hit: SearchHit) => void;
   onClose: () => void;
 }
 
@@ -19,6 +25,7 @@ export function SearchModal({
   inputRef,
   query,
   hits,
+  showPeriodBadge = false,
   activeIdx,
   onChangeQuery,
   onChangeActiveIdx,
@@ -76,25 +83,28 @@ export function SearchModal({
           {hits.length === 0 ? (
             <div class="empty-state">未找到与「{query.trim()}」匹配的信号条目</div>
           ) : (
-            hits.map((sig, idx) => {
+            hits.map((hit, idx) => {
+              const sig = hit.signal;
               const delta = formatSignalMetric(sig, null);
               const secMeta = SECTION_MAP[sig.section];
               const isActive = idx === activeIdx;
               return (
                 <button
-                  key={sig.id}
+                  key={`${hit.period}:${sig.id}`}
                   type="button"
                   role="option"
                   aria-selected={isActive ? 'true' : 'false'}
                   data-search-hit-id={sig.id}
+                  data-search-hit-period={hit.period}
                   class={`modal-hit ${isActive ? 'is-active' : ''}`}
                   onMouseEnter={() => onChangeActiveIdx(idx)}
-                  onClick={() => onSelectHit(sig)}
+                  onClick={() => onSelectHit(hit)}
                 >
                   <div class="modal-hit-main">
                     <div class="modal-hit-title">{sig.title_zh}</div>
                     <div class="modal-hit-en mono">{sig.title_en}</div>
                     <div class="vb-row-meta">
+                      {showPeriodBadge && <span class="chip mono">{hit.period}</span>}
                       <span class="chip">{secMeta.name}</span>
                       <span class="chip mono">{sig.primary_metric.source}</span>
                     </div>

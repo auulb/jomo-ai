@@ -13,8 +13,11 @@ export const ANNUAL_DURATION_DAYS = 365;
 export const UPGRADE_CREDIT_WINDOW_DAYS = 30;
 export const UPGRADE_CREDIT_CNY = 49;
 export const ANNUAL_PRICE_CNY = 49;
+export const ANNUAL_ORIGINAL_PRICE_CNY = 69;
 export const LIFETIME_PRICE_CNY = 129;
+export const LIFETIME_ORIGINAL_PRICE_CNY = 199;
 export const OTP_TTL_SECONDS = 15 * 60;
+export const OTP_COOLDOWN_SECONDS = 60;
 export const OTP_MAX_ATTEMPTS = 5;
 
 export interface VipAccount {
@@ -133,6 +136,7 @@ export type ArchiveApiResponse = ArchiveLockedResponse | ArchiveFullResponse;
 export interface VipErrorResponse {
   error: string;
   code?: string;
+  retryAfterSeconds?: number;
 }
 
 export function isProTier(tier: VipTier): boolean {

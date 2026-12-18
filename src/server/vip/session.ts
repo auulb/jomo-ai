@@ -113,7 +113,11 @@ export function parseCookies(cookieHeader: string | null): Record<string, string
     const key = part.slice(0, eqIndex).trim();
     const val = part.slice(eqIndex + 1).trim();
     if (key) {
-      result[key] = decodeURIComponent(val);
+      try {
+        result[key] = decodeURIComponent(val);
+      } catch {
+        // Ignore malformed percent-encoding instead of throwing URIError
+      }
     }
   }
   return result;

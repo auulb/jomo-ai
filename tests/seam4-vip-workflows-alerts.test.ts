@@ -255,6 +255,7 @@ describe('Seam 4 (Ticket 04): Pro Token Rotation, Exports, RSS, Read-Only MCP & 
           return { ok: true };
         },
       },
+      dnsLookup: async () => ['93.184.216.34'],
       ...overrides,
     };
 
@@ -997,14 +998,14 @@ describe('Seam 4 (Ticket 04): Pro Token Rotation, Exports, RSS, Read-Only MCP & 
     expect(testDingtalk.status).toBe(200);
     expect(webhookCalls[2]!.body.msgtype).toBe('markdown');
 
-    // Test Email channel delivery
+    // Test Email channel delivery (self-only recipient)
     const testEmail = await handleVipApiRequest(
       new Request('https://jomo.dev/api/vip/alerts/test', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Cookie: proCookie },
         body: JSON.stringify({
           channel: 'email',
-          target: 'alerts-inbox@example.com',
+          target: 'pro@example.com',
           sections: [],
         }),
       }),
@@ -1012,7 +1013,7 @@ describe('Seam 4 (Ticket 04): Pro Token Rotation, Exports, RSS, Read-Only MCP & 
     );
     expect(testEmail.status).toBe(200);
     expect(sentEmails).toHaveLength(1);
-    expect(sentEmails[0]!.to).toBe('alerts-inbox@example.com');
+    expect(sentEmails[0]!.to).toBe('pro@example.com');
     expect(sentEmails[0]!.text).toContain('DeepSeek FlashMLA');
 
     // Upstream webhook HTTP 500 -> returns 502 ALERT_DELIVERY_FAILED
@@ -1168,7 +1169,7 @@ describe('Seam 4 (Ticket 04): Pro Token Rotation, Exports, RSS, Read-Only MCP & 
       email: 'ok-email@example.com',
       enabled: true,
       channel: 'email',
-      target: 'digest@example.com',
+      target: 'ok-email@example.com',
       sections: [],
       lastDispatchedAt: null,
     });
@@ -1244,7 +1245,7 @@ describe('Seam 4 (Ticket 04): Pro Token Rotation, Exports, RSS, Read-Only MCP & 
     expect(deliveredUrls.join(' ')).not.toContain('expired-should-not-fire');
     expect(deliveredUrls.join(' ')).not.toContain('disabled-should-not-fire');
     expect(sentEmails).toHaveLength(1);
-    expect(sentEmails[0]!.to).toBe('digest@example.com');
+    expect(sentEmails[0]!.to).toBe('ok-email@example.com');
 
     // lastDispatchedAt updated ONLY for successful dispatches
     expect((await store.getAlertSubscription('ok-feishu@example.com'))?.lastDispatchedAt).toBe(

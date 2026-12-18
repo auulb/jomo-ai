@@ -2,7 +2,6 @@ import {
   SECTION_IDS,
   SECTION_MAP,
   formatMonthLabel,
-  isSectionId,
   type Edition,
   type SectionId,
   type Signal,
@@ -10,9 +9,7 @@ import {
 import { formatSignalMetric, sortSignalsForSource } from '@src/lib/signals-view';
 import type { VipApiDeps } from '@src/server/vip/runtime';
 import { requireProAccount } from './auth-guard';
-import { errorResponse, jsonResponse } from './http';
-
-const PERIOD_RE = /^\d{4}-\d{2}$/;
+import { PERIOD_RE, errorResponse, jsonResponse, parseSectionParam } from './http';
 
 type ExportFormat = 'markdown' | 'json' | 'llms';
 
@@ -222,15 +219,11 @@ export async function handleExport(request: Request, deps: VipApiDeps): Promise<
     );
   }
 
-  const rawSection = (url.searchParams.get('section') ?? 'all').trim();
-  let section: SectionId | 'all';
-  if (rawSection === '' || rawSection === 'all') {
-    section = 'all';
-  } else if (isSectionId(rawSection)) {
-    section = rawSection;
-  } else {
-    return errorResponse(400, `无效的栏目 ID: ${rawSection}`, 'INVALID_SECTION');
+  const sectionCheck = parseSectionParam(url.searchParams.get('section'), { allowAll: true });
+  if (!sectionCheck.ok) {
+    return sectionCheck.response;
   }
+  const section = sectionCheck.section;
 
   const rawPeriod = (url.searchParams.get('period') ?? '').trim();
   const loaded = await loadExportSlices(deps, rawPeriod, section);

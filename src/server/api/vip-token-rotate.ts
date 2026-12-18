@@ -20,6 +20,7 @@ export async function handleVipTokenRotate(
   }
 
   const guard = await requireProAccount(request, deps, {
+    requireCookieSession: true,
     proRequiredMessage: '个人只读 API Token 仅限有效 Pro 会员使用',
   });
   if (!guard.ok) {

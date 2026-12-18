@@ -8,28 +8,12 @@ import {
   type Edition,
   type EditionIndex,
 } from '@shared/index';
-import { sanitizeSignalText } from '@shared/text-sanitize';
-
-const PERIOD_RE = /^\d{4}-\d{2}$/;
+import { sanitizeEditionText } from '@shared/text-sanitize';
+import { PERIOD_RE } from '@src/server/api/http';
 
 export interface ArchiveRepository {
   getIndex(): Promise<EditionIndex>;
   getEdition(period: string): Promise<Edition | null>;
-}
-
-function sanitizeEditionText(edition: Edition): Edition {
-  return {
-    ...edition,
-    signals: edition.signals.map((sig) => ({
-      ...sig,
-      title_en: sanitizeSignalText(sig.title_en),
-      title_zh: sanitizeSignalText(sig.title_zh),
-      summary_zh: sig.summary_zh !== null ? sanitizeSignalText(sig.summary_zh) : null,
-      ...(sig.raw_summary_en !== undefined
-        ? { raw_summary_en: sanitizeSignalText(sig.raw_summary_en) }
-        : {}),
-    })),
-  };
 }
 
 export class FileSystemArchiveRepository implements ArchiveRepository {

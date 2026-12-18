@@ -28,6 +28,7 @@ export interface VipApiDeps {
   webhookFetch?: (url: string, init: RequestInit) => Promise<Response>;
   webhookTimeoutMs?: number;
   alertConcurrency?: number;
+  dnsLookup?: (hostname: string) => Promise<string[]>;
 }
 
 const LOCAL_DEV_FALLBACK_SECRET = 'jomo-local-dev-session-secret-change-in-production';
@@ -51,6 +52,10 @@ function resolvePrivateArchiveDir(cwd: string, env: Record<string, string | unde
     if (fs.existsSync(path.join(dir, 'index.json'))) {
       return dir;
     }
+  }
+
+  if (env.VERCEL === '1' || env.JOMO_DEPLOY_TARGET === 'vercel') {
+    return path.resolve(cwd, PRIVATE_ARCHIVES_DIR_NAME);
   }
 
   return resolveEditionsDir(cwd, { allowFallbackWithoutIndex: true });
@@ -80,7 +85,11 @@ export function createDefaultVipApiDeps(options: {
   const cwd = options.cwd ?? process.cwd();
   const env = options.env ?? process.env;
   const isProduction = env.VERCEL === '1' || env.NODE_ENV === 'production';
-  const sessionSecret = env.VIP_SESSION_SECRET?.trim() || LOCAL_DEV_FALLBACK_SECRET;
+  const configuredSecret = env.VIP_SESSION_SECRET?.trim();
+  if (isProduction && !configuredSecret) {
+    throw new Error('VIP_SESSION_SECRET must be configured in production');
+  }
+  const sessionSecret = configuredSecret || LOCAL_DEV_FALLBACK_SECRET;
   const store = getDefaultStore(env.DATABASE_URL);
   const archiveDir = resolvePrivateArchiveDir(cwd, env);
   const emailSender = createDefaultEmailSender(env);

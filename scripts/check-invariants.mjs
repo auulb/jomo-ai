@@ -51,13 +51,11 @@ for (const dirName of ['pipeline', 'src', 'shared']) {
   }
 }
 
-// 2. Cross-config uniqueness: sources.yaml vs creators.yaml (no duplicate feed URLs or section-owned RSS in creators.yaml)
+// 2. Cross-config uniqueness: sources.yaml vs creators.yaml (no duplicate feed URLs in creators.yaml)
 const sourcesRaw = fs.readFileSync(path.join(ROOT, 'config/sources.yaml'), 'utf-8');
 const creatorsRaw = fs.readFileSync(path.join(ROOT, 'config/creators.yaml'), 'utf-8');
 const sourcesCfg = parseYaml(sourcesRaw);
 const creatorsCfg = parseYaml(creatorsRaw);
-
-const sectionOwnedFeeds = new Map();
 
 // Guard against retired `releases` Section re-appearing in config/sources.yaml
 if (
@@ -85,11 +83,6 @@ for (const entry of allCreatorBuckets) {
   const urls = [...blogUrls, ...(entry?.podcast_rss ? [entry.podcast_rss] : [])];
   for (const url of urls) {
     const norm = normalizeFeedUrl(url);
-    if (sectionOwnedFeeds.has(norm)) {
-      errors.push(
-        `[duplicate-feed-url] config/creators.yaml (${id}) duplicates section-owned feed "${url}" already owned by ${sectionOwnedFeeds.get(norm)}.`,
-      );
-    }
     if (seenCreatorFeeds.has(norm)) {
       errors.push(
         `[duplicate-feed-url] config/creators.yaml (${id}) duplicates feed "${url}" already declared by "${seenCreatorFeeds.get(norm)}".`,

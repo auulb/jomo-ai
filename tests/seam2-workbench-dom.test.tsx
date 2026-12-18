@@ -3101,4 +3101,255 @@ describe('Seam 2b: Variant B Workbench DOM interactions', () => {
       expect(drawer.textContent).toContain('飞书测试推送已送达（200 OK）');
     });
   });
+
+  it('review fixes: honest locked archive/static-mirror copy & hidden filters, cross-month ⌘K archive search, modal keyboard coordination, logout drawer cleanup, alert fetch error surfacing, and no package-pulse alert checkbox', async () => {
+    const augEdition: Edition = {
+      ...SAMPLE_FROZEN_MONTHLY,
+      period: '2026-08',
+      generated_at: '2026-09-01T06:20:00+08:00',
+      signals: [
+        {
+          ...SAMPLE_FROZEN_MONTHLY.signals[1]!,
+          id: 'repo:aug-lab/sparse-kv-unique',
+          title_en: 'aug-lab/sparse-kv-unique — Historical Sparse KV',
+          title_zh: '历史八月专属稀疏引擎',
+          summary_zh: '仅存在于 2026-08 归档中的跨月搜索目标。',
+          tags: ['推理优化'],
+          published_at: '2026-08-19T00:00:00Z',
+        },
+      ],
+    };
+
+    const octSignals = [1, 2, 3, 4, 5].map((n) => ({
+      ...SAMPLE_FROZEN_MONTHLY.signals[1]!,
+      id: `repo:oct-rev/proj-${n}`,
+      title_en: `oct-rev/proj-${n}`,
+      title_zh: `十月项目 #${n}`,
+      summary_zh: `十月项目摘要 #${n}`,
+    }));
+
+    const multiIndex: EditionIndex = {
+      ...SAMPLE_INDEX,
+      months: [
+        SAMPLE_INDEX.months[0]!, // 2026-12: open-source=5
+        { ...SAMPLE_INDEX.months[1]!, section_counts: { 'open-source': 1 } }, // 2026-11: open-source=1
+        {
+          period: '2026-10',
+          label: '2026 年 10 月',
+          frozen: true,
+          total_signals: 5,
+          path: 'editions/monthly/2026-10.json',
+          section_counts: { 'open-source': 5 },
+        },
+        {
+          period: '2026-08',
+          label: '2026 年 8 月',
+          frozen: true,
+          total_signals: 1,
+          path: 'editions/monthly/2026-08.json',
+          section_counts: { 'open-source': 1 },
+        },
+      ],
+    };
+
+    // Part A: Locked archive (API mode) shows total 12 items in toolbar hint and hides SOURCE/TAG strips
+    const lockedFetch = vi.fn(async (input: string | URL | Request) => {
+      const url = String(input);
+      if (url === '/api/vip/me') {
+        return new Response(
+          JSON.stringify({
+            authenticated: false,
+            tier: 'free',
+            isPro: false,
+            email: null,
+            maskedEmail: null,
+            founderNo: null,
+            activatedAt: null,
+            expiresAt: null,
+            hasApiToken: false,
+            alert: null,
+          }),
+          { status: 200 },
+        );
+      }
+      if (url === '/editions/monthly/2026-11.json') {
+        return new Response(JSON.stringify(SAMPLE_FROZEN_MONTHLY), { status: 200 });
+      }
+      if (url === '/api/archive/2026-10?section=open-source') {
+        return new Response(
+          JSON.stringify({
+            locked: true,
+            preview_limit: 3,
+            total_in_section: 5,
+            period: '2026-10',
+            label: '2026 年 10 月',
+            frozen: true,
+            section: 'open-source',
+            preview_signals: octSignals.slice(0, 3),
+          }),
+          { status: 200 },
+        );
+      }
+      return new Response('Not Found', { status: 404 });
+    });
+    vi.stubGlobal('fetch', lockedFetch);
+
+    const viewA = render(
+      <Workbench initialIndex={multiIndex} initialEdition={SAMPLE_MONTHLY} basePath="/" />,
+    );
+    const navA = screen.getByRole('navigation', { name: '主栏目导航' });
+    fireEvent.click(navA.querySelector('[data-section-id="open-source"]') as HTMLElement);
+    fireEvent.click(
+      screen.getByLabelText('栏目日期切换').querySelector('button[data-date-tab="archive"]')!,
+    );
+
+    await waitFor(() => {
+      expect(document.querySelector('[data-vip-gate="A"]')).toBeTruthy();
+    });
+
+    const toolbarHintA = document.querySelector('.vb-toolbar-hint')?.textContent ?? '';
+    expect(toolbarHintA).toContain('共 12 条（免费预览前 3 条）');
+    expect(toolbarHintA).not.toContain('共 3 条');
+    // Non-functional filter strips must be hidden while paywall is active
+    expect(document.querySelector('.vb-source-pills')).toBeNull();
+    expect(document.querySelector('.vb-tag-strip')).toBeNull();
+
+    // Opening VipPricingModal suppresses ⌘K global search and ArrowDown row navigation
+    fireEvent.click(within(document.querySelector('header.topbar') as HTMLElement).getByRole('button', { name: '获取 Pro' }));
+    expect(screen.getByRole('dialog', { name: 'JOMO Pro 会员与登录' })).toBeTruthy();
+    fireEvent.keyDown(document.body, { key: 'k', metaKey: true });
+    expect(screen.queryByRole('dialog', { name: '全局检索' })).toBeNull();
+    viewA.unmount();
+
+    // Part B: Pure-static mirror fallback (lockedPreview === null) uses honest preview label
+    const staticMirrorFetch = vi.fn(async (input: string | URL | Request) => {
+      const url = String(input);
+      if (url.endsWith('/editions/monthly/2026-11.json')) {
+        return new Response(JSON.stringify(SAMPLE_FROZEN_MONTHLY), { status: 200 });
+      }
+      return new Response('Not Found', { status: 404 });
+    });
+    vi.stubGlobal('fetch', staticMirrorFetch);
+
+    const viewB = render(
+      <Workbench initialIndex={multiIndex} initialEdition={SAMPLE_MONTHLY} basePath="/jomo-ai" />,
+    );
+    const navB = screen.getByRole('navigation', { name: '主栏目导航' });
+    fireEvent.click(navB.querySelector('[data-section-id="open-source"]') as HTMLElement);
+    fireEvent.click(
+      screen.getByLabelText('栏目日期切换').querySelector('button[data-date-tab="archive"]')!,
+    );
+    await waitFor(() => {
+      expect(document.querySelector('[data-vip-gate="A"]')).toBeTruthy();
+    });
+    const monthCountStatic = document.querySelector('.archive-month-count')?.textContent ?? '';
+    expect(monthCountStatic).toContain('公开月刊预览前 3 条 / 本栏归档共 12 条');
+    expect(monthCountStatic).not.toContain('当月共 12 条');
+    expect(document.querySelector('.vb-source-pills')).toBeNull();
+    expect(document.querySelector('.vb-tag-strip')).toBeNull();
+    viewB.unmount();
+
+    // Part C: Pro archive cross-month ⌘K search, VipToolsDrawer alert error & no package-pulse checkbox, logout clears toolsDrawerTab
+    let loggedOut = false;
+    const proFetch = vi.fn(async (input: string | URL | Request, init?: RequestInit) => {
+      const url = String(input);
+      if (url === '/api/vip/me') {
+        return new Response(
+          JSON.stringify({
+            authenticated: !loggedOut,
+            tier: loggedOut ? 'free' : 'pro_lifetime',
+            isPro: !loggedOut,
+            email: loggedOut ? null : 'pro@jomo.ai',
+            maskedEmail: loggedOut ? null : 'pr***@jomo.ai',
+            founderNo: loggedOut ? null : 5,
+            activatedAt: loggedOut ? null : '2026-12-01T00:00:00Z',
+            expiresAt: null,
+            hasApiToken: false,
+            alert: null,
+          }),
+          { status: 200 },
+        );
+      }
+      if (url === '/api/vip/logout' && init?.method === 'POST') {
+        loggedOut = true;
+        return new Response(JSON.stringify({ ok: true }), { status: 200 });
+      }
+      if (url === '/editions/monthly/2026-11.json') {
+        return new Response(JSON.stringify(SAMPLE_FROZEN_MONTHLY), { status: 200 });
+      }
+      if (url === '/api/archive/2026-10?section=open-source') {
+        return new Response(
+          JSON.stringify({ ...SAMPLE_FROZEN_MONTHLY, period: '2026-10', signals: octSignals, locked: false }),
+          { status: 200 },
+        );
+      }
+      if (url === '/api/archive/2026-08?section=open-source') {
+        return new Response(JSON.stringify({ ...augEdition, locked: false }), { status: 200 });
+      }
+      if (url.startsWith('/api/export?')) {
+        return new Response('# export ok', { status: 200 });
+      }
+      if (url === '/api/vip/alerts') {
+        return new Response(JSON.stringify({ error: '读取推送配置服务暂不可用' }), { status: 500 });
+      }
+      return new Response('Not Found', { status: 404 });
+    });
+    vi.stubGlobal('fetch', proFetch);
+
+    render(<Workbench initialIndex={multiIndex} initialEdition={SAMPLE_MONTHLY} basePath="/" />);
+    const navC = screen.getByRole('navigation', { name: '主栏目导航' });
+    fireEvent.click(navC.querySelector('[data-section-id="open-source"]') as HTMLElement);
+    await waitFor(() => {
+      expect(
+        screen.getByRole('group', { name: 'Pro 工作流工具' }).querySelector('.vip-mini-tag-gold'),
+      ).toBeNull();
+    });
+
+    // Enter Archive mode so all 4 months load into editionsByPeriod
+    fireEvent.click(
+      screen.getByLabelText('栏目日期切换').querySelector('button[data-date-tab="archive"]')!,
+    );
+    await waitFor(() => {
+      expect(document.querySelectorAll('.archive-month-group')).toHaveLength(4);
+    });
+
+    // Open ⌘K search and search for a 2026-08 signal -> must find it with period chip 2026-08 and navigate to it!
+    fireEvent.keyDown(document.body, { key: 'k', metaKey: true });
+    const searchDialog = screen.getByRole('dialog', { name: '全局检索' });
+    const searchInput = within(searchDialog).getByRole('searchbox') as HTMLInputElement;
+    fireEvent.input(searchInput, { target: { value: '历史八月专属稀疏引擎' } });
+
+    const hitBtn = within(searchDialog).getByRole('option');
+    expect(hitBtn.textContent).toContain('历史八月专属稀疏引擎');
+    expect(hitBtn.textContent).toContain('2026-08');
+    fireEvent.click(hitBtn);
+
+    const inspector = screen.getByLabelText('双语详情检视台');
+    expect(inspector.textContent).toContain('Historical Sparse KV');
+
+    // Open VipToolsDrawer -> Alerts tab -> surfaces fetchProAlerts error & omits 风向标 checkbox
+    fireEvent.click(within(screen.getByRole('group', { name: 'Pro 工作流工具' })).getByRole('button', { name: '推送订阅' }));
+    const toolsDrawer = screen.getByRole('dialog', { name: 'Pro 工作流控制台' });
+    await waitFor(() => {
+      expect(toolsDrawer.textContent).toContain('读取推送配置服务暂不可用');
+    });
+    const sectionsGroup = within(toolsDrawer).getByRole('group', { name: '关注栏目选择' });
+    expect(sectionsGroup.textContent).not.toContain('风向标');
+    expect(sectionsGroup.querySelectorAll('input[type="checkbox"]')).toHaveLength(7);
+
+    // While toolsDrawer is open, ⌘K does NOT open SearchModal
+    fireEvent.keyDown(document.body, { key: 'k', metaKey: true });
+    expect(screen.queryByRole('dialog', { name: '全局检索' })).toBeNull();
+
+    // Close toolsDrawer, open member modal, logout -> toolsDrawer stays closed and pro status reverts
+    fireEvent.click(within(toolsDrawer).getByRole('button', { name: '关闭工作流控制台' }));
+    expect(screen.queryByRole('dialog', { name: 'Pro 工作流控制台' })).toBeNull();
+    fireEvent.click(within(document.querySelector('header.topbar') as HTMLElement).getByRole('button', { name: '会员' }));
+    const memberDialog = screen.getByRole('dialog', { name: 'JOMO Pro 会员与登录' });
+    fireEvent.click(within(memberDialog).getByRole('button', { name: /退出登录/ }));
+    await waitFor(() => {
+      expect(within(document.querySelector('header.topbar') as HTMLElement).getByRole('button', { name: '获取 Pro' })).toBeTruthy();
+    });
+    expect(screen.queryByRole('dialog', { name: 'Pro 工作流控制台' })).toBeNull();
+  });
 });

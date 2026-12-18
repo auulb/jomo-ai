@@ -1,5 +1,6 @@
 import { randomInt } from 'node:crypto';
 import {
+  OTP_COOLDOWN_SECONDS,
   OTP_MAX_ATTEMPTS,
   OTP_TTL_SECONDS,
   isValidEmail,
@@ -8,7 +9,7 @@ import {
   type LogoutResponse,
   type OtpRequestResponse,
 } from '@shared/index';
-import { InMemoryEmailSender } from '@src/server/vip/email';
+import { InMemoryEmailSender, UnconfiguredEmailSender } from '@src/server/vip/email';
 import type { VipApiDeps } from '@src/server/vip/runtime';
 import {
   buildClearSessionCookieHeader,
@@ -56,8 +57,28 @@ export async function handleVipRequestOtp(
 
   const email = normalizeEmail(rawEmail);
   const nowDate = deps.clock.now();
+  const nowMs = nowDate.getTime();
   const nowIso = nowDate.toISOString();
-  const expiresAt = new Date(nowDate.getTime() + OTP_TTL_SECONDS * 1000).toISOString();
+
+  // Enforce per-email OTP send cooldown (60s) to prevent inbox flooding
+  const existingOtp = await deps.store.getOtpCode(email);
+  if (existingOtp) {
+    const createdMs = Date.parse(existingOtp.createdAt);
+    const elapsedMs = nowMs - createdMs;
+    const cooldownMs = OTP_COOLDOWN_SECONDS * 1000;
+    if (Number.isFinite(createdMs) && elapsedMs >= 0 && elapsedMs < cooldownMs) {
+      const retryAfterSeconds = Math.max(1, Math.ceil((cooldownMs - elapsedMs) / 1000));
+      return errorResponse(
+        429,
+        `验证码发送过于频繁，请 ${retryAfterSeconds} 秒后再试`,
+        'OTP_COOLDOWN',
+        { retryAfterSeconds },
+        { 'Retry-After': String(retryAfterSeconds) },
+      );
+    }
+  }
+
+  const expiresAt = new Date(nowMs + OTP_TTL_SECONDS * 1000).toISOString();
 
   const otpCode = generateSixDigitOtp();
   const codeHash = hashOtpCode(email, otpCode);
@@ -69,15 +90,24 @@ export async function handleVipRequestOtp(
     nowIso,
   });
 
-  const sender = deps.emailSender ?? new InMemoryEmailSender(() => nowIso);
-  const sendResult = await sender.send({
-    to: email,
-    subject: `JOMO 登录验证码：${otpCode}`,
-    text: `您正在登录 JOMO AI 追踪，本次 6 位一次性验证码为：${otpCode}\n\n验证码 15 分钟内有效，请勿向他人泄露。如非本人操作，请忽略此邮件。`,
-    html: `<div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;max-width:480px;margin:0 auto;padding:24px;color:#111827;"><h2 style="margin:0 0 12px;font-size:18px;">JOMO 登录验证码</h2><p style="margin:0 0 16px;font-size:14px;color:#4b5563;">您正在使用邮箱免密登录 JOMO，本次 6 位一次性验证码为：</p><div style="font-size:28px;font-weight:700;letter-spacing:6px;padding:14px 18px;background:#fefce8;border:1px solid #f59e0b;border-radius:8px;text-align:center;color:#171104;">${otpCode}</div><p style="margin:16px 0 0;font-size:12px;color:#6b7280;">验证码 15 分钟内有效（最多尝试 5 次），如非本人操作请忽略。</p></div>`,
-  });
+  const sender =
+    deps.emailSender ??
+    (deps.isProduction ? new UnconfiguredEmailSender() : new InMemoryEmailSender(() => nowIso));
+  let sendResult: { ok: boolean; error?: string };
+  try {
+    sendResult = await sender.send({
+      to: email,
+      subject: `JOMO 登录验证码：${otpCode}`,
+      text: `您正在登录 JOMO AI 追踪，本次 6 位一次性验证码为：${otpCode}\n\n验证码 15 分钟内有效，请勿向他人泄露。如非本人操作，请忽略此邮件。`,
+      html: `<div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;max-width:480px;margin:0 auto;padding:24px;color:#111827;"><h2 style="margin:0 0 12px;font-size:18px;">JOMO 登录验证码</h2><p style="margin:0 0 16px;font-size:14px;color:#4b5563;">您正在使用邮箱免密登录 JOMO，本次 6 位一次性验证码为：</p><div style="font-size:28px;font-weight:700;letter-spacing:6px;padding:14px 18px;background:#fefce8;border:1px solid #f59e0b;border-radius:8px;text-align:center;color:#171104;">${otpCode}</div><p style="margin:16px 0 0;font-size:12px;color:#6b7280;">验证码 15 分钟内有效（最多尝试 5 次），如非本人操作请忽略。</p></div>`,
+    });
+  } catch (err) {
+    sendResult = { ok: false, error: err instanceof Error ? err.message : 'Email send error' };
+  }
 
   if (!sendResult.ok) {
+    // Roll back persisted OTP so failed sends never leave lingering codes or trigger cooldown
+    await deps.store.deleteOtpCode(email);
     return errorResponse(
       502,
       '验证码邮件发送失败，请稍后重试',
@@ -142,17 +172,7 @@ export async function handleVipVerifyOtp(
     return errorResponse(400, '验证码错误，请重试', 'INVALID_OTP');
   }
 
-  let account = await deps.store.getAccountByEmail(email);
-  if (!account) {
-    account = await deps.store.upsertAccount({
-      email,
-      tier: 'free',
-      founderNo: null,
-      activatedAt: null,
-      expiresAt: null,
-      apiTokenHash: null,
-    });
-  }
+  const account = await deps.store.ensureAccountExists(email);
 
   const alert = await deps.store.getAlertSubscription(account.email);
   const sessionToken = signSessionToken(

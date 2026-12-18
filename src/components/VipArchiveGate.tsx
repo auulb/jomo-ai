@@ -1,5 +1,9 @@
 import { useState } from 'preact/hooks';
-import type { RedeemResponse } from '@shared/index';
+import {
+  ANNUAL_PRICE_CNY,
+  LIFETIME_PRICE_CNY,
+  type RedeemResponse,
+} from '@shared/index';
 import type { VipModalTab } from './VipPricingModal';
 import { CrownIcon } from './VipProButton';
 
@@ -69,7 +73,7 @@ export function VipArchiveGate({
             class="vip-btn-gold vip-btn-gold--lg"
             onClick={() => onOpenModal('upgrade')}
           >
-            <CrownIcon /> 开通 Pro 解锁（年付 ¥49 · 终身 ¥129）
+            <CrownIcon /> 开通 Pro 解锁（年付 ¥{ANNUAL_PRICE_CNY} · 终身 ¥{LIFETIME_PRICE_CNY}）
           </button>
           <button type="button" class="vip-btn-ghost" onClick={() => onOpenModal('login')}>
             已开通？邮箱登录

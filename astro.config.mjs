@@ -56,6 +56,14 @@ function prepareVercelIncludeFiles() {
   return listRelativeFiles(PRIVATE_ARCHIVES_DIR, ROOT_DIR);
 }
 
+function prepareVercelExcludeFiles() {
+  if (!IS_VERCEL) return [];
+  return [
+    ...listRelativeFiles(path.join(ROOT_DIR, 'data'), ROOT_DIR),
+    ...listRelativeFiles(path.join(ROOT_DIR, 'fixtures'), ROOT_DIR),
+  ];
+}
+
 function jomoEditionsAndApiIntegration() {
   return {
     name: 'jomo-editions-and-api',
@@ -81,7 +89,15 @@ function jomoEditionsAndApiIntegration() {
             next();
             return;
           }
-          const relPath = decodeURIComponent(match[1]).replace(/^\/+/, '');
+          let relPath;
+          try {
+            relPath = decodeURIComponent(match[1]).replace(/^\/+/, '');
+          } catch {
+            res.statusCode = 400;
+            res.setHeader('Content-Type', 'application/json; charset=utf-8');
+            res.end(JSON.stringify({ error: 'Invalid URI encoding' }));
+            return;
+          }
           const sourceDir = getSourceEditionsDir();
 
           // Mirror production public/private archive tiering in local dev:
@@ -133,6 +149,7 @@ function jomoEditionsAndApiIntegration() {
 }
 
 const vercelIncludeFiles = prepareVercelIncludeFiles();
+const vercelExcludeFiles = prepareVercelExcludeFiles();
 
 export default defineConfig({
   site: SITE_URL,
@@ -142,6 +159,7 @@ export default defineConfig({
     ? {
         adapter: vercel({
           includeFiles: vercelIncludeFiles,
+          excludeFiles: vercelExcludeFiles,
         }),
       }
     : {}),

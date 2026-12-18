@@ -4,6 +4,7 @@ import type { VipApiDeps } from '@src/server/vip/runtime';
 import {
   buildSessionCookieHeader,
   buildVipMeResponse,
+  resolveAuthenticatedAccount,
   signSessionToken,
 } from '@src/server/vip/session';
 import { errorResponse, jsonResponse, readJsonBody } from './http';
@@ -36,6 +37,20 @@ export async function handleVipRedeem(request: Request, deps: VipApiDeps): Promi
   const email = normalizeEmail(rawEmail);
   const nowDate = deps.clock.now();
   const nowIso = nowDate.toISOString();
+
+  // Prevent Account Takeover: if an account already exists for `email`,
+  // require an active Cookie session belonging to that exact email before redeeming.
+  const existingAccount = await deps.store.getAccountByEmail(email);
+  if (existingAccount) {
+    const auth = await resolveAuthenticatedAccount(request, deps);
+    if (!auth.authenticated || auth.authMethod !== 'cookie' || auth.account?.email !== email) {
+      return errorResponse(
+        403,
+        '该邮箱已存在 JOMO 账号，请先通过邮箱验证码登录后再使用兑换码续费或升级',
+        'EXISTING_ACCOUNT_LOGIN_REQUIRED',
+      );
+    }
+  }
 
   const claimed = await redeemCodeOrder(
     { email, code: rawCode },
