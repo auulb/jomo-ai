@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import {
   CONTROLLED_TAGS,
-  REPO_URL,
   SECTIONS,
   SECTION_MAP,
   validateEdition,
@@ -12,7 +11,7 @@ import {
   type SectionId,
   type Signal,
 } from '@shared/index';
-import { MoonIcon, SearchIcon, SunIcon } from './Icons';
+import { JomoLogo, MoonIcon, SearchIcon, SunIcon } from './Icons';
 
 export interface WorkbenchProps {
   initialIndex: EditionIndex;
@@ -208,7 +207,7 @@ export function Workbench({ initialIndex, initialEdition, basePath }: WorkbenchP
   const [edition, setEdition] = useState<Edition>(initialEdition);
   const [loadingEdition, setLoadingEdition] = useState<boolean>(false);
   const [loadError, setLoadError] = useState<string | null>(null);
-  const [activeSection, setActiveSection] = useState<'all' | SectionId>('all');
+  const [activeSection, setActiveSection] = useState<'discover' | SectionId>('discover');
   const [sortBy, setSortBy] = useState<SortMode>('delta');
   const [activeTag, setActiveTag] = useState<ControlledTag | null>(null);
   const [showAllTags, setShowAllTags] = useState<boolean>(false);
@@ -309,7 +308,7 @@ export function Workbench({ initialIndex, initialEdition, basePath }: WorkbenchP
   const visibleSignals = useMemo(() => {
     if (isPackagePulse) return [];
     const bySection =
-      activeSection === 'all'
+      activeSection === 'discover'
         ? edition.signals
         : edition.signals.filter((s) => s.section === activeSection);
     const byTag = activeTag
@@ -340,13 +339,13 @@ export function Workbench({ initialIndex, initialEdition, basePath }: WorkbenchP
     }
   }, [searchOpen]);
 
-  const handleSelectSection = (sectionId: 'all' | SectionId) => {
+  const handleSelectSection = (sectionId: 'discover' | SectionId) => {
     setActiveSection(sectionId);
     setDrawerOpen(false);
   };
 
   const handleSelectSearchHit = (sig: Signal) => {
-    if (activeSection !== 'all' && activeSection !== sig.section) {
+    if (activeSection !== 'discover' && activeSection !== sig.section) {
       setActiveSection(sig.section);
     }
     if (activeTag && !sig.tags.includes(activeTag)) {
@@ -429,42 +428,52 @@ export function Workbench({ initialIndex, initialEdition, basePath }: WorkbenchP
   const totalSourceCount =
     initialIndex.health_summary?.total_count ?? initialIndex.source_health.length;
   const hasHealthWarning = failedCount > 0 || degradedCount > 0 || healthyCount < totalSourceCount;
-  const activeSecMeta = activeSection === 'all' ? null : SECTION_MAP[activeSection];
-  const formattedUpdateTime = initialIndex.updated_at.slice(0, 16).replace('T', ' ');
+  const activeSecMeta = activeSection === 'discover' ? null : SECTION_MAP[activeSection];
 
   const isHistoricalView =
     edition.frozen || edition.period !== initialIndex.latest_month;
   const kpiHealthyCount = isHistoricalView ? edition.meta.stats.healthy_sources : healthyCount;
   const kpiTotalSources = isHistoricalView ? edition.meta.stats.total_sources : totalSourceCount;
+  const kpiHasHealthWarning = isHistoricalView
+    ? kpiHealthyCount < kpiTotalSources
+    : hasHealthWarning;
 
   const kpis = [
     {
       label: '当期收录去重',
       value: `${edition.meta.stats.total_signals}`,
-      sub: `本月增长榜 · ${edition.period}${edition.frozen ? ' · 已冻结' : ''}`,
+      sub: `${edition.period}${edition.frozen ? ' · 已冻结' : ' · 当月实时'}`,
       tone: 'accent',
+      healthDot: false,
+      healthWarn: false,
     },
     {
       label: '覆盖来源网站',
       value: `${edition.meta.stats.covered_sources}`,
       sub: '真实原生指标 · 无合成评分',
       tone: 'teal',
+      healthDot: false,
+      healthWarn: false,
     },
     {
       label: isHistoricalView ? '当期覆盖数据源' : '覆盖正常数据源',
       value: `${kpiHealthyCount} / ${kpiTotalSources}`,
       sub: isHistoricalView
         ? '历史归档快照统计'
-        : kpiHealthyCount === kpiTotalSources
-          ? '全部启用源健康'
-          : '部分源异常已隔离',
-      tone: kpiHealthyCount === kpiTotalSources ? 'accent' : 'amber',
+        : kpiHasHealthWarning
+          ? '部分源异常已隔离'
+          : '全部启用源健康',
+      tone: kpiHasHealthWarning ? 'amber' : 'accent',
+      healthDot: true,
+      healthWarn: kpiHasHealthWarning,
     },
     {
       label: '最近更新时间',
       value: loadingEdition ? '加载中…' : edition.generated_at.slice(5, 16).replace('T', ' '),
       sub: `北京时间 · 同源路径 ${buildEditionUrl(basePath, 'editions/')}`,
       tone: 'amber',
+      healthDot: false,
+      healthWarn: false,
     },
   ];
 
@@ -477,62 +486,84 @@ export function Workbench({ initialIndex, initialEdition, basePath }: WorkbenchP
 
   const selectedDelta = selectedSignal ? formatPrimaryDelta(selectedSignal) : null;
 
+  const periodPickerNode = (
+    <div class="period-picker" aria-label="周期切换">
+      {useYearGroupedSelect ? (
+        <select
+          class="period-select"
+          aria-label="选择历史自然月"
+          value={selectedMonth}
+          onChange={(e) => handleSelectMonth((e.target as HTMLSelectElement).value)}
+        >
+          {monthsByYear.map((group) => (
+            <optgroup key={group.year} label={`${group.year} 年`}>
+              {group.items.map((m) => (
+                <option key={m.period} value={m.period}>
+                  {m.label}
+                  {m.frozen ? ' · 已冻结' : ''}
+                </option>
+              ))}
+            </optgroup>
+          ))}
+        </select>
+      ) : (
+        initialIndex.months.map((m) => (
+          <button
+            key={m.period}
+            type="button"
+            class={`period-pill ${selectedMonth === m.period ? 'is-active' : ''}`}
+            onClick={() => handleSelectMonth(m.period)}
+            title={m.frozen ? `${m.label}（已冻结只读归档）` : `${m.label}（当月实时累计）`}
+          >
+            {m.period}
+            {m.frozen ? ' · 归档' : ''}
+          </button>
+        ))
+      )}
+    </div>
+  );
+
   return (
     <div class="jomo-app">
       <header class="topbar">
         <div class="topbar-inner">
-          <a class="brand" href={buildHomeUrl(basePath)}>
-            <span class="brand-mark">J</span>
+          <a
+            class="brand"
+            href={buildHomeUrl(basePath)}
+            onClick={(e) => {
+              if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
+                e.preventDefault();
+                handleSelectSection('discover');
+              }
+            }}
+          >
+            <JomoLogo />
             <span class="brand-name">JOMO</span>
-            <span class="brand-sub">错过AI不焦虑 · $0/月静态追踪</span>
           </a>
 
-          <nav class="edition-tabs" aria-label="榜单视图">
+          <nav class="top-nav" aria-label="主栏目导航">
             <button
               type="button"
-              class="edition-tab is-active"
-              onClick={() => handleSelectMonth(selectedMonth || initialIndex.latest_month)}
+              data-section-id="discover"
+              class={`top-nav-tab ${activeSection === 'discover' ? 'is-active' : ''}`}
+              aria-current={activeSection === 'discover' ? 'page' : undefined}
+              onClick={() => handleSelectSection('discover')}
             >
-              本月增长榜
+              发现
             </button>
-          </nav>
-
-          <div class="period-picker" aria-label="周期切换">
-            {useYearGroupedSelect ? (
-              <select
-                class="period-select"
-                aria-label="选择历史自然月"
-                value={selectedMonth}
-                onChange={(e) => handleSelectMonth((e.target as HTMLSelectElement).value)}
+            {SECTIONS.map((sec) => (
+              <button
+                key={sec.id}
+                type="button"
+                data-section-id={sec.id}
+                class={`top-nav-tab ${activeSection === sec.id ? 'is-active' : ''}`}
+                aria-current={activeSection === sec.id ? 'page' : undefined}
+                onClick={() => handleSelectSection(sec.id)}
               >
-                {monthsByYear.map((group) => (
-                  <optgroup key={group.year} label={`${group.year} 年`}>
-                    {group.items.map((m) => (
-                      <option key={m.period} value={m.period}>
-                        {m.label}
-                        {m.frozen ? ' · 已冻结' : ''}
-                      </option>
-                    ))}
-                  </optgroup>
-                ))}
-              </select>
-            ) : (
-              initialIndex.months.map((m) => (
-                <button
-                  key={m.period}
-                  type="button"
-                  class={`period-pill ${selectedMonth === m.period ? 'is-active' : ''}`}
-                  onClick={() => handleSelectMonth(m.period)}
-                  title={m.frozen ? `${m.label}（已冻结只读归档）` : `${m.label}（当月实时累计）`}
-                >
-                  {m.period}
-                  {m.frozen ? ' · 归档' : ''}
-                </button>
-              ))
-            )}
-          </div>
-
-          <div class="topbar-spacer" />
+                {sec.name}
+              </button>
+            ))}
+          </nav>
 
           <div class="topbar-actions">
             <button
@@ -556,140 +587,12 @@ export function Workbench({ initialIndex, initialEdition, basePath }: WorkbenchP
             >
               {theme === 'dark' ? <SunIcon /> : <MoonIcon />}
             </button>
-
-            <a
-              class="cta-pill"
-              href={REPO_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <span>GitHub</span>
-              <span aria-hidden="true">↗</span>
-            </a>
           </div>
         </div>
       </header>
 
       <main class={`vb-shell ${isPackagePulse ? 'vb-shell--wide' : ''}`}>
-        {/* Mobile Horizontal-Scroll Section Pill Strip (< 960px) */}
-        <nav class="vb-mobile-sections" aria-label="移动端栏目切换">
-          <button
-            type="button"
-            class={`vb-mobile-pill ${activeSection === 'all' ? 'is-active' : ''}`}
-            onClick={() => handleSelectSection('all')}
-          >
-            <span>全部飙升总榜</span>
-            <span class="vb-mobile-pill-cnt mono">{edition.signals.length}</span>
-          </button>
-          {SECTIONS.map((sec) => {
-            const count =
-              sec.id === 'package-pulse'
-                ? edition.packages.pypi.length + edition.packages.npm.length
-                : edition.signals.filter((s) => s.section === sec.id).length;
-            return (
-              <button
-                key={sec.id}
-                type="button"
-                class={`vb-mobile-pill ${activeSection === sec.id ? 'is-active' : ''}`}
-                onClick={() => handleSelectSection(sec.id)}
-              >
-                <span>{sec.name}</span>
-                <span class="vb-mobile-pill-cnt mono">{count}</span>
-              </button>
-            );
-          })}
-        </nav>
-
-        {/* Left Navigation Rail: 全部飙升总榜 + 9 大 Section 双行卡片 */}
-        <aside class="vb-rail" aria-label="栏目与来源站点导航">
-          <div class="vb-rail-title">SECTIONS · 点击来源直达官网 ↗</div>
-
-          <div
-            class={`vb-nav-card ${activeSection === 'all' ? 'is-active' : ''}`}
-            data-section-id="all"
-            role="button"
-            tabIndex={0}
-            onClick={() => handleSelectSection('all')}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                handleSelectSection('all');
-              }
-            }}
-          >
-            <div class="vb-nav-top">
-              <span>全部飙升总榜</span>
-              <span class="vb-nav-cnt">{edition.signals.length}</span>
-            </div>
-            <div class="vb-nav-sites">9 大栏目去重归集 · JOMO Score 混排</div>
-          </div>
-
-          {SECTIONS.map((sec) => {
-            const count =
-              sec.id === 'package-pulse'
-                ? edition.packages.pypi.length + edition.packages.npm.length
-                : edition.signals.filter((s) => s.section === sec.id).length;
-
-            return (
-              <div
-                key={sec.id}
-                class={`vb-nav-card ${activeSection === sec.id ? 'is-active' : ''}`}
-                data-section-id={sec.id}
-                role="button"
-                tabIndex={0}
-                onClick={() => handleSelectSection(sec.id)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    handleSelectSection(sec.id);
-                  }
-                }}
-              >
-                <div class="vb-nav-top">
-                  <span>{sec.name}</span>
-                  <span class="vb-nav-cnt">{count}</span>
-                </div>
-                <div class="vb-nav-sites">
-                  {sec.sites.map((site, idx) => (
-                    <span key={site.url}>
-                      {idx > 0 && <span class="vb-site-sep"> · </span>}
-                      <a
-                        class="vb-site-link"
-                        href={site.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        onClick={(e) => e.stopPropagation()}
-                        title={`新标签页打开 ${site.name}`}
-                      >
-                        {site.name}↗
-                      </a>
-                    </span>
-                  ))}
-                </div>
-              </div>
-            );
-          })}
-
-          <div class="vb-rail-health">
-            <div class="vb-rail-health-row">
-              <span
-                class="health-dot-item"
-                title={
-                  hasHealthWarning
-                    ? `正常 ${healthyCount} / 总计 ${totalSourceCount}（降级 ${degradedCount}，失败 ${failedCount}）`
-                    : `全部 ${totalSourceCount} 个数据源状态正常`
-                }
-              >
-                <span class={`dot ${hasHealthWarning ? 'dot--warn' : ''}`} />
-                {healthyCount}/{totalSourceCount} 源正常
-              </span>
-              <span class="mono">{theme === 'dark' ? '黑夜' : '白天'}</span>
-            </div>
-            <span class="mono">{formattedUpdateTime}</span>
-          </div>
-        </aside>
-
-        {/* Center Column: Context Banner + 4-Col Corner-Bracket ┌ KPIs + Dense Signal Table */}
+        {/* Main Column: Context Banner + 4-Col Corner-Bracket ┌ KPIs + Wide Signal Table */}
         <section class="vb-center" aria-label="当期指标与信号列表">
           {loadError && (
             <div class="notice-strip notice-strip--frozen" role="alert">
@@ -719,7 +622,14 @@ export function Workbench({ initialIndex, initialEdition, basePath }: WorkbenchP
                 <div class="kpi-label">{kpi.label}</div>
                 <div class={`kpi-value kpi-value--${kpi.tone}`}>{kpi.value}</div>
                 <div class="kpi-sub" title={kpi.sub}>
-                  {kpi.sub}
+                  {kpi.healthDot ? (
+                    <span class="health-dot-item">
+                      <span class={`dot ${kpi.healthWarn ? 'dot--warn' : ''}`} />
+                      <span>{kpi.sub}</span>
+                    </span>
+                  ) : (
+                    kpi.sub
+                  )}
                 </div>
               </div>
             ))}
@@ -729,26 +639,11 @@ export function Workbench({ initialIndex, initialEdition, basePath }: WorkbenchP
             <div class="vb-table-card">
               <div class="vb-table-toolbar">
                 <div>
-                  <strong class="vb-toolbar-title">生态风向标 · PyPI &amp; npm 核心包脉搏</strong>
+                  <strong class="vb-toolbar-title">风向标 · PyPI &amp; npm 核心包脉搏</strong>
                   <span class="vb-toolbar-hint">日均下载量与周期环比增速</span>
                 </div>
+                <div class="vb-toolbar-controls">{periodPickerNode}</div>
               </div>
-              {activeSecMeta && (
-                <div class="vb-source-strip" aria-label="本栏来源站点直达">
-                  <span class="mono">本栏数据源直达:</span>
-                  {activeSecMeta.sites.map((site) => (
-                    <a
-                      key={site.url}
-                      class="chip chip--link"
-                      href={site.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      {site.name} ↗
-                    </a>
-                  ))}
-                </div>
-              )}
               <div class="pkg-dual">
                 <div class="pkg-col">
                   <div class="pkg-col-head">
@@ -815,56 +710,42 @@ export function Workbench({ initialIndex, initialEdition, basePath }: WorkbenchP
               <div class="vb-table-toolbar">
                 <div>
                   <strong class="vb-toolbar-title">
-                    {activeSection === 'all' ? '跨栏目全量飙升总榜' : activeSecMeta?.name}
+                    {activeSection === 'discover' ? '发现' : activeSecMeta?.name}
                   </strong>
                   <span class="vb-toolbar-hint">
                     共 {visibleSignals.length} 条 · 点标题新开原文，点行空白或 ↑/↓ 切右侧检视
                   </span>
                 </div>
-                <div class="vb-sort-group" role="group" aria-label="排序方式">
-                  <button
-                    type="button"
-                    class={`vb-sort-btn ${sortBy === 'delta' ? 'is-active' : ''}`}
-                    aria-pressed={sortBy === 'delta' ? 'true' : 'false'}
-                    onClick={() => setSortBy('delta')}
-                  >
-                    原生增量
-                  </button>
-                  <button
-                    type="button"
-                    class={`vb-sort-btn ${sortBy === 'total' ? 'is-active' : ''}`}
-                    aria-pressed={sortBy === 'total' ? 'true' : 'false'}
-                    onClick={() => setSortBy('total')}
-                  >
-                    当前总量
-                  </button>
-                  <button
-                    type="button"
-                    class={`vb-sort-btn ${sortBy === 'recent' ? 'is-active' : ''}`}
-                    aria-pressed={sortBy === 'recent' ? 'true' : 'false'}
-                    onClick={() => setSortBy('recent')}
-                  >
-                    最新发布
-                  </button>
+                <div class="vb-toolbar-controls">
+                  {periodPickerNode}
+                  <div class="vb-sort-group" role="group" aria-label="排序方式">
+                    <button
+                      type="button"
+                      class={`vb-sort-btn ${sortBy === 'delta' ? 'is-active' : ''}`}
+                      aria-pressed={sortBy === 'delta' ? 'true' : 'false'}
+                      onClick={() => setSortBy('delta')}
+                    >
+                      原生增量
+                    </button>
+                    <button
+                      type="button"
+                      class={`vb-sort-btn ${sortBy === 'total' ? 'is-active' : ''}`}
+                      aria-pressed={sortBy === 'total' ? 'true' : 'false'}
+                      onClick={() => setSortBy('total')}
+                    >
+                      当前总量
+                    </button>
+                    <button
+                      type="button"
+                      class={`vb-sort-btn ${sortBy === 'recent' ? 'is-active' : ''}`}
+                      aria-pressed={sortBy === 'recent' ? 'true' : 'false'}
+                      onClick={() => setSortBy('recent')}
+                    >
+                      最新发布
+                    </button>
+                  </div>
                 </div>
               </div>
-
-              {activeSecMeta && (
-                <div class="vb-source-strip" aria-label="本栏来源站点直达">
-                  <span class="mono">本栏数据源直达:</span>
-                  {activeSecMeta.sites.map((site) => (
-                    <a
-                      key={site.url}
-                      class="chip chip--link"
-                      href={site.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      {site.name} ↗
-                    </a>
-                  ))}
-                </div>
-              )}
 
               <div class="vb-tag-strip" aria-label="受控主题标签筛选">
                 <span class="mono vb-tag-label">TAG:</span>
@@ -963,7 +844,7 @@ export function Workbench({ initialIndex, initialEdition, basePath }: WorkbenchP
                             >
                               {sig.primary_metric.source} ↗
                             </a>
-                            {activeSection === 'all' && <span class="chip">{secMeta.name}</span>}
+                            {activeSection === 'discover' && <span class="chip">{secMeta.name}</span>}
                             {sig.is_newborn_month && (
                               <span class="chip chip--new">本月新发</span>
                             )}
@@ -1020,10 +901,6 @@ export function Workbench({ initialIndex, initialEdition, basePath }: WorkbenchP
                             {delta.main}
                           </div>
                           <div class="delta-sub">{delta.sub}</div>
-                        </div>
-
-                        <div class="vb-list-score">
-                          <span class="score-pill">{sig.primary_metric.source}</span>
                         </div>
                       </div>
                     );
@@ -1114,14 +991,16 @@ export function Workbench({ initialIndex, initialEdition, basePath }: WorkbenchP
               </p>
             </div>
 
-            <div class="vb-score-box">
-              <div class="vb-score-head">
+            <div class="vb-metric-box">
+              <div class="vb-metric-row">
                 <strong>
                   原生热度 · <span class="mono">{selectedSignal.primary_metric.source}</span>
                 </strong>
-                <span class="mono delta-sub">{selectedDelta.main}</span>
+                <span class={selectedDelta.isEvent ? 'delta-val delta-val--event' : 'delta-val'}>
+                  {selectedDelta.main}
+                </span>
               </div>
-              <div class="vb-score-head">
+              <div class="vb-metric-row">
                 <span>
                   {selectedDelta.isEvent ? '事件类型：' : '观测区间：'}
                   <strong class="mono">
@@ -1134,6 +1013,13 @@ export function Workbench({ initialIndex, initialEdition, basePath }: WorkbenchP
                   </span>
                 )}
               </div>
+              {selectedSignal.primary_metric.appearances && (
+                <div class="vb-metric-row">
+                  <span class="delta-sub">
+                    历史观测记录 · 上榜 {selectedSignal.primary_metric.appearances} 天
+                  </span>
+                </div>
+              )}
             </div>
 
             <div>
@@ -1170,7 +1056,7 @@ export function Workbench({ initialIndex, initialEdition, basePath }: WorkbenchP
                       type="button"
                       class="vb-source-item vb-source-item--btn"
                       onClick={() => {
-                        setActiveSection('all');
+                        setActiveSection(rel.section);
                         if (activeTag && !rel.tags.includes(activeTag)) {
                           setActiveTag(null);
                         }
@@ -1209,24 +1095,6 @@ export function Workbench({ initialIndex, initialEdition, basePath }: WorkbenchP
           </>
         )}
       </main>
-
-      <footer class="site-footer">
-        <div class="site-footer-left">
-          <span>JOMO 错过AI不焦虑 · 纯静态零外链构建，国内免代理直连</span>
-          <span class="site-footer-sep" aria-hidden="true">·</span>
-          <span>高校校园网 IPv6 直连更佳；点击原文外链前往海外源站时按需使用网络工具。</span>
-        </div>
-        <div class="site-footer-right">
-          <a
-            class="site-footer-link"
-            href={REPO_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            GitHub 仓库 ↗
-          </a>
-        </div>
-      </footer>
 
       {searchOpen && (
         <div
