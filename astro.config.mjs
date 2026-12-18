@@ -18,8 +18,9 @@ function resolveEditionsSourceDir() {
   const candidates = [];
   if (process.env.JOMO_DATA_DIR) {
     candidates.push(path.resolve(process.env.JOMO_DATA_DIR, 'editions'));
+  } else {
+    candidates.push(path.resolve(ROOT_DIR, 'data', 'editions'));
   }
-  candidates.push(path.resolve(ROOT_DIR, 'data', 'editions'));
   candidates.push(path.resolve(ROOT_DIR, 'fixtures', 'editions'));
 
   for (const dir of candidates) {

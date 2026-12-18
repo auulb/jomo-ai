@@ -18,8 +18,9 @@ export function resolveEditionsDir(rootDir = process.cwd()): string {
   const candidates: string[] = [];
   if (process.env.JOMO_DATA_DIR) {
     candidates.push(path.resolve(process.env.JOMO_DATA_DIR, 'editions'));
+  } else {
+    candidates.push(path.resolve(rootDir, 'data', 'editions'));
   }
-  candidates.push(path.resolve(rootDir, 'data', 'editions'));
   candidates.push(path.resolve(rootDir, 'fixtures', 'editions'));
 
   for (const dir of candidates) {
