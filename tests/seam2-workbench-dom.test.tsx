@@ -101,9 +101,9 @@ describe('Seam 2b: Variant B Workbench DOM interactions', () => {
     expect(discoverBtn.classList.contains('is-active')).toBe(true);
     expect(discoverBtn.getAttribute('aria-current')).toBe('page');
 
-    // Main column: 4 corner-bracket KPI cards
-    const kpiCards = document.querySelectorAll('.kpi-card');
-    expect(kpiCards).toHaveLength(4);
+    // KPI bar is strictly reserved for the last tab (风向标); 发现 has 0 KPI cards
+    expect(document.querySelectorAll('.kpi-card')).toHaveLength(0);
+    expect(document.querySelector('.dsh-hero')).toBeTruthy();
 
     // Right sticky bilingual inspector shows top signal with native metric & multi-source telemetry (zero score bar)
     const inspector = screen.getByLabelText('双语详情检视台');
@@ -910,8 +910,8 @@ describe('Seam 2b: Variant B Workbench DOM interactions', () => {
     expect(document.documentElement.getAttribute('data-theme')).toBe('light');
   });
 
-  it('renders transparent source health KPI (#3) and status dot for healthy vs degraded sources', () => {
-    // 1. All healthy sources
+  it('renders transparent source health KPI (#3) and status dot exclusively on the last tab (风向标) for healthy vs degraded sources', () => {
+    // 1. All healthy sources — absent on 发现 & 开源飙升, present only on 风向标 (last tab)
     const healthyView = render(
       <Workbench
         initialIndex={SAMPLE_INDEX}
@@ -919,7 +919,14 @@ describe('Seam 2b: Variant B Workbench DOM interactions', () => {
         basePath="/jomo-ai"
       />,
     );
+    expect(document.querySelectorAll('.kpi-card')).toHaveLength(0);
+    const healthyNav = screen.getByRole('navigation', { name: '主栏目导航' });
+    fireEvent.click(healthyNav.querySelector('[data-section-id="open-source"]') as HTMLElement);
+    expect(document.querySelectorAll('.kpi-card')).toHaveLength(0);
+
+    fireEvent.click(healthyNav.querySelector('[data-section-id="package-pulse"]') as HTMLElement);
     const healthyKpis = document.querySelectorAll('.kpi-card');
+    expect(healthyKpis).toHaveLength(4);
     expect(healthyKpis[2]?.textContent).toContain('4 / 4');
     expect(healthyKpis[2]?.textContent).toContain('全部启用源健康');
     const okDot = healthyKpis[2]?.querySelector('.dot') as HTMLElement;
@@ -927,7 +934,7 @@ describe('Seam 2b: Variant B Workbench DOM interactions', () => {
     expect(okDot.classList.contains('dot--warn')).toBe(false);
     healthyView.unmount();
 
-    // 2. Partial source failure reflected via health_summary -> warns with dot--warn
+    // 2. Partial source failure reflected via health_summary -> warns with dot--warn on 风向标
     const degradedIndex: EditionIndex = {
       ...SAMPLE_INDEX,
       source_health: SAMPLE_INDEX.source_health.map((h, idx) =>
@@ -956,7 +963,10 @@ describe('Seam 2b: Variant B Workbench DOM interactions', () => {
         basePath="/jomo-ai"
       />,
     );
+    const degradedNav = screen.getByRole('navigation', { name: '主栏目导航' });
+    fireEvent.click(degradedNav.querySelector('[data-section-id="package-pulse"]') as HTMLElement);
     const degradedKpis = document.querySelectorAll('.kpi-card');
+    expect(degradedKpis).toHaveLength(4);
     expect(degradedKpis[2]?.textContent).toContain('3 / 4');
     expect(degradedKpis[2]?.textContent).toContain('部分源异常已隔离');
     const warnDot = degradedKpis[2]?.querySelector('.dot') as HTMLElement;
@@ -1111,22 +1121,19 @@ describe('Seam 2b: Variant B Workbench DOM interactions', () => {
       />,
     );
 
-    // 1. Default landing view is 发现 with 4 real KPI cards and multi-column per-website grid (zero mixed flat list)
+    // 1. Default landing view is minimalist dsh.so 发现: centered search Hero + frameless 3-col per-website grid (zero KPI cards, zero mixed flat list)
     const discoverGrid = document.querySelector('.discover-grid') as HTMLElement;
     expect(discoverGrid).toBeTruthy();
+    expect(document.querySelector('.dsh-hero')).toBeTruthy();
     expect(document.querySelectorAll('.vb-list-row')).toHaveLength(0);
+    expect(document.querySelectorAll('.kpi-card')).toHaveLength(0);
 
-    const kpiCards = document.querySelectorAll('.kpi-card');
-    expect(kpiCards).toHaveLength(4);
-    expect(kpiCards[0]?.textContent).toContain('当期收录去重');
-    expect(kpiCards[1]?.textContent).toContain('覆盖来源网站');
-
-    // 2. GitHub Trending card caps at strictly Top 5 ranked by real Native Metric
-    const ghCard = discoverGrid.querySelector(
-      '.discover-card[data-discover-section="open-source"][data-discover-source="github_trending"]',
+    // 2. GitHub Trending column caps at strictly Top 5 ranked by real Native Metric
+    const ghCol = discoverGrid.querySelector(
+      '.discover-col[data-discover-section="open-source"][data-discover-source="github_trending"]',
     ) as HTMLElement;
-    expect(ghCard).toBeTruthy();
-    const ghItems = [...ghCard.querySelectorAll('.discover-item')];
+    expect(ghCol).toBeTruthy();
+    const ghItems = [...ghCol.querySelectorAll('.discover-item')];
     expect(ghItems).toHaveLength(5);
     expect(ghItems.map((el) => el.getAttribute('data-signal-id'))).toEqual([
       'repo:anthropics/claude-agent-sandbox',
@@ -1136,12 +1143,12 @@ describe('Seam 2b: Variant B Workbench DOM interactions', () => {
       'repo:extra/proj-2',
     ]);
 
-    // AlphaXiv card ranks all AlphaXiv signals by their AlphaXiv metric (260 > 194 > 140)
-    const alphaxivCard = discoverGrid.querySelector(
-      '.discover-card[data-discover-section="papers"][data-discover-source="alphaxiv"]',
+    // AlphaXiv column ranks all AlphaXiv signals by their AlphaXiv metric (260 > 194 > 140)
+    const alphaxivCol = discoverGrid.querySelector(
+      '.discover-col[data-discover-section="papers"][data-discover-source="alphaxiv"]',
     ) as HTMLElement;
-    expect(alphaxivCard).toBeTruthy();
-    const alphaxivItems = [...alphaxivCard.querySelectorAll('.discover-item')];
+    expect(alphaxivCol).toBeTruthy();
+    const alphaxivItems = [...alphaxivCol.querySelectorAll('.discover-item')];
     expect(alphaxivItems.map((el) => el.getAttribute('data-signal-id'))).toEqual([
       'paper:2612.05510',
       'paper:2612.04192',
@@ -1149,14 +1156,14 @@ describe('Seam 2b: Variant B Workbench DOM interactions', () => {
     ]);
     expect(alphaxivItems[1]?.textContent).toContain('194 votes');
 
-    // 3. Clicking any item in a Discover card opens bilingual detail inspection drawer
+    // 3. Clicking any item in a Discover column opens bilingual detail inspection drawer
     fireEvent.click(alphaxivItems[1]!);
     const inspector = screen.getByLabelText('双语详情检视台');
     expect(inspector.classList.contains('is-drawer-open')).toBe(true);
     expect(within(inspector).getByText(/Native Sparse Decoding/)).toBeTruthy();
 
-    // 4. Clicking card title jumps directly into target Section & selects that website's Source pill
-    const alphaxivTitleBtn = alphaxivCard.querySelector('.discover-card-title') as HTMLButtonElement;
+    // 4. Clicking column title jumps directly into target Section & selects that website's Source pill
+    const alphaxivTitleBtn = alphaxivCol.querySelector('.discover-col-title') as HTMLButtonElement;
     fireEvent.click(alphaxivTitleBtn);
 
     const topNav = screen.getByRole('navigation', { name: '主栏目导航' });
@@ -1167,20 +1174,39 @@ describe('Seam 2b: Variant B Workbench DOM interactions', () => {
     const alphaxivPill = sourceBar.querySelector('[data-source-id="alphaxiv"]') as HTMLButtonElement;
     expect(alphaxivPill.classList.contains('is-active')).toBe(true);
 
-    // 5. Return to 发现 and click "查看全部" on GitHub AI Search card -> enters open-source + github_search pill
+    // 5. Return to 发现 and click "全部 N →" on GitHub Trending column -> enters open-source + github_trending pill (and curated grid caps cleanly at 9 columns)
     fireEvent.click(topNav.querySelector('[data-section-id="discover"]') as HTMLElement);
-    const ghSearchCard = document.querySelector(
-      '.discover-card[data-discover-section="open-source"][data-discover-source="github_search"]',
+    expect(document.querySelectorAll('.discover-col').length).toBeLessThanOrEqual(9);
+    const ghTrendingCol = document.querySelector(
+      '.discover-col[data-discover-section="open-source"][data-discover-source="github_trending"]',
     ) as HTMLElement;
-    expect(ghSearchCard).toBeTruthy();
-    fireEvent.click(within(ghSearchCard).getByRole('button', { name: /查看全部/ }));
+    expect(ghTrendingCol).toBeTruthy();
+    fireEvent.click(ghTrendingCol.querySelector('.discover-col-more') as HTMLButtonElement);
 
     expect(
       topNav.querySelector('[data-section-id="open-source"]')?.classList.contains('is-active'),
     ).toBe(true);
     const osSourceBar = screen.getByLabelText('来源网站筛选');
     expect(
-      osSourceBar.querySelector('[data-source-id="github_search"]')?.classList.contains('is-active'),
+      osSourceBar.querySelector('[data-source-id="github_trending"]')?.classList.contains('is-active'),
+    ).toBe(true);
+
+    // 6. Return to 发现: Hero search submits into global SearchModal, and quick Tag pill jumps with active Tag
+    fireEvent.click(topNav.querySelector('[data-section-id="discover"]') as HTMLElement);
+    const heroInput = screen.getByLabelText('在发现页搜索 AI 动态') as HTMLInputElement;
+    fireEvent.input(heroInput, { target: { value: 'flash-mla' } });
+    fireEvent.submit(heroInput.closest('form')!);
+    expect(screen.getByRole('dialog')).toBeTruthy();
+    fireEvent.keyDown(document.body, { key: 'Escape' });
+
+    const quickTags = screen.getByLabelText('快捷主题方向');
+    fireEvent.click(within(quickTags).getByRole('button', { name: 'Agent' }));
+    expect(
+      topNav.querySelector('[data-section-id="open-source"]')?.classList.contains('is-active'),
+    ).toBe(true);
+    const tagBar = screen.getByLabelText('受控主题标签筛选');
+    expect(
+      tagBar.querySelector('button[data-tag-value="Agent"]')?.classList.contains('is-active'),
     ).toBe(true);
   });
 
@@ -1689,15 +1715,12 @@ describe('Seam 2b: Variant B Workbench DOM interactions', () => {
       expect(document.querySelectorAll('.archive-month-group')).toHaveLength(3);
     });
 
-    // 1. Archive KPI cards show real archive statistics: 3 months, 8 cross-month items (5 + 1 + 2), span 2026-03 — 2026-12
-    const kpiCards = document.querySelectorAll('.kpi-card');
-    expect(kpiCards).toHaveLength(4);
-    expect(kpiCards[0]?.textContent).toContain('已归档月份');
-    expect(kpiCards[0]?.textContent).toContain('3 个月');
-    expect(kpiCards[1]?.textContent).toContain('跨月收录总数');
-    expect(kpiCards[1]?.textContent).toContain('8');
-    expect(kpiCards[2]?.textContent).toContain('归档时间跨度');
-    expect(kpiCards[2]?.textContent).toContain('2026-03 — 2026-12');
+    // 1. Archive mode in non-last Sections omits KPI cards and shows compact single-line archive summary in toolbar
+    expect(document.querySelectorAll('.kpi-card')).toHaveLength(0);
+    const toolbarHint = document.querySelector('.vb-toolbar-hint')?.textContent ?? '';
+    expect(toolbarHint).toContain('已归档 3 个月');
+    expect(toolbarHint).toContain('2026-03 — 2026-12');
+    expect(toolbarHint).toContain('共 8 条');
 
     // 2. Duplicate canonical ID (`repo:deepseek-ai/flash-mla-v3`) in 2026-12 AND 2026-03:
     // Clicking the 2026-03 row MUST select ONLY the 2026-03 row and display 2026-03 metrics (+1,234★) in right inspector!
@@ -1988,12 +2011,12 @@ describe('Seam 2b: Variant B Workbench DOM interactions', () => {
       />,
     );
 
-    // 1. On 发现 AlphaXiv card: 3-vote recalled paper MUST rank #1 above 1-vote primary paper
-    const alphaCard = document.querySelector(
-      '.discover-card[data-discover-section="papers"][data-discover-source="alphaxiv"]',
+    // 1. On 发现 AlphaXiv column: 3-vote recalled paper MUST rank #1 above 1-vote primary paper
+    const alphaCol = document.querySelector(
+      '.discover-col[data-discover-section="papers"][data-discover-source="alphaxiv"]',
     ) as HTMLElement;
-    expect(alphaCard).toBeTruthy();
-    const discoverOrder = [...alphaCard.querySelectorAll('.discover-item')].map((el) =>
+    expect(alphaCol).toBeTruthy();
+    const discoverOrder = [...alphaCol.querySelectorAll('.discover-item')].map((el) =>
       el.getAttribute('data-signal-id'),
     );
     expect(discoverOrder).toEqual(['paper:2612.88003', 'paper:2612.88001']);

@@ -85,7 +85,7 @@ export function SectionSignalPanel({
           <strong class="vb-toolbar-title">{sectionName}</strong>
           <span class="vb-toolbar-hint">
             {isArchiveMode
-              ? `全历史连续归档 · ${archiveMonthGroups.length} 个月共 ${visibleCount} 条`
+              ? `已归档 ${availableMonths.length} 个月${earliestMonth ? ` · ${earliestMonth} — ${latestMonth}` : ''} · 共 ${visibleCount} 条`
               : effectiveActiveSourceId
                 ? `${activeSourceLabel} · 共 ${visibleCount} 条（含跨源共现召回）`
                 : `共 ${visibleCount} 条 · 分 ${sourceGroups.length} 个来源网站`}

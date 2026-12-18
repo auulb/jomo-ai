@@ -92,12 +92,12 @@ describe('Seam 2a: Real Astro SSG build & zero-external-assets guardrail', () =>
       expect(html).toContain(label);
     }
 
-    // Prerendered readable Monthly Edition content without executing JS
+    // Prerendered readable Monthly Edition content without executing JS (KPI bar moved exclusively to last tab 风向标)
     expect(html).toContain('claude-agent-sandbox：零配置轻量级 Coding Agent 微虚拟机沙盒');
     expect(html).toContain('提供 120ms 冷启动的本地隔离运行环境');
-    expect(html).toContain('当期收录去重');
-    expect(html).toContain('覆盖来源网站');
-    expect(html).toContain('4 / 4');
+    expect(html).not.toContain('kpi-grid');
+    expect(html).not.toContain('当期收录去重');
+    expect(html).not.toContain('proto-switcher');
     // Respects /jomo-ai base path
     expect(html).toContain('/jomo-ai/');
 
@@ -138,11 +138,14 @@ describe('Seam 2a: Real Astro SSG build & zero-external-assets guardrail', () =>
       );
     }
 
-    // Prerendered 发现 multi-column per-website Top 5 overview & search trigger (zero mixed cross-platform list)
+    // Prerendered minimalist dsh.so 发现 Hero + frameless 3-column per-website Top 5 overview (zero mixed cross-platform list)
     expect(html).toContain('全局检索');
+    expect(html).toContain('dsh-hero');
+    expect(html).toContain('发现本月值得精读的');
+    expect(html).toContain('dsh-hero-search');
     expect(html).toContain('discover-grid');
-    expect(html).toContain('discover-card');
-    expect(html).toContain('查看全部');
+    expect(html).toContain('discover-col');
+    expect(html).toContain('全部');
     expect(html).toContain('GitHub Trending');
     expect(html).toContain('HF Daily Papers');
     expect(html).toContain('AlphaXiv');
@@ -173,7 +176,12 @@ describe('Seam 2a: Real Astro SSG build & zero-external-assets guardrail', () =>
     expect(allCss).toMatch(/max-width:\s*960px/);
     expect(allCss).toContain('is-drawer-open');
     expect(allCss).toContain('top-nav');
+    expect(allCss).toContain('--grid-line-major');
+    expect(allCss).toContain('120px 120px');
+    expect(allCss).toContain('24px 24px');
+    expect(allCss).toContain('dsh-hero');
     expect(allCss).toContain('discover-grid');
+    expect(allCss).toContain('discover-col');
     expect(allCss).toContain('vb-source-pills');
     expect(allCss).toContain('vb-source-group');
     expect(allCss).toContain('date-tabs');
@@ -270,7 +278,6 @@ describe('Seam 2a: Real Astro SSG build & zero-external-assets guardrail', () =>
     // Must not produce double slashes
     expect(html).not.toContain('//editions/');
     expect(html).not.toContain('href="//"');
-    expect(html).toContain('同源路径 /editions/');
     expect(html).toContain('class="brand" href="/"');
     expect(fs.existsSync(path.join(outDir, 'editions/index.json'))).toBe(true);
 

@@ -380,6 +380,18 @@ export function Workbench({ initialIndex, initialEdition, basePath }: WorkbenchP
     handleSelectSection(sectionId, sourceId);
   };
 
+  const handleJumpToTagFromDiscover = (tag: ControlledTag) => {
+    const matchingSection =
+      initialEdition.signals.find((s) => s.tags.includes(tag))?.section ?? 'open-source';
+    handleSelectSection(matchingSection, null);
+    setActiveTag(tag);
+  };
+
+  const handleSearchFromDiscover = (query: string) => {
+    setSearchQuery(query);
+    setSearchOpen(true);
+  };
+
   const handleSelectSourcePill = (sourceId: string | null) => {
     setActiveSourceId(sourceId);
     const sliceSigs = sourceId
@@ -575,7 +587,7 @@ export function Workbench({ initialIndex, initialEdition, basePath }: WorkbenchP
             </div>
           )}
 
-          <KpiGrid kpis={kpis} />
+          {isPackagePulse && <KpiGrid kpis={kpis} />}
 
           {isDiscover ? (
             <DiscoverOverview
@@ -590,6 +602,8 @@ export function Workbench({ initialIndex, initialEdition, basePath }: WorkbenchP
                 setDiscoverInspectSourceId(sourceId);
                 setDrawerOpen(true);
               }}
+              onSearchWithQuery={handleSearchFromDiscover}
+              onJumpToTag={handleJumpToTagFromDiscover}
             />
           ) : isPackagePulse ? (
             <PackagePulseView
