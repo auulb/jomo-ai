@@ -62,14 +62,15 @@ describe('Seam 2a: Real Astro SSG build & zero-external-assets guardrail', () =>
     expect(fs.existsSync(indexHtmlPath)).toBe(true);
     const html = fs.readFileSync(indexHtmlPath, 'utf-8');
 
-    // Prerendered readable Monthly Edition content without executing JS
+    // Prerendered readable Monthly Edition content without executing JS (zero JOMO Score / Daily Edition)
     expect(html).toContain('JOMO 错过AI不焦虑');
     expect(html).toContain('本月增长榜');
-    expect(html).toContain('今日新增');
+    expect(html).not.toContain('今日新增');
     expect(html).toContain('claude-agent-sandbox：零配置轻量级 Coding Agent 微虚拟机沙盒');
     expect(html).toContain('提供 120ms 冷启动的本地隔离运行环境');
     expect(html).toContain('当期收录去重');
-    expect(html).toContain('97 / 100');
+    expect(html).toContain('覆盖来源网站');
+    expect(html).not.toContain('97 / 100');
     expect(html).toContain('https://github.com/trending');
     expect(html).toContain('https://modelscope.cn/models');
     expect(html).toContain('https://huggingface.co/papers');
@@ -82,35 +83,31 @@ describe('Seam 2a: Real Astro SSG build & zero-external-assets guardrail', () =>
     expect(headMatch![1]).toContain("localStorage.getItem('jomo-theme')");
     expect(headMatch![1]).toContain('prefers-color-scheme: dark');
 
-    // Prerendered Variant B polish controls: search trigger, sort controls, mobile pill strip, domestic footer & repo link
+    // Prerendered polish controls: search trigger, native sort controls, mobile pill strip, domestic footer & repo link
     expect(html).toContain('全局检索');
-    expect(html).toContain('JOMO 分');
+    expect(html).not.toContain('JOMO 分');
     expect(html).toContain('原生增量');
+    expect(html).toContain('当前总量');
     expect(html).toContain('最新发布');
     expect(html).toContain('移动端栏目切换');
     expect(html).toContain('4/4 源正常');
     expect(html).toContain('高校校园网 IPv6 直连更佳；点击原文外链前往海外源站时按需使用网络工具');
     expect(html).toContain('https://github.com/auulb/jomo-ai');
 
-    // Same-origin static editions JSON assets copied into output (current + frozen history + dailies)
+    // Same-origin static monthly-only editions JSON assets copied into output (zero daily directory)
     const editionsIndexPath = path.join(outDir, 'editions/index.json');
     const monthlyEditionPath = path.join(outDir, 'editions/monthly/2026-12.json');
     const frozenMonthlyPath = path.join(outDir, 'editions/monthly/2026-11.json');
-    const daily17Path = path.join(outDir, 'editions/daily/2026-12-17.json');
-    const daily16Path = path.join(outDir, 'editions/daily/2026-12-16.json');
     expect(fs.existsSync(editionsIndexPath)).toBe(true);
     expect(fs.existsSync(monthlyEditionPath)).toBe(true);
     expect(fs.existsSync(frozenMonthlyPath)).toBe(true);
-    expect(fs.existsSync(daily17Path)).toBe(true);
-    expect(fs.existsSync(daily16Path)).toBe(true);
+    expect(fs.existsSync(path.join(outDir, 'editions/daily'))).toBe(false);
 
     expect(validateEditionIndex(JSON.parse(fs.readFileSync(editionsIndexPath, 'utf-8'))).ok).toBe(
       true,
     );
     expect(validateEdition(JSON.parse(fs.readFileSync(monthlyEditionPath, 'utf-8'))).ok).toBe(true);
     expect(validateEdition(JSON.parse(fs.readFileSync(frozenMonthlyPath, 'utf-8'))).ok).toBe(true);
-    expect(validateEdition(JSON.parse(fs.readFileSync(daily17Path, 'utf-8'))).ok).toBe(true);
-    expect(validateEdition(JSON.parse(fs.readFileSync(daily16Path, 'utf-8'))).ok).toBe(true);
 
     // Responsive breakpoints (1240px drawer + 960px mobile strip) compiled into built CSS
     const cssFiles = walkFiles(outDir).filter((f) => /\.css$/i.test(f));

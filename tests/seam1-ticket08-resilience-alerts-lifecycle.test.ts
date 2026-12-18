@@ -190,7 +190,7 @@ describe('Seam 1 (Ticket 08): Per-source fault tolerance, circuit breaker, rolli
     expect(indexRaw.health_summary).toEqual(healthState.summary);
   });
 
-  it('triggers >70% circuit breaker preserving prior live daily/latest/monthly/index editions while tracking consecutive failures in state/source-health.json, and supports rebuild-editions mode without scraping', async () => {
+  it('triggers >70% circuit breaker preserving prior live monthly/index editions while tracking consecutive failures in state/source-health.json, and supports rebuild-editions mode without scraping', async () => {
     const dataDir = makeTempDir();
     const noSleep = async () => {};
 
@@ -223,7 +223,6 @@ describe('Seam 1 (Ticket 08): Per-source fault tolerance, circuit breaker, rolli
     expect(day1.circuitBreakerTriggered).toBe(false);
 
     const priorMonthly = fs.readFileSync(path.join(dataDir, 'editions/monthly/2026-12.json'), 'utf-8');
-    const priorLatestDaily = fs.readFileSync(path.join(dataDir, 'editions/daily/latest.json'), 'utf-8');
     const priorIndex = fs.readFileSync(path.join(dataDir, 'editions/index.json'), 'utf-8');
 
     // Day 2: 4 of 5 fail (80% > 70%) -> circuit breaker aborts overwriting public editions
@@ -237,11 +236,10 @@ describe('Seam 1 (Ticket 08): Per-source fault tolerance, circuit breaker, rolli
     expect(day2.aborted).toBe(true);
     expect(day2.circuitBreakerTriggered).toBe(true);
 
-    // Public editions are 100% preserved, and Day 2 daily edition was NOT written
+    // Public editions are 100% preserved, and no daily directory exists
     expect(fs.readFileSync(path.join(dataDir, 'editions/monthly/2026-12.json'), 'utf-8')).toBe(priorMonthly);
-    expect(fs.readFileSync(path.join(dataDir, 'editions/daily/latest.json'), 'utf-8')).toBe(priorLatestDaily);
     expect(fs.readFileSync(path.join(dataDir, 'editions/index.json'), 'utf-8')).toBe(priorIndex);
-    expect(fs.existsSync(path.join(dataDir, 'editions/daily/2026-12-18.json'))).toBe(false);
+    expect(fs.existsSync(path.join(dataDir, 'editions/daily'))).toBe(false);
 
     // Internal state/source-health.json WAS updated so consecutive failure streak accumulates across breaker runs
     const healthAfterBreaker = JSON.parse(
@@ -546,7 +544,7 @@ describe('Seam 1 (Ticket 08): Per-source fault tolerance, circuit breaker, rolli
           period,
           generated_at: `${period}-28T06:17:00+08:00`,
           frozen: true,
-          meta: { stats: { total_signals: 5, published_signals: 5, top_jomo_score: 77, top_signal_title: `Archive ${period}`, healthy_sources: 1, total_sources: 1, cooldown_hidden_count: 0, section_counts: {} } },
+          meta: { stats: { total_signals: 5, published_signals: 5, covered_sources: 1, healthy_sources: 1, total_sources: 1, section_counts: { 'open-source': 5 } } },
           signals: [],
           packages: { pypi: [], npm: [] },
         }),

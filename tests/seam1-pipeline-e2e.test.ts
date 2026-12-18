@@ -6,6 +6,7 @@ import {
   CONTROLLED_TAG_SET,
   validateEdition,
   validateEditionIndex,
+  validateSignal,
   validateSnapshot,
 } from '@shared/index';
 import { githubTrendingAdapter } from '@pipeline/adapters/github-trending';
@@ -54,7 +55,7 @@ describe('Seam 1: Top-level daily pipeline end-to-end', () => {
     }
   });
 
-  it('ingests GitHub Trending HTML into valid Day-1 Snapshot, EditionIndex, Monthly Edition, and Daily Edition', async () => {
+  it('ingests GitHub Trending HTML into valid Day-1 Snapshot, monthly-only EditionIndex with section_counts, and Native-Metric Monthly Edition with zero daily/JOMO Score artifacts', async () => {
     const dataDir = makeTempDataDir();
     const requestedUrls: string[] = [];
 
@@ -100,19 +101,24 @@ describe('Seam 1: Top-level daily pipeline end-to-end', () => {
     );
     expect(snapshotRaw.signals).toHaveLength(5);
 
-    // 2. Validate global EditionIndex
+    // 2. Validate global EditionIndex (monthly-only, with per-month section_counts, zero daily fields)
     const indexRaw = JSON.parse(
       fs.readFileSync(path.join(dataDir, 'editions/index.json'), 'utf-8'),
     );
     const indexCheck = validateEditionIndex(indexRaw);
     expect(indexCheck.ok, indexCheck.errors.join('; ')).toBe(true);
     expect(indexRaw.latest_month).toBe('2026-12');
-    expect(indexRaw.latest_daily).toBe('2026-12-17');
+    expect('latest_daily' in indexRaw).toBe(false);
+    expect('daily_dates' in indexRaw).toBe(false);
     expect(indexRaw.months).toEqual([
       expect.objectContaining({
         period: '2026-12',
         frozen: false,
+        total_signals: 5,
         path: 'editions/monthly/2026-12.json',
+        section_counts: expect.objectContaining({
+          'open-source': 5,
+        }),
       }),
     ]);
     expect(indexRaw.source_health).toEqual([
@@ -124,7 +130,7 @@ describe('Seam 1: Top-level daily pipeline end-to-end', () => {
       }),
     ]);
 
-    // 3. Validate Monthly Edition
+    // 3. Validate Monthly Edition (zero JOMO Score, sorted strictly by Native Metric delta_month desc)
     const monthlyRaw = JSON.parse(
       fs.readFileSync(path.join(dataDir, 'editions/monthly/2026-12.json'), 'utf-8'),
     );
@@ -133,30 +139,44 @@ describe('Seam 1: Top-level daily pipeline end-to-end', () => {
     expect(monthlyRaw.type).toBe('monthly');
     expect(monthlyRaw.period).toBe('2026-12');
     expect(monthlyRaw.signals).toHaveLength(5);
+    expect(monthlyRaw.meta.stats.covered_sources).toBe(1);
+    expect('top_jomo_score' in monthlyRaw.meta.stats).toBe(false);
+    expect('top_signal_title' in monthlyRaw.meta.stats).toBe(false);
+    expect('cooldown_hidden_count' in monthlyRaw.meta.stats).toBe(false);
 
-    // Sorted descending by jomo_score
+    // Sorted descending by native delta_month
     for (let i = 1; i < monthlyRaw.signals.length; i += 1) {
-      expect(monthlyRaw.signals[i - 1].jomo_score).toBeGreaterThanOrEqual(
-        monthlyRaw.signals[i].jomo_score,
+      expect(monthlyRaw.signals[i - 1].primary_metric.delta_month).toBeGreaterThanOrEqual(
+        monthlyRaw.signals[i].primary_metric.delta_month,
       );
     }
 
-    // Top item is anthropics/claude-agent-sandbox (+1180 stars/day)
+    // Top item is anthropics/claude-agent-sandbox (+1180 stars/day) with source_id & delta_kind
     expect(monthlyRaw.signals[0]).toMatchObject({
       id: 'repo:anthropics/claude-agent-sandbox',
       section: 'open-source',
       url: 'https://github.com/anthropics/claude-agent-sandbox',
       primary_metric: {
         source: 'GitHub Trending',
+        source_id: 'github_trending',
         kind: 'stars',
         current: 11420,
         delta_24h: 1180,
+        delta_month: 1180,
+        delta_kind: 'monthly',
         unit_label: '★',
       },
     });
+    expect(monthlyRaw.signals[0].sources.github_trending).toMatchObject({
+      raw_value: 11420,
+      raw_delta: 1180,
+    });
 
-    // Every signal tag obeys the 20 controlled Tag whitelist
+    // Zero deprecated synthetic score or cooldown fields on any signal
     for (const signal of monthlyRaw.signals) {
+      expect('jomo_score' in signal).toBe(false);
+      expect('score_breakdown' in signal).toBe(false);
+      expect('cooldown_break' in signal).toBe(false);
       expect(signal.tags.length).toBeGreaterThanOrEqual(1);
       expect(signal.tags.length).toBeLessThanOrEqual(3);
       for (const tag of signal.tags) {
@@ -164,16 +184,52 @@ describe('Seam 1: Top-level daily pipeline end-to-end', () => {
       }
     }
 
-    // 4. Validate Daily Edition & latest.json copy
-    const dailyRaw = JSON.parse(
-      fs.readFileSync(path.join(dataDir, 'editions/daily/2026-12-17.json'), 'utf-8'),
-    );
-    const latestDailyRaw = JSON.parse(
-      fs.readFileSync(path.join(dataDir, 'editions/daily/latest.json'), 'utf-8'),
-    );
-    expect(validateEdition(dailyRaw).ok).toBe(true);
-    expect(validateEdition(latestDailyRaw).ok).toBe(true);
-    expect(latestDailyRaw.period).toBe('2026-12-17');
+    // 4. Daily Editions and cooldown state are NEVER generated
+    expect(fs.existsSync(path.join(dataDir, 'editions/daily'))).toBe(false);
+    expect(fs.existsSync(path.join(dataDir, 'state/cooldowns.json'))).toBe(false);
+
+    // 5. Runtime contract validators actively reject deprecated fields & validate new Native Metric fields
+    expect(validateEdition({ ...monthlyRaw, type: 'daily' }).ok).toBe(false);
+    expect(
+      validateSignal({ ...monthlyRaw.signals[0], jomo_score: 95 }).ok,
+    ).toBe(false);
+    expect(
+      validateSignal({
+        ...monthlyRaw.signals[0],
+        primary_metric: {
+          ...monthlyRaw.signals[0].primary_metric,
+          delta_kind: 'total_only',
+          appearances: 1,
+        },
+      }).ok,
+    ).toBe(true);
+    expect(
+      validateSignal({
+        ...monthlyRaw.signals[0],
+        primary_metric: {
+          ...monthlyRaw.signals[0].primary_metric,
+          delta_kind: 'fabricated',
+        },
+      }).ok,
+    ).toBe(false);
+    expect(
+      validateSignal({
+        ...monthlyRaw.signals[0],
+        primary_metric: {
+          ...monthlyRaw.signals[0].primary_metric,
+          appearances: 0,
+        },
+      }).ok,
+    ).toBe(false);
+    expect(
+      validateEditionIndex({ ...indexRaw, latest_daily: '2026-12-17', daily_dates: [] }).ok,
+    ).toBe(false);
+    const indexWithoutSectionCounts = {
+      ...indexRaw,
+      months: [{ ...indexRaw.months[0] }],
+    };
+    delete indexWithoutSectionCounts.months[0].section_counts;
+    expect(validateEditionIndex(indexWithoutSectionCounts).ok).toBe(false);
   });
 
   it('triggers circuit breaker and preserves existing published editions when >70% of enabled sources fail', async () => {
@@ -947,7 +1003,7 @@ describe('Seam 1: Top-level daily pipeline end-to-end', () => {
     expect(Object.keys(rollup.signals)).toHaveLength(3);
   });
 
-  it('computes deterministic JOMO Score with dual-window anchors, 3-tier event priors with Daily decay, co-occurrence + secondary community +5 bonus, and package-pulse growth', async () => {
+  it('ranks signals strictly by per-Source Native Metric without synthetic co-occurrence boost, resolves multi-label website source_ids, and computes package-pulse growth', async () => {
     const dataDir = makeTempDataDir();
 
     const makeDayAdapters = (pkgDownloads: number): SourceAdapter[] => [
@@ -958,43 +1014,45 @@ describe('Seam 1: Top-level daily pipeline end-to-end', () => {
         async fetch() {
           return [
             {
-              canonicalId: 'repo:org/anchor-hit',
+              canonicalId: 'repo:org/pure-star-leader',
               section: 'open-source',
               sourceId: 'github_trending',
               sourceLabel: 'GitHub Trending',
-              titleEn: 'org/anchor-hit — Hits daily & monthly anchors',
-              rawSummaryEn: 'Agent sandbox hitting anchor.',
-              url: 'https://github.com/org/anchor-hit',
+              titleEn: 'org/pure-star-leader — Fast LLM inference engine with highest star gain',
+              rawSummaryEn: 'High-throughput LLM inference kernel.',
+              url: 'https://github.com/org/pure-star-leader',
               publishedAt: '2026-12-01T00:00:00Z',
               metricKind: 'stars',
-              metricValue: 10000,
-              nativeDelta24h: 1000,
+              metricValue: 4500,
+              nativeDelta24h: 900,
               unitLabel: '★',
               sourceEntry: {
                 label: 'GitHub Trending',
-                value: '10,000★',
-                url: 'https://github.com/org/anchor-hit',
-                raw_value: 10000,
+                value: '4,500★',
+                url: 'https://github.com/org/pure-star-leader',
+                raw_value: 4500,
+                raw_delta: 900,
               },
             },
             {
-              canonicalId: 'repo:org/mid-growth',
+              canonicalId: 'repo:org/lower-stars-multi-source',
               section: 'open-source',
               sourceId: 'github_trending',
               sourceLabel: 'GitHub Trending',
-              titleEn: 'org/mid-growth — Moderate growth repo',
-              rawSummaryEn: 'Inference kernel repo.',
-              url: 'https://github.com/org/mid-growth',
-              publishedAt: '2026-12-16T00:00:00Z',
+              titleEn: 'org/lower-stars-multi-source — Lower stars but featured on HN and Lobsters',
+              rawSummaryEn: 'Agent sandbox with wide community discussion.',
+              url: 'https://github.com/org/lower-stars-multi-source',
+              publishedAt: '2026-12-02T00:00:00Z',
               metricKind: 'stars',
-              metricValue: 100,
-              nativeDelta24h: 100,
+              metricValue: 1800,
+              nativeDelta24h: 400,
               unitLabel: '★',
               sourceEntry: {
                 label: 'GitHub Trending',
-                value: '100★',
-                url: 'https://github.com/org/mid-growth',
-                raw_value: 100,
+                value: '1,800★',
+                url: 'https://github.com/org/lower-stars-multi-source',
+                raw_value: 1800,
+                raw_delta: 400,
               },
             },
           ];
@@ -1011,41 +1069,20 @@ describe('Seam 1: Top-level daily pipeline end-to-end', () => {
               section: 'community',
               sourceId: 'hacker_news',
               sourceLabel: 'Hacker News',
-              titleEn: 'org/anchor-hit on HN',
+              titleEn: 'org/lower-stars-multi-source on HN',
               rawSummaryEn: 'High engagement HN discussion.',
               url: 'https://news.ycombinator.com/item?id=7001',
-              targetUrl: 'https://github.com/org/anchor-hit',
+              targetUrl: 'https://github.com/org/lower-stars-multi-source',
               publishedAt: '2026-12-17T01:00:00Z',
               metricKind: 'points',
-              metricValue: 300, // >= 50% of 400 -> triggers +5 bonus
-              nativeDelta24h: 300,
+              metricValue: 680,
+              nativeDelta24h: 680,
               unitLabel: 'pts',
               sourceEntry: {
                 label: 'Hacker News',
-                value: '300 pts',
+                value: '680 pts',
                 url: 'https://news.ycombinator.com/item?id=7001',
-                raw_value: 300,
-              },
-            },
-            {
-              canonicalId: 'community:hn:7002',
-              section: 'community',
-              sourceId: 'hacker_news',
-              sourceLabel: 'Hacker News',
-              titleEn: 'org/mid-growth on HN',
-              rawSummaryEn: 'Moderate HN discussion.',
-              url: 'https://news.ycombinator.com/item?id=7002',
-              targetUrl: 'https://github.com/org/mid-growth',
-              publishedAt: '2026-12-17T01:00:00Z',
-              metricKind: 'points',
-              metricValue: 120, // < 200 -> NO +5 bonus
-              nativeDelta24h: 120,
-              unitLabel: 'pts',
-              sourceEntry: {
-                label: 'Hacker News',
-                value: '120 pts',
-                url: 'https://news.ycombinator.com/item?id=7002',
-                raw_value: 120,
+                raw_value: 680,
               },
             },
           ];
@@ -1062,20 +1099,71 @@ describe('Seam 1: Top-level daily pipeline end-to-end', () => {
               section: 'community',
               sourceId: 'lobsters',
               sourceLabel: 'Lobste.rs',
-              titleEn: 'org/anchor-hit on Lobsters',
+              titleEn: 'org/lower-stars-multi-source on Lobsters',
               rawSummaryEn: 'Lobsters discussion.',
               url: 'https://lobste.rs/s/abc99',
-              targetUrl: 'https://github.com/org/anchor-hit',
+              targetUrl: 'https://github.com/org/lower-stars-multi-source',
               publishedAt: '2026-12-17T02:00:00Z',
               metricKind: 'score',
-              metricValue: 25, // >= 50% of 40
-              nativeDelta24h: 25,
+              metricValue: 55,
+              nativeDelta24h: 55,
               unitLabel: 'pts',
               sourceEntry: {
                 label: 'Lobste.rs',
-                value: '25 pts',
+                value: '55 pts',
                 url: 'https://lobste.rs/s/abc99',
-                raw_value: 25,
+                raw_value: 55,
+              },
+            },
+          ];
+        },
+      },
+      {
+        id: 'huggingface_spaces_datasets',
+        name: 'HF Spaces & Datasets',
+        section: 'spaces-datasets',
+        async fetch() {
+          return [
+            {
+              canonicalId: 'space:hf:org/demo-space',
+              section: 'spaces-datasets',
+              sourceId: 'huggingface_spaces_datasets',
+              sourceLabel: 'HF Spaces',
+              titleEn: 'org/demo-space',
+              rawSummaryEn: 'Interactive multimodal demo.',
+              url: 'https://huggingface.co/spaces/org/demo-space',
+              publishedAt: '2026-12-14T00:00:00Z',
+              metricKind: 'likes',
+              metricValue: 240,
+              nativeDelta24h: 45,
+              unitLabel: '♥',
+              sourceEntry: {
+                label: 'HF Spaces',
+                value: '240♥',
+                url: 'https://huggingface.co/spaces/org/demo-space',
+                raw_value: 240,
+                raw_delta: 45,
+              },
+            },
+            {
+              canonicalId: 'dataset:hf:org/code-eval',
+              section: 'spaces-datasets',
+              sourceId: 'huggingface_spaces_datasets',
+              sourceLabel: 'HF Datasets',
+              titleEn: 'org/code-eval',
+              rawSummaryEn: 'Verifiable coding dataset.',
+              url: 'https://huggingface.co/datasets/org/code-eval',
+              publishedAt: '2026-12-15T00:00:00Z',
+              metricKind: 'likes',
+              metricValue: 310,
+              nativeDelta24h: 60,
+              unitLabel: '♥',
+              sourceEntry: {
+                label: 'HF Datasets',
+                value: '310♥',
+                url: 'https://huggingface.co/datasets/org/code-eval',
+                raw_value: 310,
+                raw_delta: 60,
               },
             },
           ];
@@ -1088,58 +1176,38 @@ describe('Seam 1: Top-level daily pipeline end-to-end', () => {
         async fetch() {
           return [
             {
-              canonicalId: 'bench:swebench:verified-dec',
+              canonicalId: 'bench:swebench:verified-older',
               section: 'models-benchmarks',
               sourceId: 'benchmarks',
               sourceLabel: 'SWE-bench',
-              titleEn: 'SWE-bench Verified Top 5 Refresh',
-              rawSummaryEn: 'Major benchmark update.',
+              titleEn: 'SWE-bench Verified Older Update',
+              rawSummaryEn: 'Earlier benchmark update.',
               url: 'https://www.swebench.com/',
-              publishedAt: '2026-12-15T06:00:00Z', // 2 days old on Dec 17
+              publishedAt: '2026-12-10T06:00:00Z',
               metricKind: 'benchmark',
-              metricValue: 1,
+              metricValue: 74.2,
               nativeDelta24h: 1,
-              unitLabel: '刷新',
+              unitLabel: '%',
               badge: 'Top 5 刷新',
               isEventSource: true,
-              eventPriorTier: 'tier1',
-              sourceEntry: { label: 'SWE-bench', value: 'Top 5' },
+              sourceEntry: { label: 'SWE-bench', value: '74.2%', raw_value: 74.2 },
             },
             {
-              canonicalId: 'podcast:dwarkesh-ep99',
-              section: 'creators-labs',
-              sourceId: 'creators_labs',
-              sourceLabel: 'Dwarkesh Podcast',
-              titleEn: 'Dwarkesh Podcast Ep 99',
-              rawSummaryEn: 'Deep technical interview.',
-              url: 'https://www.dwarkeshpatel.com/p/ep99',
-              publishedAt: '2026-12-17T00:00:00Z',
-              metricKind: 'post',
-              metricValue: 1,
+              canonicalId: 'bench:swebench:verified-newer',
+              section: 'models-benchmarks',
+              sourceId: 'benchmarks',
+              sourceLabel: 'SWE-bench',
+              titleEn: 'SWE-bench Verified Newer Update',
+              rawSummaryEn: 'Latest benchmark update.',
+              url: 'https://www.swebench.com/',
+              publishedAt: '2026-12-16T06:00:00Z',
+              metricKind: 'benchmark',
+              metricValue: 73.1,
               nativeDelta24h: 1,
-              unitLabel: '集',
-              badge: '播客',
+              unitLabel: '%',
+              badge: 'Top 5 刷新',
               isEventSource: true,
-              eventPriorTier: 'tier2',
-              sourceEntry: { label: 'Dwarkesh', value: '播客单集' },
-            },
-            {
-              canonicalId: 'mcp:org/postgres-readonly',
-              section: 'agent-ecosystem',
-              sourceId: 'mcp_registry',
-              sourceLabel: 'Official MCP Registry',
-              titleEn: 'postgres-readonly MCP server',
-              rawSummaryEn: 'New MCP registry addition.',
-              url: 'https://registry.modelcontextprotocol.io/',
-              publishedAt: '2026-12-17T00:00:00Z',
-              metricKind: 'event',
-              metricValue: 1,
-              nativeDelta24h: 1,
-              unitLabel: '收录',
-              badge: 'MCP 新增',
-              isEventSource: true,
-              eventPriorTier: 'tier3',
-              sourceEntry: { label: 'MCP Registry', value: '新增' },
+              sourceEntry: { label: 'SWE-bench', value: '73.1%', raw_value: 73.1 },
             },
           ];
         },
@@ -1175,15 +1243,15 @@ describe('Seam 1: Top-level daily pipeline end-to-end', () => {
       },
     ];
 
-    // Day 1 (only package pulse baseline so Day 2 has growth)
+    // Day 1 (package pulse baseline)
     await runPipeline({
       dataDir,
       configDir: CONFIG_DIR,
       clock: createFixedClock('2026-12-16T06:17:00+08:00'),
-      adapters: [makeDayAdapters(100000)[4]!],
+      adapters: [makeDayAdapters(100000)[5]!],
     });
 
-    // Day 2: full scoring test
+    // Day 2: full native-metric run
     await runPipeline({
       dataDir,
       configDir: CONFIG_DIR,
@@ -1194,53 +1262,45 @@ describe('Seam 1: Top-level daily pipeline end-to-end', () => {
     const monthly = JSON.parse(
       fs.readFileSync(path.join(dataDir, 'editions/monthly/2026-12.json'), 'utf-8'),
     );
-    const daily = JSON.parse(
-      fs.readFileSync(path.join(dataDir, 'editions/daily/2026-12-17.json'), 'utf-8'),
+    expect(validateEdition(monthly).ok).toBe(true);
+    expect(fs.existsSync(path.join(dataDir, 'editions/daily'))).toBe(false);
+
+    // 1. In open-source (github_trending), pure-star-leader (+4,500) MUST outrank lower-stars-multi-source (+1,800)
+    //    even though lower-stars-multi-source has HN +680 and Lobsters +55 co-occurrence badges!
+    const openSourceSignals = monthly.signals.filter(
+      (s: { section: string }) => s.section === 'open-source',
     );
-
-    const mById = new Map<string, (typeof monthly.signals)[number]>(
-      monthly.signals.map((s: { id: string }) => [s.id, s]),
+    expect(openSourceSignals.map((s: { id: string }) => s.id)).toEqual([
+      'repo:org/pure-star-leader',
+      'repo:org/lower-stars-multi-source',
+    ]);
+    // Co-occurrence badges & per-website raw metrics preserved strictly as informational metadata
+    expect(openSourceSignals[1].co_sources).toEqual(
+      expect.arrayContaining(['HN +680', 'Lobste.rs +55']),
     );
-    const dById = new Map<string, (typeof daily.signals)[number]>(
-      daily.signals.map((s: { id: string }) => [s.id, s]),
+    expect(openSourceSignals[1].sources.hacker_news).toMatchObject({ raw_value: 680 });
+    expect(openSourceSignals[1].sources.lobsters).toMatchObject({ raw_value: 55 });
+
+    // 2. Multi-label adapter huggingface_spaces_datasets resolves into distinct website source_ids
+    const spaceSig = monthly.signals.find((s: { id: string }) => s.id === 'space:hf:org/demo-space');
+    const dsSig = monthly.signals.find((s: { id: string }) => s.id === 'dataset:hf:org/code-eval');
+    expect(spaceSig.primary_metric.source_id).toBe('hf_spaces');
+    expect(spaceSig.sources.hf_spaces).toMatchObject({ raw_value: 240, raw_delta: 240 });
+    expect(dsSig.primary_metric.source_id).toBe('hf_datasets');
+    expect(dsSig.sources.hf_datasets).toMatchObject({ raw_value: 310, raw_delta: 310 });
+
+    // 3. Event-driven source (SWE-bench) emits distinct website source_id and sorts strictly by published_at desc
+    const benchSignals = monthly.signals.filter(
+      (s: { section: string }) => s.section === 'models-benchmarks',
     );
-
-    // 1. Anchor hit + 2 extra sources (cap +20) + high secondary community (+5) = 75 + 25 = 100
-    expect(mById.get('repo:org/anchor-hit')).toMatchObject({
-      jomo_score: 100,
-      score_breakdown: { base: 75, co_occurrence: 25 },
+    expect(benchSignals.map((s: { id: string }) => s.id)).toEqual([
+      'bench:swebench:verified-newer',
+      'bench:swebench:verified-older',
+    ]);
+    expect(benchSignals[0].primary_metric).toMatchObject({
+      source_id: 'bench_swebench',
+      delta_kind: 'event',
     });
-    expect(dById.get('repo:org/anchor-hit')).toMatchObject({
-      jomo_score: 100,
-      score_breakdown: { base: 75, co_occurrence: 25 },
-    });
-
-    // 2. Dual-window anchors: same delta=100 scores higher Base in Daily (55) than Monthly (45),
-    // and HN 120 pts (<200) adds only +12 (not +17)
-    expect(dById.get('repo:org/mid-growth')).toMatchObject({
-      jomo_score: 67,
-      score_breakdown: { base: 55, co_occurrence: 12 },
-    });
-    expect(mById.get('repo:org/mid-growth')).toMatchObject({
-      jomo_score: 57,
-      score_breakdown: { base: 45, co_occurrence: 12 },
-    });
-
-    // 3. 3-tier event priors in Monthly + mild age decay in Daily
-    const mTier1 = mById.get('bench:swebench:verified-dec');
-    const dTier1 = dById.get('bench:swebench:verified-dec');
-    expect(mTier1.score_breakdown.base).toBeGreaterThanOrEqual(68);
-    expect(mTier1.score_breakdown.base).toBeLessThanOrEqual(72);
-    expect(dTier1.score_breakdown.base).toBeLessThan(mTier1.score_breakdown.base);
-    expect(dTier1.score_breakdown.base).toBeGreaterThanOrEqual(60);
-
-    const mTier2 = mById.get('podcast:dwarkesh-ep99');
-    expect(mTier2.score_breakdown.base).toBeGreaterThanOrEqual(58);
-    expect(mTier2.score_breakdown.base).toBeLessThanOrEqual(65);
-
-    const mTier3 = mById.get('mcp:org/postgres-readonly');
-    expect(mTier3.score_breakdown.base).toBeGreaterThanOrEqual(44);
-    expect(mTier3.score_breakdown.base).toBeLessThanOrEqual(54);
 
     // 4. package-pulse computes daily_avg = 110000 and growth_pct = 20%, excluded from signals[]
     expect(monthly.signals.some((s: { section: string }) => s.section === 'package-pulse')).toBe(
@@ -1255,129 +1315,137 @@ describe('Seam 1: Top-level daily pipeline end-to-end', () => {
     ]);
   });
 
-  it('enforces Daily 3-day cooldown with 1.5x surge cooldown break, release exemption, and never cools Monthly Edition', async () => {
+  it('caps each Section at Top 60 with balanced per-Source quota retention so one prolific website cannot starve peer websites, without creating cooldown or daily files', async () => {
     const dataDir = makeTempDataDir();
 
-    const makeRepo = (slug: string, stars: number, delta24h: number): RawSourceItem => ({
-      canonicalId: `repo:${slug}`,
-      section: 'open-source',
-      sourceId: 'github_trending',
-      sourceLabel: 'GitHub Trending',
-      titleEn: `${slug} — AI repo`,
-      rawSummaryEn: 'Agent tooling repo.',
-      url: `https://github.com/${slug}`,
-      publishedAt: '2026-12-01T00:00:00Z',
+    // 55 huggingface_models + 25 modelscope_models + 5 bench:swebench = 85 items in models-benchmarks (> 60 cap)
+    const hfItems: RawSourceItem[] = Array.from({ length: 55 }, (_, i) => ({
+      canonicalId: `model:hf:org/hf-model-${String(i + 1).padStart(2, '0')}`,
+      section: 'models-benchmarks',
+      sourceId: 'huggingface_models',
+      sourceLabel: 'HuggingFace Models',
+      titleEn: `org/hf-model-${i + 1}`,
+      rawSummaryEn: 'Open-weight foundation model.',
+      url: `https://huggingface.co/org/hf-model-${i + 1}`,
+      publishedAt: '2026-12-05T00:00:00Z',
+      metricKind: 'likes',
+      metricValue: 1000 + (i + 1) * 100,
+      nativeDelta24h: 100,
+      unitLabel: '♥',
+      sourceEntry: {
+        label: 'HuggingFace Models',
+        value: `${1000 + (i + 1) * 100}♥`,
+        raw_value: 1000 + (i + 1) * 100,
+      },
+    }));
+
+    const msItems: RawSourceItem[] = Array.from({ length: 25 }, (_, i) => ({
+      canonicalId: `model:ms:org/ms-model-${String(i + 1).padStart(2, '0')}`,
+      section: 'models-benchmarks',
+      sourceId: 'modelscope_models',
+      sourceLabel: '魔搭 ModelScope',
+      titleEn: `org/ms-model-${i + 1}`,
+      rawSummaryEn: 'Chinese open-weight model.',
+      url: `https://modelscope.cn/models/org/ms-model-${i + 1}`,
+      publishedAt: '2026-12-06T00:00:00Z',
       metricKind: 'stars',
-      metricValue: stars,
-      nativeDelta24h: delta24h,
+      metricValue: 100 + (i + 1) * 10,
+      nativeDelta24h: 10,
       unitLabel: '★',
-      sourceEntry: { label: 'GitHub Trending', value: `${stars}★`, raw_value: stars },
+      sourceEntry: {
+        label: '魔搭 ModelScope',
+        value: `${100 + (i + 1) * 10}★`,
+        raw_value: 100 + (i + 1) * 10,
+      },
+    }));
+
+    const benchItems: RawSourceItem[] = Array.from({ length: 5 }, (_, i) => ({
+      canonicalId: `bench:swebench:model-${i + 1}-2026-12-10`,
+      section: 'models-benchmarks',
+      sourceId: 'benchmarks',
+      sourceLabel: 'SWE-bench',
+      titleEn: `SWE-bench Refresh #${i + 1}`,
+      rawSummaryEn: 'Leaderboard update.',
+      url: 'https://www.swebench.com/',
+      publishedAt: `2026-12-1${i}T00:00:00Z`,
+      metricKind: 'benchmark',
+      metricValue: 70 + i,
+      nativeDelta24h: 1,
+      unitLabel: '%',
+      badge: 'Top 5 刷新',
+      isEventSource: true,
+      sourceEntry: { label: 'SWE-bench', value: `${70 + i}%`, raw_value: 70 + i },
+    }));
+
+    await runPipeline({
+      dataDir,
+      configDir: CONFIG_DIR,
+      clock: createFixedClock('2026-12-15T06:17:00+08:00'),
+      adapters: [
+        {
+          id: 'huggingface_models',
+          name: 'HuggingFace Models',
+          section: 'models-benchmarks',
+          async fetch() {
+            return hfItems;
+          },
+        },
+        {
+          id: 'modelscope_models',
+          name: '魔搭 ModelScope',
+          section: 'models-benchmarks',
+          async fetch() {
+            return msItems;
+          },
+        },
+        {
+          id: 'benchmarks',
+          name: 'Benchmarks',
+          section: 'models-benchmarks',
+          async fetch() {
+            return benchItems;
+          },
+        },
+      ],
     });
 
-    const releaseItem: RawSourceItem = {
-      canonicalId: 'release:org/tool@v2.0.0',
-      section: 'releases',
-      sourceId: 'github_releases',
-      sourceLabel: 'GitHub Releases',
-      titleEn: 'org/tool v2.0.0',
-      rawSummaryEn: 'Major release.',
-      url: 'https://github.com/org/tool/releases/tag/v2.0.0',
-      publishedAt: '2026-12-10T00:00:00Z',
-      metricKind: 'release',
-      metricValue: 1,
-      nativeDelta24h: 1,
-      unitLabel: '版本',
-      badge: 'v2.0.0',
-      isEventSource: true,
-      eventPriorTier: 'tier1',
-      sourceEntry: { label: 'GitHub Releases', value: 'v2.0.0' },
-    };
-
-    const runDay = async (dateIso: string, items: RawSourceItem[]) =>
-      runPipeline({
-        dataDir,
-        configDir: CONFIG_DIR,
-        clock: createFixedClock(dateIso),
-        adapters: [
-          {
-            id: 'multi_test',
-            name: 'Multi Test',
-            section: 'open-source',
-            async fetch() {
-              return items;
-            },
-          },
-        ],
-      });
-
-    // Day 1 (2026-12-10): all 3 featured in Daily
-    await runDay('2026-12-10T06:17:00+08:00', [
-      makeRepo('org/steady-hot', 2000, 400),
-      makeRepo('org/surge-break', 1500, 300),
-      releaseItem,
-    ]);
-
-    const cooldownPath = path.join(dataDir, 'state/cooldowns.json');
-    expect(fs.existsSync(cooldownPath)).toBe(true);
-
-    const day1Daily = JSON.parse(
-      fs.readFileSync(path.join(dataDir, 'editions/daily/2026-12-10.json'), 'utf-8'),
-    );
-    expect(day1Daily.signals.map((s: { id: string }) => s.id)).toContain('repo:org/steady-hot');
-    expect(day1Daily.signals.map((s: { id: string }) => s.id)).toContain('repo:org/surge-break');
-    expect(day1Daily.meta.stats.cooldown_hidden_count).toBe(0);
-
-    // Day 2 (2026-12-11):
-    // - steady-hot: +500 (< 1.5 * 400 = 600) -> HIDDEN in Daily, visible in Monthly!
-    // - surge-break: +450 (>= 1.5 * 300 = 450) -> BREAKS cooldown (`cooldown_break: true`)!
-    // - release: exempt from cooldown -> stays visible in Daily!
-    await runDay('2026-12-11T06:17:00+08:00', [
-      makeRepo('org/steady-hot', 2500, 500),
-      makeRepo('org/surge-break', 1950, 450),
-      releaseItem,
-    ]);
-
-    const day2Daily = JSON.parse(
-      fs.readFileSync(path.join(dataDir, 'editions/daily/2026-12-11.json'), 'utf-8'),
-    );
-    const day2Monthly = JSON.parse(
+    const monthly = JSON.parse(
       fs.readFileSync(path.join(dataDir, 'editions/monthly/2026-12.json'), 'utf-8'),
     );
+    expect(validateEdition(monthly).ok).toBe(true);
+    expect(monthly.meta.stats.total_signals).toBe(85);
+    expect(monthly.meta.stats.published_signals).toBe(60);
+    expect(monthly.meta.stats.section_counts['models-benchmarks']).toBe(85);
+    expect(monthly.meta.stats.covered_sources).toBe(3);
 
-    expect(day2Daily.meta.stats.cooldown_hidden_count).toBe(1);
-    expect(day2Daily.signals.map((s: { id: string }) => s.id)).not.toContain('repo:org/steady-hot');
-    expect(day2Daily.signals.find((s: { id: string }) => s.id === 'repo:org/surge-break')).toMatchObject({
-      cooldown_break: true,
-    });
-    expect(day2Daily.signals.map((s: { id: string }) => s.id)).toContain('release:org/tool@v2.0.0');
-
-    // Monthly Edition NEVER cools down
-    expect(day2Monthly.meta.stats.cooldown_hidden_count).toBe(0);
-    expect(day2Monthly.signals.map((s: { id: string }) => s.id)).toContain('repo:org/steady-hot');
-
-    // Day 4 (2026-12-13, daysSince = 3 <= 3): steady-hot (+400 < 600) STILL hidden in Daily
-    await runDay('2026-12-13T06:17:00+08:00', [makeRepo('org/steady-hot', 2900, 400)]);
-    const day4Daily = JSON.parse(
-      fs.readFileSync(path.join(dataDir, 'editions/daily/2026-12-13.json'), 'utf-8'),
+    // Balanced water-filling across 3 websites (55, 25, 5) for cap=60 -> bench keeps all 5,
+    // remaining 55 split evenly between HF (30) and ModelScope (25)!
+    const hfKept = monthly.signals.filter(
+      (s: { primary_metric: { source_id?: string } }) =>
+        s.primary_metric.source_id === 'huggingface_models',
     );
-    expect(day4Daily.meta.stats.cooldown_hidden_count).toBe(1);
-    expect(day4Daily.signals).toHaveLength(0);
-
-    // Day 5 (2026-12-14, daysSince = 4 > 3): steady-hot cooldown expired -> re-appears normally!
-    await runDay('2026-12-14T06:17:00+08:00', [makeRepo('org/steady-hot', 3200, 300)]);
-    const day5Daily = JSON.parse(
-      fs.readFileSync(path.join(dataDir, 'editions/daily/2026-12-14.json'), 'utf-8'),
+    const msKept = monthly.signals.filter(
+      (s: { primary_metric: { source_id?: string } }) =>
+        s.primary_metric.source_id === 'modelscope_models',
     );
-    expect(day5Daily.meta.stats.cooldown_hidden_count).toBe(0);
-    expect(day5Daily.signals).toEqual([
-      expect.objectContaining({
-        id: 'repo:org/steady-hot',
-        cooldown_break: false,
-      }),
-    ]);
+    const benchKept = monthly.signals.filter(
+      (s: { primary_metric: { source_id?: string } }) =>
+        s.primary_metric.source_id === 'bench_swebench',
+    );
+    expect(benchKept).toHaveLength(5);
+    expect(msKept).toHaveLength(25);
+    expect(hfKept).toHaveLength(30);
+
+    // Top HF model (#55, likes=6500) is kept while lowest HF model (#01, likes=1100) is dropped
+    expect(hfKept[0].id).toBe('model:hf:org/hf-model-55');
+    expect(hfKept.some((s: { id: string }) => s.id === 'model:hf:org/hf-model-01')).toBe(false);
+
+    // Never creates daily editions or cooldown state
+    expect(fs.existsSync(path.join(dataDir, 'editions/daily'))).toBe(false);
+    expect(fs.existsSync(path.join(dataDir, 'state/cooldowns.json'))).toBe(false);
   });
 
-  it('enforces ADR 0002 tiered storage: Top-60 slim Monthly Edition with full KPI counts, month rollover freeze, 45-day snapshot pruning, 6-month rollup pruning, and 7-day rolling Daily Editions', async () => {
+  it('enforces ADR 0002 & ADR 0004 monthly-only tiered storage: Top-60 slim Monthly Edition with full KPI counts, month rollover freeze, per-month section_counts in index, 45-day snapshot pruning, and 6-month rollup pruning', async () => {
     const dataDir = makeTempDataDir();
 
     // Seed old snapshots (46 days before 2026-12-31 = 2026-11-15 -> prune; 44 days = 2026-11-17 -> keep)
@@ -1403,7 +1471,7 @@ describe('Seam 1: Top-level daily pipeline end-to-end', () => {
     );
     fs.writeFileSync(
       path.join(monthlyDir, '2026-05.json'),
-      JSON.stringify({ schema_version: 1, type: 'monthly', period: '2026-05', generated_at: '2026-06-01T06:17:00+08:00', frozen: true, meta: { stats: { total_signals: 10, published_signals: 10, top_jomo_score: 80, top_signal_title: 'Archive', healthy_sources: 1, total_sources: 1, cooldown_hidden_count: 0, section_counts: {} } }, signals: [], packages: { pypi: [], npm: [] } }),
+      JSON.stringify({ schema_version: 1, type: 'monthly', period: '2026-05', generated_at: '2026-06-01T06:17:00+08:00', frozen: true, meta: { stats: { total_signals: 10, published_signals: 10, covered_sources: 1, healthy_sources: 1, total_sources: 1, section_counts: { 'open-source': 10 } } }, signals: [], packages: { pypi: [], npm: [] } }),
     );
 
     // Build 68 open-source repos + 2 papers = 70 total signals in 2026-12
@@ -1481,7 +1549,7 @@ describe('Seam 1: Top-level daily pipeline end-to-end', () => {
     expect(fs.existsSync(path.join(rollupDir, '2026-05.json'))).toBe(false);
     expect(fs.existsSync(path.join(monthlyDir, '2026-05.json'))).toBe(true);
 
-    // 3. Month rollover on 2027-01-01 freezes 2026-12 and enforces 7-day rolling Daily Editions on disk
+    // 3. Month rollover on 2027-01-01 freezes 2026-12 and preserves section_counts in EditionIndex
     await runPipeline({
       dataDir,
       configDir: CONFIG_DIR,
@@ -1520,27 +1588,21 @@ describe('Seam 1: Top-level daily pipeline end-to-end', () => {
     expect(frozenDecMonthly.frozen).toBe(true);
     expect(frozenDecRollup.frozen).toBe(true);
 
-    // Index reflects 2027-01 (active) + 2026-12 (frozen) + 7 rolling daily dates
+    // Index reflects 2027-01 (active) + 2026-12 (frozen) with per-month section_counts, zero daily entries
     const index = JSON.parse(fs.readFileSync(path.join(dataDir, 'editions/index.json'), 'utf-8'));
+    expect(validateEditionIndex(index).ok).toBe(true);
     expect(index.latest_month).toBe('2027-01');
-    expect(index.latest_daily).toBe('2027-01-01');
+    expect('latest_daily' in index).toBe(false);
+    expect('daily_dates' in index).toBe(false);
     expect(index.months.find((m: { period: string }) => m.period === '2027-01')).toMatchObject({
       frozen: false,
+      section_counts: expect.objectContaining({ 'open-source': 1, papers: 0 }),
     });
     expect(index.months.find((m: { period: string }) => m.period === '2026-12')).toMatchObject({
       frozen: true,
       total_signals: 70,
+      section_counts: expect.objectContaining({ 'open-source': 68, papers: 2 }),
     });
-    expect(index.daily_dates).toHaveLength(7);
-
-    // On-disk editions/daily/ pruned to 7 dated files + latest.json (2026-12-25.json removed!)
-    const dailyFiles = fs
-      .readdirSync(path.join(dataDir, 'editions/daily'))
-      .filter((f) => /^\d{4}-\d{2}-\d{2}\.json$/.test(f))
-      .sort();
-    expect(dailyFiles).toHaveLength(7);
-    expect(dailyFiles).not.toContain('2026-12-25.json');
-    expect(dailyFiles[dailyFiles.length - 1]).toBe('2027-01-01.json');
-    expect(fs.existsSync(path.join(dataDir, 'editions/daily/latest.json'))).toBe(true);
+    expect(fs.existsSync(path.join(dataDir, 'editions/daily'))).toBe(false);
   });
 });

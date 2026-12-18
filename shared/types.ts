@@ -1,21 +1,20 @@
 import type { ControlledTag, SectionId } from './constants';
 
 export type TranslationStatus = 'llm_ok' | 'mt_fallback' | 'pending';
-export type EditionType = 'monthly' | 'daily';
+export type EditionType = 'monthly';
 export type PipelineMode = 'full' | 'backfill-only' | 'rebuild-editions';
-
-export interface ScoreBreakdown {
-  base: number;
-  co_occurrence: number;
-}
+export type MetricDeltaKind = 'monthly' | 'observed_diff' | 'total_only' | 'event';
 
 export interface PrimaryMetric {
   source: string;
+  source_id?: string;
   kind: string;
   baseline: number;
   current: number;
   delta_24h: number;
   delta_month: number;
+  delta_kind?: MetricDeltaKind;
+  appearances?: number;
   unit_label: string;
   badge?: string;
 }
@@ -43,14 +42,11 @@ export interface Signal {
   published_at: string;
   first_seen_at: string;
   last_seen_at: string;
-  jomo_score: number;
-  score_breakdown: ScoreBreakdown;
   primary_metric: PrimaryMetric;
   sources: Record<string, SourceMetricEntry>;
   co_sources: string[];
   related_ids: string[];
   is_newborn_month: boolean;
-  cooldown_break: boolean;
 }
 
 export interface PackagePulseItem {
@@ -90,11 +86,9 @@ export interface SourceHealthSummary {
 export interface EditionStats {
   total_signals: number;
   published_signals: number;
-  top_jomo_score: number;
-  top_signal_title: string;
+  covered_sources: number;
   healthy_sources: number;
   total_sources: number;
-  cooldown_hidden_count: number;
   section_counts: Partial<Record<SectionId, number>>;
 }
 
@@ -120,21 +114,14 @@ export interface MonthIndexEntry {
   frozen: boolean;
   total_signals: number;
   path: string;
-}
-
-export interface DailyIndexEntry {
-  date: string;
-  total_signals: number;
-  path: string;
+  section_counts: Partial<Record<SectionId, number>>;
 }
 
 export interface EditionIndex {
   schema_version: 1;
   updated_at: string;
   latest_month: string;
-  latest_daily: string;
   months: MonthIndexEntry[];
-  daily_dates: DailyIndexEntry[];
   source_health: SourceHealth[];
   health_summary?: SourceHealthSummary;
 }

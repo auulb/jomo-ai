@@ -112,7 +112,7 @@ describe('Seam 1 (Ticket 06): Four-tier zero-cost localization, 20 controlled ta
     }
   });
 
-  it('batches signals 15/batch sorted by JOMO Score desc via L1 Cloudflare Workers AI, cleans/truncates inputs, strips markdown fences, matches by id, gracefully truncates overlong outputs, and enforces 20 controlled tags with Section fallback', async () => {
+  it('batches signals 15/batch prioritized by per-Source Native Metric via L1 Cloudflare Workers AI, cleans/truncates inputs, strips markdown fences, matches by id, gracefully truncates overlong outputs, and enforces 20 controlled tags with Section fallback', async () => {
     const dataDir = makeTempDataDir();
 
     // 18 signals total: 10 papers (800-char limit) + 8 repos (600-char limit) -> 2 batches (15 + 3)
@@ -250,16 +250,22 @@ describe('Seam 1 (Ticket 06): Four-tier zero-cost localization, 20 controlled ta
     expect(sentRepo!.summary_en).not.toContain('![badge]');
     expect(sentRepo!.summary_en.length).toBeLessThanOrEqual(600);
 
-    // 4. Highest JOMO Score signals were placed in Batch 1 (ahead of lowest-score signals in Batch 2)
+    // 4. Within each Source, highest native metric signals were placed in Batch 1 ahead of lowest-metric signals in Batch 2
     const monthly = JSON.parse(
       fs.readFileSync(path.join(dataDir, 'editions/monthly/2026-12.json'), 'utf-8'),
     ) as Edition;
     expect(validateEdition(monthly).ok).toBe(true);
 
-    const scoreById = new Map(monthly.signals.map((s) => [s.id, s.jomo_score]));
-    const minBatch1Score = Math.min(...capturedBatches[0]!.items.map((x) => scoreById.get(x.id)!));
-    const maxBatch2Score = Math.max(...capturedBatches[1]!.items.map((x) => scoreById.get(x.id)!));
-    expect(minBatch1Score).toBeGreaterThanOrEqual(maxBatch2Score);
+    const deltaById = new Map(monthly.signals.map((s) => [s.id, s.primary_metric.delta_month]));
+    const batch1PaperDeltas = capturedBatches[0]!.items
+      .filter((x) => x.id.startsWith('paper:'))
+      .map((x) => deltaById.get(x.id)!);
+    const batch2PaperDeltas = capturedBatches[1]!.items
+      .filter((x) => x.id.startsWith('paper:'))
+      .map((x) => deltaById.get(x.id)!);
+    expect(batch1PaperDeltas.length).toBeGreaterThan(0);
+    expect(batch2PaperDeltas.length).toBeGreaterThan(0);
+    expect(Math.min(...batch1PaperDeltas)).toBeGreaterThanOrEqual(Math.max(...batch2PaperDeltas));
 
     // 5. ID-based matching (reversed response still matched properly), graceful truncation & Tag sanitization
     const p10 = monthly.signals.find((s) => s.id === 'paper:2612.00010')!;

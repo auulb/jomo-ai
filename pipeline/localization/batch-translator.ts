@@ -1,12 +1,12 @@
 import {
   CONTROLLED_TAGS,
+  inferControlledTags,
   sanitizeTags,
   type ControlledTag,
   type SectionId,
   type SourcesConfig,
   type TranslationStatus,
 } from '@shared/index';
-import { inferControlledTags } from '../scoring';
 import type { HttpClient } from '../types';
 import { matchesStrictLocalAiFilter } from './ai-filter';
 import {
@@ -44,7 +44,7 @@ export interface LocalizationCandidate {
   metricValue: number;
   unitLabel: string;
   badge?: string;
-  jomoScore: number;
+  priorityMetric: number;
   requiresAiFilter: boolean;
   contentHash: string;
 }
@@ -69,7 +69,7 @@ interface ParsedLlmItem {
 
 export function buildLocalizationSystemPrompt(): string {
   return [
-    '你是「JOMO 错过AI不焦虑」的技术编辑，负责将英文 AI 技术动态批量加工为克制、专业、工程视角的中文译介。',
+    '你是「JOMO」的技术编辑，负责将英文 AI 技术动态批量加工为克制、专业、工程视角的中文译介。',
     '请严格返回单个 JSON 对象：{"items": [{"id": "...", "is_ai_related": true, "title_zh": "...", "summary_zh": "...", "tags_zh": ["..."]}]}。',
     '规则：',
     '1. 逐条原样透传输入中的 id，不得遗漏或篡改。',
