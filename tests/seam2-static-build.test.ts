@@ -62,37 +62,84 @@ describe('Seam 2a: Real Astro SSG build & zero-external-assets guardrail', () =>
     expect(fs.existsSync(indexHtmlPath)).toBe(true);
     const html = fs.readFileSync(indexHtmlPath, 'utf-8');
 
-    // Prerendered readable Monthly Edition content without executing JS (zero JOMO Score / Daily Edition)
-    expect(html).toContain('JOMO 错过AI不焦虑');
-    expect(html).toContain('本月增长榜');
-    expect(html).not.toContain('今日新增');
+    // Pure JOMO <title> and inline SVG data-URI Favicon in <head>
+    const headMatch = html.match(/<head>([\s\S]*?)<\/head>/i);
+    expect(headMatch).toBeTruthy();
+    const headHtml = headMatch![1]!;
+    expect(headHtml).toMatch(/<title>JOMO<\/title>/);
+    expect(headHtml).toMatch(
+      /<link[^>]+rel="icon"[^>]+type="image\/svg\+xml"[^>]+href="data:image\/svg\+xml,/i,
+    );
+    expect(headHtml).toContain("localStorage.getItem('jomo-theme')");
+    expect(headHtml).toContain('prefers-color-scheme: dark');
+
+    // Prerendered inline SVG JomoLogo + pure JOMO brand + dsh.so horizontal nav (发现 + 9 concise Sections)
+    expect(html).toContain('data-brand-logo="jomo"');
+    expect(html).toContain('<svg');
+    expect(html).toContain('主栏目导航');
+    for (const label of [
+      '发现',
+      '开源飙升',
+      '工具链发版',
+      '大模型评测',
+      '前沿论文',
+      'Agent/Skill',
+      '空间与数据集',
+      '博主与官方工程',
+      '硬核社区热议',
+      '风向标',
+    ]) {
+      expect(html).toContain(label);
+    }
+
+    // Prerendered readable Monthly Edition content without executing JS
     expect(html).toContain('claude-agent-sandbox：零配置轻量级 Coding Agent 微虚拟机沙盒');
     expect(html).toContain('提供 120ms 冷启动的本地隔离运行环境');
     expect(html).toContain('当期收录去重');
     expect(html).toContain('覆盖来源网站');
-    expect(html).not.toContain('97 / 100');
-    expect(html).toContain('https://github.com/trending');
-    expect(html).toContain('https://modelscope.cn/models');
-    expect(html).toContain('https://huggingface.co/papers');
+    expect(html).toContain('4 / 4');
     // Respects /jomo-ai base path
     expect(html).toContain('/jomo-ai/');
 
-    // Early inline theme script in <head> prevents FOUC flash
-    const headMatch = html.match(/<head>([\s\S]*?)<\/head>/i);
-    expect(headMatch).toBeTruthy();
-    expect(headMatch![1]).toContain("localStorage.getItem('jomo-theme')");
-    expect(headMatch![1]).toContain('prefers-color-scheme: dark');
+    // Complete denoising: zero deprecated slogan, topbar GitHub CTA, footer, left rail, mobile strip, section jump strip, or JOMO Score / Daily copy
+    for (const removed of [
+      '错过AI不焦虑',
+      '$0/月静态追踪',
+      '高校校园网 IPv6 直连更佳',
+      'GitHub 仓库',
+      'https://github.com/auulb/jomo-ai',
+      '<footer',
+      'site-footer',
+      'vb-rail',
+      '栏目与来源站点导航',
+      'vb-mobile-sections',
+      '移动端栏目切换',
+      'vb-source-strip',
+      '本栏数据源直达',
+      '全部飙升总榜',
+      '本月增长榜',
+      '今日新增',
+      '97 / 100',
+      'JOMO 分',
+      'JOMO Score',
+      'JOMO 飙升分',
+      'vb-score-bar-track',
+      'href="https://github.com/trending"',
+      'href="https://modelscope.cn/models"',
+      'href="https://huggingface.co/papers"',
+      'href="https://pypistats.org/"',
+      'href="https://www.npmjs.com/"',
+    ]) {
+      expect(html, `Deprecated text/markup "${removed}" must not appear in built HTML`).not.toContain(
+        removed,
+      );
+    }
 
-    // Prerendered polish controls: search trigger, native sort controls, mobile pill strip, domestic footer & repo link
+    // Prerendered polish controls: search trigger & native sort controls
     expect(html).toContain('全局检索');
-    expect(html).not.toContain('JOMO 分');
     expect(html).toContain('原生增量');
     expect(html).toContain('当前总量');
     expect(html).toContain('最新发布');
-    expect(html).toContain('移动端栏目切换');
-    expect(html).toContain('4/4 源正常');
-    expect(html).toContain('高校校园网 IPv6 直连更佳；点击原文外链前往海外源站时按需使用网络工具');
-    expect(html).toContain('https://github.com/auulb/jomo-ai');
 
     // Same-origin static monthly-only editions JSON assets copied into output (zero daily directory)
     const editionsIndexPath = path.join(outDir, 'editions/index.json');
@@ -109,16 +156,20 @@ describe('Seam 2a: Real Astro SSG build & zero-external-assets guardrail', () =>
     expect(validateEdition(JSON.parse(fs.readFileSync(monthlyEditionPath, 'utf-8'))).ok).toBe(true);
     expect(validateEdition(JSON.parse(fs.readFileSync(frozenMonthlyPath, 'utf-8'))).ok).toBe(true);
 
-    // Responsive breakpoints (1240px drawer + 960px mobile strip) compiled into built CSS
+    // Responsive breakpoints (1240px drawer + 960px layout + horizontal-scroll top-nav) compiled into built CSS
     const cssFiles = walkFiles(outDir).filter((f) => /\.css$/i.test(f));
     expect(cssFiles.length).toBeGreaterThan(0);
     const allCss = cssFiles.map((f) => fs.readFileSync(f, 'utf-8')).join('\n');
     expect(allCss).toMatch(/max-width:\s*1240px/);
     expect(allCss).toMatch(/max-width:\s*960px/);
     expect(allCss).toContain('is-drawer-open');
-    expect(allCss).toContain('vb-mobile-sections');
+    expect(allCss).toContain('top-nav');
+    expect(allCss).not.toContain('vb-rail');
+    expect(allCss).not.toContain('vb-mobile-sections');
+    expect(allCss).not.toContain('site-footer');
+    expect(allCss).not.toContain('错过AI不焦虑');
 
-    // Strictly scan ALL HTML/CSS/JS build artifacts for zero forbidden external domains
+    // Strictly scan ALL HTML/CSS/JS build artifacts for zero forbidden external domains and zero deprecated brand copy
     const assetFiles = walkFiles(outDir).filter((f) => /\.(html|css|js|mjs)$/i.test(f));
     expect(assetFiles.length).toBeGreaterThan(0);
 
@@ -130,6 +181,10 @@ describe('Seam 2a: Real Astro SSG build & zero-external-assets guardrail', () =>
           `Forbidden external asset domain "${domain}" found in ${path.relative(outDir, filePath)}`,
         ).not.toContain(domain);
       }
+      expect(
+        content,
+        `Deprecated slogan found in ${path.relative(outDir, filePath)}`,
+      ).not.toContain('错过AI不焦虑');
     }
   });
 

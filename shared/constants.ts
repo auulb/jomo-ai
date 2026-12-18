@@ -84,7 +84,7 @@ export const SECTIONS: readonly SectionMetadata[] = [
   },
   {
     id: 'models-benchmarks',
-    name: '大模型与评测榜',
+    name: '大模型评测',
     en: 'MODELS & BENCHMARKS',
     desc: 'HuggingFace / 魔搭 / Ollama / OpenRouter 新模型 Diff 与 4 大评测榜刷新',
     defaultTag: '大语言模型',
@@ -110,7 +110,7 @@ export const SECTIONS: readonly SectionMetadata[] = [
   },
   {
     id: 'agent-ecosystem',
-    name: 'Agent / Skill / MCP',
+    name: 'Agent/Skill',
     en: 'AGENT & SKILL ECOSYSTEM',
     desc: 'skills.sh / ClawHub 安装增量与 Official MCP Registry 最新收录',
     defaultTag: 'MCP / Skill',
@@ -158,7 +158,7 @@ export const SECTIONS: readonly SectionMetadata[] = [
   },
   {
     id: 'package-pulse',
-    name: '生态风向标',
+    name: '风向标',
     en: 'PYPI & NPM PULSE',
     desc: '16 个核心 AI SDK / CLI 包日均下载量与周期环比增速',
     defaultTag: '生态与工具链',
