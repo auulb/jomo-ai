@@ -129,17 +129,24 @@ export async function enrichRepoMetadataWithCache(
         });
 
         const remainingHeader = res.headers['x-ratelimit-remaining'];
+        const retryAfterHeader = res.headers['retry-after'];
         if (remainingHeader !== undefined && Number(remainingHeader) === 0) {
           rateLimitStopped = true;
         }
 
-        if (res.status === 403 || res.status === 429) {
+        const isRateLimited403 =
+          res.status === 403 &&
+          ((remainingHeader !== undefined && Number(remainingHeader) === 0) ||
+            Boolean(retryAfterHeader) ||
+            /rate\s*limit|abuse\s*detection/i.test(res.text));
+
+        if (res.status === 429 || isRateLimited403) {
           // Rate-limited -> do NOT poison cache; stop further calls cleanly
           rateLimitStopped = true;
           return;
         }
 
-        if (res.status === 404 || res.status === 410 || res.status === 451) {
+        if (res.status === 403 || res.status === 404 || res.status === 410 || res.status === 451) {
           cache.repos[slug] = {
             full_name: slug,
             description: '',

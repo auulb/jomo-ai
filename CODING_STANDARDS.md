@@ -11,10 +11,10 @@ Review-stage judgement rules for this repository. Deterministic rules (unused lo
 ## Pipeline Correctness (Judgement Checks)
 
 - **Cross-day carrier & metric transitions**: When a Signal can be observed first by a secondary source (`hacker_news`, `lobsters`, `arxiv_rss`) and later by its primary carrier (`github_trending`, `hf_daily_papers`), or when a source can switch `metric_kind` (e.g., ModelScope `downloads` vs `stars`), verify `pipeline/rollup.ts` upgrades/preserves carrier precedence and never subtracts or takes `max()` across incompatible metric kinds.
-- **Cooldown idempotency**: Changes to `pipeline/cooldown.ts` must preserve `cooldown_break: true` on same-day re-runs and allow Day-1 `delta_24h === 0` incumbents to break cooldown on their first positive surge.
+- **Honest legacy & native metrics**: Never fabricate `delta_month` when a historical or single-day source lacks a prior baseline (emit `delta_kind: 'total_only'` with `delta_month: 0` and honest `appearances`); in `pipeline/backfill/`, always enforce NSFW/AI filtering and cross-month canonical deduplication before calling LLM translation.
 - **Mirror base-path safety**: Frontend asset links and same-origin `fetch` URLs must work cleanly under both `/jomo-ai` and root `/` (`JOMO_SITE_BASE=/`) with no double slashes (`//`).
 
-## Variant B Frontend UX
+## Frontend UX
 
 - **Dual hot-zone fidelity**: Every row title, source badge, `Papers.cool ↗`, and co-occurrence badge opens its target URL in a new tab (`target="_blank" rel="noopener noreferrer"`), stops propagation so the responsive drawer does not hijack the click, and syncs the selected row.
 - **Cross-item navigation**: Any jump action (`⌘K` search result, inspector `related_ids`) must clear an incompatible `activeTag` filter so the target Signal is never hidden after selection.

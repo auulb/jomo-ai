@@ -25,7 +25,7 @@ concurrency:
 
 jobs:
   run-pipeline:
-    name: Collect, Score, Localize & Publish Data
+    name: Collect, Rank, Localize & Publish Data
     runs-on: ubuntu-latest
     permissions:
       contents: write

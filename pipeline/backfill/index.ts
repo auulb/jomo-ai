@@ -21,6 +21,7 @@ import {
   type SourcesConfig,
   type TranslationStatus,
 } from '@shared/index';
+import { sanitizeSignalText } from '@shared/text-sanitize';
 import { loadSourcesConfig } from '../config-loader';
 import { formatDateInShanghai } from '../date-utils';
 import { createFetchHttpClient } from '../http';
@@ -124,10 +125,12 @@ function sanitizeExistingSignal(raw: Signal): Signal {
   return {
     id: raw.id,
     section: raw.section,
-    title_en: raw.title_en,
-    title_zh: raw.title_zh,
-    summary_zh: raw.summary_zh,
-    ...(raw.raw_summary_en !== undefined ? { raw_summary_en: raw.raw_summary_en } : {}),
+    title_en: sanitizeSignalText(raw.title_en),
+    title_zh: sanitizeSignalText(raw.title_zh),
+    summary_zh: raw.summary_zh !== null ? sanitizeSignalText(raw.summary_zh) : null,
+    ...(raw.raw_summary_en !== undefined
+      ? { raw_summary_en: sanitizeSignalText(raw.raw_summary_en) }
+      : {}),
     tags: sanitizeTags(raw.tags, raw.section),
     translation_status: raw.translation_status,
     url: raw.url,
@@ -653,10 +656,10 @@ function aggregateToSignal(
   return {
     id: agg.canonicalId,
     section: 'open-source',
-    title_en: titleEn,
-    title_zh: localized.title_zh,
-    summary_zh: localized.summary_zh,
-    raw_summary_en: rawSummaryEn,
+    title_en: sanitizeSignalText(titleEn),
+    title_zh: sanitizeSignalText(localized.title_zh),
+    summary_zh: localized.summary_zh !== null ? sanitizeSignalText(localized.summary_zh) : null,
+    raw_summary_en: sanitizeSignalText(rawSummaryEn),
     tags: sanitizeTags(localized.tags, 'open-source'),
     translation_status: localized.translation_status,
     url: agg.url,
@@ -814,10 +817,51 @@ export async function runLegacyBackfill(
     }
   }
 
-  // Step 2: Identify unique candidate repos missing description or topics and enrich via cached GitHub API
-  const slugsNeedingEnrichment = new Set<string>();
+  // Propagate known non-empty descriptions/languages/createdAt across months for the same slug
+  // before building the GitHub API enrichment queue (avoids re-fetching repos whose description
+  // already exists in another month's gharchive_growth or top5000 snapshot).
+  const knownDescBySlug = new Map<string, string>();
+  const knownLangBySlug = new Map<string, string>();
+  const knownCreatedBySlug = new Map<string, string>();
   for (const [, aggs] of monthlyAggregates) {
-    // Always enrich repos missing description or stars (e.g., todayJob, github_top_1000, ECharts)
+    for (const agg of aggs) {
+      if (agg.description && !knownDescBySlug.has(agg.slug)) {
+        knownDescBySlug.set(agg.slug, agg.description);
+      }
+      if (agg.language && !knownLangBySlug.has(agg.slug)) {
+        knownLangBySlug.set(agg.slug, agg.language);
+      }
+      if (agg.createdAt && !knownCreatedBySlug.has(agg.slug)) {
+        knownCreatedBySlug.set(agg.slug, agg.createdAt);
+      }
+    }
+  }
+  for (const [, aggs] of monthlyAggregates) {
+    for (const agg of aggs) {
+      if (!agg.description) {
+        const known = knownDescBySlug.get(agg.slug);
+        if (known) agg.description = known;
+      }
+      if (!agg.language) {
+        const known = knownLangBySlug.get(agg.slug);
+        if (known) agg.language = known;
+      }
+      if (!agg.createdAt) {
+        const known = knownCreatedBySlug.get(agg.slug);
+        if (known) agg.createdAt = known;
+      }
+    }
+  }
+
+  // Step 2: Identify unique candidate repos missing description or topics and enrich via cached GitHub API.
+  // Priority Tier 1 (ALWAYS FIRST, newest months first): repos still missing description or star count.
+  // Priority Tier 2 (SECOND, newest months first): top candidates per month that already have a description.
+  const sortedMonthsDescForEnrich = [...monthlyAggregates.keys()].sort((a, b) => b.localeCompare(a));
+  const slugsNeedingEnrichment = new Set<string>();
+  const tier2Slugs = new Set<string>();
+
+  for (const month of sortedMonthsDescForEnrich) {
+    const aggs = monthlyAggregates.get(month) ?? [];
     const withDescription: MonthlyRepoAggregate[] = [];
     for (const agg of aggs) {
       if (!agg.description || agg.current <= 0) {
@@ -826,14 +870,17 @@ export async function runLegacyBackfill(
         withDescription.push(agg);
       }
     }
-    // For repos that already have a description (e.g., 5,000-repo October snapshots),
-    // enrich topics for the top contenders per month without exhausting API rate limits
     const sorted = withDescription.sort(
       (a, b) => aggregateMonthlyRankKey(b) - aggregateMonthlyRankKey(a),
     );
     for (const agg of sorted.slice(0, maxCandidatesPerMonth)) {
-      slugsNeedingEnrichment.add(agg.slug);
+      if (!slugsNeedingEnrichment.has(agg.slug)) {
+        tier2Slugs.add(agg.slug);
+      }
     }
+  }
+  for (const slug of tier2Slugs) {
+    slugsNeedingEnrichment.add(slug);
   }
 
   const githubToken = options.githubToken ?? env.GITHUB_TOKEN ?? env.GH_TOKEN;
@@ -848,13 +895,17 @@ export async function runLegacyBackfill(
   });
   const metadataCache: RepoMetadataCache = enrichResult.cache;
 
-  // Attach cached/enriched GitHub metadata back onto every monthly aggregate
-  for (const [, aggs] of monthlyAggregates) {
+  // Attach cached/enriched GitHub metadata back onto every monthly aggregate and
+  // deduplicate renamed/redirected GitHub repos (e.g. clawdbot/clawdbot -> openclaw/openclaw)
+  // within each month so a single repository never appears twice under old & new slugs.
+  for (const [month, aggs] of monthlyAggregates) {
     for (const agg of aggs) {
       const meta = metadataCache.repos[agg.slug];
       if (!meta) continue;
-      if (meta.full_name && meta.full_name.includes('/')) {
+      if (!meta.not_found && meta.full_name && meta.full_name.includes('/')) {
         agg.fullName = meta.full_name;
+        agg.slug = meta.full_name.toLowerCase();
+        agg.canonicalId = `repo:${agg.slug}`;
         agg.url = `https://github.com/${meta.full_name}`;
       }
       if (!agg.description && meta.description) {
@@ -885,6 +936,62 @@ export async function runLegacyBackfill(
         agg.baseline = 0;
       }
     }
+
+    const dedupedByCanonicalSlug = new Map<string, MonthlyRepoAggregate>();
+    for (const agg of aggs) {
+      const existing = dedupedByCanonicalSlug.get(agg.slug);
+      if (!existing) {
+        dedupedByCanonicalSlug.set(agg.slug, agg);
+        continue;
+      }
+      const winner =
+        aggregateMonthlyRankKey(agg) > aggregateMonthlyRankKey(existing) ? agg : existing;
+      const loser = winner === agg ? existing : agg;
+      const mergedCurrent = Math.max(winner.current, loser.current);
+      const mergedDelta = winner.deltaMonth;
+      const mergedBaseline =
+        mergedDelta > 0 ? Math.max(0, mergedCurrent - mergedDelta) : mergedCurrent;
+      const mergedTopics =
+        winner.topics.length >= loser.topics.length ? winner.topics : loser.topics;
+
+      dedupedByCanonicalSlug.set(agg.slug, {
+        ...winner,
+        hasJwj330: winner.hasJwj330 || loser.hasJwj330,
+        hasTodayJob: winner.hasTodayJob || loser.hasTodayJob,
+        baseline: mergedBaseline,
+        current: mergedCurrent,
+        delta24h: Math.max(winner.delta24h, loser.delta24h),
+        deltaMonth: mergedDelta,
+        appearances: Math.max(winner.appearances, loser.appearances),
+        firstSeenAt:
+          winner.firstSeenAt <= loser.firstSeenAt ? winner.firstSeenAt : loser.firstSeenAt,
+        lastSeenAt: winner.lastSeenAt >= loser.lastSeenAt ? winner.lastSeenAt : loser.lastSeenAt,
+        description: pickBestNonEmpty(winner.description, loser.description),
+        topics: [...mergedTopics],
+        ...(pickBestNonEmpty(winner.language, loser.language)
+          ? { language: pickBestNonEmpty(winner.language, loser.language) }
+          : {}),
+        ...(pickBestNonEmpty(winner.createdAt, loser.createdAt)
+          ? { createdAt: pickBestNonEmpty(winner.createdAt, loser.createdAt) }
+          : {}),
+        notFound: Boolean(winner.notFound && loser.notFound),
+        ...(winner.todayJobStars !== undefined || loser.todayJobStars !== undefined
+          ? { todayJobStars: Math.max(winner.todayJobStars ?? 0, loser.todayJobStars ?? 0) }
+          : {}),
+        ...(winner.todayJobDelta !== undefined || loser.todayJobDelta !== undefined
+          ? { todayJobDelta: Math.max(winner.todayJobDelta ?? 0, loser.todayJobDelta ?? 0) }
+          : {}),
+        ...(winner.todayJobAppearances !== undefined || loser.todayJobAppearances !== undefined
+          ? {
+              todayJobAppearances: Math.max(
+                winner.todayJobAppearances ?? 0,
+                loser.todayJobAppearances ?? 0,
+              ),
+            }
+          : {}),
+      });
+    }
+    monthlyAggregates.set(month, [...dedupedByCanonicalSlug.values()]);
   }
 
   // Step 3: Strict AI filtering & Monthly Top 60 truncation FIRST (before any translation!)

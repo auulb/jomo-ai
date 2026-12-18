@@ -1641,4 +1641,283 @@ describe('Seam 3: Legacy GitHub backfill cleaning, metadata cache, dedup-before-
     expect(validateEdition(dec)).toMatchObject({ ok: true, errors: [] });
     expect(dec.signals[0]!.primary_metric.source_id).toBe('github_trending');
   });
+
+  it('does not abort metadata enrichment on per-repo HTTP 403 DMCA block and deduplicates renamed GitHub repos within the same month', async () => {
+    const jwj330Dir = makeTempDir('jomo-jwj330-rename-403-');
+    const todayJobDir = makeTempDir('jomo-todayjob-rename-403-');
+    const dataDir = makeTempDir('jomo-data-rename-403-');
+    const metadataCachePath = path.join(dataDir, 'state/github-metadata-cache.json');
+
+    // 2026-02 has a DMCA-blocked repo + two historical aliases of the same renamed repo (clawdbot/clawdbot -> openclaw/openclaw)
+    writeJson(path.join(jwj330Dir, 'scriptData/gharchive_growth_past_month_20260228.json'), [
+      {
+        id: '1',
+        full_name: 'dmca-org/blocked-repo',
+        growth: 9000,
+        stars: 12000,
+        forks: 500,
+        description: 'Blocked LLM mirror repository',
+        offertime: '2026-02-28',
+      },
+      {
+        id: '2',
+        full_name: 'clawdbot/clawdbot',
+        growth: 69701,
+        stars: 224760,
+        forks: 8000,
+        description: 'Your own personal AI assistant. Any OS.',
+        offertime: '2026-02-28',
+      },
+      {
+        id: '3',
+        full_name: 'openclaw/openclaw',
+        growth: 51824,
+        stars: 224760,
+        forks: 8000,
+        description: 'The AI that really does things. Any OS.',
+        offertime: '2026-02-28',
+      },
+    ]);
+
+    // 2026-11 todayJob has a description-less repo that MUST still be enriched even if 2026-02 encounters a 403 DMCA block
+    writeText(
+      path.join(todayJobDir, 'content/post/github-trending-2026-11-15/index.md'),
+      [
+        '## 日榜',
+        '| 仓库名 | Stars | 标签 | 时间 |',
+        '| --- | ---: | --- | --- |',
+        '| [vercel-labs/agent-desktop](https://github.com/vercel-labs/agent-desktop) | 22,592 | TypeScript | 2026-11-15 23:44 |',
+      ].join('\n'),
+    );
+
+    const requestedSlugs: string[] = [];
+    const httpClient = createStubHttpClient((req) => {
+      const m = req.url.match(/^https:\/\/api\.github\.com\/repos\/([^/]+\/[^/?#]+)/i);
+      const slug = m?.[1]?.toLowerCase() ?? '';
+      requestedSlugs.push(slug);
+
+      if (slug === 'dmca-org/blocked-repo') {
+        return {
+          status: 403,
+          ok: false,
+          headers: { 'x-ratelimit-remaining': '4850' },
+          text: JSON.stringify({ message: 'Repository access blocked' }),
+        };
+      }
+      if (slug === 'clawdbot/clawdbot' || slug === 'openclaw/openclaw') {
+        return {
+          status: 200,
+          ok: true,
+          headers: { 'x-ratelimit-remaining': '4849' },
+          text: JSON.stringify({
+            full_name: 'openclaw/openclaw',
+            description: 'The AI that really does things. Any OS.',
+            topics: ['ai', 'agent', 'openclaw'],
+            language: 'TypeScript',
+            stargazers_count: 396373,
+            created_at: '2025-11-24T10:16:47Z',
+            archived: false,
+          }),
+        };
+      }
+      if (slug === 'vercel-labs/agent-desktop') {
+        return {
+          status: 200,
+          ok: true,
+          headers: { 'x-ratelimit-remaining': '4848' },
+          text: JSON.stringify({
+            full_name: 'vercel-labs/agent-desktop',
+            description: 'Desktop automation sandbox built for autonomous AI agents',
+            topics: ['ai', 'agent', 'desktop'],
+            language: 'TypeScript',
+            stargazers_count: 22592,
+            created_at: '2026-10-20T00:00:00Z',
+            archived: false,
+          }),
+        };
+      }
+      return { status: 404, ok: false, headers: { 'x-ratelimit-remaining': '4847' }, text: '{}' };
+    });
+
+    await runLegacyBackfill({
+      jwj330Dir,
+      todayJobDir,
+      dataDir,
+      metadataCachePath,
+      configDir: CONFIG_DIR,
+      httpClient,
+      clock: createFixedClock('2026-12-18T10:00:00+08:00'),
+      env: {},
+      sleep: noopSleep,
+      maxConcurrency: 1,
+    });
+
+    // 1. Description-less todayJob repo MUST be prioritized first AND NOT aborted by the 403 DMCA repo
+    expect(requestedSlugs[0]).toBe('vercel-labs/agent-desktop');
+    const nov = JSON.parse(
+      fs.readFileSync(path.join(dataDir, 'editions/monthly/2026-11.json'), 'utf-8'),
+    ) as Edition;
+    expect(validateEdition(nov)).toMatchObject({ ok: true, errors: [] });
+    expect(nov.signals).toHaveLength(1);
+    expect(nov.signals[0]!.title_en).toContain('Desktop automation sandbox built for autonomous AI agents');
+
+    // 2. 2026-02 MUST drop the DMCA-blocked repo and merge clawdbot/clawdbot + openclaw/openclaw into ONE canonical repo:openclaw/openclaw
+    const feb = JSON.parse(
+      fs.readFileSync(path.join(dataDir, 'editions/monthly/2026-02.json'), 'utf-8'),
+    ) as Edition;
+    expect(validateEdition(feb)).toMatchObject({ ok: true, errors: [] });
+    expect(feb.signals.map((s) => s.id)).toEqual(['repo:openclaw/openclaw']);
+    expect(feb.signals[0]!.url).toBe('https://github.com/openclaw/openclaw');
+    expect(feb.signals[0]!.primary_metric.delta_month).toBe(69701);
+  });
+
+  it('strips embedded HTML tracking iframes and forbidden external asset URLs from existing live 2026-12 summaries during merge', async () => {
+    const jwj330Dir = makeTempDir('jomo-jwj330-sanitize-');
+    const todayJobDir = makeTempDir('jomo-todayjob-sanitize-');
+    const dataDir = makeTempDir('jomo-data-sanitize-');
+    const metadataCachePath = path.join(dataDir, 'state/github-metadata-cache.json');
+
+    writeJson(path.join(dataDir, 'editions/monthly/2026-12.json'), {
+      schema_version: 1,
+      type: 'monthly',
+      period: '2026-12',
+      generated_at: '2026-12-18T00:00:00Z',
+      frozen: false,
+      meta: {
+        stats: {
+          total_signals: 2,
+          published_signals: 2,
+          covered_sources: 2,
+          healthy_sources: 2,
+          total_sources: 2,
+          section_counts: { releases: 1, 'creators-labs': 1 },
+        },
+      },
+      signals: [
+        {
+          id: 'post:https://hamel.dev/blog/posts/benchmarks',
+          section: 'creators-labs',
+          title_en: 'LLM Benchmarks',
+          title_zh: 'LLM Benchmarks',
+          summary_zh: null,
+          raw_summary_en:
+            '<iframe src="https://www.googletagmanager.com/ns.html?id=GTM-123" height="0" width="0"></iframe> Practical benchmark guidance for LLMs.',
+          tags: ['评测基准'],
+          translation_status: 'pending',
+          url: 'https://hamel.dev/blog/posts/benchmarks',
+          published_at: '2026-12-15T00:00:00Z',
+          first_seen_at: '2026-12-15',
+          last_seen_at: '2026-12-18',
+          primary_metric: {
+            source: 'Hamel Husain',
+            source_id: 'creators_blog',
+            kind: 'event',
+            baseline: 0,
+            current: 0,
+            delta_24h: 0,
+            delta_month: 0,
+            delta_kind: 'event',
+            unit_label: '发布',
+          },
+          sources: {
+            creators_blog: {
+              label: 'Hamel Husain',
+              value: '2026-12-15',
+              url: 'https://hamel.dev/blog/posts/benchmarks',
+            },
+          },
+          co_sources: [],
+          related_ids: [],
+          is_newborn_month: true,
+        },
+        {
+          id: 'release:openclaw/openclaw@v2026.12.14',
+          section: 'releases',
+          title_en: 'OpenClaw v2026.12.14',
+          title_zh: 'OpenClaw v2026.12.14',
+          summary_zh: null,
+          raw_summary_en:
+            '<!-- release-meta --> See [Changelog](https://raw.githubusercontent.com/openclaw/openclaw/main/CHANGELOG.md) for details.',
+          tags: ['Agent'],
+          translation_status: 'pending',
+          url: 'https://github.com/openclaw/openclaw/releases/tag/v2026.12.14',
+          published_at: '2026-12-14T00:00:00Z',
+          first_seen_at: '2026-12-14',
+          last_seen_at: '2026-12-18',
+          primary_metric: {
+            source: 'GitHub Releases',
+            source_id: 'github_releases',
+            kind: 'release',
+            baseline: 0,
+            current: 0,
+            delta_24h: 0,
+            delta_month: 0,
+            delta_kind: 'event',
+            unit_label: 'v2026.12.14',
+          },
+          sources: {
+            github_releases: {
+              label: 'GitHub Releases',
+              value: 'v2026.12.14',
+              url: 'https://github.com/openclaw/openclaw/releases/tag/v2026.12.14',
+            },
+          },
+          co_sources: [],
+          related_ids: [],
+          is_newborn_month: true,
+        },
+      ],
+      packages: { pypi: [], npm: [] },
+    });
+
+    writeText(
+      path.join(todayJobDir, 'content/post/github-trending-2026-12-10/index.md'),
+      [
+        '## 日榜',
+        '| 仓库名 | Stars | 标签 | 时间 |',
+        '| --- | ---: | --- | --- |',
+        '| [openclaw/openclaw](https://github.com/openclaw/openclaw) | 396,000 | TypeScript | 2026-12-10 23:44 |',
+      ].join('\n'),
+    );
+
+    const httpClient = createStubHttpClient(() => ({
+      status: 200,
+      ok: true,
+      headers: {},
+      text: JSON.stringify({
+        full_name: 'openclaw/openclaw',
+        description: 'Open-source personal AI assistant and autonomous agent platform',
+        topics: ['ai', 'agent'],
+        language: 'TypeScript',
+        stargazers_count: 396000,
+        created_at: '2025-11-24T00:00:00Z',
+        archived: false,
+      }),
+    }));
+
+    await runLegacyBackfill({
+      jwj330Dir,
+      todayJobDir,
+      dataDir,
+      metadataCachePath,
+      configDir: CONFIG_DIR,
+      httpClient,
+      clock: createFixedClock('2026-12-18T10:00:00+08:00'),
+      env: {},
+      sleep: noopSleep,
+    });
+
+    const dec = JSON.parse(
+      fs.readFileSync(path.join(dataDir, 'editions/monthly/2026-12.json'), 'utf-8'),
+    ) as Edition;
+    expect(validateEdition(dec)).toMatchObject({ ok: true, errors: [] });
+    const serialized = JSON.stringify(dec);
+    expect(serialized).not.toContain('googletagmanager.com');
+    expect(serialized).not.toContain('raw.githubusercontent.com');
+    expect(serialized).not.toContain('<iframe');
+    const post = dec.signals.find((s) => s.id === 'post:https://hamel.dev/blog/posts/benchmarks');
+    expect(post?.raw_summary_en).toContain('Practical benchmark guidance for LLMs.');
+    const rel = dec.signals.find((s) => s.id === 'release:openclaw/openclaw@v2026.12.14');
+    expect(rel?.raw_summary_en).toContain('Changelog');
+  });
 });
