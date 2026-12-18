@@ -1,12 +1,16 @@
 import type { VipApiDeps } from '@src/server/vip/runtime';
 import { handleArchivePeriod } from './archive';
 import { errorResponse } from './http';
+import { handleVipLogout, handleVipRequestOtp, handleVipVerifyOtp } from './vip-auth';
 import { handleVipMe } from './vip-me';
 import { handleVipRedeem } from './vip-redeem';
+import { handleAfdianWebhook } from './vip-webhooks-afdian';
 
 export { handleArchivePeriod } from './archive';
+export { handleVipLogout, handleVipRequestOtp, handleVipVerifyOtp } from './vip-auth';
 export { handleVipMe } from './vip-me';
 export { handleVipRedeem } from './vip-redeem';
+export { handleAfdianWebhook } from './vip-webhooks-afdian';
 
 function normalizeApiPath(pathname: string): string {
   const idx = pathname.indexOf('/api/');
@@ -23,6 +27,18 @@ export async function handleVipApiRequest(request: Request, deps: VipApiDeps): P
   }
   if (apiPath === '/api/vip/redeem') {
     return handleVipRedeem(request, deps);
+  }
+  if (apiPath === '/api/vip/auth/request-otp') {
+    return handleVipRequestOtp(request, deps);
+  }
+  if (apiPath === '/api/vip/auth/verify-otp') {
+    return handleVipVerifyOtp(request, deps);
+  }
+  if (apiPath === '/api/vip/logout') {
+    return handleVipLogout(request, deps);
+  }
+  if (apiPath === '/api/vip/webhooks/afdian') {
+    return handleAfdianWebhook(request, deps);
   }
   const archiveMatch = apiPath.match(/^\/api\/archive\/([^/]+)$/);
   if (archiveMatch && archiveMatch[1]) {
