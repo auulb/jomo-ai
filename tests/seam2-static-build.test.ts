@@ -648,9 +648,152 @@ describe('Seam 2a: Real Astro SSG build & zero-external-assets guardrail', () =>
       expect(
         fs.readdirSync(path.join(vercelFuncDir, '.jomo-private-archives/monthly')).sort(),
       ).toEqual(['2026-10.json', '2026-11.json', '2026-12.json']);
+
+      // All 4 static legal pages are prerendered under .vercel/output/static with root base links
+      for (const slug of ['terms', 'privacy', 'vip', 'disclaimer']) {
+        const legalPath = path.join(vercelStaticDir, 'legal', slug, 'index.html');
+        expect(fs.existsSync(legalPath), `Missing Vercel legal page /legal/${slug}`).toBe(true);
+        const legalHtml = fs.readFileSync(legalPath, 'utf-8');
+        expect(legalHtml).toContain('href="/legal/terms"');
+        expect(legalHtml).toContain('href="/legal/privacy"');
+        expect(legalHtml).toContain('href="/legal/vip"');
+        expect(legalHtml).toContain('href="/legal/disclaimer"');
+        expect(legalHtml).not.toMatch(/href="https?:\/\//i);
+      }
     } finally {
       fs.rmSync(vercelDir, { recursive: true, force: true });
       fs.rmSync(privateArchiveDir, { recursive: true, force: true });
     }
+  });
+
+  it('builds 4 zero-external-link legal pages with JOMO_CONTACT_EMAIL & default fallback, required disclosures, security headers in vercel.json, WCAG CSS, and preview noindex meta', () => {
+    // 1. Verify vercel.json security headers
+    const vercelConfig = JSON.parse(
+      fs.readFileSync(path.join(ROOT_DIR, 'vercel.json'), 'utf-8'),
+    ) as {
+      headers?: Array<{ source: string; headers: Array<{ key: string; value: string }> }>;
+    };
+    const catchAllRule = vercelConfig.headers?.find((rule) => rule.source === '/(.*)');
+    expect(catchAllRule).toBeTruthy();
+    const headerMap = new Map(
+      (catchAllRule?.headers ?? []).map((h) => [h.key.toLowerCase(), h.value]),
+    );
+    expect(headerMap.get('content-security-policy')).toContain("default-src 'self'");
+    expect(headerMap.get('content-security-policy')).toContain("frame-ancestors 'none'");
+    expect(headerMap.get('content-security-policy')).toContain("object-src 'none'");
+    expect(headerMap.get('referrer-policy')).toBe('strict-origin-when-cross-origin');
+    expect(headerMap.get('x-content-type-options')).toBe('nosniff');
+    expect(headerMap.get('x-frame-options')).toBe('DENY');
+
+    // 2. Build with default contact email (no JOMO_CONTACT_EMAIL) under /jomo-ai basePath + VERCEL_ENV=production
+    const defaultOutDir = makeTempDir('jomo-legal-default-');
+    const defaultEnv = { ...process.env };
+    delete defaultEnv.JOMO_CONTACT_EMAIL;
+    delete defaultEnv.VERCEL_ENV;
+    delete defaultEnv.BASE_URL;
+    execFileSync(ASTRO_BIN, ['build', '--outDir', defaultOutDir], {
+      cwd: ROOT_DIR,
+      env: {
+        ...defaultEnv,
+        JOMO_DATA_DIR: path.join(defaultOutDir, 'nonexistent'),
+        JOMO_SITE_BASE: '/jomo-ai',
+      },
+      stdio: 'pipe',
+    });
+
+    const mainIndexHtml = fs.readFileSync(path.join(defaultOutDir, 'index.html'), 'utf-8');
+    expect(mainIndexHtml).not.toContain('name="robots"');
+    expect(mainIndexHtml).not.toContain('<footer');
+
+    const legalSlugs = ['terms', 'privacy', 'vip', 'disclaimer'] as const;
+    const legalContents: Record<string, string> = {};
+    for (const slug of legalSlugs) {
+      const pagePath = path.join(defaultOutDir, 'legal', slug, 'index.html');
+      expect(fs.existsSync(pagePath), `Missing /legal/${slug}/index.html`).toBe(true);
+      const html = fs.readFileSync(pagePath, 'utf-8');
+      legalContents[slug] = html;
+
+      // Semantic structure, operator signature, default email, zero external links
+      expect(html).toContain('<main');
+      expect(html).toContain('<h1');
+      expect(html).toContain('<nav');
+      expect(html).toContain('JOMO 站点维护者（独立开发者）');
+      expect(html).toContain('hello@jomo-ai.dev');
+      expect(html).not.toMatch(/href="https?:\/\//i);
+
+      // Every <a href="..."> resolves cleanly to an existing page under /jomo-ai (zero dead links)
+      const hrefs = [...html.matchAll(/href="([^"]+)"/g)].map((m) => m[1]!);
+      for (const href of hrefs) {
+        if (href.startsWith('data:') || href.startsWith('#')) continue;
+        if (href.startsWith('/jomo-ai/_astro/')) continue;
+        expect(href.startsWith('/jomo-ai/'), `Unexpected href "${href}" on /legal/${slug}`).toBe(
+          true,
+        );
+        const rel = href.slice('/jomo-ai/'.length).replace(/\/+$/, '');
+        const resolvedTarget = rel
+          ? path.join(defaultOutDir, rel, 'index.html')
+          : path.join(defaultOutDir, 'index.html');
+        expect(
+          fs.existsSync(resolvedTarget),
+          `Dead link "${href}" on /legal/${slug} (missing ${resolvedTarget})`,
+        ).toBe(true);
+      }
+
+      // Cross-links between all 4 legal pages
+      for (const targetSlug of legalSlugs) {
+        expect(html).toContain(`href="/jomo-ai/legal/${targetSlug}"`);
+      }
+    }
+
+    // Required compliance disclosures across the 4 pages
+    const allLegalText = Object.values(legalContents).join('\n');
+    expect(legalContents.privacy).toContain('零第三方广告');
+    expect(legalContents.privacy).toContain('14');
+    expect(legalContents.vip).toContain('暂不支持开票');
+    expect(legalContents.vip).toContain('自动续费');
+    expect(legalContents.vip).toContain('30');
+    expect(legalContents.vip).toContain('49');
+    expect(legalContents.vip).toContain('7 天');
+    expect(legalContents.disclaimer).toContain('AI 辅助');
+    expect(legalContents.disclaimer).toContain('版权');
+    expect(allLegalText).toContain('15 个工作日');
+
+    // WCAG CSS: :focus-visible & global prefers-reduced-motion
+    const cssFiles = walkFiles(defaultOutDir).filter((f) => /\.css$/i.test(f));
+    const allCss = cssFiles.map((f) => fs.readFileSync(f, 'utf-8')).join('\n');
+    expect(allCss).toContain(':focus-visible');
+    expect(allCss).toMatch(/prefers-reduced-motion:\s*reduce/);
+    expect(allCss).toContain('transition-duration');
+
+    // Zero external assets gate passes on defaultOutDir
+    const verifyOut = execFileSync(
+      process.execPath,
+      [path.join(ROOT_DIR, 'scripts/verify-zero-external-assets.mjs'), defaultOutDir],
+      { cwd: ROOT_DIR, encoding: 'utf-8' },
+    );
+    expect(verifyOut).toContain('[zero-external-assets] PASS');
+
+    // 3. Build with custom JOMO_CONTACT_EMAIL and VERCEL_ENV=preview -> injects email & emits noindex meta
+    const previewOutDir = makeTempDir('jomo-legal-preview-');
+    execFileSync(ASTRO_BIN, ['build', '--outDir', previewOutDir], {
+      cwd: ROOT_DIR,
+      env: {
+        ...defaultEnv,
+        JOMO_DATA_DIR: path.join(previewOutDir, 'nonexistent'),
+        JOMO_CONTACT_EMAIL: 'ops@custom-jomo.dev',
+        VERCEL_ENV: 'preview',
+      },
+      stdio: 'pipe',
+    });
+
+    const previewIndex = fs.readFileSync(path.join(previewOutDir, 'index.html'), 'utf-8');
+    expect(previewIndex).toContain('<meta name="robots" content="noindex, nofollow"');
+    const previewTerms = fs.readFileSync(
+      path.join(previewOutDir, 'legal/terms/index.html'),
+      'utf-8',
+    );
+    expect(previewTerms).toContain('ops@custom-jomo.dev');
+    expect(previewTerms).not.toContain('hello@jomo-ai.dev');
+    expect(previewTerms).toContain('<meta name="robots" content="noindex, nofollow"');
   });
 });

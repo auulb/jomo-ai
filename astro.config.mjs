@@ -32,6 +32,7 @@ const SERVER_API_ROUTES = [
   { pattern: '/api/vip/auth/github/start', entrypoint: './src/server/routes/vip-auth-github-start.ts' },
   { pattern: '/api/vip/auth/github/callback', entrypoint: './src/server/routes/vip-auth-github-callback.ts' },
   { pattern: '/api/vip/logout', entrypoint: './src/server/routes/vip-logout.ts' },
+  { pattern: '/api/vip/account/delete', entrypoint: './src/server/routes/vip-account-delete.ts' },
   { pattern: '/api/vip/webhooks/afdian', entrypoint: './src/server/routes/vip-webhooks-afdian.ts' },
   { pattern: '/api/vip/token/rotate', entrypoint: './src/server/routes/vip-token-rotate.ts' },
   { pattern: '/api/vip/alerts', entrypoint: './src/server/routes/vip-alerts.ts' },

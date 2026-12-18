@@ -1,0 +1,91 @@
+---
+export const prerender = true;
+
+import LegalLayout from '../../layouts/LegalLayout.astro';
+import { SITE_BASE_PATH } from '@shared/index';
+import {
+  LEGAL_OPERATOR_SIGNATURE,
+  buildPageUrl,
+  getLegalContactEmail,
+  resolveBuildBasePath,
+} from '../../lib/legal';
+
+const basePath = resolveBuildBasePath(import.meta.env.BASE_URL ?? SITE_BASE_PATH);
+const contactEmail = getLegalContactEmail();
+---
+
+<LegalLayout
+  activeSlug="privacy"
+  heading="隐私政策"
+  subtitle="坚持极简数据收集原则：零第三方广告、零第三方统计追踪脚本、支持随时自助彻底注销。"
+  description="JOMO 隐私政策：公开最小化收集字段、零第三方广告追踪声明、儿童隐私保护及自助注销权利。"
+>
+  <section>
+    <h2>一、零第三方广告与统计追踪声明</h2>
+    <p>
+      JOMO 坚持 <strong>100% 同源自托管（Zero-External-Assets）</strong> 与<strong>零第三方广告、零第三方统计追踪</strong>原则：
+    </p>
+    <ul>
+      <li>本站绝不加载任何第三方广告联盟脚本、埋点统计 SDK（如 Google Analytics、百度统计等）或跨站追踪像素。</li>
+      <li>本站所有字体、样式、图标与静态数据均由本站同源提供，不会向外部 CDN 或字体商泄露您的访问 IP 或浏览轨迹。</li>
+      <li>浏览器端 <code>localStorage</code> 仅用于保存您的浅色/深色主题偏好（<code>jomo-theme</code>），绝不存储任何登录凭证或敏感数据。</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>二、最小化信息收集与用途</h2>
+    <p>若您仅匿名浏览免费榜单，本站不要求提供任何个人信息。仅在您主动登录或激活 Pro 时，我们收集完成功能所必需的最小数据：</p>
+    <ul>
+      <li>
+        <strong>电子邮箱</strong>：由您在兑换码激活、邮箱 6 位验证码登录时主动填写，或在您显式点击 GitHub OAuth
+        授权后仅读取经 GitHub 验证的主邮箱（不读取您的代码仓库、私信或关注列表），用于识别会员权益与发送登录验证码。
+      </li>
+      <li>
+        <strong>会话与安全凭证</strong>：登录成功后服务端签发 <code>HttpOnly; SameSite=Lax</code> 加密会话 Cookie；6
+        位登录验证码与个人只读 API Token 均仅在数据库保存不可逆 SHA-256 哈希值，不保存明文。
+      </li>
+      <li>
+        <strong>可选推送配置</strong>：仅在您主动启用 Pro 每日推送时保存您填写的飞书 / 企微 / 钉钉 Webhook 地址或接收邮箱与关注栏目。
+      </li>
+      <li>
+        <strong>反轰炸频控摘要</strong>：为防止验证码发信接口被恶意轰炸，服务端仅在短周期滑动窗口内记录邮箱与来源 IP
+        的不可逆 SHA-256 哈希时间戳，窗口过期即自动清理，不构建任何用户画像。
+      </li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>三、数据存储、跨境托管与第三方处理者</h2>
+    <p>
+      本站主站运行于海外 Vercel 基础设施并使用 Neon Postgres 持久化会员状态，登录验证码与可选邮件推送通过 Resend
+      发送；Pro 会员兑换码的收款由爱发电平台独立完成，本站不接触也不存储您的微信、支付宝或银行卡支付账户信息。
+    </p>
+    <p>我们绝不会向任何第三方出售、出租或共享您的电子邮箱及推送配置。</p>
+  </section>
+
+  <section>
+    <h2>四、14 岁以下儿童隐私保护提示</h2>
+    <p>
+      本站面向成年开发者及年满 14 周岁的计算机专业学习者。<strong>如果您未满 14 周岁，请勿自行填写邮箱、使用第三方账号登录或购买 Pro 会员</strong>。
+      若未成年人的法定监护人发现未满 14 周岁的儿童在未经同意的情况下向本站提供了邮箱信息，请随时发送邮件至
+      <code class="legal-email mono">{contactEmail}</code>，我们核实后将立即彻底清除相关记录。
+    </p>
+  </section>
+
+  <section>
+    <h2>五、您的隐私权利与 15 个工作日响应 SLA</h2>
+    <ul>
+      <li>
+        <strong>自助注销与彻底删除</strong>：您可随时登录并在「会员」弹窗中点击「注销账号」，系统将在单次数据库事务内永久删除您的账户、Webhook
+        订阅、OTP 验证码与 API Token（仅保留哈希脱敏后的已核销兑换码防重放记录，详见
+        <a href={buildPageUrl(basePath, '/legal/terms')}>《服务条款》</a>与
+        <a href={buildPageUrl(basePath, '/legal/vip')}>《Pro 会员与退款说明》</a>）。
+      </li>
+      <li>
+        <strong>查询、更正与人工协助</strong>：如需导出账户关联信息或行使其他隐私权利，请联系
+        <code class="legal-email mono">{contactEmail}</code>。{LEGAL_OPERATOR_SIGNATURE} 承诺在
+        <strong>15 个工作日</strong>内完成核实与回复。
+      </li>
+    </ul>
+  </section>
+</LegalLayout>

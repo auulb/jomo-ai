@@ -4,10 +4,12 @@ import {
   type ControlledTag,
   type Signal,
 } from '@shared/index';
+import { buildPageUrl } from '@src/lib/legal';
 import { getPrimarySourceId, type FormattedMetric } from '@src/lib/signals-view';
 import { metricValueClass } from './workbench-helpers';
 
 export interface SignalInspectorProps {
+  basePath: string;
   signal: Signal;
   metric: FormattedMetric;
   selectedPeriod: string;
@@ -21,6 +23,7 @@ export interface SignalInspectorProps {
 }
 
 export function SignalInspector({
+  basePath,
   signal,
   metric,
   selectedPeriod,
@@ -204,6 +207,17 @@ export function SignalInspector({
               Papers.cool 精读 ↗
             </a>
           )}
+        </div>
+
+        <div class="vb-insp-disclaimer">
+          元数据源自公开平台 · 中文看点由 AI 辅助译介仅供参考 ·{' '}
+          <a
+            href={buildPageUrl(basePath, '/legal/disclaimer')}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            版权/纠错联系
+          </a>
         </div>
       </aside>
     </>

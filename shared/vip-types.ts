@@ -19,6 +19,10 @@ export const LIFETIME_ORIGINAL_PRICE_CNY = 199;
 export const OTP_TTL_SECONDS = 15 * 60;
 export const OTP_COOLDOWN_SECONDS = 60;
 export const OTP_MAX_ATTEMPTS = 5;
+export const OTP_EMAIL_HOURLY_LIMIT = 5;
+export const OTP_EMAIL_WINDOW_SECONDS = 60 * 60;
+export const OTP_IP_WINDOW_LIMIT = 10;
+export const OTP_IP_WINDOW_SECONDS = 15 * 60;
 export const GITHUB_OAUTH_STATE_TTL_SECONDS = 10 * 60;
 
 export type GithubAuthErrorCode =
@@ -125,6 +129,11 @@ export type VerifyOtpResponse = VipMeResponse;
 
 export interface LogoutResponse {
   ok: true;
+}
+
+export interface AccountDeleteResponse {
+  ok: true;
+  deleted: true;
 }
 
 export interface ArchiveLockedResponse {

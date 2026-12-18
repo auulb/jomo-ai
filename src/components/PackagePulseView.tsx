@@ -107,7 +107,7 @@ export function PackagePulseView({
     <div class="vb-table-card">
       <div class="vb-table-toolbar">
         <div>
-          <strong class="vb-toolbar-title">风向标 · PyPI &amp; npm 核心包脉搏</strong>
+          <h1 class="vb-toolbar-title">风向标 · PyPI &amp; npm 核心包脉搏</h1>
           <span class="vb-toolbar-hint">日均下载量与周期环比增速</span>
         </div>
         <div class="vb-toolbar-controls">

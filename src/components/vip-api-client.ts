@@ -259,6 +259,33 @@ export async function logoutVipSession(basePath: string): Promise<boolean> {
   }
 }
 
+export async function deleteVipAccount(
+  basePath: string,
+): Promise<{ ok: true } | { ok: false; error: string }> {
+  try {
+    const response = await fetch(buildApiUrl(basePath, '/api/vip/account/delete'), {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { Accept: 'application/json' },
+    });
+    const payload = await safeParseJson<unknown>(response);
+    if (!response.ok) {
+      return {
+        ok: false,
+        error: extractErrorMessage(
+          payload,
+          response.status === 404
+            ? '当前镜像站点为纯静态只读模式，请在主站执行注销操作'
+            : `注销账号失败（HTTP ${response.status}）`,
+        ),
+      };
+    }
+    return { ok: true };
+  } catch {
+    return { ok: false, error: '网络连接失败，请稍后重试' };
+  }
+}
+
 export type ArchivePeriodFetchResult =
   | { kind: 'full'; edition: Edition }
   | { kind: 'locked'; preview: ArchiveLockedResponse }
