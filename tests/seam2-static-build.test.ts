@@ -573,4 +573,79 @@ describe('Seam 2a: Real Astro SSG build & zero-external-assets guardrail', () =>
       fs.rmSync(privateArchiveDir, { recursive: true, force: true });
     }
   });
+
+  it('ships valid vercel.json and runs scripts/vercel-build.mjs end-to-end with root base, public/private tiering, and zero-external-assets verification', () => {
+    const vercelJsonPath = path.join(ROOT_DIR, 'vercel.json');
+    expect(fs.existsSync(vercelJsonPath)).toBe(true);
+    const vercelConfig = JSON.parse(fs.readFileSync(vercelJsonPath, 'utf-8')) as Record<
+      string,
+      unknown
+    >;
+    expect(vercelConfig.framework).toBe('astro');
+    expect(vercelConfig.buildCommand).toBe('npm run build:vercel');
+    expect(vercelConfig.outputDirectory).toBeUndefined();
+
+    const multiMonthDataDir = makeTempDir('jomo-vercel-script-data-');
+    fs.mkdirSync(path.join(multiMonthDataDir, 'editions/monthly'), { recursive: true });
+
+    const baseIndex = JSON.parse(
+      fs.readFileSync(path.join(ROOT_DIR, 'fixtures/editions/index.json'), 'utf-8'),
+    );
+    const dec2026 = JSON.parse(
+      fs.readFileSync(path.join(ROOT_DIR, 'fixtures/editions/monthly/2026-12.json'), 'utf-8'),
+    );
+    const nov2026 = JSON.parse(
+      fs.readFileSync(path.join(ROOT_DIR, 'fixtures/editions/monthly/2026-11.json'), 'utf-8'),
+    );
+
+    baseIndex.months.push({
+      ...baseIndex.months[1],
+      period: '2026-10',
+      label: '2026 年 10 月',
+      path: 'editions/monthly/2026-10.json',
+    });
+
+    fs.writeFileSync(path.join(multiMonthDataDir, 'editions/index.json'), JSON.stringify(baseIndex));
+    fs.writeFileSync(
+      path.join(multiMonthDataDir, 'editions/monthly/2026-12.json'),
+      JSON.stringify(dec2026),
+    );
+    fs.writeFileSync(
+      path.join(multiMonthDataDir, 'editions/monthly/2026-11.json'),
+      JSON.stringify(nov2026),
+    );
+    fs.writeFileSync(
+      path.join(multiMonthDataDir, 'editions/monthly/2026-10.json'),
+      JSON.stringify({ ...nov2026, period: '2026-10' }),
+    );
+
+    const vercelDir = path.join(ROOT_DIR, '.vercel');
+    const privateArchiveDir = path.join(ROOT_DIR, '.jomo-private-archives');
+
+    try {
+      const output = execFileSync(process.execPath, [path.join(ROOT_DIR, 'scripts/vercel-build.mjs')], {
+        cwd: ROOT_DIR,
+        env: {
+          ...process.env,
+          JOMO_DATA_DIR: multiMonthDataDir,
+        },
+        encoding: 'utf-8',
+      });
+
+      expect(output).toContain('[zero-external-assets] PASS');
+
+      const vercelStaticDir = path.join(vercelDir, 'output/static');
+      const vercelFuncDir = path.join(vercelDir, 'output/functions/_render.func');
+      expect(fs.readdirSync(path.join(vercelStaticDir, 'editions/monthly')).sort()).toEqual([
+        '2026-11.json',
+        '2026-12.json',
+      ]);
+      expect(
+        fs.readdirSync(path.join(vercelFuncDir, '.jomo-private-archives/monthly')).sort(),
+      ).toEqual(['2026-10.json', '2026-11.json', '2026-12.json']);
+    } finally {
+      fs.rmSync(vercelDir, { recursive: true, force: true });
+      fs.rmSync(privateArchiveDir, { recursive: true, force: true });
+    }
+  });
 });

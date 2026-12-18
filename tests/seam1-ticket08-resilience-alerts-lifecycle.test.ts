@@ -667,12 +667,21 @@ describe('Seam 1 (Ticket 08): Per-source fault tolerance, circuit breaker, rolli
       pages: 'write',
       'id-token': 'write',
     });
-    // Zero PAT, invokes data-branch.sh bootstrap + squash, and strictly separates mirror secrets
-    expect(dailyRaw).not.toMatch(/secrets\.\w*PAT\w*/i);
+    // Zero PAT (match PAT as an underscore-delimited segment, not substring inside DISPATCH),
+    // invokes data-branch.sh bootstrap + squash, passes optional Pro alert/Vercel hooks, and strictly separates mirror secrets
+    expect(dailyRaw).not.toMatch(/secrets\.(?:[A-Z0-9_]*_)?PAT(?:_[A-Z0-9_]*)?\b/i);
     expect(dailyRaw).toContain('scripts/data-branch.sh bootstrap');
     expect(dailyRaw).toContain('scripts/data-branch.sh commit-and-push');
     expect(dailyRaw).toContain('--squash');
     expect(dailyRaw).toContain('CF_AI_API_TOKEN');
+    expect(dailyRaw).toContain('JOMO_ALERT_DISPATCH_URL');
+    expect(dailyRaw).toContain('ALERT_DISPATCH_SECRET');
+    expect(dailyRaw).toContain('VERCEL_DEPLOY_HOOK_URL');
+    const vercelHookStep = (daily.jobs['run-pipeline'].steps as Array<Record<string, unknown>>).find(
+      (step) => typeof step.name === 'string' && step.name.includes('Vercel Deploy Hook'),
+    );
+    expect(vercelHookStep).toBeDefined();
+    expect(vercelHookStep?.['continue-on-error']).toBe(true);
     expect(dailyRaw).not.toContain('CF_PAGES_API_TOKEN');
     expect(dailyRaw).not.toContain('EDGEONE_API_TOKEN');
 

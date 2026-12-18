@@ -70,6 +70,9 @@ jobs:
           ZHIPU_API_KEY: ${{ secrets.ZHIPU_API_KEY }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           MYMEMORY_EMAIL: ${{ secrets.MYMEMORY_EMAIL }}
+          # Optional Pro daily alert dispatch trigger (non-blocking inside pipeline/run-pipeline.ts)
+          JOMO_ALERT_DISPATCH_URL: ${{ secrets.JOMO_ALERT_DISPATCH_URL }}
+          ALERT_DISPATCH_SECRET: ${{ secrets.ALERT_DISPATCH_SECRET }}
         run: |
           MODE="${{ inputs.mode || 'full' }}"
           npm run pipeline -- --mode="$MODE" --data-dir=./data --config-dir=./config
@@ -82,6 +85,19 @@ jobs:
             SQUASH_ARG="--squash"
           fi
           bash scripts/data-branch.sh commit-and-push ./data "${{ steps.pipeline.outputs.date }}" $SQUASH_ARG
+
+      - name: Trigger Vercel Deploy Hook (optional, non-blocking)
+        if: ${{ steps.pipeline.outputs.aborted != 'true' && steps.pipeline.outputs.date != '' }}
+        continue-on-error: true
+        env:
+          VERCEL_DEPLOY_HOOK_URL: ${{ secrets.VERCEL_DEPLOY_HOOK_URL }}
+        run: |
+          if [ -z "$VERCEL_DEPLOY_HOOK_URL" ]; then
+            echo "VERCEL_DEPLOY_HOOK_URL is not configured; skipping Vercel deploy hook."
+            exit 0
+          fi
+          curl -fsS --max-time 30 -X POST "$VERCEL_DEPLOY_HOOK_URL"
+          echo "Triggered Vercel deploy hook successfully."
 
   deploy:
     name: Deploy Static Site
