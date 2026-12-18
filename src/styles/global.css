@@ -253,7 +253,8 @@ button {
   border-radius: 2px 2px 0 0;
 }
 
-.period-picker {
+/* Per-Section Date Tabs (本月 / 上月 / 归档) */
+.date-tabs {
   display: inline-flex;
   align-items: center;
   gap: 3px;
@@ -261,18 +262,12 @@ button {
   border-radius: 7px;
   background: var(--surface-code);
   border: 1px solid var(--hairline);
-  max-width: 360px;
-  overflow-x: auto;
-  scrollbar-width: none;
+  flex-shrink: 0;
 }
 
-.period-picker::-webkit-scrollbar {
-  display: none;
-}
-
-.period-pill {
-  padding: 4px 10px;
-  border-radius: 6px;
+.date-tab-btn {
+  padding: 3px 10px;
+  border-radius: 5px;
   font-size: 12px;
   font-family: var(--font-mono);
   color: var(--text-tertiary);
@@ -281,38 +276,131 @@ button {
   white-space: nowrap;
 }
 
-.period-pill:hover {
+.date-tab-btn:hover {
   color: var(--text-primary);
   background: var(--surface-hover);
 }
 
-.period-pill.is-active {
+.date-tab-btn.is-active {
   background: var(--accent-bg);
   color: var(--accent);
   border-color: var(--accent-border);
   font-weight: 600;
 }
 
-:root[data-theme="dark"] .period-pill.is-active {
+:root[data-theme="dark"] .date-tab-btn.is-active {
   color: var(--accent-bright);
 }
 
-.period-select {
-  height: 28px;
-  padding: 0 8px;
-  border-radius: 6px;
-  border: 1px solid var(--accent-border);
+/* Continuous Vertical Archive List & Quick-Jump Anchor Bar */
+.archive-view {
+  display: flex;
+  flex-direction: column;
+}
+
+.archive-info-strip {
+  padding: 9px 14px;
+  border-bottom: 1px solid var(--hairline);
+  background: var(--teal-bg);
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+.archive-anchor-bar {
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--hairline);
+  background: var(--surface-raised);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.archive-anchor-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  border: 1px solid var(--hairline);
+  background: var(--surface-solid);
+  color: var(--text-secondary);
+  transition: all 0.14s ease;
+  white-space: nowrap;
+}
+
+.archive-anchor-pill:hover {
+  border-color: var(--accent-border);
   background: var(--accent-bg);
   color: var(--accent);
-  font-family: var(--font-mono);
-  font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
 }
 
-:root[data-theme="dark"] .period-select {
+:root[data-theme="dark"] .archive-anchor-pill {
+  background: var(--surface);
+}
+
+:root[data-theme="dark"] .archive-anchor-pill:hover {
   color: var(--accent-bright);
-  background: var(--surface-solid);
+}
+
+.archive-anchor-count {
+  font-size: 10.5px;
+  color: var(--text-muted);
+}
+
+.archive-months-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.archive-month-group {
+  scroll-margin-top: 66px;
+  border-bottom: 2px solid var(--hairline-strong);
+}
+
+.archive-month-group:last-child {
+  border-bottom: none;
+}
+
+.archive-month-head {
+  padding: 10px 16px;
+  background: var(--surface-raised);
+  border-bottom: 1px solid var(--hairline-strong);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.archive-month-head-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.archive-month-period {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--accent);
+  letter-spacing: -0.01em;
+}
+
+:root[data-theme="dark"] .archive-month-period {
+  color: var(--accent-bright);
+}
+
+.archive-month-label {
+  font-size: 12.5px;
+  color: var(--text-secondary);
+}
+
+.archive-month-count {
+  font-size: 11.5px;
+  color: var(--text-muted);
 }
 
 .notice-strip {
