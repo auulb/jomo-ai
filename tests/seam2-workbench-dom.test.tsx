@@ -29,7 +29,7 @@ describe('Seam 2b: Variant B Workbench DOM interactions', () => {
     vi.restoreAllMocks();
   });
 
-  it('renders 9 Section two-row cards with external site links, 4 corner-bracket KPIs, and permanent bilingual inspector', () => {
+  it('renders inline SVG JomoLogo, pure JOMO brand, single-row dsh.so horizontal nav (发现 + 9 concise Sections), 4 KPIs, two-column bilingual inspector, and zero deprecated noise', () => {
     render(
       <Workbench
         initialIndex={SAMPLE_INDEX}
@@ -38,35 +38,82 @@ describe('Seam 2b: Variant B Workbench DOM interactions', () => {
       />,
     );
 
-    // Left rail: 全部飙升总榜 + all 9 Sections
-    const rail = screen.getByLabelText('栏目与来源站点导航');
-    expect(within(rail).getByText('全部飙升总榜')).toBeTruthy();
+    // Topbar: inline SVG JomoLogo + pure JOMO brand, zero slogan / GitHub CTA
+    const header = document.querySelector('header.topbar') as HTMLElement;
+    expect(header).toBeTruthy();
+    const logoSvg = header.querySelector('svg[data-brand-logo="jomo"]');
+    expect(logoSvg).toBeTruthy();
+    expect(within(header).getByText('JOMO')).toBeTruthy();
+    expect(header.querySelector('.brand-sub')).toBeNull();
+    expect(within(header).queryByRole('link', { name: /GitHub/i })).toBeNull();
 
-    for (const sec of SECTIONS) {
-      const secCard = rail.querySelector(`[data-section-id="${sec.id}"]`) as HTMLElement;
-      expect(secCard).toBeTruthy();
-      expect(within(secCard).getByText(sec.name)).toBeTruthy();
-      for (const site of sec.sites) {
-        const siteLink = within(secCard).getByRole('link', {
-          name: new RegExp(`^${site.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}↗$`),
-        }) as HTMLAnchorElement;
-        expect(siteLink.href).toBe(site.url);
-        expect(siteLink.target).toBe('_blank');
-        expect(siteLink.rel).toContain('noopener');
-      }
+    // Complete denoising: zero footer, left rail, mobile section strip, or section jump strips
+    expect(screen.queryByRole('contentinfo')).toBeNull();
+    expect(document.querySelector('footer')).toBeNull();
+    expect(document.querySelector('.vb-rail')).toBeNull();
+    expect(screen.queryByLabelText('栏目与来源站点导航')).toBeNull();
+    expect(document.querySelector('.vb-mobile-sections')).toBeNull();
+    expect(screen.queryByLabelText('移动端栏目切换')).toBeNull();
+    expect(document.querySelector('.vb-source-strip')).toBeNull();
+    for (const forbidden of [
+      '错过AI不焦虑',
+      '$0/月静态追踪',
+      '高校校园网 IPv6 直连更佳',
+      'GitHub 仓库',
+      '本栏数据源直达',
+      '全部飙升总榜',
+      'JOMO Score',
+      'JOMO 飙升分',
+    ]) {
+      expect(document.body.textContent).not.toContain(forbidden);
     }
 
-    // Center: 4 corner-bracket KPI cards
+    // Single-row horizontal nav: 发现 + 9 exact shortened Section labels, pure buttons with zero external links
+    const topNav = screen.getByRole('navigation', { name: '主栏目导航' });
+    const navButtons = within(topNav).getAllByRole('button');
+    expect(navButtons.map((b) => b.textContent?.trim())).toEqual([
+      '发现',
+      '开源飙升',
+      '工具链发版',
+      '大模型评测',
+      '前沿论文',
+      'Agent/Skill',
+      '空间与数据集',
+      '博主与官方工程',
+      '硬核社区热议',
+      '风向标',
+    ]);
+    expect(within(topNav).queryAllByRole('link')).toHaveLength(0);
+    expect(SECTIONS.map((s) => s.name)).toEqual([
+      '开源飙升',
+      '工具链发版',
+      '大模型评测',
+      '前沿论文',
+      'Agent/Skill',
+      '空间与数据集',
+      '博主与官方工程',
+      '硬核社区热议',
+      '风向标',
+    ]);
+
+    // Default active tab is 发现 with is-active underline class & aria-current="page"
+    const discoverBtn = topNav.querySelector('[data-section-id="discover"]') as HTMLButtonElement;
+    expect(discoverBtn.classList.contains('is-active')).toBe(true);
+    expect(discoverBtn.getAttribute('aria-current')).toBe('page');
+
+    // Main column: 4 corner-bracket KPI cards
     const kpiCards = document.querySelectorAll('.kpi-card');
     expect(kpiCards).toHaveLength(4);
 
-    // Right permanent bilingual inspector shows top signal by default
+    // Right sticky bilingual inspector shows top signal with native metric & multi-source telemetry (zero score bar)
     const inspector = screen.getByLabelText('双语详情检视台');
     expect(within(inspector).getByText('ORIGINAL ENGLISH TITLE')).toBeTruthy();
     expect(
       within(inspector).getByText(/Zero-config microVM sandbox for autonomous coding agents/),
     ).toBeTruthy();
     expect(within(inspector).getByText(/原生热度/)).toBeTruthy();
+    expect(within(inspector).getByText(/多源共现与原始遥测/)).toBeTruthy();
+    expect(inspector.querySelector('.vb-score-bar-track')).toBeNull();
     expect(within(inspector).queryByText(/JOMO 飙升分/)).toBeNull();
 
     const directLink = within(inspector).getByRole('link', { name: /原文直达/ }) as HTMLAnchorElement;
@@ -87,11 +134,13 @@ describe('Seam 2b: Variant B Workbench DOM interactions', () => {
     const rows = document.querySelectorAll('.vb-list-row');
     expect(rows.length).toBeGreaterThanOrEqual(3);
 
-    // Title link inside row opens in new tab
+    // Title link inside row opens in new tab; zero synthetic score pill column
     const firstTitleLink = rows[0]?.querySelector('a.vb-row-title-link') as HTMLAnchorElement;
     expect(firstTitleLink).toBeTruthy();
     expect(firstTitleLink.target).toBe('_blank');
     expect(firstTitleLink.rel).toContain('noopener');
+    expect(rows[0]?.querySelector('.vb-list-score')).toBeNull();
+    expect(rows[0]?.querySelector('.score-pill')).toBeNull();
 
     // Clicking whitespace of second row switches right inspector
     fireEvent.click(rows[1]!);
@@ -111,7 +160,7 @@ describe('Seam 2b: Variant B Workbench DOM interactions', () => {
     expect(within(inspector).getByText(/FlashMLA v3/)).toBeTruthy();
   });
 
-  it('filters by Section on card click without switching Section when clicking row-2 site links', () => {
+  it('switches Sections purely in-page via horizontal top nav with active indicator and zero section-level external jump links', () => {
     render(
       <Workbench
         initialIndex={SAMPLE_INDEX}
@@ -120,22 +169,43 @@ describe('Seam 2b: Variant B Workbench DOM interactions', () => {
       />,
     );
 
-    const rail = screen.getByLabelText('栏目与来源站点导航');
+    const topNav = screen.getByRole('navigation', { name: '主栏目导航' });
+    const discoverBtn = topNav.querySelector('[data-section-id="discover"]') as HTMLButtonElement;
+    const papersBtn = topNav.querySelector('[data-section-id="papers"]') as HTMLButtonElement;
+    const modelsBtn = topNav.querySelector('[data-section-id="models-benchmarks"]') as HTMLButtonElement;
+
     const initialRowCount = document.querySelectorAll('.vb-list-row').length;
     expect(initialRowCount).toBe(SAMPLE_MONTHLY.signals.length);
 
-    // Clicking external site link inside a Section card does NOT switch active section
-    const hfPapersLink = within(rail).getByRole('link', { name: /HF Papers/ });
-    fireEvent.click(hfPapersLink);
-    expect(document.querySelectorAll('.vb-list-row').length).toBe(initialRowCount);
+    // Clicking 前沿论文 tab switches in-page, updates active indicator, and renders zero section jump strip
+    fireEvent.click(papersBtn);
+    expect(papersBtn.classList.contains('is-active')).toBe(true);
+    expect(papersBtn.getAttribute('aria-current')).toBe('page');
+    expect(discoverBtn.classList.contains('is-active')).toBe(false);
+    expect(document.querySelector('.vb-source-strip')).toBeNull();
 
-    // Clicking the 前沿论文 Section card filters center list to papers only
-    const papersCard = rail.querySelector('[data-section-id="papers"]') as HTMLElement;
-    expect(papersCard).toBeTruthy();
-    fireEvent.click(papersCard);
     const filteredRows = document.querySelectorAll('.vb-list-row');
     expect(filteredRows).toHaveLength(1);
     expect(filteredRows[0]?.textContent).toContain('面向百万上下文推理');
+
+    // Switching to 大模型评测 keeps external links strictly inside Signal items & inspector
+    fireEvent.click(modelsBtn);
+    expect(modelsBtn.classList.contains('is-active')).toBe(true);
+    expect(document.querySelector('.vb-source-strip')).toBeNull();
+    const externalLinks = [...document.querySelectorAll('a[target="_blank"]')];
+    expect(externalLinks.length).toBeGreaterThan(0);
+    for (const link of externalLinks) {
+      expect(
+        link.closest('.vb-list-row, .vb-inspector, .pkg-row'),
+        `Unexpected external link outside Signal/Inspector/Package: ${link.getAttribute('href')}`,
+      ).toBeTruthy();
+    }
+
+    // Clicking brand JOMO returns to 发现 in-page
+    const brandLink = document.querySelector('a.brand') as HTMLAnchorElement;
+    fireEvent.click(brandLink);
+    expect(discoverBtn.classList.contains('is-active')).toBe(true);
+    expect(document.querySelectorAll('.vb-list-row')).toHaveLength(initialRowCount);
   });
 
   it('toggles light/dark theme and persists selection to localStorage', () => {
@@ -156,7 +226,7 @@ describe('Seam 2b: Variant B Workbench DOM interactions', () => {
     expect(window.localStorage.getItem('jomo-theme')).toBe(toggledTheme);
   });
 
-  it('renders monthly-only navigation with zero Daily Edition tab or cooldown banner', () => {
+  it('renders monthly-only navigation with zero Daily Edition tab, 本月增长榜 tab, or cooldown banner', () => {
     render(
       <Workbench
         initialIndex={SAMPLE_INDEX}
@@ -165,7 +235,9 @@ describe('Seam 2b: Variant B Workbench DOM interactions', () => {
       />,
     );
 
-    expect(screen.getByRole('button', { name: '本月增长榜' })).toBeTruthy();
+    const topNav = screen.getByRole('navigation', { name: '主栏目导航' });
+    expect(within(topNav).getByRole('button', { name: '发现' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: '本月增长榜' })).toBeNull();
     expect(screen.queryByRole('button', { name: '今日新增' })).toBeNull();
     expect(screen.queryByRole('status')).toBeNull();
   });
@@ -242,7 +314,7 @@ describe('Seam 2b: Variant B Workbench DOM interactions', () => {
     });
   });
 
-  it('jumps across sections when clicking related_ids in right bilingual inspector and renders native telemetry baseline interval', () => {
+  it('jumps across sections when clicking related_ids in right bilingual inspector and renders native telemetry baseline interval & appearances', () => {
     render(
       <Workbench
         initialIndex={SAMPLE_INDEX}
@@ -252,8 +324,8 @@ describe('Seam 2b: Variant B Workbench DOM interactions', () => {
     );
 
     // Filter to papers section -> selects paper:2612.04192
-    const rail = screen.getByLabelText('栏目与来源站点导航');
-    fireEvent.click(rail.querySelector('[data-section-id="papers"]') as HTMLElement);
+    const topNav = screen.getByRole('navigation', { name: '主栏目导航' });
+    fireEvent.click(topNav.querySelector('[data-section-id="papers"]') as HTMLElement);
 
     const inspector = screen.getByLabelText('双语详情检视台');
     expect(within(inspector).getByText(/原生热度/)).toBeTruthy();
@@ -265,14 +337,17 @@ describe('Seam 2b: Variant B Workbench DOM interactions', () => {
     });
     fireEvent.click(relatedBtn);
 
-    // Inspector switches to FlashMLA v3 and reveals full list
+    // Inspector switches to FlashMLA v3 and activates its section (开源飙升)
     expect(
       within(inspector).getByText(/Open-source FP8 sparse attention CUDA kernels/),
     ).toBeTruthy();
     expect(within(inspector).getByText(/0 → 8,940★/)).toBeTruthy();
+    expect(
+      topNav.querySelector('[data-section-id="open-source"]')?.classList.contains('is-active'),
+    ).toBe(true);
   });
 
-  it('auto-collapses right inspector and expands full-width PyPI + npm dual-column table when clicking 生态风向标, with every row opening package page in a new tab', () => {
+  it('auto-collapses right inspector and expands full-width PyPI + npm dual-column table when clicking 风向标, with every row opening package page in a new tab', () => {
     render(
       <Workbench
         initialIndex={SAMPLE_INDEX}
@@ -285,15 +360,17 @@ describe('Seam 2b: Variant B Workbench DOM interactions', () => {
     expect(mainShell.classList.contains('vb-shell--wide')).toBe(false);
     expect(screen.getByLabelText('双语详情检视台')).toBeTruthy();
 
-    // Click left-rail 生态风向标 (package-pulse)
-    const rail = screen.getByLabelText('栏目与来源站点导航');
-    const pkgCard = rail.querySelector('[data-section-id="package-pulse"]') as HTMLElement;
-    expect(pkgCard).toBeTruthy();
-    fireEvent.click(pkgCard);
+    // Click horizontal nav 风向标 (package-pulse)
+    const topNav = screen.getByRole('navigation', { name: '主栏目导航' });
+    const pkgTab = topNav.querySelector('[data-section-id="package-pulse"]') as HTMLElement;
+    expect(pkgTab).toBeTruthy();
+    expect(pkgTab.textContent?.trim()).toBe('风向标');
+    fireEvent.click(pkgTab);
 
-    // Right inspector automatically hides & center shell switches to wide mode
+    // Right inspector automatically hides & shell switches to wide mode (zero source strip)
     expect(mainShell.classList.contains('vb-shell--wide')).toBe(true);
     expect(screen.queryByLabelText('双语详情检视台')).toBeNull();
+    expect(document.querySelector('.vb-source-strip')).toBeNull();
 
     // Dual-column PyPI (10) + npm (6) table rendered with growth percentages and new-tab links
     const pkgDual = document.querySelector('.pkg-dual') as HTMLElement;
@@ -321,8 +398,8 @@ describe('Seam 2b: Variant B Workbench DOM interactions', () => {
     expect(npmMcpLink.rel).toContain('noopener');
     expect(npmMcpLink.textContent).toContain('+52.1%');
 
-    // Switching back to 全部飙升总榜 restores the permanent right inspector
-    fireEvent.click(rail.querySelector('[data-section-id="all"]') as HTMLElement);
+    // Switching back to 发现 restores the sticky right bilingual inspector
+    fireEvent.click(topNav.querySelector('[data-section-id="discover"]') as HTMLElement);
     expect(mainShell.classList.contains('vb-shell--wide')).toBe(false);
     expect(screen.getByLabelText('双语详情检视台')).toBeTruthy();
   });
@@ -336,8 +413,8 @@ describe('Seam 2b: Variant B Workbench DOM interactions', () => {
       />,
     );
 
-    const rail = screen.getByLabelText('栏目与来源站点导航');
-    fireEvent.click(rail.querySelector('[data-section-id="papers"]') as HTMLElement);
+    const topNav = screen.getByRole('navigation', { name: '主栏目导航' });
+    fireEvent.click(topNav.querySelector('[data-section-id="papers"]') as HTMLElement);
 
     // 1. Paper list row must render `Papers.cool 精读 ↗` opening in new tab
     const paperRow = document.querySelector(
@@ -396,8 +473,8 @@ describe('Seam 2b: Variant B Workbench DOM interactions', () => {
     expect(crossSectionRows.length).toBeGreaterThanOrEqual(3);
 
     // Combine with a specific Section (papers) -> narrows to papers with "推理优化"
-    const rail = screen.getByLabelText('栏目与来源站点导航');
-    fireEvent.click(rail.querySelector('[data-section-id="papers"]') as HTMLElement);
+    const topNav = screen.getByRole('navigation', { name: '主栏目导航' });
+    fireEvent.click(topNav.querySelector('[data-section-id="papers"]') as HTMLElement);
     const combinedRows = [...document.querySelectorAll('.vb-list-row')];
     expect(combinedRows).toHaveLength(1);
     expect(combinedRows[0]?.getAttribute('data-signal-id')).toBe('paper:2612.04192');
@@ -405,7 +482,7 @@ describe('Seam 2b: Variant B Workbench DOM interactions', () => {
     // Reset Tag filter via "全部"
     fireEvent.click(within(tagBar).getByRole('button', { name: '全部' }));
     expect(document.querySelectorAll('.vb-list-row')).toHaveLength(1);
-    fireEvent.click(rail.querySelector('[data-section-id="all"]') as HTMLElement);
+    fireEvent.click(topNav.querySelector('[data-section-id="discover"]') as HTMLElement);
     expect(document.querySelectorAll('.vb-list-row')).toHaveLength(SAMPLE_MONTHLY.signals.length);
   });
 
@@ -512,8 +589,8 @@ describe('Seam 2b: Variant B Workbench DOM interactions', () => {
 
     // 3. Re-open with Ctrl+K and test matching across all 5 fields
     // First narrow to papers section so we also verify search jumps across sections
-    const rail = screen.getByLabelText('栏目与来源站点导航');
-    fireEvent.click(rail.querySelector('[data-section-id="papers"]') as HTMLElement);
+    const topNav = screen.getByRole('navigation', { name: '主栏目导航' });
+    fireEvent.click(topNav.querySelector('[data-section-id="papers"]') as HTMLElement);
 
     fireEvent.keyDown(document.body, { key: 'k', ctrlKey: true });
     const searchDialog = screen.getByRole('dialog', { name: '全局检索' });
@@ -570,7 +647,7 @@ describe('Seam 2b: Variant B Workbench DOM interactions', () => {
     expect(screen.queryByRole('dialog', { name: '全局检索' })).toBeNull();
   });
 
-  it('reorders list in real time by 原生增量 / 当前总量 / 最新发布 and renders flat clickable crawled-website capsules inside each specific Section', () => {
+  it('reorders list in real time by 原生增量 / 当前总量 / 最新发布 and keeps zero section-level external jump strips across all Sections', () => {
     render(
       <Workbench
         initialIndex={SAMPLE_INDEX}
@@ -618,32 +695,20 @@ describe('Seam 2b: Variant B Workbench DOM interactions', () => {
       'release:anthropics/claude-code@v2.4.0',
     ]);
 
-    // 4. Flat crawled-website capsules: hidden on 'all', visible on specific Section (incl. models-benchmarks & package-pulse)
+    // 4. Zero section-level external jump strip (.vb-source-strip) on discover, models-benchmarks, and package-pulse
     expect(document.querySelector('.vb-source-strip')).toBeNull();
 
-    const rail = screen.getByLabelText('栏目与来源站点导航');
-    fireEvent.click(rail.querySelector('[data-section-id="models-benchmarks"]') as HTMLElement);
-    const modelsStrip = document.querySelector('.vb-source-strip') as HTMLElement;
-    expect(modelsStrip).toBeTruthy();
-    const modelsSites = SECTIONS.find((s) => s.id === 'models-benchmarks')!.sites;
-    for (const site of modelsSites) {
-      const capsule = within(modelsStrip).getByRole('link', {
-        name: new RegExp(`^${site.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`),
-      }) as HTMLAnchorElement;
-      expect(capsule.href).toBe(site.url);
-      expect(capsule.target).toBe('_blank');
-      expect(capsule.rel).toContain('noopener');
-      expect(capsule.rel).toContain('noreferrer');
-    }
+    const topNav = screen.getByRole('navigation', { name: '主栏目导航' });
+    fireEvent.click(topNav.querySelector('[data-section-id="models-benchmarks"]') as HTMLElement);
+    expect(document.querySelector('.vb-source-strip')).toBeNull();
+    expect(document.body.textContent).not.toContain('本栏数据源直达');
 
-    fireEvent.click(rail.querySelector('[data-section-id="package-pulse"]') as HTMLElement);
-    const pkgStrip = document.querySelector('.vb-source-strip') as HTMLElement;
-    expect(pkgStrip).toBeTruthy();
-    expect(within(pkgStrip).getByRole('link', { name: /PyPI/ })).toBeTruthy();
-    expect(within(pkgStrip).getByRole('link', { name: /npm/ })).toBeTruthy();
+    fireEvent.click(topNav.querySelector('[data-section-id="package-pulse"]') as HTMLElement);
+    expect(document.querySelector('.vb-source-strip')).toBeNull();
+    expect(document.body.textContent).not.toContain('本栏数据源直达');
   });
 
-  it('controls slide-over bilingual drawer open/close (row whitespace, backdrop, close button, Escape) and mobile horizontal-scroll Section pill strip + package-pulse wide mode', () => {
+  it('controls slide-over bilingual drawer open/close (row whitespace, backdrop, close button, Escape) and closes drawer when switching horizontal top nav tabs', () => {
     render(
       <Workbench
         initialIndex={SAMPLE_INDEX}
@@ -694,33 +759,25 @@ describe('Seam 2b: Variant B Workbench DOM interactions', () => {
     fireEvent.keyDown(document.body, { key: 'Escape' });
     expect(inspector.classList.contains('is-drawer-open')).toBe(false);
 
-    // 5. Mobile horizontal-scroll Section pill strip (< 960px) lists 全部飙升总榜 + all 9 Sections
-    const mobileStrip = screen.getByRole('navigation', { name: '移动端栏目切换' });
-    expect(within(mobileStrip).getByRole('button', { name: /全部飙升总榜/ })).toBeTruthy();
-    for (const sec of SECTIONS) {
-      expect(
-        within(mobileStrip).getByRole('button', {
-          name: new RegExp(sec.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')),
-        }),
-      ).toBeTruthy();
-    }
+    // 5. Redundant mobile strip is gone; single horizontal top nav handles Section switching and closes drawer
+    expect(screen.queryByRole('navigation', { name: '移动端栏目切换' })).toBeNull();
+    const topNav = screen.getByRole('navigation', { name: '主栏目导航' });
 
-    // Re-open drawer then switch section via mobile pill -> filters list and closes drawer
     fireEvent.click(rows[0]!);
     expect(inspector.classList.contains('is-drawer-open')).toBe(true);
-    fireEvent.click(within(mobileStrip).getByRole('button', { name: /前沿论文/ }));
+    fireEvent.click(within(topNav).getByRole('button', { name: '前沿论文' }));
     expect(inspector.classList.contains('is-drawer-open')).toBe(false);
     expect(document.querySelectorAll('.vb-list-row')).toHaveLength(1);
 
-    // Switch to 生态风向标 via mobile pill -> hides right bilingual inspector & expands PyPI/npm dual table
-    fireEvent.click(within(mobileStrip).getByRole('button', { name: /生态风向标/ }));
+    // Switch to 风向标 -> hides right bilingual inspector & expands PyPI/npm dual table
+    fireEvent.click(within(topNav).getByRole('button', { name: '风向标' }));
     expect(screen.queryByLabelText('双语详情检视台')).toBeNull();
     expect(document.querySelector('.vb-shell--wide')).toBeTruthy();
     expect(screen.getByText('PYPI CORE PACKAGES')).toBeTruthy();
     expect(screen.getByText('NPM CORE PACKAGES')).toBeTruthy();
   });
 
-  it('follows prefers-color-scheme on first visit (defaulting to light when unspecified), respects localStorage override, and renders restrained domestic footer + GitHub repo link', () => {
+  it('follows prefers-color-scheme on first visit (defaulting to light when unspecified), respects localStorage override, and renders zero footer', () => {
     const stubMatchMedia = (prefersDark: boolean) => {
       vi.stubGlobal(
         'matchMedia',
@@ -749,17 +806,8 @@ describe('Seam 2b: Variant B Workbench DOM interactions', () => {
     );
     expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
     expect(window.localStorage.getItem('jomo-theme')).toBeNull();
-
-    // Footer contains domestic IPv6 direct-access hint and GitHub repository link
-    const footer = screen.getByRole('contentinfo');
-    expect(footer.textContent).toContain(
-      '高校校园网 IPv6 直连更佳；点击原文外链前往海外源站时按需使用网络工具',
-    );
-    const repoLink = within(footer).getByRole('link', { name: /GitHub/ }) as HTMLAnchorElement;
-    expect(repoLink.href).toBe('https://github.com/auulb/jomo-ai');
-    expect(repoLink.target).toBe('_blank');
-    expect(repoLink.rel).toContain('noopener');
-    expect(repoLink.rel).toContain('noreferrer');
+    expect(screen.queryByRole('contentinfo')).toBeNull();
+    expect(document.querySelector('footer')).toBeNull();
     first.unmount();
 
     // 2. First visit when prefers-color-scheme is unspecified -> defaults to light
@@ -788,7 +836,7 @@ describe('Seam 2b: Variant B Workbench DOM interactions', () => {
     expect(document.documentElement.getAttribute('data-theme')).toBe('light');
   });
 
-  it('renders transparent N/M 源正常 count, status dot, and last updated time in left-rail footer', () => {
+  it('renders transparent source health KPI (#3) and status dot for healthy vs degraded sources', () => {
     // 1. All healthy sources
     const healthyView = render(
       <Workbench
@@ -797,12 +845,10 @@ describe('Seam 2b: Variant B Workbench DOM interactions', () => {
         basePath="/jomo-ai"
       />,
     );
-    const railHealthy = screen.getByLabelText('栏目与来源站点导航');
-    const footerHealthy = railHealthy.querySelector('.vb-rail-health') as HTMLElement;
-    expect(footerHealthy).toBeTruthy();
-    expect(footerHealthy.textContent).toContain('4/4 源正常');
-    expect(footerHealthy.textContent).toContain('2026-12-17 06:28');
-    const okDot = footerHealthy.querySelector('.dot') as HTMLElement;
+    const healthyKpis = document.querySelectorAll('.kpi-card');
+    expect(healthyKpis[2]?.textContent).toContain('4 / 4');
+    expect(healthyKpis[2]?.textContent).toContain('全部启用源健康');
+    const okDot = healthyKpis[2]?.querySelector('.dot') as HTMLElement;
     expect(okDot).toBeTruthy();
     expect(okDot.classList.contains('dot--warn')).toBe(false);
     healthyView.unmount();
@@ -836,10 +882,11 @@ describe('Seam 2b: Variant B Workbench DOM interactions', () => {
         basePath="/jomo-ai"
       />,
     );
-    const railDegraded = screen.getByLabelText('栏目与来源站点导航');
-    const footerDegraded = railDegraded.querySelector('.vb-rail-health') as HTMLElement;
-    expect(footerDegraded.textContent).toContain('3/4 源正常');
-    const warnDot = footerDegraded.querySelector('.dot') as HTMLElement;
+    const degradedKpis = document.querySelectorAll('.kpi-card');
+    expect(degradedKpis[2]?.textContent).toContain('3 / 4');
+    expect(degradedKpis[2]?.textContent).toContain('部分源异常已隔离');
+    const warnDot = degradedKpis[2]?.querySelector('.dot') as HTMLElement;
+    expect(warnDot).toBeTruthy();
     expect(warnDot.classList.contains('dot--warn')).toBe(true);
   });
 
@@ -896,7 +943,7 @@ describe('Seam 2b: Variant B Workbench DOM interactions', () => {
     expect(document.querySelectorAll('.vb-list-row').length).toBeGreaterThan(1);
   });
 
-  it('displays 0 (not 16) for empty package-pulse counts, uses edition stats for historical archive KPI #3, and handles root basePath="/" cleanly', async () => {
+  it('shows empty states for empty package-pulse, uses edition stats for historical archive KPI #3, and handles root basePath="/" cleanly', async () => {
     const historicalArchive: Edition = {
       ...SAMPLE_FROZEN_MONTHLY,
       meta: {
@@ -926,18 +973,16 @@ describe('Seam 2b: Variant B Workbench DOM interactions', () => {
       />,
     );
 
-    // Empty packages must show 0 (not 16) in both left rail and mobile strip
-    const rail = screen.getByLabelText('栏目与来源站点导航');
-    const pkgRailCard = rail.querySelector('[data-section-id="package-pulse"]') as HTMLElement;
-    expect(pkgRailCard.querySelector('.vb-nav-cnt')?.textContent).toBe('0');
-    const mobileStrip = screen.getByRole('navigation', { name: '移动端栏目切换' });
-    const pkgMobileBtn = within(mobileStrip).getByRole('button', { name: /生态风向标/ });
-    expect(pkgMobileBtn.querySelector('.vb-mobile-pill-cnt')?.textContent).toBe('0');
-
     // Brand link & KPI #4 must have zero double slashes under basePath="/"
     const brandLink = document.querySelector('a.brand') as HTMLAnchorElement;
     expect(brandLink.getAttribute('href')).toBe('/');
     expect(document.body.textContent).not.toContain('//editions/');
+
+    // Empty packages renders clean empty states when switching to 风向标
+    const topNav = screen.getByRole('navigation', { name: '主栏目导航' });
+    fireEvent.click(within(topNav).getByRole('button', { name: '风向标' }));
+    expect(screen.getByText('暂无 PyPI 统计数据')).toBeTruthy();
+    expect(screen.getByText('暂无 npm 统计数据')).toBeTruthy();
 
     // Switch to frozen 2026-11 archive -> fetches /editions/monthly/2026-11.json & KPI #3 uses archive's 2 / 3 stats (not live 4 / 4)
     fireEvent.click(screen.getByRole('button', { name: /2026-11/ }));

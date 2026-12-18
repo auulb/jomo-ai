@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import { JOMO_FAVICON_DATA_URI } from '../components/Icons';
 
 export interface Props {
   title?: string;
@@ -7,7 +8,7 @@ export interface Props {
 }
 
 const {
-  title = 'JOMO 错过AI不焦虑 — 每日 AI 开源、模型与论文净增量追踪',
+  title = 'JOMO',
   description = '面向国内计算机专业学生与 AI 开发者的纯静态零外链 AI 技术净增量追踪站。',
 } = Astro.props;
 ---
@@ -19,6 +20,7 @@ const {
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href={JOMO_FAVICON_DATA_URI} />
     <script is:inline>
       (() => {
         try {
