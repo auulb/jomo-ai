@@ -3655,21 +3655,49 @@ describe('Seam 2b: Variant B Workbench DOM interactions', () => {
     expect(dialog.querySelector('a[href="/jomo-ai/legal/vip"]')).toBeTruthy();
     expect(dialog.querySelector('a[href="/jomo-ai/legal/disclaimer"]')).toBeTruthy();
 
-    const annualBtn = within(dialog).getByRole('button', { name: /凭兑换码激活年付/ });
-    const lifetimeBtn = within(dialog).getByRole('button', { name: /凭兑换码激活终身早鸟/ });
-    // Consent checkbox MUST precede BOTH Pro Annual and Lifetime CTA buttons in DOM order
+    const annualLink = within(dialog).getByRole('link', {
+      name: /前往爱发电获取年付码/,
+    }) as HTMLAnchorElement;
+    const lifetimeLink = within(dialog).getByRole('link', {
+      name: /前往爱发电获取终身早鸟/,
+    }) as HTMLAnchorElement;
+    // Consent checkbox MUST precede BOTH Pro Annual and Lifetime checkout CTAs in DOM order
     expect(
-      Boolean(upgradeConsent.compareDocumentPosition(annualBtn) & Node.DOCUMENT_POSITION_FOLLOWING),
+      Boolean(
+        upgradeConsent.compareDocumentPosition(annualLink) & Node.DOCUMENT_POSITION_FOLLOWING,
+      ),
     ).toBe(true);
     expect(
-      Boolean(upgradeConsent.compareDocumentPosition(lifetimeBtn) & Node.DOCUMENT_POSITION_FOLLOWING),
+      Boolean(
+        upgradeConsent.compareDocumentPosition(lifetimeLink) & Node.DOCUMENT_POSITION_FOLLOWING,
+      ),
     ).toBe(true);
+    // While unchecked, NO href attribute on checkout links (immune to middle-click / open-in-new-tab bypass)
+    expect(annualLink.hasAttribute('href')).toBe(false);
+    expect(lifetimeLink.hasAttribute('href')).toBe(false);
 
-    fireEvent.click(annualBtn);
+    const blockedAnnualClick = new MouseEvent('click', { bubbles: true, cancelable: true });
+    fireEvent(annualLink, blockedAnnualClick);
+    expect(blockedAnnualClick.defaultPrevented).toBe(true);
     expect(within(dialog).getByRole('tab', { name: /开通 Pro/ }).getAttribute('aria-selected')).toBe(
       'true',
     );
     expect(dialog.textContent).toContain('请先阅读并勾选同意');
+
+    // Once checked, both Afdian checkout links expose their real ifdian.net item URLs with safe new-tab attrs
+    fireEvent.click(upgradeConsent);
+    expect(upgradeConsent.checked).toBe(true);
+    expect(annualLink.getAttribute('href')).toBe(
+      'https://ifdian.net/item/cc69a38cfad811f1b7d1525400c8052f',
+    );
+    expect(annualLink.getAttribute('target')).toBe('_blank');
+    expect(annualLink.getAttribute('rel')).toBe('noopener noreferrer');
+    expect(lifetimeLink.getAttribute('href')).toBe(
+      'https://ifdian.net/item/d8e681a2fad811f18a1352540083324c',
+    );
+    expect(lifetimeLink.getAttribute('target')).toBe('_blank');
+    expect(lifetimeLink.getAttribute('rel')).toBe('noopener noreferrer');
+    expect(dialog.querySelector('a[href="https://ifdian.net/a/joy101"]')).toBeTruthy();
 
     // Login tab -> consent checkbox precedes GitHub OAuth & OTP submit; GitHub OAuth has NO href while unchecked
     fireEvent.click(within(dialog).getByRole('tab', { name: '邮箱登录' }));

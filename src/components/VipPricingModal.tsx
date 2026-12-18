@@ -1,5 +1,8 @@
 import { useEffect, useState } from 'preact/hooks';
 import {
+  AFDIAN_ANNUAL_ITEM_URL,
+  AFDIAN_CREATOR_URL,
+  AFDIAN_LIFETIME_ITEM_URL,
   ANNUAL_ORIGINAL_PRICE_CNY,
   ANNUAL_PRICE_CNY,
   FOUNDER_LIFETIME_CAP,
@@ -97,14 +100,27 @@ export function VipPricingModal({
 
   const founderTag = formatFounderNo(vipSession.founderNo);
 
-  const handleProceedToRedeem = () => {
+  const handleAfdianCheckoutClick = (e: MouseEvent) => {
     if (!upgradeConsent) {
+      e.preventDefault();
       setUpgradeConsentError(LEGAL_CONSENT_REQUIRED_MESSAGE);
       return;
     }
     setUpgradeConsentError(null);
+  };
+
+  const handleAfdianCheckoutKeyDown = (e: KeyboardEvent) => {
+    if (!upgradeConsent && (e.key === 'Enter' || e.key === ' ')) {
+      e.preventDefault();
+      setUpgradeConsentError(LEGAL_CONSENT_REQUIRED_MESSAGE);
+    }
+  };
+
+  const handleSwitchToRedeem = () => {
+    setUpgradeConsentError(null);
     setTab('redeem');
     setStatusMsg(null);
+    onClearInitialError?.();
   };
 
   const handleRedeemSubmit = async (e: Event) => {
@@ -310,13 +326,28 @@ export function VipPricingModal({
                   <li>✓ 个人 RSS 与只读 CLI / MCP Token</li>
                   <li>✓ 飞书 / 企微 / 钉钉 / 邮件每日推送</li>
                 </ul>
-                <button
-                  type="button"
-                  class="vip-btn-gold vip-btn-block"
-                  onClick={handleProceedToRedeem}
-                >
-                  凭兑换码激活年付（¥{ANNUAL_PRICE_CNY}）
-                </button>
+                <div class="vip-tier-actions">
+                  <a
+                    role="link"
+                    href={upgradeConsent ? AFDIAN_ANNUAL_ITEM_URL : undefined}
+                    target={upgradeConsent ? '_blank' : undefined}
+                    rel={upgradeConsent ? 'noopener noreferrer' : undefined}
+                    tabIndex={0}
+                    aria-disabled={!upgradeConsent}
+                    class={`vip-btn-gold vip-btn-block vip-tier-checkout-link ${!upgradeConsent ? 'is-consent-gated' : ''}`}
+                    onClick={handleAfdianCheckoutClick}
+                    onKeyDown={handleAfdianCheckoutKeyDown}
+                  >
+                    前往爱发电获取年付码（¥{ANNUAL_PRICE_CNY}）
+                  </a>
+                  <button
+                    type="button"
+                    class="vip-tier-redeem-link"
+                    onClick={handleSwitchToRedeem}
+                  >
+                    已有兑换码？立即激活 →
+                  </button>
+                </div>
               </div>
 
               <div class="vip-tier-card vip-tier-card--lifetime">
@@ -337,20 +368,39 @@ export function VipPricingModal({
                     ✓ {UPGRADE_CREDIT_WINDOW_DAYS} 天内年付升级全额抵扣 ¥{UPGRADE_CREDIT_CNY}
                   </li>
                 </ul>
-                <button
-                  type="button"
-                  class="vip-btn-emerald vip-btn-block"
-                  onClick={handleProceedToRedeem}
-                >
-                  凭兑换码激活终身早鸟（¥{LIFETIME_PRICE_CNY}）
-                </button>
+                <div class="vip-tier-actions">
+                  <a
+                    role="link"
+                    href={upgradeConsent ? AFDIAN_LIFETIME_ITEM_URL : undefined}
+                    target={upgradeConsent ? '_blank' : undefined}
+                    rel={upgradeConsent ? 'noopener noreferrer' : undefined}
+                    tabIndex={0}
+                    aria-disabled={!upgradeConsent}
+                    class={`vip-btn-emerald vip-btn-block vip-tier-checkout-link ${!upgradeConsent ? 'is-consent-gated' : ''}`}
+                    onClick={handleAfdianCheckoutClick}
+                    onKeyDown={handleAfdianCheckoutKeyDown}
+                  >
+                    前往爱发电获取终身早鸟（¥{LIFETIME_PRICE_CNY}）
+                  </a>
+                  <button
+                    type="button"
+                    class="vip-tier-redeem-link"
+                    onClick={handleSwitchToRedeem}
+                  >
+                    已有兑换码？立即激活 →
+                  </button>
+                </div>
               </div>
             </div>
 
             <div class="vip-modal-foot">
               <span>
-                支持国内微信 / 支付宝（爱发电发码） · 暂不支持开票 · {UPGRADE_CREDIT_WINDOW_DAYS}{' '}
-                天内年付升级全额抵扣 ¥{UPGRADE_CREDIT_CNY} · 7 天未导出无理由退款
+                支持国内微信 / 支付宝（
+                <a href={AFDIAN_CREATOR_URL} target="_blank" rel="noopener noreferrer">
+                  爱发电官方电铺
+                </a>
+                发码） · 暂不支持开票 · {UPGRADE_CREDIT_WINDOW_DAYS} 天内年付升级全额抵扣 ¥
+                {UPGRADE_CREDIT_CNY} · 7 天未导出无理由退款
               </span>
             </div>
           </div>

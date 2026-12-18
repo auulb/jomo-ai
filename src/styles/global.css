@@ -2541,6 +2541,34 @@ a.chip--co:hover {
   color: var(--text-secondary);
 }
 
+.vip-tier-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.vip-tier-checkout-link {
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.vip-tier-checkout-link.is-consent-gated {
+  opacity: 0.78;
+}
+
+.vip-tier-redeem-link {
+  padding: 2px 4px;
+  font-size: 12px;
+  color: var(--text-tertiary);
+  text-align: center;
+  transition: color 120ms ease;
+}
+
+.vip-tier-redeem-link:hover {
+  color: var(--text-primary);
+  text-decoration: underline;
+}
+
 .vip-modal-foot {
   display: flex;
   align-items: center;
@@ -2551,6 +2579,16 @@ a.chip--co:hover {
   color: var(--text-muted);
   padding-top: 8px;
   border-top: 1px solid var(--hairline);
+}
+
+.vip-modal-foot a {
+  color: var(--text-secondary);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.vip-modal-foot a:hover {
+  color: var(--text-primary);
 }
 
 .vip-auth-form {

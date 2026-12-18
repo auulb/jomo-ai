@@ -5,6 +5,7 @@
 - **在线入口**：
   - **Vercel 主站（含 JOMO Pro 归档/导出/订阅）**：https://jomo-ai.vercel.app
   - **GitHub Pages 只读镜像（本月/上月免登直达）**：https://auulb.github.io/jomo-ai/
+  - **爱发电官方电铺（JOMO Pro 年付 / 终身早鸟兑换码）**：https://ifdian.net/a/joy101
 
 - **`dsh.so` 风格单行横向导航 + `发现` 多栏总览 + 开阔双栏工作台**：顶栏精简为 **`发现`** 与 **8 大高信噪比 Section**（`开源飙升`、`大模型评测`、`前沿论文`、`Agent/Skill`、`空间与数据集`、`YouTube / 博客`、`社区`、`风向标`），搭配原创内联 SVG 品牌 Logo 与 Favicon；首页 **`发现`** 按核心网站多列卡片并排预览当月真实 Top 5，各 **Section** 采用「左宽主榜单 + 右侧固定双语检视台」开阔两栏工作台，4 格 KPI 指标栏仅置于末栏 `风向标`。
 - **纯月度视图（Monthly-Only Editions）+ 真实原生指标（Native Metric）**：摒弃跨平台合成打分，还原各平台真实 **Native Metric** 与月度 **Heat Delta**（后台仍每日持久化 **Snapshot** 精确累加月增量）；每个 **Section** 内默认按主 **Source** 网站分块排序，支持 `本月 / 上月 / 归档` 切换（`本月` 与 `上月` 全站 8 栏目永久免费免登录完整浏览）。
