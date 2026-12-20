@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "date": "2026-12-19",
-  "updated_at": "2026-12-19T01:26:03.434Z",
+  "date": "2026-12-20",
+  "updated_at": "2026-12-20T01:06:31.170Z",
   "prev": {
     "swebench_top5": [],
     "aider_top5": [
@@ -104,6 +104,7 @@
       "Flan-PaLM 540B",
       "GLM-4 (0116)",
       "GLM-4-Plus",
+      "GLM-5.4",
       "GNMT",
       "GPT Image 1.5",
       "GPT-2 (355M)",
@@ -139,6 +140,9 @@
       "GPT-5.5",
       "GPT-5.5 Instant",
       "GPT-6 Astra",
+      "GPT-6.2 Astra",
+      "GPT-6.2 Sol",
+      "GPT-6.3 Astra",
       "GShard (dense)",
       "Gemini 1.0 Pro",
       "Gemini 1.0 Ultra",
@@ -147,6 +151,8 @@
       "Gemini 3 Pro Image (Nano Banana Pro)",
       "Gemini 3.0 Flash-lite",
       "Gemini 3.5 Flash",
+      "Gemini 4 Hydrogen",
+      "Gemini 4 Neon",
       "Gemini Nano-1",
       "Gemini Nano-2",
       "Gemini-Exp-1114",
