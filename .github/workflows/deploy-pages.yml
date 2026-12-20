@@ -59,6 +59,9 @@ jobs:
         run: npm ci
 
       - name: Build static site (Astro SSG)
+        env:
+          JOMO_SITE_URL: https://jomo.jwjo.cn
+          JOMO_SITE_BASE: /
         run: npm run build
 
       - name: Verify Zero-External-Assets guardrail
@@ -78,6 +81,7 @@ jobs:
 
       - name: Rebuild root-base static bundle for optional mirror deploys (JOMO_SITE_BASE=/)
         env:
+          JOMO_SITE_URL: https://jomo.jwjo.cn
           CF_PAGES_API_TOKEN: ${{ secrets.CF_PAGES_API_TOKEN }}
           CF_PAGES_PROJECT: ${{ secrets.CF_PAGES_PROJECT }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
