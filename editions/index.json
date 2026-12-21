@@ -1,22 +1,22 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-20T09:06:19+08:00",
+  "updated_at": "2026-12-21T09:21:47+08:00",
   "latest_month": "2026-12",
   "months": [
     {
       "period": "2026-12",
       "label": "2026 年 12 月",
       "frozen": false,
-      "total_signals": 682,
+      "total_signals": 747,
       "path": "editions/monthly/2026-12.json",
       "section_counts": {
         "open-source": 60,
         "models-benchmarks": 60,
         "papers": 60,
         "agent-ecosystem": 60,
-        "spaces-datasets": 46,
+        "spaces-datasets": 51,
         "creators-labs": 60,
-        "community": 40,
+        "community": 51,
         "package-pulse": 16
       }
     },
@@ -215,11 +215,11 @@
       "section": "open-source",
       "ok": true,
       "status": "ok",
-      "item_count": 21,
-      "latency_ms": 1293,
-      "duration_ms": 1293,
+      "item_count": 18,
+      "latency_ms": 289,
+      "duration_ms": 289,
       "retries": 0,
-      "checked_at": "2026-12-20T09:06:19+08:00",
+      "checked_at": "2026-12-21T09:21:47+08:00",
       "consecutive_failures": 0
     },
     {
@@ -229,10 +229,10 @@
       "ok": true,
       "status": "ok",
       "item_count": 30,
-      "latency_ms": 6628,
-      "duration_ms": 6628,
+      "latency_ms": 6725,
+      "duration_ms": 6725,
       "retries": 0,
-      "checked_at": "2026-12-20T09:06:19+08:00",
+      "checked_at": "2026-12-21T09:21:47+08:00",
       "consecutive_failures": 0
     },
     {
@@ -242,10 +242,10 @@
       "ok": true,
       "status": "ok",
       "item_count": 30,
-      "latency_ms": 124,
-      "duration_ms": 124,
+      "latency_ms": 74,
+      "duration_ms": 74,
       "retries": 0,
-      "checked_at": "2026-12-20T09:06:19+08:00",
+      "checked_at": "2026-12-21T09:21:47+08:00",
       "consecutive_failures": 0
     },
     {
@@ -254,11 +254,11 @@
       "section": "papers",
       "ok": true,
       "status": "ok",
-      "item_count": 22,
-      "latency_ms": 220,
-      "duration_ms": 220,
+      "item_count": 0,
+      "latency_ms": 218,
+      "duration_ms": 218,
       "retries": 0,
-      "checked_at": "2026-12-20T09:06:19+08:00",
+      "checked_at": "2026-12-21T09:21:47+08:00",
       "consecutive_failures": 0
     },
     {
@@ -268,10 +268,10 @@
       "ok": true,
       "status": "ok",
       "item_count": 0,
-      "latency_ms": 114,
-      "duration_ms": 114,
+      "latency_ms": 164,
+      "duration_ms": 164,
       "retries": 0,
-      "checked_at": "2026-12-20T09:06:19+08:00",
+      "checked_at": "2026-12-21T09:21:47+08:00",
       "consecutive_failures": 0
     },
     {
@@ -281,10 +281,10 @@
       "ok": true,
       "status": "ok",
       "item_count": 25,
-      "latency_ms": 43,
-      "duration_ms": 43,
+      "latency_ms": 29,
+      "duration_ms": 29,
       "retries": 0,
-      "checked_at": "2026-12-20T09:06:19+08:00",
+      "checked_at": "2026-12-21T09:21:47+08:00",
       "consecutive_failures": 0
     },
     {
@@ -294,10 +294,10 @@
       "ok": true,
       "status": "ok",
       "item_count": 20,
-      "latency_ms": 2368,
-      "duration_ms": 2368,
+      "latency_ms": 2205,
+      "duration_ms": 2205,
       "retries": 0,
-      "checked_at": "2026-12-20T09:06:19+08:00",
+      "checked_at": "2026-12-21T09:21:47+08:00",
       "consecutive_failures": 0
     },
     {
@@ -307,10 +307,10 @@
       "ok": true,
       "status": "ok",
       "item_count": 15,
-      "latency_ms": 306,
-      "duration_ms": 306,
+      "latency_ms": 380,
+      "duration_ms": 380,
       "retries": 0,
-      "checked_at": "2026-12-20T09:06:19+08:00",
+      "checked_at": "2026-12-21T09:21:47+08:00",
       "consecutive_failures": 0
     },
     {
@@ -319,11 +319,11 @@
       "section": "models-benchmarks",
       "ok": true,
       "status": "ok",
-      "item_count": 3,
-      "latency_ms": 88,
-      "duration_ms": 88,
+      "item_count": 0,
+      "latency_ms": 85,
+      "duration_ms": 85,
       "retries": 0,
-      "checked_at": "2026-12-20T09:06:19+08:00",
+      "checked_at": "2026-12-21T09:21:47+08:00",
       "consecutive_failures": 0
     },
     {
@@ -333,10 +333,10 @@
       "ok": true,
       "status": "ok",
       "item_count": 0,
-      "latency_ms": 2272,
-      "duration_ms": 2272,
+      "latency_ms": 2239,
+      "duration_ms": 2239,
       "retries": 0,
-      "checked_at": "2026-12-20T09:06:19+08:00",
+      "checked_at": "2026-12-21T09:21:47+08:00",
       "consecutive_failures": 0
     },
     {
@@ -346,10 +346,10 @@
       "ok": true,
       "status": "ok",
       "item_count": 20,
-      "latency_ms": 89,
-      "duration_ms": 89,
+      "latency_ms": 85,
+      "duration_ms": 85,
       "retries": 0,
-      "checked_at": "2026-12-20T09:06:19+08:00",
+      "checked_at": "2026-12-21T09:21:47+08:00",
       "consecutive_failures": 0
     },
     {
@@ -359,10 +359,10 @@
       "ok": true,
       "status": "ok",
       "item_count": 20,
-      "latency_ms": 3123,
-      "duration_ms": 3123,
+      "latency_ms": 3226,
+      "duration_ms": 3226,
       "retries": 0,
-      "checked_at": "2026-12-20T09:06:19+08:00",
+      "checked_at": "2026-12-21T09:21:47+08:00",
       "consecutive_failures": 0
     },
     {
@@ -372,10 +372,10 @@
       "ok": true,
       "status": "ok",
       "item_count": 20,
-      "latency_ms": 2175,
-      "duration_ms": 2175,
+      "latency_ms": 2420,
+      "duration_ms": 2420,
       "retries": 0,
-      "checked_at": "2026-12-20T09:06:19+08:00",
+      "checked_at": "2026-12-21T09:21:47+08:00",
       "consecutive_failures": 0
     },
     {
@@ -385,10 +385,10 @@
       "ok": true,
       "status": "ok",
       "item_count": 20,
-      "latency_ms": 971,
-      "duration_ms": 971,
+      "latency_ms": 844,
+      "duration_ms": 844,
       "retries": 0,
-      "checked_at": "2026-12-20T09:06:19+08:00",
+      "checked_at": "2026-12-21T09:21:47+08:00",
       "consecutive_failures": 0
     },
     {
@@ -398,10 +398,10 @@
       "ok": true,
       "status": "ok",
       "item_count": 20,
-      "latency_ms": 324,
-      "duration_ms": 324,
+      "latency_ms": 295,
+      "duration_ms": 295,
       "retries": 0,
-      "checked_at": "2026-12-20T09:06:19+08:00",
+      "checked_at": "2026-12-21T09:21:47+08:00",
       "consecutive_failures": 0
     },
     {
@@ -411,10 +411,10 @@
       "ok": true,
       "status": "ok",
       "item_count": 0,
-      "latency_ms": 209,
-      "duration_ms": 209,
+      "latency_ms": 190,
+      "duration_ms": 190,
       "retries": 0,
-      "checked_at": "2026-12-20T09:06:19+08:00",
+      "checked_at": "2026-12-21T09:21:47+08:00",
       "consecutive_failures": 0
     },
     {
@@ -424,10 +424,10 @@
       "ok": true,
       "status": "ok",
       "item_count": 16,
-      "latency_ms": 2322,
-      "duration_ms": 2322,
+      "latency_ms": 2564,
+      "duration_ms": 2564,
       "retries": 0,
-      "checked_at": "2026-12-20T09:06:19+08:00",
+      "checked_at": "2026-12-21T09:21:47+08:00",
       "consecutive_failures": 0
     },
     {
@@ -437,10 +437,10 @@
       "ok": true,
       "status": "ok",
       "item_count": 30,
-      "latency_ms": 27485,
-      "duration_ms": 27485,
+      "latency_ms": 26653,
+      "duration_ms": 26653,
       "retries": 0,
-      "checked_at": "2026-12-20T09:06:19+08:00",
+      "checked_at": "2026-12-21T09:21:47+08:00",
       "consecutive_failures": 0
     },
     {
@@ -450,10 +450,10 @@
       "ok": true,
       "status": "ok",
       "item_count": 20,
-      "latency_ms": 1516,
-      "duration_ms": 1516,
+      "latency_ms": 476,
+      "duration_ms": 476,
       "retries": 0,
-      "checked_at": "2026-12-20T09:06:19+08:00",
+      "checked_at": "2026-12-21T09:21:47+08:00",
       "consecutive_failures": 0
     },
     {
@@ -462,11 +462,11 @@
       "section": "community",
       "ok": true,
       "status": "ok",
-      "item_count": 6,
-      "latency_ms": 414,
-      "duration_ms": 414,
+      "item_count": 9,
+      "latency_ms": 237,
+      "duration_ms": 237,
       "retries": 0,
-      "checked_at": "2026-12-20T09:06:19+08:00",
+      "checked_at": "2026-12-21T09:21:47+08:00",
       "consecutive_failures": 0
     }
   ],
