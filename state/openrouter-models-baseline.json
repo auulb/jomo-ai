@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "date": "2026-12-24",
-  "updated_at": "2026-12-24T02:45:17.812Z",
+  "date": "2026-12-25",
+  "updated_at": "2026-12-25T02:39:55.402Z",
   "prev_model_ids": [
     "aion-labs/aion-2.0",
     "aion-labs/aion-3.0",
@@ -402,6 +402,7 @@
     "sao10k/l3-lunaris-8b",
     "scaledown/extract",
     "scaledown/summarize",
+    "scaledown/toolcall-fast",
     "scaledown/toolcall-fast:free",
     "scaledown/toolcall:free",
     "stepfun/step-3.7-flash",
@@ -908,6 +909,7 @@
     "tencent/hy-mt2-7b",
     "tencent/hy4",
     "tencent/hy4-flash",
+    "tencent/hy4.1-flash",
     "thedrummer/cydonia-24b-v4.1",
     "thedrummer/skyfall-36b-v2",
     "thedrummer/unslopnemo-12b",
