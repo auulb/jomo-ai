@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "date": "2026-12-25",
-  "updated_at": "2026-12-25T02:39:55.402Z",
+  "date": "2026-12-26",
+  "updated_at": "2026-12-26T02:25:38.850Z",
   "prev_model_ids": [
     "aion-labs/aion-2.0",
     "aion-labs/aion-3.0",
@@ -413,6 +413,7 @@
     "tencent/hy-mt2-7b",
     "tencent/hy4",
     "tencent/hy4-flash",
+    "tencent/hy4.1-flash",
     "thedrummer/cydonia-24b-v4.1",
     "thedrummer/skyfall-36b-v2",
     "thedrummer/unslopnemo-12b",
@@ -707,6 +708,7 @@
     "moonshotai/kimi-k3.1-pro",
     "moonshotai/kimi-k3.1-pro:batch",
     "moonshotai/kimi-k3.1-pro:tee",
+    "moonshotai/kimi-k3.2-flash",
     "moonshotai/kimi-k3:batch",
     "moonshotai/kimi-k3:tee",
     "morph/morph-v3-fast",
