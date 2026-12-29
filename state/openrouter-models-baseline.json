@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "date": "2026-12-28",
-  "updated_at": "2026-12-28T02:13:57.084Z",
+  "date": "2026-12-29",
+  "updated_at": "2026-12-29T04:15:45.956Z",
   "prev_model_ids": [
     "aion-labs/aion-2.0",
     "aion-labs/aion-3.0",
@@ -170,6 +170,7 @@
     "meta/muse-ember",
     "meta/muse-ember-1.1",
     "meta/muse-glimmer-1.5",
+    "meta/muse-glimmer-1.5:tee",
     "meta/muse-glimmer-30b",
     "meta/muse-glimmer-30b:batch",
     "meta/muse-spark-1.1",
