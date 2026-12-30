@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-29T04:15:59.124Z",
+  "updated_at": "2026-12-30T02:47:16.164Z",
   "seen_keys": [
     "06ketan/slideshot",
     "06ketan/substack-ops",
@@ -830,6 +830,7 @@
     "capital-w-holdings/us-property-parcel-real-estate-debt",
     "capmonstercloud/capmonster-mcp-captcha-solver",
     "caravaca-labs/pagetranslate-mcp",
+    "cardinelabs/fs-sandbox-mcp",
     "carldaws/squiggles",
     "carlosalvite/foundersignal-mcp",
     "carloshpdoc/memorydetective",
@@ -2304,6 +2305,7 @@
     "johannesbrandenburger/typst-mcp",
     "john-broadway/proximo",
     "johnneerdael/netskope-mcp",
+    "johnnycapital/theredditapi-mcp",
     "johnsmalls22-rgb/domain-search-king-mcp",
     "joinly-ai/joinly",
     "jonahthan433/cortexcloud-mcp",

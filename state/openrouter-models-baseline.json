@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "date": "2026-12-29",
-  "updated_at": "2026-12-29T04:15:45.956Z",
+  "date": "2026-12-30",
+  "updated_at": "2026-12-30T02:47:03.898Z",
   "prev_model_ids": [
     "aion-labs/aion-2.0",
     "aion-labs/aion-3.0",
