@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "date": "2026-12-31",
-  "updated_at": "2026-12-31T02:50:52.679Z",
+  "date": "2027-01-01",
+  "updated_at": "2027-01-01T02:52:39.373Z",
   "prev_model_ids": [
     "aion-labs/aion-2.0",
     "aion-labs/aion-3.0",
@@ -981,6 +981,7 @@
     "z-ai/glm-5.3:free",
     "z-ai/glm-5.3:tee",
     "z-ai/glm-5.4",
+    "z-ai/glm-5.4:tee",
     "z-ai/glm-5v-turbo",
     "~anthropic/claude-fable-latest",
     "~anthropic/claude-haiku-latest",

@@ -3,7 +3,7 @@
   "type": "monthly",
   "period": "2026-12",
   "generated_at": "2026-12-31T10:50:34+08:00",
-  "frozen": false,
+  "frozen": true,
   "meta": {
     "stats": {
       "total_signals": 1683,
